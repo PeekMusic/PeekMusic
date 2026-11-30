@@ -2,10 +2,6 @@
 # The GitHub workflow "Build iOS" builds the same IPA on GitHub's runners and stays the fallback.
 definitions:
   environment: &environment
-    groups:
-      # Codemagic environment group with LASTFM_API_KEY, LASTFM_SECRET, LYPRIO_BASE_URL and LYPRIO_HMAC_KEY,
-      # the values of the GitHub secrets of the same names.
-      - peekmusic
     xcode: latest
     # Only starts Gradle; the Gradle daemon provisions the Java 25 that gradle/gradle-daemon-jvm.properties names.
     java: 21
