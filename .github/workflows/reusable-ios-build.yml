@@ -166,6 +166,8 @@ jobs:
     runs-on: macos-15-intel # PeekMusic: GitHub-hosted; arm64 macOS runners were not acquired, the device IPA builds on Intel too
     timeout-minutes: 120 # PeekMusic: the release link alone takes over 30 min on the 4-core Intel runner
     env:
+      # PeekMusic: the Intel image defaults to Xcode 16.4, whose iOS 18 SDK lacks the iOS 26 APIs the app uses.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       # PeekMusic: the release framework link ran out of heap at 60 % on the 14 GB Intel runner.
