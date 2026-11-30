@@ -131,6 +131,7 @@ internal fun PeekLyricsLine(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     matchesPlayback: Boolean = true,
+    alwaysVisible: Boolean = false,
 ) {
     var searching by remember { mutableStateOf(false) }
     if (searching) PeekLyricsSearch(viewModel, onDismiss = { searching = false })
@@ -151,6 +152,7 @@ internal fun PeekLyricsLine(
         modifier = modifier,
         compact = compact,
         matchesPlayback = matchesPlayback,
+        alwaysVisible = alwaysVisible,
     )
 }
 
@@ -176,9 +178,11 @@ fun PeekLyricsLine(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     matchesPlayback: Boolean = true,
+    // Shown even with the Peek setting off, as the canvas-only view shows its lyric line regardless.
+    alwaysVisible: Boolean = false,
 ) {
     AnimatedVisibility(
-        visible = Settings.shared.showLyricsOnPlayer && matchesPlayback,
+        visible = (alwaysVisible || Settings.shared.showLyricsOnPlayer) && matchesPlayback,
         enter = expandVertically(clip = false) + fadeIn(),
         exit = shrinkVertically(clip = false) + fadeOut(),
         modifier = modifier,

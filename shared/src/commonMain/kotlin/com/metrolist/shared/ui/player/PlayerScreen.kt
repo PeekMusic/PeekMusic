@@ -1846,9 +1846,10 @@ fun PlayerScreen(
                                                     }
                                                 }
 
-                                                // PeekMusic: the Peek replaces upstream's caption line in the standard layout.
+                                                // PeekMusic: the Peek replaces upstream's caption line in the standard layout and
+                                                // the canvas-only view.
                                                 val placeLyrics = @Composable {
-                                                    if (usesFullscreenThumbnail || canvasMinimalUi) {
+                                                    if (usesFullscreenThumbnail) {
                                                         placeActiveLyrics()
                                                     } else {
                                                         PeekLyricsLine(
@@ -1858,11 +1859,12 @@ fun PlayerScreen(
                                                             timingOffsetMs = uiState.lyricsOffsetMs,
                                                             isPlaying = isPlaying,
                                                             isLoading = uiState.isLyricsLoading,
-                                                            textColor = textBackgroundColor,
+                                                            textColor = if (canvasMinimalUi) Color.White else textBackgroundColor,
                                                             isCasting = castState.isConnected,
                                                             onShowLyrics = { viewModel.setLyricsVisible(true) },
                                                             onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
                                                             matchesPlayback = peekLyricsMatchPlayback(uiState),
+                                                            alwaysVisible = canvasMinimalUi,
                                                             modifier =
                                                                 Modifier
                                                                     .fillMaxWidth()
