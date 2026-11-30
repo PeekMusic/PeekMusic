@@ -196,14 +196,23 @@ object HomeShelfBuilder {
                         .distinctBy(::canonicalHomeItemId)
                         .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
                 if (uniqueNewReleases.isNotEmpty() && seenShelfTitles.add(text.newReleases.trim().lowercase())) {
+                    // PeekMusic: carry YouTube's own shelf identity, so the rest of that shelf (its "New music mix")
+                    // joins these releases instead of showing as a second shelf with the same title.
+                    val newReleasesSection =
+                        state.sections.firstOrNull { section ->
+                            section.hasTitle &&
+                                section.browseId?.startsWith("FEmusic_new_releases") == true &&
+                                !section.browseId.endsWith("_videos")
+                        }
                     add(
                         HomeShelf(
                             key = "new_releases",
-                            title = text.newReleases,
+                            title = newReleasesSection?.title ?: text.newReleases,
                             items = uniqueNewReleases,
                             style = HomeShelfStyle.CAROUSEL,
                             headerAction = HomeShelfHeaderAction.BROWSE,
-                            browseId = "FEmusic_new_releases",
+                            browseId = newReleasesSection?.browseId ?: "FEmusic_new_releases",
+                            params = newReleasesSection?.params,
                         ),
                     )
                 }
