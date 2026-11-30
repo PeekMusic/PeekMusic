@@ -78,8 +78,9 @@ on:
 jobs:
   build:
     name: APK
-    runs-on: blacksmith-8vcpu-ubuntu-2604
-    timeout-minutes: 20
+    runs-on: ubuntu-latest # PeekMusic: GitHub-hosted, we have no Blacksmith runners
+    # PeekMusic: GitHub's 4-vCPU runner needs longer than upstream's 8-vCPU one.
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
