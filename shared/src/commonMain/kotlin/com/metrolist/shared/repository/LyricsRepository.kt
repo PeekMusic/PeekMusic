@@ -40,6 +40,8 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.systemCountryCode
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +88,7 @@ private fun configuredLyricsProviders(): List<LyricsProvider> =
     LyricsProvider.preferredProvidersForFetch(
         LyricsProvider.parseUserOrderFromStoredCsv(Settings.shared.lyricsProviderOrder),
         LyricsProvider.parseEnabledFromStoredCsv(Settings.shared.lyricsEnabledProviders),
+        Settings.shared.lyricsYoutubeCaptionsEnabled,
     )
 
 private fun providerPriority(
@@ -270,6 +273,7 @@ class LyricsRepository(
     private val prepareDictionaries: suspend (String, Set<String>) -> Boolean = ::prepareRomanizationDictionaries,
     private val providerResultsDispatcher: CoroutineDispatcher? = Dispatchers.Default,
     private val aiModelCatalog: AiModelCatalog? = null,
+    private val isOnline: () -> Boolean = { PlaybackNetworkStateStore.current.connected },
 ) {
     private val translationLocksGuard = Mutex()
     private val translationLocks = linkedMapOf<String, Mutex>()
@@ -278,15 +282,17 @@ class LyricsRepository(
 
     private val previewLyricsMutex = Mutex()
     private var previewLyrics: LyricsProviderResult? = null
+    private var previewLyricsProviders: List<LyricsProvider>? = null
 
     internal suspend fun getPreviewLyrics(): LyricsProviderResult? =
         previewLyricsMutex.withLock {
-            previewLyrics?.let { return@withLock it }
             val providers =
                 LyricsProvider.preferredProvidersForFetch(
                     LyricsProvider.parseUserOrderFromStoredCsv(Settings.shared.lyricsProviderOrder),
                     LyricsProvider.parseEnabledFromStoredCsv(Settings.shared.lyricsEnabledProviders),
+                    Settings.shared.lyricsYoutubeCaptionsEnabled,
                 )
+            if (previewLyricsProviders == providers) previewLyrics?.let { return@withLock it }
             val synced =
                 providers.firstNotNullOfOrNull { provider ->
                     getProviderResultsFlow(
@@ -297,7 +303,11 @@ class LyricsRepository(
                         preferredProviders = listOf(provider),
                     ).firstOrNull { it.timingKind != LyricsTimingKind.UNSYNCED }
                 }
-            synced.also { previewLyrics = it }
+            currentCoroutineContext().ensureActive()
+            synced.also {
+                previewLyrics = it
+                previewLyricsProviders = providers
+            }
         }
 
     suspend fun getSongwriters(videoId: String): List<String> {
@@ -305,6 +315,7 @@ class LyricsRepository(
             songwritersCache[videoId]?.let { return it }
         }
         val api = youtubeLyricsApi ?: return emptyList()
+        if (!isOnline()) return emptyList()
         return try {
             val browseResponse = api.browse("MPTC$videoId")
             val songwriters = YouTubeLyricsProvider.extractSongwriters(browseResponse)
@@ -358,6 +369,7 @@ class LyricsRepository(
             LyricsProvider.preferredProvidersForFetch(
                 LyricsProvider.parseUserOrderFromStoredCsv(Settings.shared.lyricsProviderOrder),
                 LyricsProvider.parseEnabledFromStoredCsv(Settings.shared.lyricsEnabledProviders),
+                Settings.shared.lyricsYoutubeCaptionsEnabled,
             ),
         skipCache: Boolean = false,
         isVideoContext: Boolean = false,
@@ -449,6 +461,9 @@ class LyricsRepository(
                 }
             }
         }
+
+        // Offline, provider requests only time out; keep what is saved and cache no miss.
+        if (!isOnline()) return finalResult
 
         // PeekMusic: with peekParallelLyricsLookup a slow provider no longer blocks the next; priority order still decides (see HedgedFetches).
         coroutineScope {
@@ -703,7 +718,15 @@ class LyricsRepository(
                     it != LyricsProvider.AUTO
                 }.distinct()
                 .let {
-                    if (preferVideoProviders) (LyricsProvider.afterUserLyricsFallbacks + it).distinct() else it
+                    if (preferVideoProviders) {
+                        (
+                            LyricsProvider.afterUserLyricsFallbacks.filter { fallback ->
+                                fallback in it
+                            } + it
+                        ).distinct()
+                    } else {
+                        it
+                    }
                 }
         return LyricsLookupKey(videoId, title, artist, duration, album, providers, isVideoContext, Settings.shared.preferWordSyncedLyrics)
     }
@@ -973,7 +996,10 @@ class LyricsRepository(
         val sourceWordsPerLine = nonEmpty.map { (_, entry) -> translationSourceWords(entry) } + backgroundSources.map { null }
         val sourceHash = translationLines.joinToString("\n").hashCode().toString()
         val skipLanguageDetection = forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Automatic"
-        if (Settings.shared.lyricsAiTranslationEnabled && allowRemoteTranslation && targetLanguage.isNotBlank() &&
+        val remoteTranslationAllowed = allowRemoteTranslation && (isOnline() || isLoopbackAiEndpoint())
+        val aiTranslationEnabled = Settings.shared.lyricsAiTranslationEnabled
+        val aiTranslationAvailable = aiTranslationEnabled && (hasAiTranslationCredentials() || forceAiTranslation)
+        if (aiTranslationAvailable && remoteTranslationAllowed && targetLanguage.isNotBlank() &&
             (forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Manual")
         ) {
             validateSavedAiModels()
@@ -996,7 +1022,7 @@ class LyricsRepository(
             val aiResult =
                 if (cachedTranslation != null) {
                     cachedTranslation.result
-                } else if (!allowRemoteTranslation || (activationMode == "Manual" && !forceAiTranslation)) {
+                } else if (!remoteTranslationAllowed || !aiTranslationAvailable || (activationMode == "Manual" && !forceAiTranslation)) {
                     null
                 } else {
                     val lockKey = "$videoId|$targetLanguage|$translationStyle|$sourceHash|$configKey"
@@ -1264,7 +1290,7 @@ class LyricsRepository(
         val configMatches =
             entity.translationConfigKey == configKey ||
                 (
-                    !entity.translationNotNeeded && entity.translationConfigKey?.let { storedKey ->
+                    !entity.translationNotNeeded && entity.translationConfigKey.let { storedKey ->
                         completedTranslationConfigKeys(configKey).any { key ->
                             storedKey.split('|').filterIndexed { index, _ -> index != 4 } ==
                                 key.split('|').filterIndexed { index, _ -> index != 4 }
@@ -1281,6 +1307,25 @@ class LyricsRepository(
         val result = decodeCachedTranslation(entity.translatedLyrics) ?: return null
         if (sourceLines != null && !isAlignedCachedResult(result, translationStyle, sourceLines, sourceWordsPerLine)) return null
         return CachedLyricsTranslation(result)
+    }
+
+    // The toggle can stay on after the key is cleared, or arrive enabled from migrated settings. Attempting anyway
+    // sends a request for every song and reports the same failure each time, so require a usable provider first. A
+    // manual request bypasses this check so the setup error stays visible.
+    private fun hasAiTranslationCredentials(): Boolean {
+        val settings = Settings.shared
+        val provider = settings.lyricsAiProvider
+        if (provider == "DeepL") return settings.lyricsDeepLApiKey.isNotBlank()
+        if (provider == "DeepL (keyless)" || provider == "Google Translate") return true
+        val (apiKey, _) = settings.lyricsAiCredentials(provider)
+        return apiKey.isNotBlank() || AiProviderPresets.find(provider)?.keyless == true
+    }
+
+    // A model served on this machine stays reachable without a network.
+    private fun isLoopbackAiEndpoint(): Boolean {
+        val baseUrl = Settings.shared.lyricsAiCredentials(Settings.shared.lyricsAiProvider).second
+        val host = runCatching { Url(baseUrl).host }.getOrNull() ?: return false
+        return host == "localhost" || host == "::1" || host == "[::1]" || host.startsWith("127.")
     }
 
     private suspend fun translateAndCache(
@@ -1566,6 +1611,8 @@ class LyricsRepository(
                 LyricsAiResult(translatedLines = value.split("\n"))
             }
         }
+
+    suspend fun clearFetchedLyrics(): Int = databaseDao?.clearFetchedLyrics() ?: 0
 
     suspend fun getUserLyrics(videoId: String): String? = databaseDao?.cachedLyrics(videoId)?.userLyrics
 

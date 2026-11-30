@@ -56,7 +56,9 @@ class DirectCanvasProvider(
     private val language: () -> String = {
         Settings.shared.contentLanguage.takeUnless { it == "SYSTEM" } ?: systemLanguageTag()
     },
+    private val session: () -> String = { Settings.shared.spotifySession },
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val saveSession: (String) -> Unit = { Settings.shared.spotifySession = it },
 ) {
     private val http =
         HttpClient(client.engine) {
@@ -104,7 +106,8 @@ class DirectCanvasProvider(
         if (title.isBlank() || artist.isBlank()) return DirectCanvasUrls()
         val storefront = country().lowercase()
         val lang = language()
-        val key = listOf(title, artist, primaryArtist, duration, album, storefront, lang, includeAppleMusic)
+        val login = session()
+        val key = listOf(title, artist, primaryArtist, duration, album, storefront, lang, includeAppleMusic, login.isNotBlank())
         // shortcut: One lock serializes cold lookups; use per-key jobs if artwork throughput becomes a problem.
         return mutex.withLock {
             cache.remove(key)?.takeIf { it.second > now() }?.let { hit ->
@@ -113,7 +116,7 @@ class DirectCanvasProvider(
             }
             val result =
                 coroutineScope {
-                    val spotify = async { attempt { spotify(title, artist, primaryArtist, album, duration) } }
+                    val spotify = async { attempt { spotify(title, artist, primaryArtist, album, duration, login) } }
                     val apple =
                         async {
                             if (includeAppleMusic) {
@@ -146,18 +149,31 @@ class DirectCanvasProvider(
         primaryArtist: String?,
         album: String?,
         duration: Long?,
-    ): String? =
-        // Canvas lookups never use the user's Spotify account; search runs anonymously.
-        SpotifyClient
-            .create(SpotifyConfig(engine = http.engine, logLevel = LogLevel.NONE, allowAnonymous = true))
+        login: String,
+    ): String? {
+        // Spotify returns no canvas to anonymous sessions. Signed-in import sessions ask Spotify first; everyone else
+        // finds the track anonymously and reads its canvas from public canvas indexes.
+        val stored =
+            login
+                .takeIf(String::isNotBlank)
+                ?.let { runCatching { json.decodeFromString<SpotifySession>(it) }.getOrNull() }
+                ?.takeIf { it.hasLoginCookie }
+        return SpotifyClient
+            .create(SpotifyConfig(engine = http.engine, logLevel = LogLevel.NONE, allowAnonymous = stored == null))
             .use { client ->
-                client.attachSession(anonymousSpotifySession)
+                client.attachSession(stored ?: anonymousSpotifySession)
                 try {
                     spotifyCanvas(client, title, artist, primaryArtist, album, duration)
                 } finally {
-                    anonymousSpotifySession = client.session
+                    if (stored == null) {
+                        anonymousSpotifySession = client.session
+                    } else if (client.session != stored && session() == login) {
+                        // Persist refreshed tokens unless the import flow replaced or cleared the session meanwhile.
+                        saveSession(json.encodeToString(client.session))
+                    }
                 }
             }
+    }
 
     private suspend fun spotifyCanvas(
         client: SpotifyClient,
@@ -195,53 +211,88 @@ class DirectCanvasProvider(
                 ?.obj("topResultsV2")
                 ?.array("itemsV2")
                 .orEmpty()
-        for (item in items.take(10)) {
-            val track = (item as? JsonObject)?.obj("item")?.obj("data") ?: continue
-            if (track.text("__typename") != "Track") continue
-            val id = track.text("id") ?: continue
-            val artistNames =
-                track
-                    .obj("artists")
-                    ?.array("items")
-                    .orEmpty()
-                    .mapNotNull {
-                        (it as? JsonObject)?.obj("profile")?.text("name")
-                    }
-            val artists = artistNames.joinToString(", ")
-            if (!matches(
-                    title,
-                    artist,
-                    album,
-                    duration,
-                    track.text("name"),
-                    artists,
-                    track.obj("albumOfTrack")?.text("name"),
-                    track.obj("duration")?.text("totalMilliseconds")?.toLongOrNull(),
-                    primaryArtist,
-                    artistNames.firstOrNull(),
-                )
-            ) {
-                continue
-            }
-            val canvas = publicSpotifyCanvas(id)
-            if (trustedMedia(canvas, false)) {
-                YtLogger.d("Canvas", "Resolved Spotify Canvas")
-                return canvas
+        val attemptedTrackIds = mutableSetOf<String>()
+        for (candidateAlbum in listOf(album, null).distinct()) {
+            for (item in items.take(10)) {
+                val track = (item as? JsonObject)?.obj("item")?.obj("data") ?: continue
+                if (track.text("__typename") != "Track") continue
+                val id = track.text("id") ?: continue
+                val artistNames =
+                    track
+                        .obj("artists")
+                        ?.array("items")
+                        .orEmpty()
+                        .mapNotNull {
+                            (it as? JsonObject)?.obj("profile")?.text("name")
+                        }
+                val artists = artistNames.joinToString(", ")
+                if (!matches(
+                        title,
+                        artist,
+                        candidateAlbum,
+                        duration,
+                        track.text("name"),
+                        artists,
+                        track.obj("albumOfTrack")?.text("name"),
+                        track.obj("duration")?.text("totalMilliseconds")?.toLongOrNull(),
+                        primaryArtist,
+                        artistNames.firstOrNull(),
+                    )
+                ) {
+                    continue
+                }
+                if (!attemptedTrackIds.add(id)) continue
+                val canvas =
+                    (if (client.session.hasLoginCookie) attempt { spotifyTrackCanvas(client, id) } else null)
+                        ?: attempt { publicCanvas(id) }
+                if (trustedMedia(canvas, false)) {
+                    YtLogger.d("Canvas", "Resolved Spotify Canvas")
+                    return canvas
+                }
             }
         }
         return null
     }
 
-    private suspend fun publicSpotifyCanvas(trackId: String): String? {
+    private suspend fun spotifyTrackCanvas(
+        client: SpotifyClient,
+        trackId: String,
+    ): String? {
         if (!trackId.matches(Regex("[A-Za-z0-9]{22}"))) return null
         val response =
-            http.prepareGet("https://spotify-canva.vercel.app/api/canvas") { parameter("trackId", trackId) }.readTextLimited(256 * 1024)
-        if (!response.status.isSuccess()) return null
-        val canvases = (response.body?.let { json.parseToJsonElement(it) } as? JsonObject)?.array("canvasesList") ?: return null
-        return canvases
-            .mapNotNull { it as? JsonObject }
-            .firstOrNull { it.text("trackUri") == "spotify:track:$trackId" && trustedMedia(it.text("canvasUrl"), false) }
+            client.canvasQuery("canvas", SPOTIFY_CANVAS_HASH, buildJsonObject { put("trackUri", "spotify:track:$trackId") })
+        return response
+            .obj("data")
+            ?.obj("trackUnion")
+            ?.obj("canvas")
+            ?.text("url")
+            ?.takeIf { trustedMedia(it, false) }
+    }
+
+    private suspend fun publicCanvas(trackId: String): String? {
+        if (!trackId.matches(Regex("[A-Za-z0-9]{22}"))) return null
+        val spicy =
+            http.prepareGet("https://regional.canvasstore.slnode.spicylyrics.org/provider/canvaslist/$trackId").readTextLimited(64 * 1024)
+        if (spicy.status.isSuccess()) {
+            val url =
+                spicy.body
+                    ?.let { json.parseToJsonElement(it) as? JsonObject }
+                    ?.obj("data")
+                    ?.obj(trackId)
+                    ?.text("url")
+            if (trustedMedia(url, false)) return url
+        }
+        val aura =
+            http
+                .prepareGet("https://canvas.auramusic.site/api/canvas") {
+                    attributes.put(ExpectedHttpFailureStatusCodes, setOf(HttpStatusCode.NotFound.value))
+                    parameter("trackId", trackId)
+                }.readTextLimited(256 * 1024)
+        if (!aura.status.isSuccess()) return null
+        return aura.body
+            ?.let { json.parseToJsonElement(it) as? JsonObject }
             ?.text("canvasUrl")
+            ?.takeIf { trustedMedia(it, false) }
     }
 
     private suspend fun apple(
@@ -384,6 +435,7 @@ class DirectCanvasProvider(
         private const val USER_AGENT =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 " +
                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        private const val SPOTIFY_CANVAS_HASH = "575138ab27cd5c1b3e54da54d0a7cc8d85485402de26340c2145f0f6bb5e7a9f"
         private const val SPOTIFY_SEARCH_HASH = "12d940b3f7381506a82ff5382eb59b0ed65118656e6bcdfbe4cebc528f75d29d"
 
         internal fun trustedMedia(

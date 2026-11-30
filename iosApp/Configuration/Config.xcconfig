@@ -5,6 +5,7 @@
 
 PRODUCT_NAME = PeekMusic
 PRODUCT_BUNDLE_IDENTIFIER = com.peekmusic.app
+METROLIST_APP_GROUP_ID = group.com.peekmusic.app
 CODE_SIGN_ENTITLEMENTS = Configuration/iosApp.entitlements
 INFOPLIST_PREPROCESS = YES
 INFOPLIST_PREFIX_HEADER = $(DERIVED_FILE_DIR)/MetrolistVersion.h

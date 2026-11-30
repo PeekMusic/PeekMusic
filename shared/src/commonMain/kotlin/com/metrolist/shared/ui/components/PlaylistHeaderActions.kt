@@ -114,7 +114,8 @@ internal fun HeaderPlaybackButtons(
         labels.forEachIndexed { index, label ->
             customItem(
                 buttonGroupContent = {
-                    val interactionSource = rememberPeekPressSource() // PeekMusic: holds the press so the expressive morph shows on a mouse click too
+                    // PeekMusic: holds the press so the expressive morph shows on a mouse click too
+                    val interactionSource = rememberPeekPressSource()
                     val shapes =
                         if (index == 0) {
                             ButtonGroupDefaults.connectedLeadingButtonShapes()

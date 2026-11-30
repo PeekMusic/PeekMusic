@@ -87,6 +87,7 @@ import com.metrolist.shared.ui.listentogether.PeekFriendsGlobalEvents
 import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
 import com.metrolist.shared.ui.menu.settingsPage
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.NavigationTransition
 import com.metrolist.shared.ui.navigation.Screen
@@ -237,7 +238,7 @@ fun AppContentHost(
 
                     Screen.Library, Screen.Statistics, Screen.ListenTogether -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                            Box(Modifier.widthIn(max = 1400.dp).fillMaxSize()) {
+                            Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize()) {
                                 when (destination) {
                                     Screen.Library -> {
                                         LibraryScreen(

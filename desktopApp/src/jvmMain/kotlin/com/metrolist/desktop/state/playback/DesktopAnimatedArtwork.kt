@@ -252,8 +252,7 @@ private suspend fun desktopMusicVideoCanvas(song: SongItem): DesktopVideoCanvas?
                 maxVideoHeight =
                     (Settings.shared.youtubeCanvasQuality.targetHeight ?: DESKTOP_VIDEO_CANVAS_AUTO_HEIGHT)
                         .coerceAtMost(DESKTOP_VIDEO_CANVAS_MAX_HEIGHT),
-            )
-            .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
+            ).withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
     val resource = resolver.resolve(target.id, hints, AudioQuality.AUTO, sourceSong = target)
     val url = resource.videoUrl?.takeIf { resource.hasDirectVideo && it.startsWith("http") } ?: return null
     // Short clips (Android's default) or the whole video, from the same YouTube canvas settings as Android. Without

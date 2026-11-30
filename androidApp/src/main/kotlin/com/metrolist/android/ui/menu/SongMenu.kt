@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.suggested_to_host
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.editSongMetadata
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.resetSongMetadata
 import com.metrolist.shared.peek.PEEK_SONG_MENU_REFETCH
 import com.metrolist.shared.settings.BlockedContent
@@ -147,7 +148,9 @@ fun SongMenu(
                     ).show()
             },
             // PeekMusic: radio in every song menu, not only on the screens that pass one.
-            onStartRadio = onStartRadio ?: { playerConnection.startRadio(song) }.takeIf { song.podcastId == null },
+            onStartRadio =
+                (onStartRadio ?: { playerConnection.startRadio(song) })
+                    .takeUnless { song.isPodcast || song.isLocal || song.id.startsWith("local_") },
             onAddToPlaylist = {
                 if (onAddToPlaylist != null) {
                     onAddToPlaylist()

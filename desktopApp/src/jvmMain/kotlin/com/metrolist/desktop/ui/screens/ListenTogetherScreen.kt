@@ -14,10 +14,10 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.listentogether.ListenTogetherScreen as SharedListenTogetherScreen
 import com.metrolist.shared.ui.navigation.Screen
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.listentogether.ListenTogetherScreen as SharedListenTogetherScreen
 
 @Composable
 fun ListenTogetherScreen(manager: ListenTogetherManager) {

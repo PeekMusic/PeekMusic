@@ -64,7 +64,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -217,6 +216,7 @@ import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
 import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
+import com.metrolist.android.ui.screens.settings.AndroidWrappedScreen
 import com.metrolist.android.ui.screens.settings.BackupRestoreScreen
 import com.metrolist.android.ui.screens.settings.DevtoolsSettingsScreen
 import com.metrolist.android.ui.screens.settings.ListenTogetherBlockedUsersScreen
@@ -339,7 +339,7 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.menu.settingsPage
 import com.metrolist.shared.ui.mobile.rememberSongsPlaylistAdder
 import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
-import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.AdaptiveHeightBreakpoint
 import com.metrolist.shared.ui.navigation.AlbumSeed
 import com.metrolist.shared.ui.navigation.DesktopContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalAlbumArtworkSource
@@ -386,6 +386,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -608,6 +609,14 @@ fun MetrolistApp(
             if (available == null) {
                 Settings.shared.updatePromptVersion = ""
                 Settings.shared.launchesSinceUpdatePrompt = 0
+            } else if (Settings.shared.autoInstallUpdates && AppUpdateManager.canInstallWithoutPrompt(context)) {
+                updateScope.launch {
+                    AppUpdateManager.autoInstall(
+                        context,
+                        available,
+                        playbackViewModel.playerConnection.playbackActive(),
+                    )
+                }
             } else if (Settings.shared.updatePromptVersion != available.updateKey) {
                 Settings.shared.updatePromptVersion = available.updateKey
                 Settings.shared.launchesSinceUpdatePrompt = 0
@@ -634,10 +643,31 @@ fun MetrolistApp(
         }
 
         LaunchedEffect(Unit) {
+            // Recreating the activity cancels a pending automatic install; resume it instead of waiting for the next check.
+            val pending =
+                when (val state = AppUpdateManager.state.value) {
+                    is AppUpdateState.Downloading -> state.release
+                    is AppUpdateState.Downloaded -> state.release
+                    else -> null
+                }
+            if (pending != null && AppUpdateManager.isBackgroundUpdate(pending)) {
+                updateScope.launch {
+                    AppUpdateManager.autoInstall(context, pending, playbackViewModel.playerConnection.playbackActive())
+                }
+            }
             // Hourly keeps nightly users current while staying far below GitHub's unauthenticated rate limit.
             while (true) {
                 delay(1.hours)
-                if (Settings.shared.checkForUpdates) AppUpdateManager.checkAtStartup(context, networkEnabled = true)
+                if (!Settings.shared.checkForUpdates) continue
+                AppUpdateManager.checkAtStartup(context, networkEnabled = true)?.let { release ->
+                    updateScope.launch {
+                        AppUpdateManager.autoInstall(
+                            context,
+                            release,
+                            playbackViewModel.playerConnection.playbackActive(),
+                        )
+                    }
+                }
             }
         }
 
@@ -799,7 +829,8 @@ fun MetrolistApp(
         val adaptiveLayout =
             currentAdaptiveLayout(
                 adaptiveFormFactor,
-                Settings.shared.forceBottomNavBar,
+                forceBottomNavBar = Settings.shared.forceBottomNavBar,
+                slimNavBar = Settings.shared.slimNavBar,
             ).withPointerInput(useDesktopLayout)
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
@@ -811,28 +842,14 @@ fun MetrolistApp(
             (useDesktopUi || currentRoute in topLevelRoutes) &&
                 !(currentRoute == Screen.Search && searchResultsVisible)
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
-        val navigationSuiteType =
-            when {
-                adaptiveFormFactor == AdaptiveFormFactor.TOUCH && isLandscape &&
-                    adaptiveLayout.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM && !Settings.shared.forceBottomNavBar -> {
-                    NavigationSuiteType.WideNavigationRailCollapsed
-                }
-
-                adaptiveLayout.navigationSuiteType.isNavigationBar && !Settings.shared.slimNavBar -> {
-                    NavigationSuiteType.NavigationBar
-                }
-
-                else -> {
-                    adaptiveLayout.navigationSuiteType
-                }
-            }
+        val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
         val useFloatingNavBar =
             Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
                 navigationSuiteType.isNavigationBar
         val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
-        val shouldHideMiniPlayerForIme = isLandscape && isImeVisible
+        val shouldHideMiniPlayerForIme = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT && isImeVisible
         val shouldShowMiniPlayer = hasMedia
         val immersiveContent = remember { mutableStateOf(false) }
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
@@ -1849,7 +1866,7 @@ fun MetrolistApp(
                                     .fillMaxSize()
                                     .drawWithContent {
                                         val bottomInset =
-                                            if (playerBottomSheetState.progress <= 0f) {
+                                            if (navigationConsumesSpace && playerBottomSheetState.progress <= 0f) {
                                                 navigationBottomInset.toPx()
                                             } else {
                                                 0f
@@ -2503,6 +2520,7 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToRecognition = { navigator.navigate(Screen.Recognition) },
+                onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)
@@ -2861,6 +2879,10 @@ fun getEntryProvider(
             )
         }
 
+        entry<Screen.Wrapped>(metadata = navTabMetadata) {
+            AndroidWrappedScreen(onBack = { navigator.goBack() })
+        }
+
         entry<Screen.StatisticsDetail>(metadata = navTabMetadata) { detail ->
             StatsDetailScreen(
                 detail = detail.detail,
@@ -2922,3 +2944,7 @@ private fun NavigationContentProvider(
 }
 
 val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }
+
+// The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
+private fun PlayerConnection.playbackActive() =
+    combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }

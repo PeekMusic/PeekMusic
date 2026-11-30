@@ -58,7 +58,8 @@ class AnimatedCoverPlayer {
                 val loaded =
                     coroutineScope {
                         // PeekMusic: a YouTube canvas starts right at its first clip, not at 0:00.
-                        val loading = async(Dispatchers.IO) { player.load(url, headers, positionProvider = { clips.firstOrNull()?.startMs ?: 0L }) }
+                        val startMs = clips.firstOrNull()?.startMs ?: 0L
+                        val loading = async(Dispatchers.IO) { player.load(url, headers, positionProvider = { startMs }) }
                         try {
                             loading.await()
                         } catch (error: CancellationException) {

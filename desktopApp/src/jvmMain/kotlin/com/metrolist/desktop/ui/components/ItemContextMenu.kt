@@ -423,10 +423,11 @@ fun AlbumContextMenu(
             onTogglePin = {
                 if (isPinned) HomeState.unpinSpeedDialItem(album.id) else HomeState.pinSpeedDialItem(album)
             },
-            onDownload = {
-                withMediaSongs(album, songs) { loaded -> loaded.forEach(DownloadManager::download) }
-                Unit
-            }.takeIf { showDownload },
+            onDownload =
+                {
+                    withMediaSongs(album, songs) { loaded -> loaded.forEach(DownloadManager::download) }
+                    Unit
+                }.takeIf { showDownload },
             onHideFromLibrary = onHideFromLibrary,
             onGoToArtist = ArtistState::fetchArtistData,
             additionalActions = additionalActions,
@@ -610,20 +611,21 @@ fun PlaylistContextMenu(
             onTogglePin = {
                 if (isPinned) HomeState.unpinSpeedDialItem(playlist.id) else HomeState.pinSpeedDialItem(playlist)
             },
-            onDownload = {
-                withMediaSongs(playlist, downloadActionSongs) { playlistSongs ->
-                    if (downloadState == MediaDownloadState.DOWNLOADED) {
-                        if (isDownloadedCollection) {
-                            removal.request(playlistSongs.map(SongItem::id))
+            onDownload =
+                {
+                    withMediaSongs(playlist, downloadActionSongs) { playlistSongs ->
+                        if (downloadState == MediaDownloadState.DOWNLOADED) {
+                            if (isDownloadedCollection) {
+                                removal.request(playlistSongs.map(SongItem::id))
+                            } else {
+                                DownloadManager.removePlaylistDownloads(playlist.id, playlistSongs)
+                            }
                         } else {
-                            DownloadManager.removePlaylistDownloads(playlist.id, playlistSongs)
+                            DownloadManager.downloadPlaylist(playlist.id, playlistSongs)
                         }
-                    } else {
-                        DownloadManager.downloadPlaylist(playlist.id, playlistSongs)
                     }
-                }
-                Unit
-            }.takeIf { showDownload },
+                    Unit
+                }.takeIf { showDownload },
             onHideFromLibrary = onHideFromLibrary,
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = { showExportDialog = true },
@@ -695,7 +697,13 @@ fun PlaylistContextMenu(
                 TextButton(
                     onClick = {
                         showExportDialog = false
-                        exportCollection(playlist.title, format) { loadMediaSongs(playlist, actionSongs) }
+                        exportCollection(playlist.title, format) {
+                            if (playlist.id == "auto:liked" && actionSongs.isEmpty()) {
+                                checkNotNull(SongLikeState.awaitCompleteLikes()) { "Could not load complete liked songs" }
+                            } else {
+                                loadMediaSongs(playlist, actionSongs)
+                            }
+                        }
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.save)) }

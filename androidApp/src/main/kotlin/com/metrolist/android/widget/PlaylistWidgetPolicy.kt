@@ -12,13 +12,9 @@ internal fun playlistWidgetQuickPickCapacity(
     minHeight: Int,
 ): Int =
     when {
-        // PeekMusic: narrow widgets show a 2x2 grid of playlists.
-        minWidth < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP -> 4
-
+        minWidth < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP -> 1
         minHeight < 330 -> 4
-
         minWidth >= 360 -> 8
-
         else -> 4
     }
 

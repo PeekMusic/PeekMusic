@@ -347,7 +347,7 @@ internal class MobilePlayerPlatform(
                     isCustomQuery = isCustomQuery,
                 )
             },
-            onLoadProviders = { customTitle, customArtist, provider ->
+            onLoadProviders = { customTitle, customArtist ->
                 val resolvedTitle = customTitle?.takeIf { it.isNotBlank() } ?: current.title
                 val resolvedArtist = customArtist?.trim() ?: artist
                 val isCustomQuery =
@@ -360,7 +360,6 @@ internal class MobilePlayerPlatform(
                     duration = current.duration,
                     album = current.album,
                     isCustomQuery = isCustomQuery,
-                    selectedProvider = provider,
                 )
             },
             onSelectProvider = { result -> viewModel.selectLyricsProviderResult(current.id, result) },

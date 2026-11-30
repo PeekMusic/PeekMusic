@@ -57,6 +57,7 @@ import com.metrolist.shared.generated.resources.peek_precache_wifi_only_desc
 import com.metrolist.shared.generated.resources.song_cache
 import com.metrolist.shared.generated.resources.unlimited
 import com.metrolist.shared.peek.PeekPreCacheUpcomingCounts
+import com.metrolist.shared.playback.IosNowPlayingAnimatedArtworkCache
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.storage.ResizableImageDiskCache
@@ -266,6 +267,7 @@ fun IosStorageSettingsPage(
                                 withContext(Dispatchers.IO) {
                                     imageCache.clear()
                                     imageLoader.memoryCache?.clear()
+                                    IosNowPlayingAnimatedArtworkCache.clearInactive()
                                 }
                             }
                     }
