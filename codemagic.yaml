@@ -2,6 +2,9 @@
 # The GitHub workflow "Build iOS" builds the same IPA on GitHub's runners and stays the fallback.
 definitions:
   environment: &environment
+    groups:
+      # LASTFM_API_KEY and LASTFM_SECRET, the same values as the GitHub secrets.
+      - lastfm
     xcode: latest
     # Only starts Gradle; the Gradle daemon provisions the Java 25 that gradle/gradle-daemon-jvm.properties names.
     java: 21
