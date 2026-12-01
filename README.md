@@ -20,14 +20,14 @@ nobody needs stay out of the way.
 > Using a third-party client to access YouTube Music may violate YouTube's Terms of Service. You use PeekMusic at your
 > own risk. YouTube Music is region-restricted; outside supported regions you need a VPN or proxy.
 
-## PeekMusic 2.0: built on Metrolist 14
+## PeekMusic 2: built on Metrolist 14
 
-PeekMusic 2.0 starts from scratch on **Metrolist 14**, the Kotlin Multiplatform rewrite of Metrolist. One shared
-codebase now runs on Android, iOS and desktop. That brings a new player, new settings, casting, statistics and many
-fixes, plus faster updates from upstream from now on.
+PeekMusic 2 is built on **Metrolist 14**, the Kotlin Multiplatform rewrite of Metrolist. One shared codebase runs on
+Android, iOS and desktop. That brings a new player, new settings, casting, statistics and many fixes, plus faster
+updates from upstream.
 
-**Android comes first.** PeekMusic 2.0 ships for Android only. iOS and desktop builds follow later, once PeekMusic's
-features are ready there too.
+**Now on desktop, with iOS next.** Since 2.1, PeekMusic runs on Android, Windows and Linux, with the Peek, PeekParty
+friends and Canvas on every platform. The iOS build follows shortly.
 
 **A big thank you to the [Metrolist team](https://github.com/MetrolistGroup) and every contributor.** The rewrite is
 their work, and PeekMusic would not exist without it. If you like the app, consider
@@ -50,6 +50,7 @@ come along, and a short onboarding shows what's new.
 ## Features
 
 - YouTube Music playback with or without signing in, no ads
+- Android, iOS, Windows and Linux from one codebase
 - Downloads, offline library and Android Auto
 - Material 3 Expressive design with several player, mini player and background styles
 - Lyrics from many sources with word-by-word sync, translation, romanization and a lyrics editor
@@ -70,7 +71,7 @@ Most of this comes from Metrolist 14. What PeekMusic adds on top is below.
 
 **Lyrics Peek.** The current lyric line sits between the cover and the song title, big enough to read along without
 opening the lyrics. It shows word-by-word karaoke, background vocals and a ring during instrumental breaks. In landscape
-it sits next to the controls.
+it sits next to the controls, and on desktop it sits in the full player.
 
 **Lyrics that load fast.** Metrolist asks the lyrics providers one after another. PeekMusic starts the next provider
 when the previous one is slow, so lyrics appear sooner without changing which source wins.
@@ -101,12 +102,15 @@ Everything else is Metrolist. Discord, Last.fm and ListenBrainz are still there 
 
 ## Download
 
-PeekMusic is **Android only** for now (Android 7+). iOS and desktop come later; the code is already shared.
+All builds are on [GitHub Releases](https://github.com/PeekMusic/PeekMusic/releases/latest).
 
-- [Latest APK on GitHub Releases](https://github.com/PeekMusic/PeekMusic/releases/latest)
-- [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/PeekMusic/PeekMusic/)
+- **Android** (Android 7+): the APK, or [add it to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/PeekMusic/PeekMusic/).
+- **Windows** (x64): the installer, or the portable ZIP.
+- **Linux** (x64): the AppImage.
+- **iOS** (iOS 15+): the IPA, to sideload with SideStore or AltStore. It follows shortly after 2.1.0.
 
-The app has a built-in updater. PeekMusic installs next to Metrolist; the two don't share data.
+The desktop and iOS builds are not signed, so Windows SmartScreen asks once before the first start. The app has a
+built-in updater. PeekMusic installs next to Metrolist; the two don't share data.
 
 ## Translations
 
@@ -119,10 +123,16 @@ upstream update.
 
 ## Build
 
-You need JDK 25. A debug build installs next to the release app:
+You need JDK 25.0.5.1 or a newer Java 25 update. A debug build installs next to the release app:
 
 ```bash
 ./gradlew :androidApp:assembleDebug
+```
+
+The desktop app runs straight from Gradle:
+
+```bash
+./gradlew :desktopApp:run
 ```
 
 Before a change, run `./gradlew ktlintCheck` and the tests. The developer docs from Metrolist are in
