@@ -86,6 +86,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.AlbumLikeToggleAlreadyInProgressException
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
@@ -213,8 +214,9 @@ fun AlbumScreen(
             onDownload = { DownloadManager.downloadAll(songs) },
             onRemove = { stored -> DownloadManager.deleteDownloads(stored.map(SongItem::id)) },
         ).takeIf { loaded != null }
+    val songMetadataRevision by SongMetadataState.revision.collectAsState()
     val displayedSongs =
-        remember(page.songs, downloadedSongIds, searchQuery) {
+        remember(page.songs, downloadedSongIds, searchQuery, songMetadataRevision) {
             songs.filterForPlaylistSearch(searchQuery)
         }
 

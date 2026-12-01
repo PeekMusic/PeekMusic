@@ -42,6 +42,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.EditSongDialog
@@ -126,7 +127,7 @@ fun SongMenu(
             deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss),
             onDismiss = { if (!downloadAction.isConfirming()) onDismiss() },
             isLiked = isLiked,
-            isDisliked = SongLikeState.isDisliked(song.id),
+            isDisliked = SongLikeState.isDislikedAsState(song.id),
             isGuest = isGuest,
             isPinned = speedDialToggle.isPinned,
             downloadState =
@@ -223,7 +224,7 @@ fun SongMenu(
     if (showDetails) {
         SongDetailsSheet(song = song, onDismiss = onDismiss)
     } else if (showEditDialog) {
-        val effectiveSong = SongMetadataState.apply(song)
+        val effectiveSong = SongMetadataState.displayed(song)
         EditSongDialog(
             title = effectiveSong.title,
             artist =

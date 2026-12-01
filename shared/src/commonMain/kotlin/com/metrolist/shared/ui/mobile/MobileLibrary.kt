@@ -644,7 +644,8 @@ internal fun MobileSongCollectionScreen(
         isLoading = false
     }
 
-    val likedSongRecency = SongLikeState.likedSongRecency
+    val songMetadataRevision by SongMetadataState.revision.collectAsState()
+    val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
     val listeningTimes = SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME)
     val playlistEntries = remember(playlistReorder.entries, blocked) { playlistReorder.entries.filterNot { blocked.isBlocked(it.first) } }
     val baseSongs =
@@ -656,6 +657,7 @@ internal fun MobileSongCollectionScreen(
         remember(
             baseSongs,
             likedSongRecency,
+            songMetadataRevision,
             listeningTimes,
             isLikedCollection,
             isTopCollection,

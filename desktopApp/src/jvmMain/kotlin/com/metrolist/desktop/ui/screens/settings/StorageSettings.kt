@@ -87,6 +87,7 @@ import com.metrolist.shared.storage.SongCacheLimitsMb
 import com.metrolist.shared.storage.cacheAllocationBytes
 import com.metrolist.shared.storage.songCacheLimitIndex
 import com.metrolist.shared.storage.storageUsageFraction
+import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.StorageConfirmationDialog
@@ -101,6 +102,7 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
@@ -137,6 +139,7 @@ fun StorageSettingsScreen(
     val formatFileSize = rememberFileSizeFormatter()
     val scope = rememberCoroutineScope()
     val context = LocalPlatformContext.current
+    val visibility = LocalVisualWorkActive.current
     val imageCache = remember { DesktopImageLoader.create(context).diskCache as ResizableImageDiskCache }
     val resolver: MusicVideoResolver = koinInject()
     var usage by remember { mutableStateOf<StorageUsage?>(null) }
@@ -216,15 +219,18 @@ fun StorageSettingsScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(2_000)
-            try {
-                refreshUsage(scanDownloads = false)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                failureMessage = Res.string.error_unknown
+    LaunchedEffect(visibility) {
+        visibility.collectLatest { shown ->
+            if (!shown) return@collectLatest
+            while (true) {
+                delay(2_000)
+                try {
+                    refreshUsage(scanDownloads = false)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    failureMessage = Res.string.error_unknown
+                }
             }
         }
     }

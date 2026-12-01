@@ -6,6 +6,8 @@ The desktop content surface has no tonal elevation. An elevated parent tints nes
 
 Desktop account buttons keep their avatar visible while the popup transforms. Popup bounds use window coordinates measured outside the animated layer. Dismissal waits for the return animation before navigation. Player overflow rows use the same Material menu item shapes as other desktop menus, with rounded ends and small inner corners.
 
+Video statistics, Storage usage and History clock refreshes suspend while their window is hidden or minimized. Visible windows keep their existing refresh intervals, and History refreshes immediately when its window returns.
+
 ## Backup file dialogs
 
 Linux backup, restore and playlist-file imports keep FileKit when the XDG file-chooser portal is available, so Flatpak can grant access to files outside its sandbox. When the portal is unavailable, Swing and AWT fallback dialogs run on the Swing event dispatch thread. Onboarding restore uses the same picker. Other platforms keep FileKit. File reads and backup work run off the UI thread.
@@ -26,7 +28,7 @@ On Linux and macOS, restoring a maximized window first clears native fullscreen,
 
 Windows paints behind the maximized frame insets and applies the theme background to the AWT and Skiko backing components during startup and normal use.
 
-Windows caption hit testing takes its own snapshot of Compose scene layers. Native window callbacks must not use Compose's reusable layer-copy cache, because rendering can traverse that cache at the same time. Popup order, focused-popup blocking and passive popup-source observers keep their existing hit-test behavior.
+Windows caption hit testing takes its own snapshot of Compose scene layers and reads their `boundsInWindow` property to locate dialog controls under the caption. Native window callbacks must not use Compose's reusable layer-copy cache, because rendering can traverse that cache at the same time. Popup order, focused-popup blocking and passive popup-source observers keep their existing hit-test behavior. On Windows, open Edit lyrics in normal, expanded-player and fullscreen windows, then close it with the back arrow and Escape. The arrow must close the editor without dragging or maximizing the window.
 
 Connected action groups use the shared Material shapes and spacing, with fixed corners during press and selection. The fullscreen artwork player's action buttons are 40 dp tall, and its transport buttons share one height. Overflow sizing includes minimum touch targets and the gap before the overflow button so the last visible action has the trailing corners. The bottom volume button stays round beside overflow, with a 12 dp gap before the volume segment.
 
@@ -55,6 +57,8 @@ Linux MPRIS publishes position anchors once per second while playing. Playback, 
 ## System tray
 
 On Linux and Windows, Metrolist uses `ComposeNativeTray` to integrate with native system notification areas (StatusNotifierItem/D-Bus on Linux and Shell_NotifyIcon on Windows). Left-clicking the tray icon toggles window visibility when `desktopTrayToggleOnClick` is enabled, and right-clicking opens the tray context menu.
+
+The native tray uses the packaged PNG on Linux and ICO on Windows through the library's file-path overload. Its Painter overload queries the native theme detector again, which can crash the tray after the startup observer has caught a native linkage failure. The app keeps the configured theme and the last detected system appearance when that observer is unavailable.
 
 On macOS, Metrolist uses Compose Multiplatform's stock `Tray` backed by OpenJDK's `java.awt.SystemTray` (`CTrayIcon`) to avoid AWT/AppKit event loop deadlocks. On macOS, left-clicking opens the native status bar menu, and right-clicking triggers the window toggle action when `desktopTrayToggleOnClick` is enabled. Template rendering is explicitly enabled via the `apple.awt.enableTemplateImages` system property so macOS automatically adapts icon contrast to the menu bar appearance. Native macOS images register `CTrayIcon` and `CMenuItem` callbacks for JNI accessibility.
 
@@ -172,15 +176,15 @@ Ubuntu build prerequisites include `build-essential`, `pkg-config`, `libgtk-3-de
 
 Build on Windows ARM64 with Microsoft Build of OpenJDK 25 for ARM64, Visual Studio's MSVC ARM64 build tools and the Rust toolchain pinned by `scripts/build_windows_webview.ps1`. CI uses GitHub's `windows-11-arm` runner; cross-building from x64 cannot produce the jpackage launcher or the base CDS archive. Adoptium publishes no Windows ARM64 JDK 25, so the Gradle toolchains select Microsoft's build on that host only, and the daemon JVM criteria accept any JDK 25 vendor.
 
-Bytedeco publishes no `windows-arm64` FFmpeg natives. The [FFmpeg cache workflow](../.github/workflows/build-ffmpeg-cache.yml) builds FFmpeg 8.1.2 and generates its ARM64 JNI libraries from the pinned Bytedeco preset. Packaging downloads that verified artifact. The old BtbN/JNI build runs only with the explicit local fallback described below. Gradle also builds the Compose WebView DLL for `win32-aarch64`. The PO token sidecar has no Windows ARM64 binary, so tokens come from the WebView minter only.
+Bytedeco publishes no `windows-arm64` FFmpeg natives. The [FFmpeg cache workflow](../.github/workflows/build-ffmpeg-cache.yml) builds FFmpeg 8.1.2 and generates its ARM64 JNI libraries from the pinned Bytedeco preset. The desktop FFmpeg action restores or builds that verified artifact in CI. Source builds outside CI use the existing BtbN/JNI build. Gradle also builds the Compose WebView DLL for `win32-aarch64`. The PO token sidecar has no Windows ARM64 binary, so tokens come from the WebView minter only.
 
 `metro-wv2-helper/build_helper.bat` builds x64 only. For ARM64, publish the helper with `--runtime win-arm64` as the Windows workflow does.
 
 ## Native packages
 
-Desktop JVM and Native Image packages use the minimal FFmpeg JAR pinned in [ffmpeg-pins.properties](../scripts/ffmpeg-pins.properties). Gradle verifies its SHA-256 before repackaging it and includes the configuration hash in the JAR name, so JavaCPP cannot reuse an older extracted FFmpeg. Linux continues to use host audio libraries. A missing platform pin or checksum mismatch fails the build.
+Desktop JVM and Native Image CI jobs run the [desktop FFmpeg action](../.github/actions/desktop-ffmpeg/action.yml). It restores a platform-specific JAR from Actions cache, or builds and probes it on a miss, then exports `METROLIST_FFMPEG_JAR`. Gradle uses that file and retains its configuration hash in the packaged JAR name so JavaCPP cannot reuse an older extracted FFmpeg. Linux continues to use host audio libraries. A missing file or a CI desktop task without the variable fails with a clear error.
 
-For a local build without the cache, pass `-Pmetrolist.ffmpeg.useBytedeco=true`. This explicitly restores the previous Bytedeco natives and the previous Windows ARM64 BtbN/JNI build. CI rejects that property. After one successful cached download, `--offline` can reuse the downloaded JAR in the same build directory. See [rebuilding the FFmpeg cache](build-performance.md#ffmpeg-cache) before changing its version or components.
+Local builds and source recipes outside CI use Bytedeco's Maven natives automatically, including the existing Windows ARM64 BtbN/JNI build. To use a locally built minimal JAR, set `METROLIST_FFMPEG_JAR` to its path. No Gradle fallback property or release download is needed. See [FFmpeg cache](build-performance.md#ffmpeg-cache) for rebuilding, source pins and cache scoping.
 
 ```sh
 ./scripts/build_appimage.sh
@@ -244,6 +248,8 @@ AppImage packaging uses `createReleaseRuntimeImage`. A second jpackage runtime l
 
 [JavaCPP caches extracted libraries](https://github.com/bytedeco/javacpp/blob/1.5.14/src/main/java/org/bytedeco/javacpp/Loader.java) under `~/.javacpp/cache`, with JAR/resource subdirectories and size/timestamp checks, so native libraries are not extracted on every launch.
 
+Downloads use the playback loader before installing FFmpeg callbacks, so native-cache loading failures follow the failed-download path while retaining their cause. Successful loading is reused without repeating native network initialization. A failed native class initializer stays unusable until the app restarts.
+
 ### Startup
 
 `Main.kt` runs crash-report handoff, JVM crash-file configuration, allocator setup, CDS cache creation, platform/display checks and the single-instance lock before the window. Pending backup restore and settings/credential migration finish before database access or logging. Saved locale, geometry, window frame and Wayland scale also apply before creating the window. Secure-store reads stay in this settings step; they must not race restore or credential migration.
@@ -277,6 +283,8 @@ Linux uses the credential backend selected by libsecret. Inside Flatpak, the Sec
 Linux records pending mutations in owner-only `secrets.properties` before acknowledging them. The journal keeps values and deletion markers through restart. Keyring I/O stays outside the settings lock. Remove the journal only after writing and reading back matching values. Truncated writes and unreadable duplicates must leave it intact. Store the keyring payload as one prefixed Base64 line, because some Secret Service providers keep only the first line of a secret. Unprefixed multi-line items from older builds are still read.
 
 When Linux recovery and synchronization finish, the recovery worker waits for the next journaled credential change. Failed attempts retain exponential retry delays up to 30 seconds. macOS stops its recovery worker after Keychain recovery succeeds.
+
+Automatic backups wait for credential recovery state changes instead of polling while recovery is pending.
 
 Select the newest readable matching keyring item. Unlock a locked match if it could outrank that item. A clear marker prevents an old duplicate from restoring cleared data. Do not overwrite unread entries or log credential values.
 

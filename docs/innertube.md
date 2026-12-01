@@ -28,6 +28,7 @@ App callers use `shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeRe
 - Playlist page flows are cold and emit deltas without prefetch. `first()` must not request continuations. Resume from the saved cursor and preserve duplicates by song ID plus playlist occurrence ID.
 - Generated mix continuations have no final page. Whole-playlist actions use the loaded pages as a finite snapshot, and a cache refresh replaces the previous batch. Normal playlists and albums still load every page.
 - Consumers sharing a playlist cursor reuse successful deltas. Failure or cancellation leaves it retryable. Keep account/session checks around reused results.
+- Playlist cursors retain the first response's visitor for continuation requests, including during a region override. This visitor stays with the cursor and does not replace the global session visitor.
 - Podcast pagination follows distinct continuation branches and deduplicates episode IDs. Retain sibling tokens and failed cursors. Playlist, playlist-suggestion, album and podcast cursors accept the selected account's delegated page when discovery finishes, while other session changes cancel pagination. Whole-podcast actions need every episode.
 - Interactive browse/Home shelf loaders request first pages with `loadAllPages = false`. Resume shelf cursors before outer cursors, preserve response order and retain failures for retry.
 - `PlaylistPage.isOffline` marks an incomplete local snapshot. It cannot replace full stored membership, remote counts or account likes. Liked-song sync disables offline fallback.
@@ -38,6 +39,8 @@ Artist failures retain available offline data. Without it, propagate the origina
 Greyed browse rows with a title and duration remain eligible for playback, including rows whose title opens a Premium dialog. That restriction describes the browse client; the stream resolver can try other clients. Deleted and private placeholders without playable metadata stay unavailable.
 
 ## Search
+
+Home and submitted searches distinguish HTTP failures from transport failures. InnerTube HTTP errors show the response status without connection advice; I/O failures and request timeouts keep connection advice. Other failures use a generic retry message. Home and Search retain an error category and format its text when displayed, so changing app language does not require another request. Search keeps local fallback results alongside the online error. HTTP 400 alone does not establish that the selected content country is unsupported, so these messages do not diagnose a region or change content settings.
 
 Spotify account imports first search with the source album in the query, then retry without it if no exact title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
 

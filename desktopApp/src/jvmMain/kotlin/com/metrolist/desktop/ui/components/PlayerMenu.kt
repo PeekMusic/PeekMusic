@@ -106,11 +106,13 @@ import com.metrolist.shared.peek.PeekPlayerMenu
 import com.metrolist.shared.peek.rememberPeekPressSource
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.TempoPitchControls
+import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsEditorScreen
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
@@ -610,7 +612,7 @@ fun PlayerMenuPanel(
                 listOfNotNull(
                     currentTrack?.let { track -> songDownloadAction(track, onDismiss) },
                     dislikeMenuAction(
-                        currentTrack?.let { PlayerState.isDisliked(it.id) } == true,
+                        currentTrack?.let { SongLikeState.isDislikedAsState(it.id) } == true,
                         onDismiss,
                         currentTrack?.let { track -> { PlayerState.toggleDislike(track) } },
                         showDescription = true,

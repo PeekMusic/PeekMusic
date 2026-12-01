@@ -220,7 +220,7 @@ internal fun TabletPlayerContent(
     onShowPlayerMenu: () -> Unit,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
     onShareSong: () -> Unit,
-    onAltShareSong: (() -> Unit)? = null,
+    onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     onToggleLike: () -> Unit,
     isListenTogetherGuest: Boolean,
     artworkSwipeEnabled: Boolean,
@@ -866,7 +866,7 @@ internal fun LandscapePlayerContent(
     onShowPlayerMenu: () -> Unit,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
     onShareSong: () -> Unit,
-    onAltShareSong: (() -> Unit)? = null,
+    onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     onToggleLike: () -> Unit,
     isListenTogetherGuest: Boolean,
     artworkSwipeEnabled: Boolean,
@@ -1635,7 +1635,7 @@ private fun PlayerActionButtons(
     onShareSong: () -> Unit,
     onToggleLike: () -> Unit,
     onShowLyricsMenu: () -> Unit,
-    onAltShareSong: (() -> Unit)? = null,
+    onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     peekToggles: PeekPlayerToggles? = null,
 ) {
     val hapticManager = rememberMetrolistHaptics()
@@ -1679,10 +1679,13 @@ private fun PlayerActionButtons(
                     hapticManager.perform(HapticEvent.PRESS)
                     onShareSong()
                 },
-                onAltShareClick = {
-                    hapticManager.perform(HapticEvent.PRESS)
-                    (onAltShareSong ?: onShareSong).invoke()
-                },
+                onAltShareClick =
+                    onAltShareSong?.let { copySongLink ->
+                        { onCopied ->
+                            hapticManager.perform(HapticEvent.PRESS)
+                            copySongLink(onCopied)
+                        }
+                    },
                 groupHeight = 40.dp,
                 buttonWidth = 48.dp,
                 iconSize = 20.dp,
@@ -1727,7 +1730,7 @@ internal fun PlayerActionRow(
     onLikeClick: () -> Unit,
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onAltShareClick: (() -> Unit)? = null,
+    onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
     peekToggles: PeekPlayerToggles? = null,
 ) {
     if (isLyricsVisible) {

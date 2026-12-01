@@ -299,9 +299,9 @@ class App :
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         playbackNetworkMonitor.start()
         AppLocale.sync(this)
-        onboardingManager = OnboardingManager(this)
         legacyInstallMigration = LegacyInstallMigration(this)
         hadLegacyInstallationAtStartup = legacyInstallMigration.hasLegacyInstallation()
+        onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
         applyTvContinuePlaybackDefault()
         if (hadLegacyInstallationAtStartup) Settings.shared.migrateLegacyV13AccountSettings()
         setPlaybackServicesEnabled(onboardingManager.isComplete)
@@ -443,7 +443,9 @@ class App :
                 try {
                     TileService.requestListeningState(this@App, ComponentName(this@App, MusicRecognizerTileService::class.java))
                 } catch (_: IllegalArgumentException) {
-                    // Secondary profiles such as MIUI's Dual Apps (user 999) cannot host Quick Settings tiles.
+                    // Android rejects tile refreshes from a profile that is not the current user.
+                } catch (error: SecurityException) {
+                    Timber.tag(TAG).w(error, "Quick Settings tile refresh denied for this app or profile")
                 }
             }
         }

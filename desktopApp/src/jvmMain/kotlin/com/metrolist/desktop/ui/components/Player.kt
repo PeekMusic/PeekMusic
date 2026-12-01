@@ -122,6 +122,7 @@ import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
@@ -130,6 +131,7 @@ import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -361,6 +363,7 @@ fun PlayerSlider(
     enabled: Boolean = true,
     showThumb: Boolean = true,
     valueProvider: () -> Float = { value },
+    bufferedValueProvider: () -> Float = { bufferedValue },
 ) {
     PlaybackProgressSlider(
         value = value,
@@ -380,7 +383,7 @@ fun PlayerSlider(
                 inactiveTrackColor = color.copy(alpha = 0.24f),
                 disabledInactiveTrackColor = color.copy(alpha = 0.24f),
             ),
-        bufferedFraction = bufferedValue,
+        bufferedFraction = bufferedValueProvider(),
         modifier = modifier,
     )
 }
@@ -411,7 +414,7 @@ fun LiveProgressBar(
 private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     if (UiState.videoFullscreenObscuresPlayer) return
     val playerPosition = rememberPlaybackSecondPosition()
-    val playerBufferedPosition by PlayerState.playbackBufferedPosition.collectAsSecondsState()
+    val playerBufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val playerDuration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
@@ -422,7 +425,6 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     // Read the initial slider value without subscribing this row to position samples.
     val sampledProgress = if (playerDuration > 0L) PlayerState.playbackPosition.value.toFloat() / playerDuration else 0f
     val maxProgress = if (PlayerState.isCrossfading) 0.995f else 1f
-    val bufferedProgress = if (playerDuration > 0L) (playerBufferedPosition.toFloat() / playerDuration.toFloat()).coerceIn(0f, 1f) else 0f
 
     var isDragging by remember { mutableStateOf(false) }
     var pendingSeekTargetMs by remember { mutableStateOf<Long?>(null) }
@@ -515,7 +517,13 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 isPlaying = isPlaying,
                 color = colorScheme.primary,
                 modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
-                bufferedValue = bufferedProgress,
+                bufferedValueProvider = {
+                    if (playerDuration > 0L) {
+                        (playerBufferedPosition.value.toFloat() / playerDuration.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
+                },
                 enabled = canSeek,
             )
             Text(
@@ -578,7 +586,7 @@ fun StandardBottomPlayer(
             }
 
             val artists = PlayerState.currentTrack?.artists ?: emptyList()
-            val isLiked = PlayerState.currentTrack?.let { PlayerState.isLiked(it.id) } == true
+            val isLiked = PlayerState.currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true
 
             // Component fit: the labeled controls and like and share buttons need 960 dp beside the track info.
             val isCompact = width < 600.dp
@@ -723,9 +731,9 @@ fun StandardBottomPlayer(
                                     AppState.shareLink(ShareUrls.song(track.id), track.title)
                                 }
                             },
-                            onAltShareClick = {
+                            onAltShareClick = { onCopied ->
                                 PlayerState.currentTrack?.let { track ->
-                                    AppState.shareLink(ShareUrls.song(track.id), track.title)
+                                    AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                 }
                             },
                             groupHeight = 36.dp,
@@ -959,9 +967,9 @@ fun StandardBottomPlayer(
                                                 AppState.shareLink(ShareUrls.song(track.id), track.title)
                                             }
                                         },
-                                        onAltShareClick = {
+                                        onAltShareClick = { onCopied ->
                                             PlayerState.currentTrack?.let { track ->
-                                                AppState.shareLink(ShareUrls.song(track.id), track.title)
+                                                AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                             }
                                         },
                                         onMoreClick = { playerMenu.openAnchored() },

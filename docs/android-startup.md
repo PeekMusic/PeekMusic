@@ -4,11 +4,13 @@
 
 `App` installs crash handling before locale and normal startup. Pending fatal reports bypass normal initialization; see [crash recovery](crash-recovery.md). Each process initializes the Compose resource reader with its application context.
 
-Backup restore finishes before infrastructure and database readers initialize. Keep legacy migration recovery and SQLite identity checks synchronous until a replacement preserves service binding. An onboarding flag cannot detect a database replaced by a legacy installation.
+Backup restore finishes before infrastructure and database readers initialize. Keep legacy migration recovery and SQLite identity checks synchronous until a replacement preserves service binding. A detected legacy installation clears the onboarding-complete flag before playback services or database readers start, so replacing a library after setup still opens migration and recovery.
 
 `App.infrastructureReady` permits platform/session objects after DI, locale, migration checks and notification channels. `App.startup.await()` also waits for liked songs, saved accounts and database-dependent setup. Controllers, browsing, downloads, widgets and activity content must wait for completion.
 
-The recognition status collector skips widget updates when Android provides no app-widget service. Widget broadcasts share one async completion handler. It finishes once after success, failure or cancellation, cancels unfinished work after eight seconds and tolerates a result Android has already finished.
+The recognition status collector skips widget updates when Android provides no app-widget service. Playlist widgets wait for onboarding completion before observing the library. Widget broadcasts share one async completion handler. It finishes once after success, failure or cancellation, cancels unfinished work after eight seconds and tolerates a result Android has already finished.
+
+Quick Settings recognition tile refreshes are optional. Android can reject a request when its context belongs to a different current user or its caller fails the package/profile ownership check. Handle those denials at `TileService.requestListeningState` so the status collector keeps running; log ownership denials without requesting cross-user access. See the [Android API contract](https://developer.android.com/reference/android/service/quicksettings/TileService#requestListeningState(android.content.Context,%20android.content.ComponentName)).
 
 Saved account restoration runs on I/O. Apply its result only while the originating credentials and visitor data still match. Login, logout and account changes invalidate pending work.
 
@@ -109,5 +111,7 @@ Preference writes update memory immediately and persist on one ordered worker. `
 ## Verification
 
 Run Android [platform checks](checks.md#platform-checks). On a device, check cold browsing without service creation, playback before queue restoration finishes, process recreation, deep links, Android Auto browsing and projection disconnection, background playback, recovery startup, and `resumeOnOpenMode` (`NOTHING`, `ASK`, `CONTINUE`) across cold launches, Android Auto service-only starts, and process death. Use disposable data for backup and downgrade checks. Backend tests do not establish OS lifecycle behavior.
+
+On Android 13+, check cold startup and recognition status changes with the Quick Settings tile added and absent, in the current user and any available secondary, work or cloned profiles. If Android denies a refresh, startup and recognition must continue, and ownership denials must appear in logs. After switching back to a user that can host the tile, verify listening, processing and idle tile states still update.
 
 On Samsung One UI with no resumable media session, tap the quick-panel "Play music" button. Metrolist must appear once in the chooser and open when selected, both from a cold start and with the app running. Repeat after changing the app icon.

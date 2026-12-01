@@ -92,6 +92,7 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.AlbumContent
@@ -144,6 +145,9 @@ fun AlbumScreen(
     val favoriteFailed by viewModel.favoriteFailed.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val saveError = stringResource(Res.string.error_occurred)
+    LaunchedEffect(error) {
+        if (error != null && albumInfo != null) snackbarHostState.showSnackbar(saveError)
+    }
     LaunchedEffect(favoriteFailed) {
         if (favoriteFailed) {
             snackbarHostState.showSnackbar(saveError)
@@ -235,7 +239,7 @@ fun AlbumScreen(
                 album,
                 onDismiss = {},
                 onDownload = { withAllSongs(::downloadSongs) },
-                loadSongs = viewModel::allSongs,
+                loadSongs = viewModel.shared::allSongs,
             )
         }
     val headerDownload =
@@ -388,7 +392,13 @@ fun AlbumScreen(
                                             ContainedLoadingIndicator()
                                         } else if (error != null) {
                                             TextButton(
-                                                onClick = { viewModel.shared.loadMore(Int.MAX_VALUE) },
+                                                onClick = {
+                                                    if (albumPage?.playlistPage?.hasMore == true) {
+                                                        viewModel.shared.loadMore(Int.MAX_VALUE)
+                                                    } else {
+                                                        viewModel.shared.refresh()
+                                                    }
+                                                },
                                                 shapes = ButtonDefaults.shapes(),
                                             ) {
                                                 Text(stringResource(Res.string.retry))
@@ -525,7 +535,7 @@ fun AlbumScreen(
     PopupContent(selectedMenuSong) { song ->
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { selectedMenuSong = null },
             onStartRadio = { playerConnection?.startRadio(song) },
             onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },

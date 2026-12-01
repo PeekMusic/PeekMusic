@@ -94,6 +94,11 @@ jobs:
           fi
           # PeekMusic: we have no Lyprio credentials; the build leaves that lyrics source out without them.
 
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: windows-${{ matrix.arch == 'arm64' && 'arm64' || 'x86_64' }}
+
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:
@@ -172,7 +177,7 @@ jobs:
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
         run: |
           set -euo pipefail
-          rm -rf dist
+          rm -f "$PACKAGE_ZIP" dist/Metrolist-Desktop-Windows.zip
           verification=()
           if [[ '${{ inputs.run-verification }}' == 'true' && '${{ inputs.run-desktop-tests }}' == 'true' ]]; then
             verification+=(:desktopApp:jvmTest)

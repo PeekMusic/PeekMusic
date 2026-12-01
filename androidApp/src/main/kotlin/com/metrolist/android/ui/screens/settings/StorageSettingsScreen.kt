@@ -55,6 +55,7 @@ import com.metrolist.android.R
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.player.CanvasCache
+import com.metrolist.android.utils.launchSafely
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.generated.resources.Res
@@ -592,7 +593,7 @@ fun StorageSettingsScreen(
             onConfirm = {
                 if (folderAccessFailed) {
                     folderAccessFailed = false
-                    customFolderPickerLauncher.launch(null)
+                    customFolderPickerLauncher.launchSafely(context, null)
                 } else if (!migrationInProgress) {
                     selectDownloadLocation(Settings.shared.downloadLocation)
                 }
@@ -763,7 +764,7 @@ fun StorageSettingsScreen(
                                 onOptionSelected = { location ->
                                     when (location) {
                                         AudioCacheManager.LOCATION_CUSTOM -> {
-                                            customFolderPickerLauncher.launch(null)
+                                            customFolderPickerLauncher.launchSafely(context, null)
                                         }
 
                                         AudioCacheManager.LOCATION_SHARED_MEDIA -> {
@@ -792,7 +793,7 @@ fun StorageSettingsScreen(
                                 SettingsSubScreenItem(
                                     title = stringResource(Res.string.change_folder),
                                     description = stringResource(Res.string.settings_download_folder_summary),
-                                    onClick = { customFolderPickerLauncher.launch(null) },
+                                    onClick = { customFolderPickerLauncher.launchSafely(context, null) },
                                 ),
                             isFirst = false,
                             isLast = true,

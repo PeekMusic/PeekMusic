@@ -234,6 +234,8 @@
     <string name="unknown">Unknown</string>
     <!-- Translators: Confirmation message about copied in the multiple app screens. -->
     <string name="copied">Copied to clipboard</string>
+    <!-- Translators: Error shown when the clipboard rejects a copy action. -->
+    <string name="clipboard_copy_failed">Could not copy to clipboard</string>
 
     <!-- Translators: Imperative action label for edit lyrics in the player menu and lyrics view. -->
     <string name="edit_lyrics">Edit lyrics</string>
@@ -344,6 +346,7 @@
     <string name="sleep_timer_set_default">Set as default</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Unknown error</string>
+    <string name="external_activity_unavailable">No available app can open this action, or access was denied.</string>
     <!-- Translators: Heading for benchmark in the playback benchmark settings. -->
     <string name="devtools_playback_benchmark_title" translatable="false">Playback client benchmark</string>
     <!-- Translators: Supporting text beneath the benchmark option in the playback benchmark settings. -->
@@ -1011,6 +1014,7 @@
     <string name="matugen_colors_description">Use the wallpaper palette Matugen writes to ~/.config/metrolist/matugen.properties</string>
     <!-- Translators: Option or section label for palette style in the Appearance settings. -->
     <string name="theme_palette_content">Content</string>
+    <string name="theme_palette_dynamic">Dynamic</string>
     <string name="theme_palette_style">Palette style</string>
     <!-- Translators: Supporting text beneath the palette style system option in the Appearance settings. -->
     <!-- Translators: Option or section label for palette tonal spot in the Appearance settings. -->
@@ -5400,6 +5404,8 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
+    <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
+    <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
     <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Metrolist before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
