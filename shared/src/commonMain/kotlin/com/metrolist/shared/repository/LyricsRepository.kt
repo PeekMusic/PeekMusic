@@ -381,10 +381,6 @@ class LyricsRepository(
         val lookupVideoId = videoId.takeUnless { ignoreVideoIdentity }
         val preferWordSynced = Settings.shared.preferWordSyncedLyrics
         val preferredTiming = if (preferWordSynced) LyricsTimingKind.WORD_SYNCED else LyricsTimingKind.LINE_SYNCED
-        val providers =
-            (preferredProviders + if (isVideoContext) listOf(LyricsProvider.SIMPMUSIC) else emptyList())
-                .filter { it != LyricsProvider.AUTO }
-                .distinct()
         val lookupKey =
             lyricsLookupKey(
                 lookupVideoId.orEmpty(),
@@ -396,7 +392,7 @@ class LyricsRepository(
                 isVideoContext,
                 preferVideoProviders,
             )
-        val fetchOrder = lookupKey.providers
+        val providers = lookupKey.providers
         val cachedLyrics =
             databaseDao?.cachedLyrics(videoId)?.let { cached ->
                 if (skipCache && cached.provider == LyricsEntity.LYRICS_NOT_FOUND) {
@@ -470,7 +466,7 @@ class LyricsRepository(
             val fetches =
                 HedgedFetches(
                     this,
-                    fetchOrder.size,
+                    providers.size,
                     hedgeDelayMs = PEEK_LYRICS_HEDGE_DELAY_MS.takeIf { Settings.shared.peekParallelLyricsLookup },
                 ) { fetchIndex ->
                     fetchProviderLyrics(
@@ -479,27 +475,21 @@ class LyricsRepository(
                         artist,
                         duration,
                         album,
-                        fetchOrder[fetchIndex],
+                        providers[fetchIndex],
                         isVideoContext = isVideoContext,
                     )
                 }
             try {
-                for ((fetchIndex, provider) in fetchOrder.withIndex()) {
-                    val index = providers.indexOf(provider).takeIf { it >= 0 } ?: Int.MAX_VALUE
+                for ((index, provider) in providers.withIndex()) {
                     currentCoroutineContext().ensureActive()
                     if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) continue
                     val fetch =
-                        fetches.await(fetchIndex) { aheadIndex, aheadFetch ->
-                            val aheadProvider = fetchOrder[aheadIndex]
-                            acceptFetch(aheadFetch, providers.indexOf(aheadProvider).takeIf { it >= 0 } ?: Int.MAX_VALUE)
+                        fetches.await(index) { aheadIndex, aheadFetch ->
+                            acceptFetch(aheadFetch, aheadIndex)
                             bestTimingKind >= preferredTiming
                         }
                     acceptFetch(fetch, index)
-                    if (bestTimingKind >= preferredTiming &&
-                        fetchOrder.drop(fetchIndex + 1).none { providerPriority(it.name, providers) < bestProviderIndex }
-                    ) {
-                        break
-                    }
+                    if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) break
                 }
             } finally {
                 fetches.cancelRemaining()
@@ -637,7 +627,16 @@ class LyricsRepository(
                             lyricsClient.getLyricsResults(title, artist, duration, album, normalizedVideoId, provider, isVideoContext)
                         } else {
                             listOfNotNull(
-                                lyricsClient.getLyrics(title, artist, duration, album, normalizedVideoId, provider, isVideoContext),
+                                lyricsClient.getLyrics(
+                                    title,
+                                    artist,
+                                    duration,
+                                    album,
+                                    normalizedVideoId,
+                                    provider,
+                                    isVideoContext,
+                                    singleAttempt = provider in LyricsProvider.lyprioFallbacks,
+                                ),
                             )
                         },
                 )
@@ -727,8 +726,17 @@ class LyricsRepository(
                     } else {
                         it
                     }
-                }
-        return LyricsLookupKey(videoId, title, artist, duration, album, providers, isVideoContext, Settings.shared.preferWordSyncedLyrics)
+                }.let(LyricsProvider::automaticFetchOrder)
+        return LyricsLookupKey(
+            videoId,
+            title,
+            artist,
+            duration,
+            album,
+            providers,
+            isVideoContext,
+            Settings.shared.preferWordSyncedLyrics,
+        )
     }
 
     @Serializable

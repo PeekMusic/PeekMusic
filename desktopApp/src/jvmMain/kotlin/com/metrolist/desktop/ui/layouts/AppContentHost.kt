@@ -70,10 +70,12 @@ import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.deviceconnect.DeviceConnectPairingHost
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.linux_audio_legacy_fallback
 import com.metrolist.shared.generated.resources.listen_together_guest_choice_message
 import com.metrolist.shared.generated.resources.listen_together_guest_choice_title
 import com.metrolist.shared.generated.resources.listen_together_guest_queue
 import com.metrolist.shared.generated.resources.listen_together_guest_solo
+import com.metrolist.shared.playback.ffmpeg.LinuxAudioOutput
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
@@ -95,6 +97,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -115,6 +118,12 @@ fun AppContentHost(
         }
     }
     val navigator = LocalNavigator.current
+    val usingLegacyAudio by LinuxAudioOutput.usingLegacyOutput.collectAsState()
+    LaunchedEffect(usingLegacyAudio) {
+        if (usingLegacyAudio && LinuxAudioOutput.claimFallbackNotice()) {
+            AppState.snackbarHostState.showSnackbar(getString(Res.string.linux_audio_legacy_fallback))
+        }
+    }
     HiddenHomeItemsSnackbar(AppState.snackbarHostState)
     UnavailableSongSnackbar(AppState.snackbarHostState)
     ContentUndoHintsSnackbar(AppState.snackbarHostState) { page ->

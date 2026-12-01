@@ -11,6 +11,7 @@ import com.metrolist.shared.constants.FloatingTopBarKey
 import com.metrolist.shared.constants.LyricsProgressiveBlurKey
 import com.metrolist.shared.constants.UseLegacyShuffleKey
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 
@@ -67,7 +68,7 @@ object PeekDefaults {
             pin(audioTrackPlaybackParams, false) { audioTrackPlaybackParams = it }
             pin(seekExtraSeconds, false) { seekExtraSeconds = it }
             pin(persistentQueue, true) { persistentQueue = it }
-            pin(promptContinuePlayback, false) { promptContinuePlayback = it }
+            pin(resumeOnOpenMode, ResumeOnOpenMode.NOTHING) { resumeOnOpenMode = it }
             pin(rememberShuffleAndRepeat, true) { rememberShuffleAndRepeat = it }
             pin(lyricsAutoScroll, true) { lyricsAutoScroll = it }
             pin(preferWordSyncedLyrics, true) { preferWordSyncedLyrics = it }

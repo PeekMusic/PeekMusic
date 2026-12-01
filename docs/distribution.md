@@ -1,5 +1,11 @@
 # Distribution packaging
 
+## FFmpeg dependency releases
+
+The [FFmpeg cache](build-performance.md#ffmpeg-cache) publishes only build dependencies under `ffmpeg-*` prerelease tags and sets `--latest=false`. The desktop updater parses only semantic application versions or the exact rolling nightly tag, so it rejects these tags even when prerelease updates are enabled. `release.yml` accepts only stable `vMAJOR.MINOR.PATCH` tags, and `generate_distribution.py` also rejects drafts, prereleases and other tag formats.
+
+The [Homebrew updater](https://github.com/MetrolistGroup/homebrew-tap/blob/main/scripts/update.py) reads GitHub's `/releases/latest` endpoint and validates a stable version. FlatPark's [Metrolist resolver](https://github.com/flatpark/flatpark/blob/main/registry/com.metrolist.desktop/resolve-update.sh) uses the same endpoint, requires a stable `v` tag and selects exact AppImage names. The source AUR and Flatpak recipes build the selected checkout; binary AUR and Nix metadata pin stable asset URLs. These paths do not select FFmpeg dependency releases. Rebuild and pin the cache through the linked workflow before changing desktop FFmpeg, rather than adding FFmpeg compilation to package jobs.
+
 ## Generate recipes
 
 `release.yml` generates recipes after stable publication. The asset names and checksums come from the published release, not a latest-version placeholder. Run locally with an authenticated GitHub CLI and an existing stable `tag`:
@@ -50,7 +56,7 @@ The source recipe and verification live in `aur/`. The generator writes `aur/rel
 
 `flake.nix` uses `appimageTools` for Linux x86_64/aarch64 and pins nixpkgs. On aarch64 and x86_64 macOS, `packaging/nix/darwin.nix` unpacks the release DMG into `Applications/Metrolist.app` and adds a `bin/metrolist` launcher. It copies the bundle unchanged, so its ad-hoc signature stays valid. Generated output includes `nix/packaging/release.json` with fixed-output hashes for the AppImages and DMGs. After each stable release, the `nix` job in `release.yml` copies the generated `packaging/release.json` to main and pushes it with the workflow token, so `nix run github:MetrolistGroup/Metrolist` follows the new release with no polling. The FHS sandbox uses the host's ALSA configuration. Do not add `alsa-plugins` to `extraPkgs`, because its `/etc/alsa` hides the host's PipeWire configuration.
 
-The sandbox includes `glib-networking` and adds its GIO modules to `GIO_EXTRA_MODULES` for WebKitGTK TLS. It preserves any existing module paths.
+The sandbox includes PipeWire's client library and plugins for native audio output. It includes `glib-networking` and adds its GIO modules to `GIO_EXTRA_MODULES` for WebKitGTK TLS, preserving any existing module paths.
 
 Nix and Arch install `Metrolist.desktop`, matching the AppImage and native AppImage desktop files, `StartupWMClass=Metrolist` and the Linux window's `Metrolist` app ID.
 
@@ -69,7 +75,7 @@ The `flatpark` job in `release.yml` runs [flatpark/publish-action](https://githu
 
 The source manifest builds the committed `main` branch of the local checkout with Gradle and network access (`make flatpak-bundle`). It pins Temurin 25.0.5.1+2 for x64 and ARM64, with the vendor's SHA-256 checksums. The JDK stays unstripped because jlink rejects modified JDK libraries. It uses GNOME 51, matching flatpark.
 
-Permissions cover Wayland, X11, IPC, DRI, PulseAudio, network, Secret Service, the app's MPRIS name, the tray watcher and tray item name (`org.kde.StatusNotifierItem-2-1`, the app runs as PID 2 in the sandbox), Downloads and Music. Both JVM and GraalVM native-image builds use the Wayland socket automatically through Nucleus Tao when the X11 socket is disabled. The manifest grants neither the whole home directory nor the session bus. Inside the sandbox the Wayland scale probes cannot reach the compositor and fall back to environment variables, and the download folder chooser sees only Downloads and Music. Omarchy detection requires its OS identity or version tool to be visible inside the sandbox; `OMARCHY_PATH` alone does not trigger rejection. Check login, credentials, local files, downloads, audio, tray, MPRIS and GPU rendering in the sandbox.
+Permissions cover Wayland, X11, IPC, DRI, the PipeWire socket at `xdg-run/pipewire-0`, PulseAudio fallback, network, Secret Service, the app's MPRIS name, the tray watcher and tray item name (`org.kde.StatusNotifierItem-2-1`, the app runs as PID 2 in the sandbox), Downloads and Music. Both JVM and GraalVM native-image builds use the Wayland socket automatically through Nucleus Tao when the X11 socket is disabled. The manifest grants neither the whole home directory nor the session bus. Inside the sandbox the Wayland scale probes cannot reach the compositor and fall back to environment variables, and the download folder chooser sees only Downloads and Music. Omarchy detection requires its OS identity or version tool to be visible inside the sandbox; `OMARCHY_PATH` alone does not trigger rejection. Check login, credentials, local files, downloads, native PipeWire audio and PulseAudio fallback, tray, MPRIS and GPU rendering in the sandbox.
 
 ## Optional external proposals
 

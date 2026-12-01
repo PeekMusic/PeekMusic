@@ -28,7 +28,7 @@ App callers use `shared/src/commonMain/kotlin/com/metrolist/shared/api/YouTubeRe
 - Playlist page flows are cold and emit deltas without prefetch. `first()` must not request continuations. Resume from the saved cursor and preserve duplicates by song ID plus playlist occurrence ID.
 - Generated mix continuations have no final page. Whole-playlist actions use the loaded pages as a finite snapshot, and a cache refresh replaces the previous batch. Normal playlists and albums still load every page.
 - Consumers sharing a playlist cursor reuse successful deltas. Failure or cancellation leaves it retryable. Keep account/session checks around reused results.
-- Podcast pagination follows distinct continuation branches and deduplicates episode IDs. Retain sibling tokens and failed cursors. Whole-podcast actions need every episode.
+- Podcast pagination follows distinct continuation branches and deduplicates episode IDs. Retain sibling tokens and failed cursors. Playlist, playlist-suggestion, album and podcast cursors accept the selected account's delegated page when discovery finishes, while other session changes cancel pagination. Whole-podcast actions need every episode.
 - Interactive browse/Home shelf loaders request first pages with `loadAllPages = false`. Resume shelf cursors before outer cursors, preserve response order and retain failures for retry.
 - `PlaylistPage.isOffline` marks an incomplete local snapshot. It cannot replace full stored membership, remote counts or account likes. Liked-song sync disables offline fallback.
 - Playlist queues finish continuations before recommendations. Full-queue consumers, including synchronized playback, need complete snapshots. Respect cancellation and Auto load more when accepting in-flight results.
@@ -69,7 +69,25 @@ Legacy settings migration and backup imports convert `SYSTEM_DEFAULT` and lowerc
 
 Artist subscriber and monthly-audience counts use the same extractor without consulting the app or content locale. It preserves YouTube's digits, separators and compact unit, including counts after a translated label. Unknown or ambiguous formats retain YouTube's full text and omit the app's audience label. The shared Compose artist page, About view, menus and song details use that distinction on Android, desktop and iOS. Captured request pairs and refresh instructions are in [test fixtures](test-fixtures.md#artist-audience-counts).
 
+## Brand-account sessions
+
+Brand-account sessions resolve their page ID from the account list and store it with the matching account in secure settings. Playback reports wait for discovery and restart with fresh tracking data when the page becomes available. Paused sessions keep their queued reports until playback can start a replacement or ends. Installing the page also refreshes Home and the library. Signed-in search requests and initial album, artist, playlist and podcast requests retry when visitor publication or brand-page installation cancels them before publication. Account information, user-playlist discovery and song-album lookup use the same bounded recovery. Stream resolution accepts an intervening visitor bootstrap and retries within its existing retry and timeout limits; account switches and caller cancellation still cancel playback requests. JSON mutations already identify the selected account through `context.user.onBehalfOfUser` and do not wait for page discovery.
+
+Resolved streams retain the account identity from extraction start. Playback fetches new tracking when that identity changes before the first sample, including for prefetched streams.
+
+Queued listens remain stored until their replacement Start is acknowledged or atomically queued. The pending drain holds replay during that handoff. Pausing reporting discards the same account's held predecessors along with its replacement.
+
+With offline queuing disabled, unresolved discovery suppresses the reporting attempt after its bounded wait. A later playback sample can start another attempt; the timeout never selects the personal account.
+
+Account discovery accepts the initial visitor-data publication while rejecting account and credential changes. Queued pings survive a same-account delegation change that cancels their tracking request.
+
+Session restoration reads and publishes the stored page under discovery's installation lock. The library forces a refresh for an already installed page when its observer starts, as well as for later page changes.
+
+Isolated playlist edits and search-history clearing retain the selected account when delegation installs. Completed edits stay successful, without retrying their writes, and membership caches use the accepted session. Duplicate checks retry their membership read once after that installation. Playlist deletion uses the isolated edit path so a successful remote deletion can complete local cleanup.
+
 ## Audio counterparts
+
+Video-to-audio results stay in memory for five minutes when found and seven days when missing. Failed counterpart or metadata lookups do not create missing entries. Changes to the account, content locale or content filters invalidate these track results.
 
 Video-to-audio lookup prefers YouTube's explicit counterpart and rejects changes between studio and alternate versions. Search fallback requires the complete title after artist-prefix and presentation-decorator removal and an exact artist name or shared artist ID. Known durations use the existing music-video ratio and intro/outro limits; the audio track may exceed the video's duration by at most 30 seconds. Matching tracks rank by shared artist ID, audio type, closest known duration and search order. The selected video stays when the title names a live performance, remix or other alternate version. Title normalization preserves Unicode combining marks. Audio-to-video selection rules and counterpart position maps remain unchanged. With music videos turned off, Android plays a requested video's own audio and looks up no audio counterpart; only Song mode with videos on swaps to the audio track.
 

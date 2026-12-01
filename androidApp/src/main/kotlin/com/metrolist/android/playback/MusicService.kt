@@ -135,6 +135,7 @@ import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AutomotiveSongPlaybackMode
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.MusicVideoQuality
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
@@ -274,6 +275,21 @@ class MusicService :
         @Volatile
         var isRunning: Boolean = false
             private set
+
+        internal fun playbackPersistenceRevision(): Long = playbackPersistenceWriter.currentRevision()
+
+        internal fun consumePersistedPlayWhenReady(
+            expectedWriterRevision: Long,
+            expectedStateRevision: String?,
+            shouldCommit: () -> Boolean,
+        ): Boolean =
+            playbackPersistenceWriter.consumePlayWhenReady(
+                expectedWriterRevision = expectedWriterRevision,
+                expectedStateRevision = expectedStateRevision,
+                readState = { Settings.shared.persistentPlaybackState },
+                readPosition = { Settings.shared.persistentPlaybackPosition },
+                shouldCommit = { !isRunning && !running.value && shouldCommit() },
+            )
     }
 
     private val binder = MusicBinder()
@@ -670,6 +686,22 @@ class MusicService :
                 onRemoteVolumeChange = ::setCastVolume,
                 onQueueChanged = ::synchronizeMediaSessionQueue,
                 onQueueCleared = ::clearPersistedPlaybackState,
+                onExplicitPlay = {
+                    Settings.shared.pendingContinuePlayback = false
+                    playingAtStop = null
+                },
+                onExplicitPause = {
+                    if (!isDestroying && isRunning) {
+                        val hadPendingResume = Settings.shared.pendingContinuePlayback || playingAtStop == true
+                        Settings.shared.pendingContinuePlayback = false
+                        if (playingAtStop != null) {
+                            playingAtStop = false
+                        }
+                        if (hadPendingResume) {
+                            savePlaybackState()
+                        }
+                    }
+                },
                 extendPlaylistBeforeSkip = ::extendPlaylistBeforeSkip,
                 mediaItemResolver = automotiveLibrary::resolveCachedSong,
                 automotivePlaybackRequestGate = automotivePlaybackRequestGate,
@@ -800,8 +832,15 @@ class MusicService :
     }
 
     private suspend fun stopPlaybackService(stillUnneeded: () -> Boolean = { true }) {
+        playingAtStop =
+            queueCoordinator.buildPersistPlayerState()?.playWhenReady?.let {
+                it || Settings.shared.pendingContinuePlayback
+            }
         saveFinalPlaybackState()?.join()
-        if (!stillUnneeded()) return
+        if (!stillUnneeded()) {
+            playingAtStop = null
+            return
+        }
         isRunning = false
         running.value = false
         pauseAllPlayersAndStopSelf()
@@ -1327,6 +1366,7 @@ class MusicService :
         serviceScope.launch {
             player.isPlaying.collectLatest { isPlaying ->
                 if (isPlaying) {
+                    playingAtStop = null
                     Settings.shared.pendingContinuePlayback = false
                     pauseOnMute.cancelResume()
                     queueCoordinator.retryPendingRadioBootstrap()
@@ -2882,10 +2922,21 @@ class MusicService :
         }
     }
 
-    private fun buildPersistPlayerState(): PersistPlayerState? =
-        if (playbackPersistenceLifecycle.restoring) null else queueCoordinator.buildPersistPlayerState()
+    @Volatile
+    private var playingAtStop: Boolean? = null
 
-    private fun savePlaybackState() {
+    private fun buildPersistPlayerState(): PersistPlayerState? =
+        if (playbackPersistenceLifecycle.restoring) {
+            null
+        } else {
+            queueCoordinator.buildPersistPlayerState()?.let { state ->
+                val preservedPlayWhenReady =
+                    playingAtStop ?: if (Settings.shared.pendingContinuePlayback) true else null
+                preservedPlayWhenReady?.let { state.copy(playWhenReady = it, playbackState = if (it) 3 else 1) } ?: state
+            }
+        }
+
+    internal fun savePlaybackState() {
         if (!playbackPersistenceLifecycle.restoring) queueCoordinator.saveShuffleMode()
         val decision =
             decidePlaybackCheckpoint(
@@ -2974,7 +3025,11 @@ class MusicService :
             }
             val restored = queueCoordinator.restorePersistedQueue(state, restoredQueue, expectedQueueSessionId, restoreModes)
             if (restored) {
-                Settings.shared.pendingContinuePlayback = Settings.shared.promptContinuePlayback
+                val resumeMode = Settings.shared.resumeOnOpenMode
+                Settings.shared.pendingContinuePlayback =
+                    resumeMode != ResumeOnOpenMode.NOTHING &&
+                    state.playWhenReady &&
+                    restoredSongs.getOrNull(restoredQueue.currentIndex) != null
                 updateWidgetsSnapshot()
             }
         } catch (e: CancellationException) {
@@ -3373,9 +3428,7 @@ class MusicService :
         if (podcastWrite == null) podcastWriterScope.cancel() else podcastWrite.invokeOnCompletion { podcastWriterScope.cancel() }
         val historyWrite = listeningHistory.flush()
         runBlocking {
-            awaitFinalPlaybackCheckpoint(checkpoint)
-            awaitFinalPlaybackCheckpoint(historyWrite)
-            awaitFinalPlaybackCheckpoint(podcastWrite)
+            awaitFinalPlaybackCheckpoints(checkpoint, historyWrite, podcastWrite)
         }
         isRunning = false
         running.value = false
@@ -3797,11 +3850,11 @@ class MusicService :
                 (application as App).startup.await()
                 if (!isForPlayback) {
                     playbackRestoreJob.join()
+                    val state = player.queueState.value
+                    state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
                     return@future MediaSession.MediaItemsWithStartPosition(
-                        listOfNotNull(
-                            player.songQueue.value.getOrNull(player.currentMediaItemIndex.value),
-                        ).map(automotiveLibrary::playableItem),
-                        0,
+                        state.entries.map(::automotiveQueueItem),
+                        state.currentIndex,
                         player.currentPosition.value,
                     )
                 }

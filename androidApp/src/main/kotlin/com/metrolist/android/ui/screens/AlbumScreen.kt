@@ -81,6 +81,7 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
@@ -110,6 +111,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
+import java.util.IdentityHashMap
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,12 +134,12 @@ fun AlbumScreen(
     val database: MusicDatabase = koinInject()
     val requireDownloadNotifications = rememberDownloadPermissionGate()
 
-    val albumPage by viewModel.albumPage
+    val albumPage by viewModel.shared.albumPage
     val albumInfo = albumPage?.album
     val preview = remember(albumId) { CollectionPreviews.album(albumId) }
-    val isLoading by viewModel.isLoading
-    val isLoadingMore by viewModel.isLoadingMore
-    val error by viewModel.errorMessage
+    val isLoading by viewModel.shared.isLoading
+    val isLoadingMore by viewModel.shared.isLoadingMore
+    val error by viewModel.shared.errorMessage
     val isFavorite by viewModel.isFavorite.collectAsState()
     val favoriteFailed by viewModel.favoriteFailed.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -155,7 +157,23 @@ fun AlbumScreen(
                 withContext(Dispatchers.Default) { ids.toSet() }
             }
         }.collectAsState(emptySet())
-    val songs = remember(albumPage, downloadedSongIds) { albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds) }
+    val resolvedSongs =
+        remember(albumPage, downloadedSongIds) {
+            albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds)
+        }
+    val (songs, occurrenceKeys) =
+        remember(resolvedSongs) {
+            val counts = HashMap<String, Int>()
+            val keys =
+                IdentityHashMap<SongItem, String>().apply {
+                    resolvedSongs.forEach { song ->
+                        val occurrence = counts[song.id] ?: 0
+                        counts[song.id] = occurrence + 1
+                        if (!containsKey(song)) put(song, song.playlistOccurrenceKey(occurrence))
+                    }
+                }
+            resolvedSongs to keys
+        }
 
     val currentSong by playerConnection?.currentSong?.collectAsState(initial = null)
         ?: remember { mutableStateOf(null) }
@@ -164,6 +182,8 @@ fun AlbumScreen(
 
     val addToPlaylist = LocalPlaylistAdder.current
     val selection = rememberSelectionState(albumId)
+
+    fun occurrenceKey(song: SongItem): String = occurrenceKeys[song] ?: song.id
 
     fun playQueue(
         songs: List<SongItem>,
@@ -199,7 +219,7 @@ fun AlbumScreen(
     fun withAllSongs(action: (List<SongItem>) -> Unit) {
         coroutineScope.launch {
             try {
-                action(viewModel.allSongs())
+                action(viewModel.shared.allSongs())
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -233,7 +253,7 @@ fun AlbumScreen(
                 .mapNotNull { indexByKey[it.key] }
                 .maxOrNull() ?: -1
         }.distinctUntilChanged()
-            .collect { if (error == null) viewModel.loadMore(it) }
+            .collect { if (error == null) viewModel.shared.loadMore(it) }
     }
     val isTopBarCollapsed by remember {
         derivedStateOf {
@@ -244,8 +264,8 @@ fun AlbumScreen(
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val selectionBar: @Composable () -> Unit = {
-        val selectedSongs = songs.filter { selection.isSelected(it.id) }
-        val allIds = songs.mapTo(mutableSetOf()) { it.id }
+        val selectedSongs = songs.filter { selection.isSelected(occurrenceKey(it)) }
+        val allIds = songs.mapTo(mutableSetOf(), ::occurrenceKey)
         SongSelectionControls(
             selectedCount = selectedSongs.size,
             selectedSongs = selectedSongs,
@@ -264,7 +284,12 @@ fun AlbumScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = miniPlayerInset),
+            )
+        },
         modifier = Modifier.imePadding().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),
@@ -330,7 +355,7 @@ fun AlbumScreen(
                         Text(text = error?.takeIf(String::isNotBlank) ?: stringResource(Res.string.album_load_error))
                         Spacer(Modifier.height(8.dp))
                         TextButton(
-                            onClick = { viewModel.refresh() },
+                            onClick = { viewModel.shared.refresh() },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.retry)) }
                     }
@@ -362,7 +387,10 @@ fun AlbumScreen(
                                         if (isLoadingMore) {
                                             ContainedLoadingIndicator()
                                         } else if (error != null) {
-                                            TextButton(onClick = { viewModel.loadMore(Int.MAX_VALUE) }, shapes = ButtonDefaults.shapes()) {
+                                            TextButton(
+                                                onClick = { viewModel.shared.loadMore(Int.MAX_VALUE) },
+                                                shapes = ButtonDefaults.shapes(),
+                                            ) {
                                                 Text(stringResource(Res.string.retry))
                                             }
                                         }
@@ -386,11 +414,14 @@ fun AlbumScreen(
                             isFavorite = isFavorite,
                             onFavorite = { viewModel.toggleFavorite(info, songs) }.takeIf { albumInfo != null },
                             onArtistClick = onArtistClick,
-                            onTrackLongClick = { song -> selection.begin(song.id) },
+                            onTrackLongClick = { song, displayedSongs ->
+                                selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
+                            },
                             trackTrailingContent = { song, _ ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (selection.active) {
-                                        Checkbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
+                                        val key = occurrenceKey(song)
+                                        Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                                     } else {
                                         IconButton(
                                             modifier = Modifier.navigationPopupSource(),
@@ -404,7 +435,7 @@ fun AlbumScreen(
                             },
                             onTrackClick = { song, queue, index ->
                                 if (selection.active) {
-                                    selection.toggle(song.id)
+                                    selection.toggle(occurrenceKey(song))
                                 } else if (song.id == currentSong?.id) {
                                     playerConnection?.togglePlayPause()
                                 } else {
@@ -458,7 +489,7 @@ fun AlbumScreen(
                 album = album,
                 isFavorite = isFavorite,
                 onFavorite = { viewModel.toggleFavorite(album, songs) },
-                loadSongs = viewModel::allSongs,
+                loadSongs = viewModel.shared::allSongs,
                 onDismiss = { showMenu = false },
                 onPlay = {
                     playQueue(songs, 0)

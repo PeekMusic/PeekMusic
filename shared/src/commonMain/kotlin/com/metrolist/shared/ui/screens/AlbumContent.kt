@@ -131,7 +131,7 @@ fun AlbumContent(
     onSearchQueryChange: ((String) -> Unit)? = null,
     searchAvailable: Boolean = true,
     sortAvailable: Boolean = true,
-    onTrackLongClick: ((SongItem) -> Unit)? = null,
+    onTrackLongClick: ((SongItem, List<SongItem>) -> Unit)? = null,
     selectionActive: Boolean = false,
     selectionControls: @Composable (() -> Unit)? = null,
     trackTrailingContent: @Composable ((SongItem, Int) -> Unit)? = null,
@@ -167,7 +167,7 @@ fun AlbumContent(
         }
     }
     NavigationBackHandler(enabled = isSearchOpen, onBack = toggleSearch)
-    val listeningTimes = if (sort == PlaylistSongSort.LISTENING_TIME) SongMetadataState.listeningTimes else emptyMap()
+    val listeningTimes = SongMetadataState.listeningTimes(sort == PlaylistSongSort.LISTENING_TIME)
     val sortedSongs =
         remember(songs, sortAvailable, sort, sortDirection, listeningTimes) {
             if (sortAvailable) songs.sortedForPlaylist(sort, sortDirection, listeningTimes = listeningTimes) else songs
@@ -384,7 +384,7 @@ fun AlbumContent(
                                                                 },
                                                                 onShowMenu = { onTrackMenuClick(song) },
                                                                 onArtistClick = onArtistClick,
-                                                                onLongClick = onTrackLongClick?.let { { it(song) } },
+                                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
                                                                 trailingContent = trackTrailingContent?.let { { it(song, index) } },
                                                                 showThumbnail = false,
                                                                 showAlbum = false,
@@ -550,7 +550,7 @@ fun AlbumContent(
                                                 onClick = { onTrackClick(song, sortedSongs, sortedSongs.indexOfPlaylistOccurrence(song)) },
                                                 onShowMenu = { onTrackMenuClick(song) },
                                                 onArtistClick = onArtistClick,
-                                                onLongClick = onTrackLongClick?.let { { it(song) } },
+                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
                                                 trailingContent = trackTrailingContent?.let { { it(song, index) } },
                                                 showThumbnail = false,
                                                 showAlbum = false,

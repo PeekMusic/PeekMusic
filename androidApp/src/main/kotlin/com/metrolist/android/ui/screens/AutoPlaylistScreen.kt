@@ -405,6 +405,8 @@ fun AutoPlaylistScreen(
         }
     }
 
+    val listeningTimes by rememberUpdatedState(SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME))
+
     fun presentationInput() =
         AutoPlaylistPresentationInput(
             type = currentType,
@@ -423,7 +425,7 @@ fun AutoPlaylistScreen(
             cachedCustomOrder = if (currentType == "cached") savedCachedOrder else emptyList(),
         ).withSongSorting(
             locked = Settings.shared.playlistEditLock,
-            listeningTimes = { SongMetadataState.listeningTimes },
+            listeningTimes = { listeningTimes },
         )
 
     var preparedSongs by remember(currentType) { mutableStateOf<List<SongItem>>(emptyList()) }
@@ -899,7 +901,7 @@ fun AutoPlaylistScreen(
                     },
                     onTrackMenuClick = { song, _ -> selectedMenuSong = song },
                     onTrackLongClick = { song ->
-                        if (!reorderMode) selection.begin(song.id)
+                        if (!reorderMode) selection.selectRange(song.id, displayedSongs.map { it.id })
                     },
                     trackTrailingContent = { song, _ ->
                         Row(verticalAlignment = Alignment.CenterVertically) {

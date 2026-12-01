@@ -27,6 +27,7 @@ import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.selectRadioQueueChip
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.metrolist.shared.scrobble.ScrobbleManager
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
@@ -63,6 +64,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
@@ -422,12 +424,54 @@ internal class IosPlaybackController(
     private var listeningSession: ListeningSession? = null
     private var crossfadeOutgoingListeningSession: ListeningSession? = null
     private var crossfadeScrobbleSnapshot: CrossfadeScrobbleSnapshot? = null
+    private var queuedContinuePlayback: Job? = null
 
     init {
         player.playbackCache = audioStorage?.playbackCache
         // PeekMusic: Settings › Storage › Cache ahead.
         audioStorage?.let { PeekIosUpcomingPreCache(scope, player, repeatMode, it).start() }
+        player.onRemotePlay = {
+            Settings.shared.pendingContinuePlayback = false
+            val pending = pendingPlayback.value
+            if (pending != null && pending.isLoading) {
+                if (!pending.startPlaying) {
+                    pendingPlayback.value = pending.copy(startPlaying = true)
+                    savePlaybackState()
+                }
+                true
+            } else if (queuedContinuePlayback?.isActive == true) {
+                true
+            } else if (pending != null || (player.currentPlaybackResource.value == null && activeSong != null)) {
+                togglePlayPause()
+                true
+            } else {
+                false
+            }
+        }
+        player.onRemotePause = {
+            val cancelledQueued = queuedContinuePlayback?.isActive == true
+            queuedContinuePlayback?.cancel()
+            queuedContinuePlayback = null
+            val pending = pendingPlayback.value?.takeIf { it.startPlaying }
+            if (pending != null) pendingPlayback.value = pending.copy(startPlaying = false)
+            val handled = cancelledQueued || pending != null
+            if (handled) savePlaybackState()
+            handled
+        }
         restorePersistedPlayback()
+        scope.launch {
+            player.isPlaying.collect { playing ->
+                if (playing) Settings.shared.pendingContinuePlayback = false
+            }
+        }
+        scope.launch {
+            snapshotFlow { Settings.shared.pendingContinuePlayback }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { pending ->
+                    if (!pending) savePlaybackState()
+                }
+        }
         scope.launch {
             snapshotFlow { Settings.shared.musicVideoPlaybackEnabled }.distinctUntilChanged().collect { enabled ->
                 if (!enabled) {
@@ -1859,6 +1903,9 @@ internal class IosPlaybackController(
             videoModeJob?.cancel()
             clearVideoMode()
         }
+        Settings.shared.pendingContinuePlayback = false
+        queuedContinuePlayback?.cancel()
+        queuedContinuePlayback = null
         resolveJob?.cancel()
         audioQualityReloadJob?.cancel()
         preResolveJob?.cancel()
@@ -2121,6 +2168,7 @@ internal class IosPlaybackController(
                 radioPlaylistId = currentRadioPlaylistId,
                 radioParams = currentRadioParams,
                 radioQueueFinite = isFiniteQueue,
+                wasPlaying = pending?.startPlaying ?: (player.isPlaying.value || Settings.shared.pendingContinuePlayback),
             )
         return submitCheckpoint(state)
     }
@@ -2176,8 +2224,8 @@ internal class IosPlaybackController(
                     val repeatInt = jsonElement["repeatMode"]?.jsonPrimitive?.intOrNull ?: 0
                     repMode =
                         when (repeatInt) {
-                            1 -> RepeatMode.ALL
-                            2 -> RepeatMode.ONE
+                            1 -> RepeatMode.ONE
+                            2 -> RepeatMode.ALL
                             else -> RepeatMode.OFF
                         }
                     queueSnapshot =
@@ -2204,14 +2252,43 @@ internal class IosPlaybackController(
             }
 
             val revision = jsonElement["revision"]?.jsonPrimitive?.contentOrNull
+            var wasPlaying =
+                jsonElement["wasPlaying"]?.jsonPrimitive?.booleanOrNull
+                    ?: jsonElement["playWhenReady"]?.jsonPrimitive?.booleanOrNull
+                    ?: false
+            val rawCheckpoint = Settings.shared.persistentPlaybackPosition
             val checkpoint =
                 runCatching {
-                    persistenceJson.decodeFromString(QueuePositionCheckpoint.serializer(), Settings.shared.persistentPlaybackPosition)
+                    persistenceJson.decodeFromString(QueuePositionCheckpoint.serializer(), rawCheckpoint)
                 }.getOrNull()?.takeIf { it.revision == revision && it.currentIndex in queueSnapshot.displayedItems.indices }
             if (checkpoint != null) {
                 queueSnapshot = queueSnapshot.copy(currentIndex = checkpoint.currentIndex)
                 posMs = checkpoint.positionMs
                 repMode = checkpoint.repeatMode
+                wasPlaying = checkpoint.wasPlaying
+            } else if (rawCheckpoint.isNotBlank()) {
+                runCatching { persistenceJson.parseToJsonElement(rawCheckpoint).jsonObject }.getOrNull()?.let { androidCheckpoint ->
+                    val checkpointRevision = androidCheckpoint["revision"]?.jsonPrimitive?.contentOrNull
+                    val checkpointIndex = androidCheckpoint["currentIndex"]?.jsonPrimitive?.intOrNull
+                    if (
+                        checkpointRevision != null &&
+                        checkpointRevision == revision &&
+                        checkpointIndex != null &&
+                        checkpointIndex in queueSnapshot.displayedItems.indices
+                    ) {
+                        queueSnapshot = queueSnapshot.copy(currentIndex = checkpointIndex)
+                        androidCheckpoint["positionMs"]?.jsonPrimitive?.longOrNull?.let { posMs = it }
+                        androidCheckpoint["repeatMode"]?.jsonPrimitive?.intOrNull?.let { repeatInt ->
+                            repMode =
+                                when (repeatInt) {
+                                    1 -> RepeatMode.ONE
+                                    2 -> RepeatMode.ALL
+                                    else -> RepeatMode.OFF
+                                }
+                        }
+                        androidCheckpoint["playWhenReady"]?.jsonPrimitive?.booleanOrNull?.let { wasPlaying = it }
+                    }
+                }
             }
             if (queueSnapshot.displayedItems.isEmpty() || queueSnapshot.currentIndex !in queueSnapshot.displayedItems.indices) return
             recommendationsSongsOnly = queueSnapshot.recommendationsSongsOnly
@@ -2227,7 +2304,15 @@ internal class IosPlaybackController(
             if (posMs > 0L) {
                 player.seekTo(posMs)
             }
-            Settings.shared.pendingContinuePlayback = Settings.shared.promptContinuePlayback
+            val resumeMode = Settings.shared.resumeOnOpenMode
+            Settings.shared.pendingContinuePlayback = resumeMode == ResumeOnOpenMode.ASK && wasPlaying
+            if (resumeMode == ResumeOnOpenMode.CONTINUE && wasPlaying) {
+                queuedContinuePlayback =
+                    scope.launch {
+                        queuedContinuePlayback = null
+                        togglePlayPause()
+                    }
+            }
             if (radioSeed != null) {
                 bootstrapRecommendations(
                     seedSongId = radioSeed,

@@ -176,15 +176,31 @@ internal fun MobileAlbumScreen(
 
         else -> {
             val loaded = albumPage
-            val page =
+            val resolvedPage =
                 remember(loaded, blockedVersion, downloadedSongIds) {
-                    BlockedContent.filterAlbumPage(loaded).let { it.copy(songs = it.songs.withDownloadsPlayable(downloadedSongIds)) }
+                    BlockedContent.filterAlbumPage(loaded).let {
+                        it.copy(songs = it.songs.withDownloadsPlayable(downloadedSongIds))
+                    }
                 }
+            val (page, occurrenceKeys) =
+                remember(resolvedPage) {
+                    val keys =
+                        buildMap<String, MutableList<Pair<SongItem, String>>>(resolvedPage.songs.size) {
+                            resolvedPage.songs.forEach { song ->
+                                val bucket = getOrPut(song.id) { mutableListOf() }
+                                bucket.add(song to song.playlistOccurrenceKey(bucket.size))
+                            }
+                        }
+                    resolvedPage to keys
+                }
+
+            fun occurrenceKey(song: SongItem): String = occurrenceKeys[song.id]?.firstOrNull { it.first === song }?.second ?: song.id
+
             val headerDownload =
                 onRemoveDownloads?.let { rememberPeekMobileHeaderDownload(page.songs, downloadedSongIds, onDownload, it) }
             AlbumContent(
                 headerDownload = headerDownload,
-                isTrackSelected = { selection.isSelected(it.id) },
+                isTrackSelected = { selection.isSelected(occurrenceKey(it)) },
                 trackContainer = { song, content -> SongSwipeActions(song, onSwipeFeedback, content = content) },
                 album = page.album,
                 songs = page.songs,
@@ -208,16 +224,18 @@ internal fun MobileAlbumScreen(
                 onAlbumClick = onAlbumClick,
                 onTrackClick = { song, queue, index ->
                     if (selection.active) {
-                        selection.toggle(song.id)
+                        selection.toggle(occurrenceKey(song))
                     } else {
                         playbackController.playQueue(queue, index)
                     }
                 },
-                onTrackLongClick = { song -> selection.begin(song.id) },
+                onTrackLongClick = { song, displayedSongs ->
+                    selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
+                },
                 selectionActive = selection.active,
                 selectionControls = {
-                    val selectedSongs = page.songs.filter { selection.isSelected(it.id) }
-                    val allIds = page.songs.mapTo(mutableSetOf()) { it.id }
+                    val selectedSongs = page.songs.filter { selection.isSelected(occurrenceKey(it)) }
+                    val allIds = page.songs.mapTo(mutableSetOf(), ::occurrenceKey)
                     SongSelectionControls(
                         selectedCount = selectedSongs.size,
                         selectedSongs = selectedSongs,
@@ -237,7 +255,8 @@ internal fun MobileAlbumScreen(
                 trackTrailingContent = { song, _ ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (selection.active) {
-                            Checkbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
+                            val key = occurrenceKey(song)
+                            Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                         } else {
                             IconButton(
                                 modifier = Modifier.navigationPopupSource(),
@@ -439,6 +458,7 @@ internal fun MobilePlaylistScreen(
     var pageFailed by remember(loader) { mutableStateOf(false) }
     var editingPrepared by remember(loader) { mutableStateOf(false) }
     var cachedSections by remember(loader) { mutableStateOf<Map<String, List<YTItem>>?>(null) }
+    var customThumbnail by remember(playlistId) { mutableStateOf<String?>(null) }
     var storedRemote by remember(loader) { mutableStateOf(false) }
     val playlistData = page?.sections ?: cachedSections
     val selection = rememberSelectionState(playlistId)
@@ -497,6 +517,7 @@ internal fun MobilePlaylistScreen(
         isLoading = true
         loadError = null
         try {
+            customThumbnail = withContext(Dispatchers.Default) { database.dao().findPlaylistEntity(playlistId)?.customThumbnailUrl }
             val started = TimeSource.Monotonic.markNow()
             cachedSections =
                 withContext(Dispatchers.Default) {
@@ -600,7 +621,7 @@ internal fun MobilePlaylistScreen(
             val data = playlistData
             val loadedSongs = remember(data) { data.playlistSongs() }
             val metadataRevision by SongMetadataState.revision.collectAsState()
-            val listeningTimes = if (sorting.sort == PlaylistSongSort.LISTENING_TIME) SongMetadataState.listeningTimes else emptyMap()
+            val listeningTimes = SongMetadataState.listeningTimes(sorting.sort == PlaylistSongSort.LISTENING_TIME)
             val sourceSongs = if (reorder.entries.isNotEmpty()) reorder.entries.map { it.first } else loadedSongs
             val canEdit =
                 (data["header"]?.firstOrNull() as? PlaylistItem)?.canEdit == true &&
@@ -620,15 +641,17 @@ internal fun MobilePlaylistScreen(
                     }
                 }
             val playlist =
-                remember(data, fallbackTitle, songs) {
-                    (data["header"]?.firstOrNull() as? PlaylistItem)
-                        ?: PlaylistItem(
-                            id = playlistId,
-                            title = fallbackTitle.orEmpty(),
-                            thumbnail = songs.firstOrNull()?.thumbnail,
-                            author = null,
-                            songCount = "${songs.size}",
-                        )
+                remember(data, fallbackTitle, songs, customThumbnail) {
+                    val header =
+                        (data["header"]?.firstOrNull() as? PlaylistItem)
+                            ?: PlaylistItem(
+                                id = playlistId,
+                                title = fallbackTitle.orEmpty(),
+                                thumbnail = songs.firstOrNull()?.thumbnail,
+                                author = null,
+                                songCount = "${songs.size}",
+                            )
+                    header.copy(customThumbnail = customThumbnail)
                 }
 
             val bookmark = rememberPlaylistBookmark(playlist, database, scope) { onSwipeFeedback(errorText) }
@@ -842,7 +865,9 @@ internal fun MobilePlaylistScreen(
                         }
                     }
                 },
-                onTrackLongClick = { song -> if (!reorderMode) selection.begin(key(song)) },
+                onTrackLongClick = { song ->
+                    if (!reorderMode) selection.selectRange(key(song), displayedRows.map { it.second })
+                },
                 selectionActive = selection.active,
                 selectionControls = {
                     SongSelectionControls(

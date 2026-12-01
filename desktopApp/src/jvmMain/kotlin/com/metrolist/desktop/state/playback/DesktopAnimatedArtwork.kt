@@ -30,8 +30,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -134,68 +132,56 @@ internal class DesktopAnimatedArtwork(
         val artist = song.artists.joinToString(", ") { it.name }
         if (artist.isBlank()) return
         val songId = song.id
+        val orderedSources = CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder).filter { it in enabledSources }
 
         animatedCoverFetchJob?.cancel()
         animatedCoverFetchJob =
             scope.launch {
                 val result =
-                    try {
-                        withContext(Dispatchers.IO) {
-                            coroutineScope {
-                                val spotify =
-                                    async {
-                                        if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources) return@async null
-                                        directCanvasProvider.getSpotifyCanvas(
-                                            title = song.title,
-                                            artist = artist,
-                                            album = song.album?.name,
-                                            duration = song.duration?.times(1_000),
-                                            primaryArtist = song.artists.firstOrNull()?.name,
-                                        )
+                    withContext(Dispatchers.IO) {
+                        orderedSources.firstNotNullOfOrNull { source ->
+                            try {
+                                when (source) {
+                                    CanvasContentSource.SPOTIFY_CANVAS -> {
+                                        directCanvasProvider
+                                            .getSpotifyCanvas(
+                                                title = song.title,
+                                                artist = artist,
+                                                album = song.album?.name,
+                                                duration = song.duration?.times(1_000),
+                                                primaryArtist = song.artists.firstOrNull()?.name,
+                                            )?.let { DesktopVideoCanvas(it, isCanvas = true) }
                                     }
-                                val appleMusic =
-                                    async {
-                                        if (CanvasContentSource.APPLE_MUSIC !in enabledSources) return@async null
+
+                                    CanvasContentSource.APPLE_MUSIC -> {
                                         AppState.animatedArtworkService
                                             .fetchAnimatedCover(
                                                 song.title,
                                                 artist,
                                                 song.album?.name,
                                                 song.artworkExplicitness,
+                                                includeTallVariant = false,
                                             )?.url
+                                            ?.let { DesktopVideoCanvas(it) }
                                     }
-                                // PeekMusic: the song's YouTube music video, played muted in the cover like a canvas.
-                                val youtube =
-                                    async {
-                                        if (CanvasContentSource.YOUTUBE_MUSIC_VIDEO !in enabledSources) return@async null
+
+                                    // PeekMusic: the song's YouTube music video, played muted in the cover like a canvas.
+                                    CanvasContentSource.YOUTUBE_MUSIC_VIDEO -> {
                                         desktopMusicVideoCanvas(song)
                                     }
-                                Triple(spotify.await(), appleMusic.await(), youtube.await())
+                                }
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                null
                             }
                         }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        null
                     }
                 if (Settings.shared.isAnimatedArtworkOrCanvasEnabled && currentTrack?.id == songId) {
-                    val chosen =
-                        result?.let { (spotify, appleMusic, youtube) ->
-                            CanvasContentSource
-                                .parseOrder(Settings.shared.canvasContentOrder)
-                                .filter { it in desktopArtworkSources() }
-                                .firstNotNullOfOrNull { source ->
-                                    when (source) {
-                                        CanvasContentSource.SPOTIFY_CANVAS -> spotify?.let { DesktopVideoCanvas(it, isCanvas = true) }
-                                        CanvasContentSource.APPLE_MUSIC -> appleMusic?.let { DesktopVideoCanvas(it) }
-                                        CanvasContentSource.YOUTUBE_MUSIC_VIDEO -> youtube
-                                    }
-                                }
-                        }
-                    _animatedCoverUrl = chosen?.url
-                    animatedCoverIsCanvas = chosen?.isCanvas == true
-                    animatedCoverHeaders = chosen?.headers.orEmpty()
-                    animatedCoverClips = chosen?.clips.orEmpty()
+                    _animatedCoverUrl = result?.url
+                    animatedCoverIsCanvas = result?.isCanvas == true
+                    animatedCoverHeaders = result?.headers.orEmpty()
+                    animatedCoverClips = result?.clips.orEmpty()
                     animatedCoverSongId = songId
                 }
             }

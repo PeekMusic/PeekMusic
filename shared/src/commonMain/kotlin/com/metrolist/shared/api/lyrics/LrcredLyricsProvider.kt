@@ -108,14 +108,16 @@ class LrcredLyricsProvider(
         album: String? = null,
         videoId: String? = null,
         isrc: String? = null,
+        singleAttempt: Boolean = false,
     ): String? {
         try {
-            val lyrics = fetchFromApi(title, artist, duration, album, isrc)
+            val lyrics = fetchFromApi(title, artist, duration, album, isrc, singleAttempt)
             if (lyrics != null) return lyrics
+            if (singleAttempt) return null
 
             val cleanTitle = cleanVideoTitle(title)
             if (cleanTitle != title || (duration != null && duration > 0)) {
-                val fallback = fetchFromApi(cleanTitle, artist, duration = null, album = album, isrc = isrc)
+                val fallback = fetchFromApi(cleanTitle, artist, duration = null, album = album, isrc = isrc, singleAttempt = false)
                 if (fallback != null) return fallback
             }
 
@@ -133,6 +135,7 @@ class LrcredLyricsProvider(
         duration: Long?,
         album: String?,
         isrc: String?,
+        singleAttempt: Boolean,
     ): String? {
         val query = "$title $artist".trim()
         if (query.isEmpty()) return null
@@ -144,7 +147,7 @@ class LrcredLyricsProvider(
                 header("User-Agent", PeekFork.LYRICS_CLIENT_USER_AGENT)
                 parameter("q", query)
             }
-        val body = response.readLyricsText(MAX_LYRICS_RESPONSE_BYTES) ?: return null
+        val body = response.readLyricsText(MAX_LYRICS_RESPONSE_BYTES, singleAttempt) ?: return null
         val data = json.decodeFromString<LrcredSearchResponse>(body)
         if (data.results.isEmpty()) return null
 
@@ -166,7 +169,7 @@ class LrcredLyricsProvider(
                 expectMissingLyrics()
                 header("User-Agent", PeekFork.LYRICS_CLIENT_USER_AGENT)
             }
-        val ttmlText = lyricsResponse.readLyricsText(MAX_LYRICS_RESPONSE_BYTES) ?: return null
+        val ttmlText = lyricsResponse.readLyricsText(MAX_LYRICS_RESPONSE_BYTES, singleAttempt) ?: return null
         if (ttmlText.isBlank()) return null
 
         return parseTtmlToMlx(
