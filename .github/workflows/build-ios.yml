@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       configuration:
-        # PeekMusic: Debug links in minutes on GitHub's runners and is enough for test installs.
+        # PeekMusic: Debug links faster and is enough for quick test installs.
         description: Framework configuration for the IPA
         type: choice
-        options: [Debug, Release]
-        default: Debug
+        options: [Release, Debug]
+        default: Release
 
 concurrency:
   # Dispatched IPA builds get their own group so pushes to main cannot cancel them.
@@ -25,6 +25,8 @@ jobs:
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}
       ipa-configuration: ${{ inputs.configuration || 'Release' }}
+      # PeekMusic: manual IPA builds skip the simulator tests to save Blacksmith macOS minutes; CI still runs them.
+      run-verification: false
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
