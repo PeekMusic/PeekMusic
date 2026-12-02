@@ -162,6 +162,7 @@ import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
 import com.metrolist.shared.constants.PauseOnMuteKey
+import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
 import com.metrolist.shared.constants.PendingSongVotesJsonKey
@@ -558,6 +559,9 @@ class Settings(
     var subtitleTextSize by preference(16f)
     var lyricsClickToSeek by preference(true)
     var showLyricsOnPlayer by preference(ShowLyricsOnPlayerKey, false)
+
+    /** PeekMusic: show YouTube captions for podcasts (separate from music Peek, off by default). */
+    var peekPodcastCaptionsEnabled by preference(PeekPodcastCaptionsEnabledKey, false)
     var activeLyricsAboveArtwork by preference(ActiveLyricsAboveArtworkKey, false)
     var lyricsActiveByRealTiming by preference(LyricsActiveByRealTimingKey, false)
     var lyricsProgressiveBlur by preference(LyricsProgressiveBlurKey, false)

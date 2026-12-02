@@ -140,4 +140,7 @@
     <string name="peek_animated_covers_desktop_desc">Show animated album covers from Apple Music when available. Uses more storage and data.</string>
     <string name="peek_listen_together_ios_user">iPhone user</string>
     <string name="peek_youtube_canvas_ios_hint">On iPhone this only works when YouTube offers an H.264 version of the video, which many videos lack, so it often stays off. Up to 720p.</string>
+    <string name="peek_podcast_captions">Subtitles</string>
+    <string name="peek_podcast_captions_language">Language</string>
+    <string name="peek_podcast_captions_unavailable">No subtitles available</string>
 </resources>

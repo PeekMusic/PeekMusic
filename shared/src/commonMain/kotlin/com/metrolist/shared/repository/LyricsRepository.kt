@@ -2,6 +2,8 @@ package com.metrolist.shared.repository
 
 import com.metrolist.shared.api.lyrics.AiModelCatalog
 import com.metrolist.shared.api.lyrics.AiProviderPresets
+import com.metrolist.shared.api.lyrics.AvailableCaptionTracks
+import com.metrolist.shared.api.lyrics.CaptionTrackInfo
 import com.metrolist.shared.api.lyrics.LyprioLyricsProvider
 import com.metrolist.shared.api.lyrics.LyricsAiResult
 import com.metrolist.shared.api.lyrics.LyricsFetcher
@@ -279,6 +281,8 @@ class LyricsRepository(
     private val translationLocks = linkedMapOf<String, Mutex>()
     private val songwritersCacheGuard = Mutex()
     private val songwritersCache = linkedMapOf<String, List<String>>()
+    private val captionTracksMutex = Mutex()
+    private val captionTracksCache = linkedMapOf<String, AvailableCaptionTracks>()
 
     private val previewLyricsMutex = Mutex()
     private var previewLyrics: LyricsProviderResult? = null
@@ -1627,6 +1631,45 @@ class LyricsRepository(
                 LyricsAiResult(translatedLines = value.split("\n"))
             }
         }
+
+    suspend fun getAvailableCaptionTracks(videoId: String): AvailableCaptionTracks {
+        captionTracksMutex.withLock {
+            captionTracksCache[videoId]?.let { return it }
+        }
+        val api = youtubeLyricsApi ?: return AvailableCaptionTracks(emptyList(), null)
+        val fetched =
+            try {
+                YouTubeSubtitleLyricsProvider(api).getAvailableCaptionTracks(videoId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                AvailableCaptionTracks(emptyList(), null)
+            }
+        captionTracksMutex.withLock {
+            captionTracksCache[videoId] = fetched
+            while (captionTracksCache.size > 8) {
+                val oldestKey = captionTracksCache.keys.firstOrNull() ?: break
+                captionTracksCache.remove(oldestKey)
+            }
+        }
+        return fetched
+    }
+
+    suspend fun getCaptionTrackLyrics(
+        videoId: String,
+        track: CaptionTrackInfo,
+    ): LyricsWithProviderModel? {
+        val api = youtubeLyricsApi ?: return null
+        val mlx =
+            try {
+                YouTubeSubtitleLyricsProvider(api).getLyricsForCaptionTrack(videoId, track)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null
+            } ?: return null
+        return LyricsWithProviderModel(mlx, "YouTube Subtitle")
+    }
 
     suspend fun clearFetchedLyrics(): Int = databaseDao?.clearFetchedLyrics() ?: 0
 

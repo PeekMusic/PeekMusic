@@ -9,16 +9,20 @@ package com.metrolist.desktop.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -29,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +81,9 @@ import com.metrolist.shared.generated.resources.lyrics_show_translations
 import com.metrolist.shared.generated.resources.manual_translate_this_track
 import com.metrolist.shared.generated.resources.no_provider_results_found
 import com.metrolist.shared.generated.resources.no_track_playing
+import com.metrolist.shared.generated.resources.peek_podcast_captions
+import com.metrolist.shared.generated.resources.peek_podcast_captions_language
+import com.metrolist.shared.generated.resources.peek_podcast_captions_unavailable
 import com.metrolist.shared.generated.resources.peek_translation_source_builtin
 import com.metrolist.shared.generated.resources.peek_translation_source_google
 import com.metrolist.shared.generated.resources.playback_speed
@@ -95,6 +103,7 @@ import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.view_song_info
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.peek.PeekBuiltInTranslations
 import com.metrolist.shared.peek.PeekLyricsView
 import com.metrolist.shared.peek.PeekLyricsViewChoice
@@ -127,6 +136,7 @@ import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -225,6 +235,95 @@ fun LyricsActionsMenuCard(
         onDismissRequest = onDismiss,
         modifier = modifier.width(320.dp),
     ) {
+        val currentTrack = PlayerState.currentTrack
+        if (currentTrack?.isPodcast == true) {
+            LaunchedEffect(expanded, currentTrack.id) {
+                if (expanded) LyricsState.loadPodcastCaptionTracks(currentTrack)
+            }
+            var captionsEnabled by remember(expanded, currentTrack.id) {
+                mutableStateOf(Settings.shared.peekPodcastCaptionsEnabled)
+            }
+            Column {
+                LyricsToggleRow(
+                    icon = MetrolistIcons.Filled.ClosedCaption,
+                    title = stringResource(Res.string.peek_podcast_captions),
+                    checked = captionsEnabled,
+                    colorScheme = colorScheme,
+                    onCheckedChange = { enabled ->
+                        captionsEnabled = enabled
+                        Settings.shared.peekPodcastCaptionsEnabled = enabled
+                        if (enabled) LyricsState.loadPodcastCaptions(currentTrack)
+                    },
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = colorScheme.outlineVariant)
+                Text(
+                    text = stringResource(Res.string.peek_podcast_captions_language),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                when {
+                    LyricsState.isPodcastCaptionTracksLoading && LyricsState.podcastCaptionTracks.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                        }
+                    }
+
+                    LyricsState.podcastCaptionTracks.isEmpty() -> {
+                        Text(
+                            text = stringResource(Res.string.peek_podcast_captions_unavailable),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+
+                    else -> {
+                        Column(
+                            modifier = Modifier.heightIn(max = 260.dp).verticalScrollWithDrag(rememberScrollState()),
+                        ) {
+                            LyricsState.podcastCaptionTracks.forEach { track ->
+                                val selected = captionsEnabled && track.vssId == LyricsState.selectedPodcastCaptionTrackVssId
+                                Row(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .clickable {
+                                                captionsEnabled = true
+                                                LyricsState.selectPodcastCaptionTrack(currentTrack, track)
+                                                onDismiss()
+                                            }.padding(horizontal = 16.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    Text(
+                                        text = track.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = if (selected) colorScheme.primary else colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (selected) {
+                                        Icon(
+                                            imageVector = MetrolistIcons.Filled.Check,
+                                            contentDescription = null,
+                                            tint = colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return@CursorDropdownMenu
+        }
         Column {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),

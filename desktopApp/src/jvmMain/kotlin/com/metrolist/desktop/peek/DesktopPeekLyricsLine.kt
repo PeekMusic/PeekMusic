@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.peek.PeekLyricsLine
 import com.metrolist.shared.settings.Settings
 
@@ -26,14 +27,17 @@ internal fun DesktopPeekLyricsLine(
     textColor: Color,
     modifier: Modifier = Modifier,
     withBackground: Boolean = false,
+    onOpenCaptionsMenu: (() -> Unit)? = null,
 ) {
     val currentTrack = PlayerState.currentTrack
-    val showPeek = Settings.shared.showLyricsOnPlayer
-    LaunchedEffect(showPeek, currentTrack?.id, Settings.shared.lyricsProviderOrder, Settings.shared.lyricsEnabledProviders) {
+    val isPodcast = currentTrack?.isPodcast == true
+    val showPeek = if (isPodcast) Settings.shared.peekPodcastCaptionsEnabled else Settings.shared.showLyricsOnPlayer
+    LaunchedEffect(showPeek, currentTrack?.id, isPodcast, Settings.shared.lyricsProviderOrder, Settings.shared.lyricsEnabledProviders) {
         if (showPeek && currentTrack != null) LyricsState.fetchLyrics(currentTrack)
     }
     val castState by PlayerState.castManager.state.collectAsState()
     val openPanel = { if (!UiState.showLyricsDrawer) LyricsState.toggleLyricsDrawer() }
+    val onTap = if (isPodcast) ({ onOpenCaptionsMenu?.invoke() ?: Unit }) else openPanel
     PeekLyricsLine(
         positionFlow = PlayerState.playbackPosition,
         positionReader = PlayerState::currentMediaPositionMs,
@@ -48,11 +52,12 @@ internal fun DesktopPeekLyricsLine(
         isLoading = LyricsState.isLyricsLoading,
         textColor = textColor,
         isCasting = castState.isConnected,
-        onShowLyrics = openPanel,
+        onShowLyrics = onTap,
         onReload = { currentTrack?.let { LyricsState.fetchLyrics(it, skipCache = true) } },
-        onSearchLyrics = openPanel,
+        onSearchLyrics = onTap,
         modifier = modifier,
-        matchesPlayback = !UiState.showLyricsDrawer && !UiState.videoFullscreenObscuresPlayer,
+        matchesPlayback = (isPodcast || !UiState.showLyricsDrawer) && !UiState.videoFullscreenObscuresPlayer,
         withBackground = withBackground,
+        isPodcast = isPodcast,
     )
 }

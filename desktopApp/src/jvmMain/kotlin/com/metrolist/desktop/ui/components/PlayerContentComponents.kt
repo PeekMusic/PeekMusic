@@ -71,6 +71,7 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.view_album
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.peek.PeekCanvasLikeButtons
 import com.metrolist.shared.settings.PlayerBackgroundStyle
@@ -216,6 +217,7 @@ fun PlayerCoreContent(
             DesktopPeekLyricsLine(
                 textColor = textBackgroundColor,
                 withBackground = canvasInBackground,
+                onOpenCaptionsMenu = { showLyricsMenu = true },
                 modifier = Modifier.fillMaxWidth().padding(top = 28.dp),
             )
 
@@ -392,7 +394,12 @@ fun PlayerCoreContent(
                     onQueueClick = UiState::togglePersistentPlayerDrawer,
                     // PeekMusic: in the full player the lyrics button opens the lyrics menu (panel, Peek, translation, …).
                     onLyricsClick = { showLyricsMenu = true },
-                    isLyricsActive = UiState.showLyricsDrawer,
+                    isLyricsActive =
+                        if (currentTrack?.isPodcast == true) {
+                            Settings.shared.peekPodcastCaptionsEnabled
+                        } else {
+                            UiState.showLyricsDrawer
+                        },
                     isQueueActive = UiState.showPersistentPlayerDrawer,
                     onVideoClick =
                         if (shouldShowVideoButton()) {

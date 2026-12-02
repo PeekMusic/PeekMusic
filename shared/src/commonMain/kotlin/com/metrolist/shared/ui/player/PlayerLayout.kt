@@ -621,7 +621,12 @@ internal fun TabletPlayerContent(
                         navigationBarBottomPadding = 0.dp,
                         onOpenQueue = onOpenQueue,
                         onShowPlayerMenu = onShowPlayerMenu,
-                        isLyricsVisible = uiState.isLyricsVisible,
+                        isLyricsVisible =
+                            if (currentSong?.isPodcast == true) {
+                                Settings.shared.peekPodcastCaptionsEnabled
+                            } else {
+                                uiState.isLyricsVisible
+                            },
                         onIsLyricsVisibleChange = { onShowLyricsMenu() },
                         isVideoAvailable = uiState.isVideoAvailable,
                         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
@@ -909,7 +914,9 @@ internal fun LandscapePlayerContent(
     val hapticManager = rememberMetrolistHaptics()
     val platform = LocalPlayerPlatform.current
     val controlsVisible = !uiState.isLyricsExpanded || !Settings.shared.lyricsHideStatusBarInFullscreen
-    val showPeek = !isTv && Settings.shared.showLyricsOnPlayer && !uiState.isLyricsVisible && peekLyricsMatchPlayback(uiState)
+    val isPodcast = currentSong?.isPodcast == true
+    val peekEnabledForItem = if (isPodcast) Settings.shared.peekPodcastCaptionsEnabled else Settings.shared.showLyricsOnPlayer
+    val showPeek = !isTv && peekEnabledForItem && !uiState.isLyricsVisible && peekLyricsMatchPlayback(uiState)
     val playerConnection = LocalPlayerSession.current
     val artworkSeekStepMs = Settings.shared.seekDurationSeconds * 1000L
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive()
@@ -1021,7 +1028,7 @@ internal fun LandscapePlayerContent(
                                 hapticManager.perform(HapticEvent.PRESS)
                                 onShowLyricsMenu()
                             },
-                            isLyricsActive = uiState.isLyricsVisible,
+                            isLyricsActive = if (isPodcast) Settings.shared.peekPodcastCaptionsEnabled else uiState.isLyricsVisible,
                             isQueueActive = false,
                             modifier = Modifier.weight(1f, fill = false),
                             compact = compactHeight,
@@ -1342,10 +1349,17 @@ internal fun LandscapePlayerContent(
                                 isLoading = uiState.isLyricsLoading,
                                 textColor = controlsColor,
                                 isCasting = castState.isConnected,
-                                onShowLyrics = { onIsLyricsVisibleChange(true) },
+                                onShowLyrics = {
+                                    if (isPodcast) {
+                                        onShowLyricsMenu()
+                                    } else {
+                                        onIsLyricsVisibleChange(true)
+                                    }
+                                },
                                 onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
                                 compact = compactHeight,
                                 withBackground = usesCanvasThumbnail && !showVideoSurface,
+                                isPodcast = isPodcast,
                                 modifier = Modifier.padding(bottom = if (compactHeight) 4.dp else 16.dp),
                             )
                         }

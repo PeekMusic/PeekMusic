@@ -2020,14 +2020,11 @@ object PlayerState {
                         if (previousSongId != song.id) finalizeHistory(nextSong = song)
                         DiscordRpcState.onTrackChanged(song, scope)
                         if (previousSongId != song.id || previousTrack?.id != song.id || LyricsState.currentLyricsSongId != song.id) {
+                            LyricsState.resetPanelsForPodcastIfNeeded(song)
                             if (LyricsState.currentLyricsSongId != song.id) {
                                 LyricsState.clearLyrics()
                             }
-                            val shouldFetchLyrics =
-                                UiState.showLyricsDrawer ||
-                                    (UiState.showVideoFullscreen && UiState.showVideoFullscreenLyrics) ||
-                                    isSubtitleActive
-                            if (shouldFetchLyrics && LyricsState.currentLyricsSongId != song.id) {
+                            if (LyricsState.shouldAutoFetchLyrics(song) && LyricsState.currentLyricsSongId != song.id) {
                                 LyricsState.fetchLyrics(song)
                             }
                         }
@@ -3164,12 +3161,9 @@ object PlayerState {
                 if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return@launch
                 val pendingTransitionId = player.beginPendingPlayback(playableTrack)
                 if (currentTrack?.id != playableTrack.id || history.currentSongId != playableTrack.id) {
+                    LyricsState.resetPanelsForPodcastIfNeeded(playableTrack)
                     LyricsState.clearLyrics()
-                    val shouldFetchLyrics =
-                        UiState.showLyricsDrawer ||
-                            (UiState.showVideoFullscreen && UiState.showVideoFullscreenLyrics) ||
-                            isSubtitleActive
-                    if (shouldFetchLyrics) {
+                    if (LyricsState.shouldAutoFetchLyrics(playableTrack)) {
                         LyricsState.fetchLyrics(playableTrack)
                     }
                 }
@@ -3317,12 +3311,9 @@ object PlayerState {
                     val pendingTransitionId = if (stagedQueue == null) player.beginPendingPlayback(playableTrack) else null
                     if (pendingTransitionId != null) {
                         if (currentTrack?.id != playableTrack.id || history.currentSongId != playableTrack.id) {
+                            LyricsState.resetPanelsForPodcastIfNeeded(playableTrack)
                             LyricsState.clearLyrics()
-                            val shouldFetchLyrics =
-                                UiState.showLyricsDrawer ||
-                                    (UiState.showVideoFullscreen && UiState.showVideoFullscreenLyrics) ||
-                                    isSubtitleActive
-                            if (shouldFetchLyrics) LyricsState.fetchLyrics(playableTrack)
+                            if (LyricsState.shouldAutoFetchLyrics(playableTrack)) LyricsState.fetchLyrics(playableTrack)
                         }
                         updateCurrentTrack(playableTrack, startArtworkFetch = true)
                         markVideoUnavailable()

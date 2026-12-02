@@ -97,6 +97,7 @@ import com.metrolist.shared.generated.resources.stats_for_nerds
 import com.metrolist.shared.generated.resources.thumbnail
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.isLive
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.peek.PeekLikeMoreButtons
 import com.metrolist.shared.peek.PeekLyricsView
@@ -419,7 +420,15 @@ private fun VideoPlayerArea(
                 )
             }
 
-            if (PlayerState.isSubtitleActive && !showLyrics) {
+            val isPodcast = PlayerState.currentTrack?.isPodcast == true
+            val showSubtitles = if (isPodcast) Settings.shared.peekPodcastCaptionsEnabled else PlayerState.isSubtitleActive
+            LaunchedEffect(isPodcast, Settings.shared.peekPodcastCaptionsEnabled, PlayerState.currentTrack?.id) {
+                val track = PlayerState.currentTrack ?: return@LaunchedEffect
+                if (isPodcast && Settings.shared.peekPodcastCaptionsEnabled) {
+                    LyricsState.loadPodcastCaptions(track)
+                }
+            }
+            if (showSubtitles && !showLyrics) {
                 val castFlags =
                     remember {
                         PlayerState.castManager.state
@@ -886,7 +895,12 @@ private fun FullscreenVideoControls(
                             onUserInteract()
                             onShowLyricsMenuChange(true)
                         },
-                        isLyricsActive = showLyrics || PlayerState.isSubtitleActive,
+                        isLyricsActive =
+                            if (PlayerState.currentTrack?.isPodcast == true) {
+                                Settings.shared.peekPodcastCaptionsEnabled
+                            } else {
+                                showLyrics || PlayerState.isSubtitleActive
+                            },
                         isQueueActive = showQueue,
                         modifier = Modifier,
                         compact = false,

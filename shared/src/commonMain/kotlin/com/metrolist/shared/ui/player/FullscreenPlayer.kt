@@ -263,7 +263,9 @@ fun FullscreenPlayerContent(
                         viewModel = viewModel,
                     )
                 }
-                if (uiState.isSubtitleActive && !uiState.isLyricsVisible) {
+                val isPodcast = uiState.currentSong?.isPodcast == true
+                val showSubtitles = if (isPodcast) Settings.shared.peekPodcastCaptionsEnabled else uiState.isSubtitleActive
+                if (showSubtitles && !uiState.isLyricsVisible) {
                     val playerSession = LocalPlayerSession.current
                     val playbackSpeed = playerSession?.playbackSpeedFlow?.collectAsState()?.value ?: Settings.shared.playbackSpeed
                     PeekSubtitleOverlay(
@@ -603,7 +605,12 @@ private fun FullscreenControlsOverlay(
                                 modifier = Modifier.weight(1f, fill = false),
                                 onQueueClick = onToggleQueue,
                                 onLyricsClick = onShowLyricsMenu,
-                                isLyricsActive = uiState.isLyricsVisible || uiState.isSubtitleActive,
+                                isLyricsActive =
+                                    if (uiState.currentSong?.isPodcast == true) {
+                                        Settings.shared.peekPodcastCaptionsEnabled
+                                    } else {
+                                        uiState.isLyricsVisible || uiState.isSubtitleActive
+                                    },
                                 isQueueActive = uiState.isQueueVisible,
                                 isShuffled = uiState.isShuffleOn,
                                 onShuffleClick = onToggleShuffle.takeIf { canControlPlayback },

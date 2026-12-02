@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.shared.api.isLiveLyricsVideo
+import com.metrolist.shared.api.lyrics.CaptionTrackInfo
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.api.lyrics.MusicVideoLyricsRetimer
@@ -23,6 +24,7 @@ import com.metrolist.shared.model.LyricsTranslationProgress
 import com.metrolist.shared.model.LyricsWithProvider
 import com.metrolist.shared.model.MlxDocument
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.repository.LyricsProviderSearch
 import com.metrolist.shared.repository.LyricsRepository
@@ -79,9 +81,14 @@ open class DesktopLyricsState internal constructor(
     var queryArtist by mutableStateOf<String?>(null)
 
     var mvLyricsRetimed by mutableStateOf(false)
+    var podcastCaptionTracks by mutableStateOf<List<CaptionTrackInfo>>(emptyList())
+    var selectedPodcastCaptionTrackVssId by mutableStateOf<String?>(null)
+    var isPodcastCaptionTracksLoading by mutableStateOf(false)
 
     private var lyricsFetchJob: Job? = null
     private var lyricsRetimingJob: Job? = null
+    private var podcastTracksJob: Job? = null
+    private var podcastCaptionTracksSongId: String? = null
     private val lyricsOffsetWrites =
         DesktopLyricsOffsetWrites(scope) { videoId, offset ->
             withContext(Dispatchers.IO) { lyricsRepository.setLyricsOffset(videoId, offset) }
@@ -138,6 +145,8 @@ open class DesktopLyricsState internal constructor(
         lyricsFetchJob?.cancel()
         providerSearch?.cancel()
         lyricsRetimingJob?.cancel()
+        podcastTracksJob?.cancel()
+        podcastCaptionTracksSongId = null
         currentLyrics = null
         currentLyricsAgents = emptyMap()
         currentLyricsSongwriters = emptyList()
@@ -153,9 +162,140 @@ open class DesktopLyricsState internal constructor(
         queryTitle = null
         queryArtist = null
         mvLyricsRetimed = false
+        podcastCaptionTracks = emptyList()
+        selectedPodcastCaptionTrackVssId = null
+        isPodcastCaptionTracksLoading = false
+    }
+
+    fun shouldAutoFetchLyrics(song: SongItem): Boolean =
+        if (song.isPodcast) {
+            Settings.shared.peekPodcastCaptionsEnabled
+        } else {
+            UiState.showLyricsDrawer ||
+                (UiState.showVideoFullscreen && UiState.showVideoFullscreenLyrics) ||
+                PlayerState.isSubtitleActive
+        }
+
+    fun resetPanelsForPodcastIfNeeded(song: SongItem) {
+        if (!song.isPodcast) return
+        UiState.showLyricsDrawer = false
+        UiState.showVideoFullscreenLyrics = false
+        PlayerState.isSubtitleActive = false
+    }
+
+    fun loadPodcastCaptionTracks(song: SongItem) {
+        if (!song.isPodcast) return
+        if (podcastCaptionTracksSongId == song.id && podcastCaptionTracks.isNotEmpty()) return
+        if (podcastTracksJob?.isActive == true && podcastCaptionTracksSongId == song.id) return
+        podcastTracksJob?.cancel()
+        podcastCaptionTracksSongId = song.id
+        isPodcastCaptionTracksLoading = true
+        podcastTracksJob =
+            scope.launch {
+                try {
+                    val available = withContext(Dispatchers.IO) { lyricsRepository.getAvailableCaptionTracks(song.id) }
+                    if (currentTrack()?.id != song.id) return@launch
+                    podcastCaptionTracks = available.tracks
+                    if (selectedPodcastCaptionTrackVssId == null) {
+                        selectedPodcastCaptionTrackVssId = available.defaultTrackVssId
+                    }
+                } finally {
+                    if (currentTrack()?.id == song.id) {
+                        isPodcastCaptionTracksLoading = false
+                    }
+                }
+            }
+    }
+
+    fun loadPodcastCaptions(
+        song: SongItem,
+        preferredVssId: String? = null,
+    ) {
+        if (!song.isPodcast) return
+        resetPanelsForPodcastIfNeeded(song)
+        val selection = preferredVssId ?: selectedPodcastCaptionTrackVssId
+        val requestKey = listOf("podcast", song.id, selection)
+        if (lyricsRequestKey == requestKey && (lyricsFetchJob?.isActive == true || currentLyricsEntries.isNotEmpty())) {
+            return
+        }
+        lyricsRequestKey = requestKey
+        lyricsRequestCacheOnly = false
+        lyricsMissExpiresAt = null
+        val requestId = ++lyricsRequestId
+        val previousFetchJob = lyricsFetchJob
+        val previousRetimeJob = lyricsRetimingJob
+        previousFetchJob?.cancel()
+        providerSearch?.cancel()
+        previousRetimeJob?.cancel()
+        currentLyricsSongId = song.id
+        showLyricsOffsetEditor = false
+        providerSearch = null
+        queryTitle = song.title
+        queryArtist = song.artists.joinToString { it.name }
+        isLyricsLoading = true
+        isPodcastCaptionTracksLoading = podcastCaptionTracksSongId != song.id || podcastCaptionTracks.isEmpty()
+        lyricsFetchJob =
+            scope.launch {
+                withContext(Dispatchers.IO) {
+                    previousFetchJob?.join()
+                    previousRetimeJob?.join()
+                }
+                if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
+                try {
+                    val available = withContext(Dispatchers.IO) { lyricsRepository.getAvailableCaptionTracks(song.id) }
+                    if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
+                    podcastCaptionTracksSongId = song.id
+                    podcastCaptionTracks = available.tracks
+                    isPodcastCaptionTracksLoading = false
+                    val targetTrack =
+                        selection?.let { vssId -> available.tracks.firstOrNull { it.vssId == vssId } }
+                            ?: available.defaultTrackVssId?.let { vssId -> available.tracks.firstOrNull { it.vssId == vssId } }
+                            ?: available.tracks.firstOrNull()
+                    selectedPodcastCaptionTrackVssId = targetTrack?.vssId
+                    if (targetTrack == null) {
+                        currentLyrics = null
+                        currentLyricsEntries = emptyList()
+                        currentLyricsProvider = null
+                        return@launch
+                    }
+                    val result = withContext(Dispatchers.IO) { lyricsRepository.getCaptionTrackLyrics(song.id, targetTrack) }
+                    if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
+                    val document = withContext(Dispatchers.Default) { result?.lyrics?.let(LyricsUtils::parseMlxDocument) }
+                    val entries =
+                        document?.lines
+                            ?: withContext(Dispatchers.Default) { result?.lyrics?.let(LyricsUtils::parseLyrics).orEmpty() }
+                    val offsetMs = withContext(Dispatchers.IO) { lyricsRepository.getLyricsOffset(song.id) }
+                    if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
+                    currentLyrics = result?.lyrics
+                    currentLyricsAgents = emptyMap()
+                    currentLyricsSongwriters = emptyList()
+                    currentLyricsEntries = entries
+                    currentLyricsProvider = result?.provider
+                    currentLyricsOffsetMs = offsetMs
+                    mvLyricsRetimed = false
+                } finally {
+                    if (currentTrack()?.id == song.id && requestId == lyricsRequestId) {
+                        isLyricsLoading = false
+                        isPodcastCaptionTracksLoading = false
+                    }
+                }
+            }
+    }
+
+    fun selectPodcastCaptionTrack(
+        song: SongItem,
+        track: CaptionTrackInfo,
+    ) {
+        Settings.shared.peekPodcastCaptionsEnabled = true
+        selectedPodcastCaptionTrackVssId = track.vssId
+        loadPodcastCaptions(song, preferredVssId = track.vssId)
     }
 
     fun toggleLyricsDrawer() {
+        if (currentTrack()?.isPodcast == true) {
+            UiState.showLyricsDrawer = false
+            return
+        }
         val showLyrics = !UiState.showLyricsDrawer
         UiState.showLyricsDrawer = showLyrics
         if (showLyrics) UiState.showDeviceConnectPanel = false
@@ -171,6 +311,10 @@ open class DesktopLyricsState internal constructor(
         customArtist: String? = null,
         cacheOnly: Boolean = false,
     ) {
+        if (song.isPodcast) {
+            loadPodcastCaptions(song)
+            return
+        }
         val defaultArtist = song.artists.joinToString { it.name }
         val resolvedTitle = customTitle?.takeIf { it.isNotBlank() } ?: song.title
         val resolvedArtist = customArtist?.trim() ?: defaultArtist

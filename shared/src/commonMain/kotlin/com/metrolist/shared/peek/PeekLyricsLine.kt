@@ -162,6 +162,7 @@ internal fun PeekLyricsLine(
     matchesPlayback: Boolean = true,
     alwaysVisible: Boolean = false,
     withBackground: Boolean = false,
+    isPodcast: Boolean = false,
 ) {
     var searching by remember { mutableStateOf(false) }
     if (searching) PeekLyricsSearch(viewModel, onDismiss = { searching = false })
@@ -184,6 +185,7 @@ internal fun PeekLyricsLine(
         matchesPlayback = matchesPlayback,
         alwaysVisible = alwaysVisible,
         withBackground = withBackground,
+        isPodcast = isPodcast,
     )
 }
 
@@ -212,9 +214,17 @@ fun PeekLyricsLine(
     // Shown even with the Peek setting off, as the canvas-only view shows its lyric line regardless.
     alwaysVisible: Boolean = false,
     withBackground: Boolean = false,
+    isPodcast: Boolean = false,
 ) {
+    val enabledForItem =
+        if (isPodcast) {
+            Settings.shared.peekPodcastCaptionsEnabled
+        } else {
+            alwaysVisible || Settings.shared.showLyricsOnPlayer
+        }
+    val hideEmptyPodcast = isPodcast && lyrics.isEmpty() && !isLoading
     AnimatedVisibility(
-        visible = (alwaysVisible || Settings.shared.showLyricsOnPlayer) && matchesPlayback,
+        visible = enabledForItem && matchesPlayback && !hideEmptyPodcast,
         enter = expandVertically(clip = false) + fadeIn(),
         exit = shrinkVertically(clip = false) + fadeOut(),
         modifier = modifier,
@@ -944,7 +954,9 @@ internal fun splitAdlib(entry: LyricsEntry): Pair<LyricsEntry, LyricsEntry?> {
  * timings only fit a video once upstream's retimer has aligned them; otherwise the Peek stays hidden.
  */
 internal fun peekLyricsMatchPlayback(uiState: PlayerViewModel.PlayerUiState): Boolean =
-    uiState.mvLyricsRetimed || !(uiState.isVideoModeActive || uiState.currentSong?.isVideoSong == true)
+    uiState.currentSong?.isPodcast == true ||
+        uiState.mvLyricsRetimed ||
+        !(uiState.isVideoModeActive || uiState.currentSong?.isVideoSong == true)
 
 /** Opens the lyrics search straight away: title and artist, then the provider results. */
 @Composable

@@ -17,6 +17,7 @@ import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.artwork.isEnabled
 import com.metrolist.shared.api.artwork.youtubeCanvasPlaybackClips
 import com.metrolist.shared.api.isLiveLyricsVideo
+import com.metrolist.shared.api.lyrics.CaptionTrackInfo
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.api.lyrics.MusicVideoLyricsRetimer
@@ -38,6 +39,7 @@ import com.metrolist.shared.model.LyricsTranslationProgress
 import com.metrolist.shared.model.LyricsWithProvider
 import com.metrolist.shared.model.MlxDocument
 import com.metrolist.shared.model.MlxMeta
+import com.metrolist.shared.model.MusicVideoType
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
@@ -47,6 +49,7 @@ import com.metrolist.shared.model.isOfficialVideoType
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.lyricsProviderLabel
+import com.metrolist.shared.model.parseMusicVideoType
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.PlaybackSeekSource
@@ -213,6 +216,8 @@ class PlayerViewModel(
     private var counterpartFetchJob: Job? = null
     private var albumFetchJob: Job? = null
     private var retimeLyricsJob: Job? = null
+    private var podcastTracksJob: Job? = null
+    private var podcastCaptionTracksSongId: String? = null
     private var lyricsOffsetSaveJob: Job? = null
     private var lyricsRequestId = 0L
     private var lyricsRequestKey: String? = null
@@ -240,6 +245,8 @@ class PlayerViewModel(
                 counterpartFetchJob?.cancel()
                 albumFetchJob?.cancel()
                 retimeLyricsJob?.cancel()
+                podcastTracksJob?.cancel()
+                podcastCaptionTracksSongId = null
                 lyricsRequestId++
                 lyricsRequestKey = null
             }
@@ -290,6 +297,7 @@ class PlayerViewModel(
                                 isLocal = it.isLocal,
                                 isVideoSong = it.isVideoSong,
                                 musicVideoType = it.musicVideoType,
+                                podcastId = it.podcastId,
                                 isLiked = isSongLiked,
                                 spotifyAnimatedCoverUrl = previousSpotifyAnimatedCoverUrl ?: preloaded?.spotifyAnimatedCoverUrl,
                                 appleMusicAnimatedCoverUrl = previousAppleMusicAnimatedCoverUrl ?: preloaded?.appleMusicAnimatedCoverUrl,
@@ -323,6 +331,11 @@ class PlayerViewModel(
                     lyricsProviderSearch = if (isNewSong) null else _uiState.value.lyricsProviderSearch,
                     manualAiTranslationEnabled = if (isNewSong) false else _uiState.value.manualAiTranslationEnabled,
                     lyricsTranslationProgress = if (isNewSong) LyricsTranslationProgress() else _uiState.value.lyricsTranslationProgress,
+                    isLyricsVisible = if (isNewSong && song?.isPodcast == true) false else _uiState.value.isLyricsVisible,
+                    isSubtitleActive = if (isNewSong && song?.isPodcast == true) false else _uiState.value.isSubtitleActive,
+                    podcastCaptionTracks = if (isNewSong) emptyList() else _uiState.value.podcastCaptionTracks,
+                    selectedPodcastCaptionTrackVssId = if (isNewSong) null else _uiState.value.selectedPodcastCaptionTrackVssId,
+                    isPodcastCaptionTracksLoading = if (isNewSong) false else _uiState.value.isPodcastCaptionTracksLoading,
                     mvVideoId = if (isNewSong) null else _uiState.value.mvVideoId,
                     mvPositionMap = if (isNewSong) null else _uiState.value.mvPositionMap,
                     mvLyricsRetimed = if (isNewSong) false else _uiState.value.mvLyricsRetimed,
@@ -1368,6 +1381,7 @@ class PlayerViewModel(
     fun getQueueSongs(entryKeys: Set<Long>): List<SongItem> = playerConnection.queueSongs(entryKeys)
 
     suspend fun prefetchLyrics(song: QueueItemUiModel) {
+        if (song.isPodcast) return
         try {
             lyricsFetchJob?.join()
             lyricsRepository.getLyrics(
@@ -1389,6 +1403,10 @@ class PlayerViewModel(
         forceAiTranslation: Boolean = false,
         cacheOnly: Boolean = false,
     ) {
+        if (song.isPodcast) {
+            loadPodcastCaptions(song.id)
+            return
+        }
         loadLyrics(
             songId = song.id,
             title = song.title,
@@ -1400,6 +1418,128 @@ class PlayerViewModel(
             cacheOnly = cacheOnly,
             preferVideoProviders = isLiveLyricsVideo(song.musicVideoType, song.title),
         )
+    }
+
+    fun loadPodcastCaptionTracks(songId: String) {
+        if (podcastCaptionTracksSongId == songId && _uiState.value.podcastCaptionTracks.isNotEmpty()) return
+        if (podcastTracksJob?.isActive == true && podcastCaptionTracksSongId == songId) return
+        podcastTracksJob?.cancel()
+        podcastCaptionTracksSongId = songId
+        _uiState.value = _uiState.value.copy(isPodcastCaptionTracksLoading = true)
+        podcastTracksJob =
+            viewModelScope.launch {
+                try {
+                    val available = withContext(Dispatchers.Default) { lyricsRepository.getAvailableCaptionTracks(songId) }
+                    if (_uiState.value.currentSong?.id != songId) return@launch
+                    val selected = _uiState.value.selectedPodcastCaptionTrackVssId ?: available.defaultTrackVssId
+                    _uiState.value =
+                        _uiState.value.copy(
+                            podcastCaptionTracks = available.tracks,
+                            selectedPodcastCaptionTrackVssId = selected,
+                            isPodcastCaptionTracksLoading = false,
+                        )
+                } finally {
+                    if (_uiState.value.currentSong?.id == songId) {
+                        _uiState.value = _uiState.value.copy(isPodcastCaptionTracksLoading = false)
+                    }
+                }
+            }
+    }
+
+    fun loadPodcastCaptions(
+        songId: String,
+        preferredVssId: String? = null,
+    ) {
+        val currentSelection = preferredVssId ?: _uiState.value.selectedPodcastCaptionTrackVssId
+        val requestKey = "podcast\u0000$songId\u0000${currentSelection.orEmpty()}"
+        if (lyricsRequestKey == requestKey && (lyricsFetchJob?.isActive == true || _uiState.value.lyrics.isNotEmpty())) return
+        lyricsRequestKey = requestKey
+        lyricsRequestCacheOnly = false
+        val requestId = ++lyricsRequestId
+        val previousFetchJob = lyricsFetchJob
+        val previousRetimeJob = retimeLyricsJob
+        previousFetchJob?.cancel()
+        previousRetimeJob?.cancel()
+        _uiState.value =
+            _uiState.value.copy(
+                isLyricsLoading = true,
+                isPodcastCaptionTracksLoading =
+                    podcastCaptionTracksSongId != songId || _uiState.value.podcastCaptionTracks.isEmpty(),
+            )
+        lyricsFetchJob =
+            viewModelScope.launch {
+                previousFetchJob?.join()
+                previousRetimeJob?.join()
+                if (!isCurrentLyricsRequest(songId, requestId)) return@launch
+                var loaded = false
+                try {
+                    val available =
+                        withContext(Dispatchers.Default) { lyricsRepository.getAvailableCaptionTracks(songId) }
+                    if (!isCurrentLyricsRequest(songId, requestId)) return@launch
+                    podcastCaptionTracksSongId = songId
+                    val targetTrack =
+                        currentSelection?.let { vssId -> available.tracks.firstOrNull { it.vssId == vssId } }
+                            ?: available.defaultTrackVssId?.let { vssId -> available.tracks.firstOrNull { it.vssId == vssId } }
+                            ?: available.tracks.firstOrNull()
+                    _uiState.value =
+                        _uiState.value.copy(
+                            podcastCaptionTracks = available.tracks,
+                            selectedPodcastCaptionTrackVssId = targetTrack?.vssId,
+                            isPodcastCaptionTracksLoading = false,
+                        )
+                    if (targetTrack == null) {
+                        _uiState.value =
+                            _uiState.value.copy(
+                                lyrics = emptyList(),
+                                rawLyrics = null,
+                                rawLyricsProvider = null,
+                                lyricsProvider = null,
+                            )
+                        return@launch
+                    }
+                    val result =
+                        withContext(Dispatchers.Default) { lyricsRepository.getCaptionTrackLyrics(songId, targetTrack) }
+                    if (!isCurrentLyricsRequest(songId, requestId)) return@launch
+                    val doc = result?.lyrics?.let { withContext(Dispatchers.Default) { LyricsUtils.parseMlxDocument(it) } }
+                    val entries =
+                        doc?.lines
+                            ?: result?.lyrics?.let { withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(it) } }.orEmpty()
+                    val offsetMs = lyricsRepository.getLyricsOffset(songId)
+                    if (!isCurrentLyricsRequest(songId, requestId)) return@launch
+                    _uiState.value =
+                        _uiState.value.copy(
+                            lyrics = entries,
+                            lyricsAgents = emptyMap(),
+                            lyricsSongwriters = emptyList(),
+                            lyricsMeta = doc?.meta,
+                            rawLyrics = result?.lyrics,
+                            rawLyricsProvider = result?.provider,
+                            lyricsUserSelected = false,
+                            lyricsProvider = lyricsProviderLabel(result?.provider, doc),
+                            lyricsOffsetMs = offsetMs,
+                            mvLyricsRetimed = false,
+                        )
+                    loaded = entries.isNotEmpty()
+                } finally {
+                    if (isCurrentLyricsRequest(songId, requestId)) {
+                        if (!loaded) lyricsRequestKey = null
+                        _uiState.value =
+                            _uiState.value.copy(
+                                isLyricsLoading = false,
+                                isPodcastCaptionTracksLoading = false,
+                            )
+                    }
+                }
+            }
+    }
+
+    fun selectPodcastCaptionTrack(
+        songId: String,
+        track: CaptionTrackInfo,
+    ) {
+        Settings.shared.peekPodcastCaptionsEnabled = true
+        _uiState.value = _uiState.value.copy(selectedPodcastCaptionTrackVssId = track.vssId)
+        loadPodcastCaptions(songId, preferredVssId = track.vssId)
     }
 
     fun loadLyrics(
@@ -2128,6 +2268,9 @@ class PlayerViewModel(
         val mvPositionMap: CounterpartPositionMap? = null,
         val counterpartTrackId: String? = null,
         val mvLyricsRetimed: Boolean = false,
+        val podcastCaptionTracks: List<CaptionTrackInfo> = emptyList(),
+        val selectedPodcastCaptionTrackVssId: String? = null,
+        val isPodcastCaptionTracksLoading: Boolean = false,
     ) {
         val isLive: Boolean get() = isResourceLive || currentSong?.isLive == true
     }
@@ -2146,6 +2289,7 @@ class PlayerViewModel(
         val isLocal: Boolean = false,
         val isVideoSong: Boolean = false,
         val musicVideoType: String? = null,
+        val podcastId: String? = null,
         val isLiked: Boolean = false,
         val isSaved: Boolean = false,
         val spotifyAnimatedCoverUrl: String? = null,
@@ -2160,6 +2304,8 @@ class PlayerViewModel(
             get() = isOfficialVideoType(musicVideoType)
         val isLive: Boolean
             get() = toSongItem().isLive
+        val isPodcast: Boolean
+            get() = !podcastId.isNullOrBlank() || parseMusicVideoType(musicVideoType) == MusicVideoType.PODCAST_EPISODE
 
         fun toSongItem(): SongItem =
             SongItem(
@@ -2173,6 +2319,7 @@ class PlayerViewModel(
                 isUploaded = isUploaded,
                 isLocal = isLocal,
                 musicVideoType = musicVideoType,
+                podcastId = podcastId,
                 explicitness = explicitness,
             )
     }
@@ -2189,6 +2336,7 @@ class PlayerViewModel(
         val isSuggested: Boolean = false,
         val thumbnailAspectRatio: Float = 1f,
         val musicVideoType: String? = null,
+        val isPodcast: Boolean = false,
     )
 
     private suspend fun SongItem.toQueueItemUiModel(isSuggested: Boolean): QueueItemUiModel =
@@ -2205,6 +2353,7 @@ class PlayerViewModel(
                 isSuggested = isSuggested,
                 thumbnailAspectRatio = previewAspectRatio,
                 musicVideoType = musicVideoType,
+                isPodcast = this@toQueueItemUiModel.isPodcast,
             )
         }
 

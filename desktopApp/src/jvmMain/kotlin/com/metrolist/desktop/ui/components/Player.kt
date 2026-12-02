@@ -117,6 +117,7 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.shortcut_toggle_expanded
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
@@ -1115,7 +1116,12 @@ fun StandardBottomPlayer(
                             onLyricsClick = {
                                 showLyricsMenu = true
                             },
-                            isLyricsActive = UiState.showLyricsDrawer,
+                            isLyricsActive =
+                                if (PlayerState.currentTrack?.isPodcast == true) {
+                                    Settings.shared.peekPodcastCaptionsEnabled
+                                } else {
+                                    UiState.showLyricsDrawer
+                                },
                             isQueueActive = UiState.showPersistentPlayerDrawer,
                             modifier = Modifier.widthIn(max = 300.dp),
                             compact = true,

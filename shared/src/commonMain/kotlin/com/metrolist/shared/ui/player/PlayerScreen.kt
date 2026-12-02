@@ -192,6 +192,7 @@ import com.metrolist.shared.generated.resources.video
 import com.metrolist.shared.peek.PeekClassicToggleButtons
 import com.metrolist.shared.peek.PeekLyricsLine
 import com.metrolist.shared.peek.PeekLyricsView
+import com.metrolist.shared.peek.PeekPodcastCaptionsSheet
 import com.metrolist.shared.peek.peekLyricsMatchPlayback
 import com.metrolist.shared.peek.rememberPeekPlayerToggles
 import com.metrolist.shared.playback.LocalPlayerSession
@@ -806,14 +807,26 @@ fun PlayerScreen(
 
     var canvasMinimalUi by rememberSaveable { mutableStateOf(false) }
     if (!isCanvasBackdropVisible || !allowArtworkExpansion) canvasMinimalUi = false
-    val shouldFetchLyrics = playerContentState.isActive && (uiState.isLyricsVisible || uiState.isSubtitleActive)
-    val shouldLoadLyrics = shouldFetchLyrics || (playerContentState.isActive && (Settings.shared.showLyricsOnPlayer || canvasMinimalUi))
+    val isPodcast = currentSong?.isPodcast == true
+    val shouldFetchLyrics =
+        if (isPodcast) {
+            playerContentState.isActive && Settings.shared.peekPodcastCaptionsEnabled
+        } else {
+            playerContentState.isActive && (uiState.isLyricsVisible || uiState.isSubtitleActive)
+        }
+    val shouldLoadLyrics =
+        if (isPodcast) {
+            shouldFetchLyrics
+        } else {
+            shouldFetchLyrics || (playerContentState.isActive && (Settings.shared.showLyricsOnPlayer || canvasMinimalUi))
+        }
 
     LaunchedEffect(
         currentSong?.id,
         uiState.lyricsGeneration,
         shouldLoadLyrics,
         shouldFetchLyrics,
+        Settings.shared.peekPodcastCaptionsEnabled,
         Settings.shared.lyricsProviderOrder,
         Settings.shared.lyricsEnabledProviders,
         Settings.shared.lyricsYoutubeCaptionsEnabled,
@@ -828,7 +841,7 @@ fun PlayerScreen(
     // PeekMusic: also prefetch for the Peek, so its line is ready right after a track change.
     val shouldPrefetchLyrics = shouldFetchLyrics || (playerContentState.isActive && Settings.shared.showLyricsOnPlayer)
     LaunchedEffect(currentSong?.id, nextSong?.id, shouldPrefetchLyrics) {
-        if (shouldPrefetchLyrics && nextSong != null) {
+        if (shouldPrefetchLyrics && nextSong != null && !nextSong.isPodcast) {
             viewModel.currentPosition
                 .map { it >= 30_000L }
                 .distinctUntilChanged()
@@ -1939,11 +1952,18 @@ fun PlayerScreen(
                                                             isLoading = uiState.isLyricsLoading,
                                                             textColor = if (canvasMinimalUi) Color.White else textBackgroundColor,
                                                             isCasting = castState.isConnected,
-                                                            onShowLyrics = { viewModel.setLyricsVisible(true) },
+                                                            onShowLyrics = {
+                                                                if (isPodcast) {
+                                                                    showLyricsMenu = true
+                                                                } else {
+                                                                    viewModel.setLyricsVisible(true)
+                                                                }
+                                                            },
                                                             onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
                                                             matchesPlayback = peekLyricsMatchPlayback(uiState),
                                                             alwaysVisible = canvasMinimalUi,
                                                             withBackground = isCanvasBackdropVisible,
+                                                            isPodcast = isPodcast,
                                                             modifier =
                                                                 Modifier
                                                                     .fillMaxWidth()
@@ -2635,7 +2655,12 @@ fun PlayerScreen(
                                             navigationBarBottomPadding = navigationBarBottomPadding,
                                             onOpenQueue = ::openQueueSheet,
                                             onShowPlayerMenu = { showPlayerMenu = true },
-                                            isLyricsVisible = uiState.isLyricsVisible,
+                                            isLyricsVisible =
+                                                if (isPodcast) {
+                                                    Settings.shared.peekPodcastCaptionsEnabled
+                                                } else {
+                                                    uiState.isLyricsVisible
+                                                },
                                             onIsLyricsVisibleChange = { showLyricsMenu = true },
                                             isVideoAvailable = uiState.isVideoAvailable,
                                             isListenTogetherGuest = isListenTogetherGuest,
@@ -2840,69 +2865,76 @@ fun PlayerScreen(
                     }
 
                     PopupVisibility(visible = showLyricsMenu) {
-                        val isVideoFullscreenLyrics = isFullscreen && shouldPresentMusicVideo
-                        val selectedView =
-                            if (isVideoFullscreenLyrics) {
-                                when {
-                                    uiState.isLyricsVisible -> PeekLyricsView.LYRICS
-                                    uiState.isSubtitleActive -> PeekLyricsView.PEEK
-                                    else -> PeekLyricsView.OFF
-                                }
-                            } else {
-                                when {
-                                    uiState.isLyricsVisible -> PeekLyricsView.LYRICS
-                                    Settings.shared.showLyricsOnPlayer -> PeekLyricsView.PEEK
-                                    else -> PeekLyricsView.OFF
-                                }
-                            }
-                        platform.LyricsMenu(
-                            viewModel = viewModel,
-                            onDismiss = { showLyricsMenu = false },
-                            onShowLyricsOffset = {
-                                showLyricsMenu = false
-                                // PeekMusic: the offset editor lives on the lyrics page, so open it from the player too.
-                                viewModel.setSubtitleActive(false)
-                                viewModel.setLyricsVisible(true)
-                                showLyricsOffsetEditor = true
-                            },
-                            selectedView = selectedView,
-                            onSelectView = { view ->
+                        if (isPodcast) {
+                            PeekPodcastCaptionsSheet(
+                                viewModel = viewModel,
+                                onDismiss = { showLyricsMenu = false },
+                            )
+                        } else {
+                            val isVideoFullscreenLyrics = isFullscreen && shouldPresentMusicVideo
+                            val selectedView =
                                 if (isVideoFullscreenLyrics) {
-                                    when (view) {
-                                        PeekLyricsView.LYRICS -> {
-                                            viewModel.setLyricsVisible(true)
-                                            viewModel.setSubtitleActive(false)
-                                        }
-
-                                        PeekLyricsView.PEEK -> {
-                                            viewModel.setLyricsVisible(false)
-                                            viewModel.setSubtitleActive(true)
-                                        }
-
-                                        PeekLyricsView.OFF -> {
-                                            viewModel.setLyricsVisible(false)
-                                            viewModel.setSubtitleActive(false)
-                                        }
+                                    when {
+                                        uiState.isLyricsVisible -> PeekLyricsView.LYRICS
+                                        uiState.isSubtitleActive -> PeekLyricsView.PEEK
+                                        else -> PeekLyricsView.OFF
                                     }
                                 } else {
-                                    when (view) {
-                                        PeekLyricsView.LYRICS -> {
-                                            viewModel.setLyricsVisible(true)
-                                        }
-
-                                        PeekLyricsView.PEEK -> {
-                                            viewModel.setLyricsVisible(false)
-                                            Settings.shared.showLyricsOnPlayer = true
-                                        }
-
-                                        PeekLyricsView.OFF -> {
-                                            viewModel.setLyricsVisible(false)
-                                            Settings.shared.showLyricsOnPlayer = false
-                                        }
+                                    when {
+                                        uiState.isLyricsVisible -> PeekLyricsView.LYRICS
+                                        Settings.shared.showLyricsOnPlayer -> PeekLyricsView.PEEK
+                                        else -> PeekLyricsView.OFF
                                     }
                                 }
-                            },
-                        )
+                            platform.LyricsMenu(
+                                viewModel = viewModel,
+                                onDismiss = { showLyricsMenu = false },
+                                onShowLyricsOffset = {
+                                    showLyricsMenu = false
+                                    // PeekMusic: the offset editor lives on the lyrics page, so open it from the player too.
+                                    viewModel.setSubtitleActive(false)
+                                    viewModel.setLyricsVisible(true)
+                                    showLyricsOffsetEditor = true
+                                },
+                                selectedView = selectedView,
+                                onSelectView = { view ->
+                                    if (isVideoFullscreenLyrics) {
+                                        when (view) {
+                                            PeekLyricsView.LYRICS -> {
+                                                viewModel.setLyricsVisible(true)
+                                                viewModel.setSubtitleActive(false)
+                                            }
+
+                                            PeekLyricsView.PEEK -> {
+                                                viewModel.setLyricsVisible(false)
+                                                viewModel.setSubtitleActive(true)
+                                            }
+
+                                            PeekLyricsView.OFF -> {
+                                                viewModel.setLyricsVisible(false)
+                                                viewModel.setSubtitleActive(false)
+                                            }
+                                        }
+                                    } else {
+                                        when (view) {
+                                            PeekLyricsView.LYRICS -> {
+                                                viewModel.setLyricsVisible(true)
+                                            }
+
+                                            PeekLyricsView.PEEK -> {
+                                                viewModel.setLyricsVisible(false)
+                                                Settings.shared.showLyricsOnPlayer = true
+                                            }
+
+                                            PeekLyricsView.OFF -> {
+                                                viewModel.setLyricsVisible(false)
+                                                Settings.shared.showLyricsOnPlayer = false
+                                            }
+                                        }
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
