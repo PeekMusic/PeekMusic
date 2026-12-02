@@ -57,6 +57,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.mandatorySystemGestures
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
@@ -1835,6 +1836,9 @@ fun PlayerScreen(
                                                 val showActiveLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi
                                                 val hasTimedLyrics =
                                                     remember(uiState.lyrics) { LyricsUtils.hasPlaybackTiming(uiState.lyrics) }
+                                                // PeekMusic: outside the fullscreen artwork the Peek takes this spot and sizes itself, so the artwork must not
+                                                // reserve upstream's line height; on short screens that squeezed the Peek's lines into each other.
+                                                val peekSizesItself = !usesFullscreenThumbnail
                                                 // Beside the artwork card, synced lyrics take all the height the artwork leaves.
                                                 val activeLyricsFillHeight =
                                                     showActiveLyrics &&
@@ -1842,7 +1846,8 @@ fun PlayerScreen(
                                                         !usesCanvasThumbnail &&
                                                         !usesFullscreenThumbnail &&
                                                         !artworkBesideTitle &&
-                                                        !showVideoSurface
+                                                        !showVideoSurface &&
+                                                        !peekSizesItself
                                                 val minActiveLyricsHeight = activeLyricsMinHeight()
                                                 var activeLyricsHeight by remember { mutableIntStateOf(0) }
                                                 var activeLyricsVisible by remember { mutableStateOf(false) }
@@ -1901,6 +1906,10 @@ fun PlayerScreen(
 
                                                 // PeekMusic: the Peek replaces upstream's caption line in the standard layout and
                                                 // the canvas-only view.
+                                                // PeekMusic: the Peek keeps the tallest height it needed for this song, so the artwork shrinks once instead of
+                                                // resizing with every one-, two- or three-line lyric.
+                                                var peekHeightPx by remember(currentSong?.id) { mutableIntStateOf(0) }
+                                                val peekMinHeight = with(LocalDensity.current) { peekHeightPx.toDp() }
                                                 val placeLyrics = @Composable {
                                                     if (usesFullscreenThumbnail) {
                                                         placeActiveLyrics()
@@ -1924,7 +1933,14 @@ fun PlayerScreen(
                                                                     .padding(
                                                                         top = if (activeLyricsAboveArtwork) 0.dp else 24.dp,
                                                                         bottom = if (activeLyricsAboveArtwork) 24.dp else 0.dp,
-                                                                    ),
+                                                                    ).heightIn(min = peekMinHeight)
+                                                                    .onSizeChanged {
+                                                                        if (it.height >
+                                                                            peekHeightPx
+                                                                        ) {
+                                                                            peekHeightPx = it.height
+                                                                        }
+                                                                    },
                                                         )
                                                     }
                                                 }
