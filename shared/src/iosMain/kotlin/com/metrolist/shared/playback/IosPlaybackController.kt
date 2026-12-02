@@ -322,6 +322,19 @@ internal class IosPlaybackController(
     private val videoPositionMap = MutableStateFlow<CounterpartPositionMap?>(null)
     private val isVideoModeActive = MutableStateFlow(false)
     private val isVideoResolving = MutableStateFlow(false)
+
+    // PeekMusic: while a music video plays, its own audio replaces the song's, as on Android, so picture and sound share
+    // one timeline. The song's resource and the way back are kept to return to the song at the matching spot.
+    private class VideoAudioSwitch(
+        val songId: String,
+        val playbackInstanceId: Long,
+        val songResource: PlaybackResource,
+        val toSongPosition: CounterpartPositionMap,
+    )
+
+    private var videoAudioSwitch: VideoAudioSwitch? = null
+    private val isVideoAudioActive = MutableStateFlow(false)
+    private var videoAudioRestoreJob: Job? = null
     private var videoModeJob: Job? = null
     private var videoModeRequestId = 0L
     private var videoModeSongId: String? = null
@@ -350,10 +363,14 @@ internal class IosPlaybackController(
         combine(coreState, queueTitle, queueChips, isQueueLoading, suggestedTracks) { base, title, chips, loading, suggested ->
             base.copy(queueTitle = title, queueChips = chips, isQueueLoading = loading, suggestedTracks = suggested)
         }.combine(videoPlaybackResource) { state, resource -> state.copy(videoPlaybackResource = resource) }
-            .combine(videoPositionMap) { state, positionMap -> state.copy(videoPositionMap = positionMap) }
-            .combine(isVideoModeActive) { state, active ->
-                state.copy(isVideoModeActive = active, retimeLyricsOnVideoMode = false)
-            }.combine(isVideoResolving) { state, resolving -> state.copy(isVideoResolving = resolving) }
+            .combine(
+                combine(videoPositionMap, isVideoAudioActive) { positionMap, videoAudio -> positionMap to videoAudio },
+            ) { state, (positionMap, videoAudio) ->
+                // With the video's own audio the player already runs on the video's timeline: no mapping, and lyrics
+                // follow the video like on Android.
+                state.copy(videoPositionMap = positionMap.takeUnless { videoAudio }, retimeLyricsOnVideoMode = videoAudio)
+            }.combine(isVideoModeActive) { state, active -> state.copy(isVideoModeActive = active) }
+            .combine(isVideoResolving) { state, resolving -> state.copy(isVideoResolving = resolving) }
 
     private val sleepTimerPlayer =
         object : SleepTimerPlayer {
@@ -507,7 +524,7 @@ internal class IosPlaybackController(
                     deferredVideoModeSongId = null
                     videoModeRequestId++
                     videoModeJob?.cancel()
-                    clearVideoMode()
+                    clearVideoMode(restoreSongAudio = false)
                 }
             }
         }
@@ -563,7 +580,10 @@ internal class IosPlaybackController(
             TokenlessStreamRenewal.observe(
                 player.currentPlaybackResource,
                 player.currentPosition,
-                isActive = { player.isPlaying.value && pendingPlayback.value == null && !player.isCrossfadeReportingActive.value },
+                isActive = {
+                    player.isPlaying.value && pendingPlayback.value == null && !player.isCrossfadeReportingActive.value &&
+                        !isVideoAudioActive.value
+                },
             ) { resource ->
                 val song = player.currentSong.value ?: return@observe false
                 val instance = player.playbackInstance.value?.first
@@ -596,7 +616,7 @@ internal class IosPlaybackController(
                             )
                         }
                     },
-                    replace = { fresh -> player.replacePlaybackResourceInBackground(song, fresh, isCurrent) },
+                    replace = { fresh -> player.replacePlaybackResourceInBackground(song, fresh, shouldCommit = isCurrent) },
                 )
             }
         }
@@ -615,8 +635,9 @@ internal class IosPlaybackController(
                     return@collect
                 }
                 val song = player.currentSong.value ?: return@collect
+                // The video's own audio keeps its stream; the new quality applies once the song's audio is back.
                 if (player.currentPlaybackResource.value == null || player.currentPlaybackResource.value?.clientName == "local" ||
-                    player.loadError.value != null
+                    player.loadError.value != null || isVideoAudioActive.value
                 ) {
                     return@collect
                 }
@@ -1085,6 +1106,24 @@ internal class IosPlaybackController(
                 val failure = player.audioCaptureFailure
                 val pending = pendingPlayback.value
                 if (pending?.isLoading == true) return@collect
+                val switch = videoAudioSwitch
+                val failedSong = player.currentSong.value
+                if (pending == null && switch != null && failedSong?.id == switch.songId) {
+                    // The video's audio failed: drop the video and reload the song where the video was.
+                    val positionMs = switch.toSongPosition.mapPosition(player.currentPositionMs())
+                    val startPlaying = player.failedPlaybackWanted
+                    videoModeRequestId++
+                    videoModeJob?.cancel()
+                    clearVideoMode(restoreSongAudio = false)
+                    requestPlayback(
+                        failedSong,
+                        player.songQueue.value,
+                        player.currentMediaItemIndex.value,
+                        positionMs,
+                        startPlaying = startPlaying,
+                    )
+                    return@collect
+                }
                 val song = pending?.song ?: player.currentSong.value
                 if (failure != null && song != null && song.id == failure.resource.videoId &&
                     player.currentPlaybackResource.value === failure.resource && audioRecovery.also { it.select(song.id) }.retry(failure)
@@ -1306,7 +1345,14 @@ internal class IosPlaybackController(
                         failedVideoResourceIds += videoSong.id
                         return@launch
                     }
-                    videoPositionMap.value = resolvedVideo.positionMap
+                    val positionMap = resolvedVideo.positionMap
+                    if (resolvedVideo.videoId != song.id && positionMap != null) {
+                        switchToVideoAudio(song, resource, positionMap) {
+                            requestId == videoModeRequestId && player.currentSong.value?.id == song.id
+                        }
+                    }
+                    if (requestId != videoModeRequestId || player.currentSong.value?.id != song.id) return@launch
+                    videoPositionMap.value = positionMap
                     videoPlaybackResource.value = resource
                     failedVideoResourceIds -= videoSong.id
                     isVideoModeActive.value = true
@@ -1320,7 +1366,87 @@ internal class IosPlaybackController(
             }
     }
 
-    private fun clearVideoMode() {
+    private suspend fun switchToVideoAudio(
+        song: SongItem,
+        videoResource: PlaybackResource,
+        positionMap: CounterpartPositionMap,
+        isCurrent: () -> Boolean,
+    ) {
+        // Listen Together shares one song timeline with the room, so it keeps the song's audio.
+        if (listenTogether?.isInRoom?.value == true) return
+        // A return to the song that is still swapping must finish first, or the video would map onto the wrong audio.
+        videoAudioRestoreJob?.join()
+        val songResource = player.currentPlaybackResource.value ?: return
+        val instance = player.playbackInstance.value?.first ?: return
+        if (songResource.videoId != song.id || pendingPlayback.value != null || player.loadError.value != null) return
+        val switched =
+            player.replacePlaybackResourceInBackground(
+                song,
+                videoResource,
+                mapPosition = positionMap::mapPosition,
+                preferResourceDuration = true,
+            ) {
+                isCurrent() && player.playbackInstance.value?.first == instance &&
+                    player.currentPlaybackResource.value === songResource && pendingPlayback.value == null
+            }
+        if (!switched) return
+        videoAudioSwitch = VideoAudioSwitch(song.id, instance, songResource, positionMap.reversed())
+        isVideoAudioActive.value = true
+    }
+
+    /** Returns from the video's audio to the song's at the matching position, if the same song is still playing. */
+    private fun restoreSongAudio() {
+        val switch = videoAudioSwitch ?: return
+        videoAudioSwitch = null
+        isVideoAudioActive.value = false
+        val song = player.currentSong.value ?: return
+        val videoResource = player.currentPlaybackResource.value ?: return
+        if (song.id != switch.songId || player.playbackInstance.value?.first != switch.playbackInstanceId ||
+            videoResource.videoId == song.id || pendingPlayback.value != null
+        ) {
+            return
+        }
+
+        fun isCurrent() =
+            player.playbackInstance.value?.first == switch.playbackInstanceId &&
+                player.currentPlaybackResource.value === videoResource && pendingPlayback.value == null
+        videoAudioRestoreJob?.cancel()
+        videoAudioRestoreJob =
+            scope.launch {
+                val restored =
+                    player.replacePlaybackResourceInBackground(
+                        song,
+                        switch.songResource,
+                        mapPosition = switch.toSongPosition::mapPosition,
+                    ) {
+                        isCurrent()
+                    }
+                if (restored || !isCurrent()) return@launch
+                // The kept song stream may have expired while the video played: load it fresh at the matching spot.
+                requestPlayback(
+                    song,
+                    player.songQueue.value,
+                    player.currentMediaItemIndex.value,
+                    switch.toSongPosition.mapPosition(player.currentPositionMs()),
+                    startPlaying = player.isPlaying.value,
+                )
+            }
+    }
+
+    /** The song's position for state that outlives the video, such as the saved queue. */
+    private fun songTimelinePositionMs(): Long {
+        val positionMs = player.currentPositionMs()
+        val switch = videoAudioSwitch ?: return positionMs
+        return if (player.currentSong.value?.id == switch.songId) switch.toSongPosition.mapPosition(positionMs) else positionMs
+    }
+
+    private fun clearVideoMode(restoreSongAudio: Boolean = true) {
+        if (restoreSongAudio) {
+            restoreSongAudio()
+        } else {
+            videoAudioSwitch = null
+            isVideoAudioActive.value = false
+        }
         isVideoResolving.value = false
         isVideoModeActive.value = false
         videoPlaybackResource.value = null
@@ -2032,7 +2158,7 @@ internal class IosPlaybackController(
             deferredVideoModeSongId = null
             videoModeRequestId++
             videoModeJob?.cancel()
-            clearVideoMode()
+            clearVideoMode(restoreSongAudio = false)
         }
         Settings.shared.pendingContinuePlayback = false
         queuedContinuePlayback?.cancel()
@@ -2292,7 +2418,7 @@ internal class IosPlaybackController(
                         currentIndex = queue.currentIndex.coerceIn(queue.displayedItems.indices),
                         recommendationsSongsOnly = recommendationsSongsOnly,
                     ),
-                positionMs = pending?.startPositionMs ?: player.currentPositionMs(),
+                positionMs = pending?.startPositionMs ?: songTimelinePositionMs(),
                 repeatMode = repeatMode.value,
                 queueTitle = queueTitle.value,
                 radioSeedSongId = currentRadioSeedId,

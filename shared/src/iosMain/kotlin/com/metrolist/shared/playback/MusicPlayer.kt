@@ -983,9 +983,15 @@ class MusicPlayer internal constructor(
         return play(song, resource.url, resource.headers, resource, preservePlaybackInstance = true)
     }
 
+    /**
+     * Swaps the current item for [resource] without a gap. [mapPosition] converts a position on the current
+     * timeline to the new one, so the music video's own audio can replace the song (and back) mid-play.
+     */
     internal suspend fun replacePlaybackResourceInBackground(
         song: SongItem,
         resource: PlaybackResource,
+        mapPosition: (Long) -> Long = { it },
+        preferResourceDuration: Boolean = false,
         shouldCommit: () -> Boolean,
     ): Boolean =
         withContext(Dispatchers.Main.immediate) {
@@ -1012,7 +1018,7 @@ class MusicPlayer internal constructor(
                         val targetMs = currentPositionMs() + if (playing) 1_000L else 0L
                         val sought =
                             suspendCancellableCoroutine<Boolean> { continuation ->
-                                val time = CMTimeMakeWithSeconds(targetMs.toDouble() / 1000.0, 600)
+                                val time = CMTimeMakeWithSeconds(mapPosition(targetMs).toDouble() / 1000.0, 600)
                                 val zero = CMTimeMakeWithSeconds(0.0, 600)
                                 prepared.player.seekToTime(time, toleranceBefore = zero, toleranceAfter = zero) { finished ->
                                     if (continuation.isActive) continuation.resume(finished)
@@ -1060,12 +1066,23 @@ class MusicPlayer internal constructor(
                         resourceReloadGeneration++
                         isResourceReloadSeekPending = false
                         resourceReloadFallback = null
-                        _currentPosition.value = targetMs
+                        val committedPositionMs = mapPosition(targetMs)
+                        _currentPosition.value = committedPositionMs
                         _currentPlaybackResource.value = resource
                         _loadError.value = null
-                        metadataDurationSeconds = song.duration?.takeIf { it > 0L } ?: resource.durationSeconds?.takeIf { it > 0L }
+                        val songDurationSeconds = song.duration?.takeIf { it > 0L }
+                        val resourceDurationSeconds = resource.durationSeconds?.takeIf { it > 0L }
+                        metadataDurationSeconds =
+                            if (preferResourceDuration) {
+                                resourceDurationSeconds ?: songDurationSeconds
+                            } else {
+                                songDurationSeconds ?: resourceDurationSeconds
+                            }
+                        preferredPlaybackDurationMs(metadataDurationSeconds, nativeDurationMs = 0L).takeIf { it > 0L }?.let {
+                            _duration.value = it
+                        }
                         observePlayerItem(prepared.item)
-                        playbackReporter.onPlaybackRecovered(instance, instance, targetMs, format = resource.itag)
+                        playbackReporter.onPlaybackRecovered(instance, instance, committedPositionMs, format = resource.itag)
                         applyPlaybackVolume()
                         if (wantsPlayback) {
                             player.play()
