@@ -67,7 +67,7 @@ internal class IosPlayerPlatformServices(
         song
             .toContentHints(wantVideo = true)
             .copy(sabrFirst = false)
-            .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
+            .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true, allowWebmVideo = false)
 }
 
 internal const val IOS_MAX_CANVAS_HEIGHT = 720
