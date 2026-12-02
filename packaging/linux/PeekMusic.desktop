@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PeekMusic
+Exec=peekmusic %u
+Icon=peekmusic
+StartupWMClass=PeekMusic
+Comment=PeekMusic music client
+Categories=AudioVideo;Player;
+Terminal=false
+MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;x-scheme-handler/peekmusic;

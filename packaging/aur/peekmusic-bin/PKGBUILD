@@ -1,0 +1,41 @@
+# Maintainer: PeekMusic <contact@peekmusic.org>
+pkgname=peekmusic-bin
+pkgver=2.1.0
+pkgrel=1
+pkgdesc='YouTube Music client with lyrics in the player, based on Metrolist (prebuilt release)'
+arch=('x86_64')
+url='https://github.com/PeekMusic/PeekMusic'
+license=('GPL-3.0-only')
+depends=('alsa-lib' 'dbus' 'fontconfig' 'gtk3' 'hicolor-icon-theme' 'libglvnd' 'libsecret' 'libxi' 'libxrender' 'libxtst')
+optdepends=('webkit2gtk-4.1: in-app sign-in')
+provides=('peekmusic')
+conflicts=('peekmusic')
+options=('!strip' '!debug')
+_appimage="peekmusic-desktop-linux-x64-$pkgver.AppImage"
+source=("$_appimage::$url/releases/download/v$pkgver/$_appimage")
+noextract=("$_appimage")
+sha256sums=('57de43d28827060a89e8938f7b78bd3288908066fdb53cfe4e86ef6a613a99c3')
+
+prepare() {
+  rm -rf squashfs-root
+  chmod +x "$_appimage"
+  # The AppImage runtime extracts itself without FUSE.
+  "./$_appimage" --appimage-extract >/dev/null
+  sed -i -e 's|^Exec=.*|Exec=peekmusic %u|' -e 's|^Icon=.*|Icon=peekmusic|' squashfs-root/PeekMusic.desktop
+}
+
+package() {
+  cd squashfs-root
+  install -d "$pkgdir/opt/peekmusic"
+  cp -a bin lib "$pkgdir/opt/peekmusic/"
+  chmod -R u+rwX,go+rX,go-w "$pkgdir/opt/peekmusic"
+  # Same environment as the AppImage's AppRun.
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/peekmusic" <<'LAUNCHER'
+#!/bin/sh
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-4}"
+export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
+exec /opt/peekmusic/bin/PeekMusic "$@"
+LAUNCHER
+  install -Dm644 PeekMusic.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/peekmusic.png"
+  install -Dm644 PeekMusic.desktop "$pkgdir/usr/share/applications/PeekMusic.desktop"
+}

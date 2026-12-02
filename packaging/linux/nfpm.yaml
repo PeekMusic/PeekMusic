@@ -1,0 +1,65 @@
+# Packs the patched release app directory (the AppImage's AppDir) as .deb and .rpm.
+# scripts/build_linux_packages.sh stages it at build/linux-package-app and sets the environment variables.
+name: peekmusic
+arch: ${NFPM_ARCH}
+platform: linux
+version: ${PEEK_VERSION}
+release: 1
+section: sound
+priority: optional
+maintainer: PeekMusic <contact@peekmusic.org>
+vendor: PeekMusic
+homepage: https://github.com/PeekMusic/PeekMusic
+license: GPL-3.0-only
+description: YouTube Music client with lyrics in the player, based on Metrolist.
+disable_globbing: true
+
+contents:
+  - src: ./build/linux-package-app/bin
+    dst: /opt/peekmusic/bin
+    type: tree
+  - src: ./build/linux-package-app/lib
+    dst: /opt/peekmusic/lib
+    type: tree
+  - src: ./packaging/linux/peekmusic
+    dst: /usr/bin/peekmusic
+    file_info:
+      mode: 0755
+  - src: ./packaging/linux/PeekMusic.desktop
+    dst: /usr/share/applications/PeekMusic.desktop
+    file_info:
+      mode: 0644
+  - src: ./desktopApp/src/desktopMain/resources/peek_app_icon.png
+    dst: /usr/share/icons/hicolor/512x512/apps/peekmusic.png
+    file_info:
+      mode: 0644
+  - src: ./LICENSE
+    dst: /usr/share/licenses/peekmusic/LICENSE
+    file_info:
+      mode: 0644
+
+overrides:
+  deb:
+    depends:
+      - libasound2t64 | libasound2
+      - libfontconfig1
+      - libgl1
+      - libgtk-3-0t64 | libgtk-3-0
+      - libsecret-1-0
+      - libxi6
+      - libxrender1
+      - libxtst6
+    recommends:
+      - libwebkit2gtk-4.1-0
+  rpm:
+    depends:
+      - alsa-lib
+      - fontconfig
+      - gtk3
+      - libglvnd-glx
+      - libsecret
+      - libXi
+      - libXrender
+      - libXtst
+    recommends:
+      - webkit2gtk4.1

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Mirrors the AppImage's AppRun: fewer glibc arenas keep the JVM's native heap from growing with thread count.
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-4}"
+export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
+exec /opt/peekmusic/bin/PeekMusic "$@"
