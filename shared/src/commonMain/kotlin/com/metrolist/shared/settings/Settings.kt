@@ -270,7 +270,7 @@ class Settings(
 
     private fun migrateInitialSettings() {
         migrateLegacySettings(settings)
-        migratePaletteStyleToDynamic(settings)
+        // PeekMusic: keep the stored palette style; PeekDefaults makes Tonal spot the default instead of Dynamic.
         migrateAnimatedArtworkCacheSettings(settings)
         settings.getFloatOrNull(SliderTrackThicknessDpKey)?.let { thickness ->
             if (thickness !in 2f..10f) settings.putFloat(SliderTrackThicknessDpKey, thickness.coerceIn(2f, 10f))

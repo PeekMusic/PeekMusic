@@ -14,6 +14,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
+import com.metrolist.shared.settings.ThemePaletteStyle
 
 /**
  * PeekMusic's preferred defaults, applied once per version on app start. A default is only written when the key has
@@ -21,7 +22,7 @@ import com.metrolist.shared.settings.SliderStyle
  * defaults in Settings stay untouched, which keeps upstream merges and tests unaffected.
  */
 object PeekDefaults {
-    internal const val VERSION = 3
+    internal const val VERSION = 4
 
     fun apply(settings: Settings = Settings.shared) {
         if (settings.peekDefaultsVersion >= VERSION) return
@@ -43,6 +44,8 @@ object PeekDefaults {
             setIfUnset(LyricsProgressiveBlurKey) { lyricsProgressiveBlur = true }
             // Version 3: translate into English unless the user picked a language.
             setIfUnset("lyricsAiTargetLanguage") { lyricsAiTargetLanguage = "en" }
+            // Version 4: upstream switched its default to Dynamic; PeekMusic keeps Tonal spot.
+            setIfUnset("themePaletteStyle") { themePaletteStyle = ThemePaletteStyle.TONAL_SPOT }
         }
         settings.peekDefaultsVersion = VERSION
     }
