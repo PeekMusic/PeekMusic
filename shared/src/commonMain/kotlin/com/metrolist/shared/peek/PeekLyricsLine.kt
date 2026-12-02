@@ -815,6 +815,13 @@ private fun PeekAdlibLayer(
                         withBackground -> (-24).dp
                         else -> (-20).dp
                     }
+                // In a pill the text sits centred; free-standing call-outs lean towards their side.
+                val adlibAlignment =
+                    when {
+                        withBackground -> TextAlign.Center
+                        isLeft -> TextAlign.Start
+                        else -> TextAlign.End
+                    }
                 val adlibContent: @Composable () -> Unit = {
                     ActiveLyricsLineContent(
                         entry = adlib.entry,
@@ -828,15 +835,11 @@ private fun PeekAdlibLayer(
                                 fontSize = PEEK_ADLIB_TEXT_SIZE_SP.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontStyle = FontStyle.Italic,
+                                // The word animation lays text out by the style's alignment, not only by alignment below.
+                                textAlign = adlibAlignment,
                             ),
                         textMeasurer = textMeasurer,
-                        // In a pill the text sits centred; free-standing call-outs lean towards their side.
-                        alignment =
-                            when {
-                                withBackground -> TextAlign.Center
-                                isLeft -> TextAlign.Start
-                                else -> TextAlign.End
-                            },
+                        alignment = adlibAlignment,
                         maxLines = 2,
                         fillWidth = false,
                         useFixedTone = false,
