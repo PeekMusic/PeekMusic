@@ -1643,7 +1643,8 @@ class LyricsRepository(
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                AvailableCaptionTracks(emptyList(), null)
+                // Not cached, so a failed request can be retried for this episode.
+                return AvailableCaptionTracks(emptyList(), null)
             }
         captionTracksMutex.withLock {
             captionTracksCache[videoId] = fetched
