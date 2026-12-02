@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -55,6 +56,7 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
 private data class PeekButton(
@@ -127,6 +129,96 @@ fun PeekCanvasLikeButtons(
             buttonWidth = buttonWidth,
             iconSize = iconSize,
             modifier = Modifier.playerControlBlend(),
+        )
+        Spacer(Modifier.width(8.dp))
+        ToggleButton(
+            checked = isMoreActive,
+            onCheckedChange = { onMoreClick() },
+            shapes = ToggleButtonDefaults.shapesFor(groupHeight),
+            contentPadding = PaddingValues(0.dp),
+            colors =
+                ToggleButtonDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
+            modifier =
+                Modifier
+                    .size(buttonWidth, groupHeight)
+                    .semantics { contentDescription = moreDesc }
+                    .navigationPopupSource(),
+        ) {
+            Icon(MetrolistIcons.Default.MoreVert, contentDescription = null, modifier = Modifier.size(iconSize))
+        }
+    }
+}
+
+/** Expressive like button without share for fullscreen music-video bars. */
+@Composable
+fun PeekFullscreenLikeButton(
+    isLiked: Boolean,
+    onLikeClick: () -> Unit,
+    groupHeight: Dp,
+    buttonWidth: Dp = groupHeight,
+    iconSize: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = rememberMetrolistHaptics()
+    val likeInteractionSource = rememberPeekPressSource()
+    val likeDesc = stringResource(Res.string.action_like)
+    val button = likeButton(isLiked, onLikeClick)
+    ToggleButton(
+        checked = isLiked,
+        onCheckedChange = {
+            haptics.perform(HapticEvent.PRESS)
+            button.onClick()
+        },
+        shapes = ToggleButtonDefaults.shapesFor(groupHeight),
+        contentPadding = PaddingValues(0.dp),
+        colors =
+            ToggleButtonDefaults.colors(
+                containerColor = playerInactiveControlContainerColor(),
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                checkedContainerColor = MaterialTheme.colorScheme.primary,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+        interactionSource = likeInteractionSource,
+        modifier =
+            modifier
+                .size(width = buttonWidth, height = groupHeight)
+                .playerControlBlend()
+                .tvFocusHighlight(
+                    RoundedCornerShape(50),
+                    scale = 1f,
+                    color = if (isLiked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                ).semantics { contentDescription = likeDesc },
+    ) {
+        Icon(button.icon, contentDescription = null, modifier = Modifier.size(iconSize))
+    }
+}
+
+/** Desktop fullscreen video bar: like and ⋮ without the redundant share button. */
+@Composable
+fun PeekLikeMoreButtons(
+    isLiked: Boolean,
+    onLikeClick: () -> Unit,
+    onMoreClick: () -> Unit,
+    isMoreActive: Boolean,
+    groupHeight: Dp = 36.dp,
+    buttonWidth: Dp = groupHeight,
+    iconSize: Dp = 18.dp,
+    modifier: Modifier = Modifier,
+) {
+    val darkTheme = Settings.shared.getCurrentThemeIsDark()
+    val moreDesc = stringResource(Res.string.more_options)
+    Row(modifier = modifier.height(groupHeight), verticalAlignment = Alignment.CenterVertically) {
+        PeekFullscreenLikeButton(
+            isLiked = isLiked,
+            onLikeClick = onLikeClick,
+            groupHeight = groupHeight,
+            buttonWidth = buttonWidth,
+            iconSize = iconSize,
         )
         Spacer(Modifier.width(8.dp))
         ToggleButton(

@@ -980,11 +980,11 @@ fun PlayerScreen(
                 derivedStateOf { !useLandscapeLayout && queueSheetState.progress > 0.2f }
             }
             val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed
-            // Phone landscape has no room above the controls, so cast and the audio/video switch move into the player menu.
+            // Phone landscape and fullscreen move cast (and non-fullscreen audio/video switch) into the player menu.
             val landscapeMenuActions =
-                if (useLandscapeLayout && !isTv && !landscapeQueueVisible) {
+                if ((isFullscreen || useLandscapeLayout) && !isTv && !landscapeQueueVisible) {
                     buildList {
-                        if (showVideoButton) {
+                        if (!isFullscreen && useLandscapeLayout && showVideoButton) {
                             add(
                                 PlayerMenuAction(
                                     icon =
@@ -1333,12 +1333,27 @@ fun PlayerScreen(
                                 showVideoSurface = shouldPresentMusicVideo,
                                 onNavigateToArtist = onNavigateToArtist,
                                 onToggleLike = toggleDisplayedLike,
-                                onShareSong = shareDisplayedSong,
-                                onAltShareSong = copyDisplayedSongLink,
                                 onToggleFullscreen = viewModel::toggleFullscreen,
                                 onShowPlayerMenu = { showPlayerMenu = true },
                                 onShowSleepTimer = { showSleepTimerDialog = true },
-                                onOpenCast = openCastDialog,
+                                onVideoClick =
+                                    if (isVideoModeActive || showVideoButton) {
+                                        {
+                                            if (!isVideoModeResolving) {
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                if (isVideoModeActive) {
+                                                    playerConnection?.setVideoMode(false)
+                                                    viewModel.setFullscreen(false)
+                                                } else {
+                                                    playerConnection?.setVideoMode(true)
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                isVideoActive = isVideoModeActive,
+                                isVideoEnabled = !isVideoModeResolving,
                                 isCasting = castState.isConnected,
                                 isBuffering = castState.isBuffering,
                             )
@@ -2533,7 +2548,7 @@ fun PlayerScreen(
                         }
                     }
 
-                    if (!useLandscapeLayout) {
+                    if (!useLandscapeLayout && !isFullscreen) {
                         playerControlsTransition.AnimatedVisibility(
                             visible = { (_, minimalUi) -> !minimalUi },
                             enter =

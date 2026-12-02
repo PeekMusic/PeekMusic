@@ -106,18 +106,16 @@ import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.peek.PeekFullscreenLikeButton
 import com.metrolist.shared.playback.LocalPlayerSession
-import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
-import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.applySheetBackContentTransform
 import com.metrolist.shared.ui.components.applySheetBackTransform
-import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
@@ -150,12 +148,12 @@ fun FullscreenPlayerContent(
     showVideoSurface: Boolean,
     onNavigateToArtist: (String) -> Unit,
     onToggleLike: () -> Unit,
-    onShareSong: () -> Unit,
-    onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     onToggleFullscreen: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onShowSleepTimer: () -> Unit,
-    onOpenCast: () -> Unit,
+    onVideoClick: (() -> Unit)? = null,
+    isVideoActive: Boolean = false,
+    isVideoEnabled: Boolean = true,
     isCasting: Boolean,
     isBuffering: Boolean = false,
     canControlPlayback: Boolean,
@@ -268,17 +266,17 @@ fun FullscreenPlayerContent(
                         onSkipNext = viewModel::next,
                         onSkipPrevious = viewModel::previous,
                         onToggleLike = onToggleLike,
-                        onShareSong = onShareSong,
                         onToggleFullscreen = onToggleFullscreen,
                         onNavigateToArtist = onNavigateToArtist,
                         onToggleLyrics = { viewModel.setLyricsVisible(!uiState.isLyricsVisible) },
                         onToggleQueue = { viewModel.setQueueVisible(!uiState.isQueueVisible) },
                         onToggleShuffle = viewModel::toggleShuffle,
                         onToggleRepeat = viewModel::toggleRepeat,
-                        onShowSleepTimer = onShowSleepTimer,
                         onShowPlayerMenu = onShowPlayerMenu,
                         onToggleSubtitle = { viewModel.setSubtitleActive(!uiState.isSubtitleActive) },
-                        onOpenCast = onOpenCast,
+                        onVideoClick = onVideoClick,
+                        isVideoActive = isVideoActive,
+                        isVideoEnabled = isVideoEnabled,
                         isCasting = isCasting,
                         canControlPlayback = canControlPlayback,
                         visible = controlsVisible,
@@ -361,18 +359,17 @@ private fun FullscreenControlsOverlay(
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
     onToggleLike: () -> Unit,
-    onShareSong: () -> Unit,
-    onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     onToggleFullscreen: () -> Unit,
     onNavigateToArtist: (String) -> Unit,
     onToggleLyrics: () -> Unit,
     onToggleQueue: () -> Unit,
     onToggleShuffle: () -> Unit,
     onToggleRepeat: () -> Unit,
-    onShowSleepTimer: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onToggleSubtitle: () -> Unit,
-    onOpenCast: () -> Unit,
+    onVideoClick: (() -> Unit)? = null,
+    isVideoActive: Boolean = false,
+    isVideoEnabled: Boolean = true,
     isCasting: Boolean,
     isBuffering: Boolean = false,
     canControlPlayback: Boolean,
@@ -380,8 +377,6 @@ private fun FullscreenControlsOverlay(
     onVisibilityChange: (Boolean) -> Unit,
     viewModel: PlayerViewModel,
 ) {
-    val sleepTimerState by LocalPlayerSession.current?.sleepTimerState?.collectWhilePlayerActive()
-        ?: remember { mutableStateOf(SleepTimerState()) }
     val isTv = LocalIsTv.current
     val videoFocusRequester = remember { FocusRequester() }
     val playPauseFocusRequester = remember { FocusRequester() }
@@ -599,11 +594,9 @@ private fun FullscreenControlsOverlay(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            PlayerLikeShareButtons(
+                            PeekFullscreenLikeButton(
                                 isLiked = isLiked,
                                 onLikeClick = onToggleLike,
-                                onShareClick = onShareSong,
-                                onAltShareClick = onAltShareSong,
                                 groupHeight = 40.dp,
                                 iconSize = 20.dp,
                             )
@@ -623,17 +616,11 @@ private fun FullscreenControlsOverlay(
                                         2 -> RepeatMode.ALL
                                         else -> RepeatMode.OFF
                                     },
-                                onSleepTimerClick = onShowSleepTimer.takeIf { canControlPlayback },
-                                isSleepTimerActive = sleepTimerState.isActive,
-                                sleepTimerDisplay =
-                                    sleepTimerState.remainingMs
-                                        ?.takeIf { sleepTimerState.isActive }
-                                        ?.let(::formatSleepTimerRemaining),
-                                sleepTimerContentDescription = sleepTimerContentDescription(sleepTimerState),
+                                onVideoClick = onVideoClick,
+                                isVideoActive = isVideoActive,
+                                isVideoEnabled = isVideoEnabled,
                                 onSubtitleClick = onToggleSubtitle,
                                 isSubtitleActive = uiState.isSubtitleActive,
-                                onCastClick = onOpenCast.takeIf { canControlPlayback },
-                                isCasting = isCasting,
                                 touchTarget = 40.dp,
                             )
                         }

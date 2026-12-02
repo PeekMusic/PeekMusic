@@ -64,7 +64,9 @@ struct MetrolistApp: App {
 
 private final class AutomaticBackupAppDelegate: NSObject, UIApplicationDelegate {
     private static let taskIdentifier = "com.metrolist.automatic-backup"
+    private static var orientationLock: UIInterfaceOrientationMask = .all
     private let settingsChanged = Notification.Name("com.metrolist.automaticBackupSettingsChanged")
+    private let landscapeLockChanged = Notification.Name("com.peekmusic.playerLandscapeLockChanged")
 
     func application(
         _ application: UIApplication,
@@ -78,8 +80,44 @@ private final class AutomaticBackupAppDelegate: NSObject, UIApplicationDelegate 
             self?.run(task)
         }
         NotificationCenter.default.addObserver(self, selector: #selector(schedule), name: settingsChanged, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(updateOrientationLock(_:)), name: landscapeLockChanged, object: nil)
         schedule()
         return true
+    }
+
+    func application(
+        _ application: UIApplication,
+        supportedInterfaceOrientationsFor window: UIWindow?,
+    ) -> UIInterfaceOrientationMask {
+        Self.orientationLock
+    }
+
+    @objc private func updateOrientationLock(_ notification: Notification) {
+        let lockLandscape = (notification.object as? NSNumber)?.boolValue ?? false
+        let apply = {
+            let nextMask: UIInterfaceOrientationMask = lockLandscape ? .landscape : .all
+            guard Self.orientationLock != nextMask else { return }
+            Self.orientationLock = nextMask
+            if #available(iOS 16.0, *) {
+                for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+                    scene.windows.forEach { $0.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
+                    if lockLandscape && !scene.interfaceOrientation.isLandscape {
+                        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+                    } else if !lockLandscape && UIDevice.current.userInterfaceIdiom == .phone && scene.interfaceOrientation.isLandscape {
+                        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
+                    }
+                }
+            } else {
+                let targetOrientation: UIInterfaceOrientation = lockLandscape ? .landscapeRight : .portrait
+                UIDevice.current.setValue(targetOrientation.rawValue, forKey: "orientation")
+                UIViewController.attemptRotationToDeviceOrientation()
+            }
+        }
+        if Thread.isMainThread {
+            apply()
+        } else {
+            DispatchQueue.main.async(execute: apply)
+        }
     }
 
     @objc private func schedule() {
@@ -132,12 +170,13 @@ private final class WidgetTimelineReloader: NSObject, IosWidgetTimelineReloader 
 
 private struct AppHostView: View {
     @State private var statusBarHidden = false
+    @State private var playerBarsHidden = false
     @State private var sentryEnabled = UserDefaults.standard.bool(forKey: "sentryEnabled")
 
     var body: some View {
         ComposeView()
             .ignoresSafeArea()
-            .statusBarHidden(statusBarHidden)
+            .statusBarHidden(statusBarHidden || playerBarsHidden)
             .onAppear {
                 syncSentryConsent()
             }
@@ -146,6 +185,9 @@ private struct AppHostView: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("com.metrolist.statusBarVisibilityChanged"))) { notification in
                 statusBarHidden = (notification.object as? NSNumber)?.boolValue ?? false
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("com.peekmusic.playerBarsHiddenChanged"))) { notification in
+                playerBarsHidden = (notification.object as? NSNumber)?.boolValue ?? false
             }
             .onOpenURL { url in
                 MainViewControllerKt.handleOpenUrl(url: url.absoluteString)

@@ -209,6 +209,7 @@ fun songMediaMenuModel(
     onGoToArtist: ((String) -> Unit)? = null,
     onGoToAlbum: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
+    middleActions: List<PlayerMenuAction> = emptyList(),
     onShowDetails: (() -> Unit)? = null,
     isPlayerMenu: Boolean = false,
     leadingPrimaryActions: List<PlayerMenuAction> = emptyList(),
@@ -349,6 +350,7 @@ fun songMediaMenuModel(
                 removal,
                 listOfNotNull(deleteUploadAction),
                 listOfNotNull(artistAction, albumAction),
+                middleActions,
                 listOfNotNull(download, dislike, blockArtist, detailsAction),
                 additionalActions,
             ).filter { it.isNotEmpty() }

@@ -160,7 +160,7 @@ fun PlayerConnectedButtonGroup(
                     )
                 },
             PlayerBottomButton.VIDEO to
-                onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
+                onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton || isVideoActive }?.let {
                     PlayerControlAction(
                         icon = MetrolistIcons.Filled.Movie,
                         contentDescription = stringResource(Res.string.video_viewer),

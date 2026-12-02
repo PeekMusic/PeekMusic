@@ -328,10 +328,6 @@ fun PlayerMenu(
                                 }
                             }
 
-                            if (extraActions.isNotEmpty()) {
-                                item { PlayerMenuActionGroup(actions = extraActions) }
-                            }
-
                             // PeekMusic: no volume slider, see PeekPlayerMenu.
                             if (PeekPlayerMenu.SHOW_VOLUME) {
                                 item {
@@ -453,18 +449,24 @@ fun PlayerMenu(
                                 )
                             }
 
-                            if (uiState.isVideoModeActive && !isInListenTogetherRoom) {
+                            val showVideoResolutionAction = uiState.isVideoModeActive && !isInListenTogetherRoom
+                            if (showVideoResolutionAction || extraActions.isNotEmpty()) {
                                 item {
                                     PlayerMenuActionGroup(
                                         actions =
-                                            listOf(
-                                                PlayerMenuAction(
-                                                    icon = MetrolistIcons.Outlined.Tune,
-                                                    title = stringResource(Res.string.music_video_resolution),
-                                                    description = stringResource(Res.string.music_video_resolution_desc),
-                                                    onClick = { showVideoResolution = true },
-                                                ),
-                                            ),
+                                            buildList {
+                                                if (showVideoResolutionAction) {
+                                                    add(
+                                                        PlayerMenuAction(
+                                                            icon = MetrolistIcons.Outlined.Tune,
+                                                            title = stringResource(Res.string.music_video_resolution),
+                                                            description = stringResource(Res.string.music_video_resolution_desc),
+                                                            onClick = { showVideoResolution = true },
+                                                        ),
+                                                    )
+                                                }
+                                                addAll(extraActions)
+                                            },
                                     )
                                 }
                             }

@@ -95,11 +95,11 @@ import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.stats_for_nerds
-import com.metrolist.shared.generated.resources.switch_to_audio
 import com.metrolist.shared.generated.resources.thumbnail
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.peek.PeekLikeMoreButtons
 import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
@@ -107,7 +107,6 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
-import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.VintagePlayerControls
@@ -149,6 +148,8 @@ fun VideoFullscreenOverlay(
     val showLyrics = UiState.showVideoFullscreenLyrics
     var subtitleOffset by remember { mutableStateOf(IntOffset.Zero) }
     var showDetailsDialog by remember { mutableStateOf(false) }
+    var showSleepTimerDialog by remember { mutableStateOf(false) }
+    var showCastDialog by remember { mutableStateOf(false) }
 
     AnimatedVisibility(
         visibleState = visibility,
@@ -220,6 +221,8 @@ fun VideoFullscreenOverlay(
                     onSubtitleOffsetChange = { subtitleOffset = it },
                     toggleWindowFullscreen = toggleWindowFullscreen,
                     onShowDetailsDialog = { showDetailsDialog = true },
+                    onShowSleepTimerDialog = { showSleepTimerDialog = true },
+                    onShowCastDialog = { showCastDialog = true },
                     modifier = Modifier.fillMaxSize().padding(end = animatedVideoEndPadding.coerceAtLeast(0.dp)),
                 )
 
@@ -273,6 +276,14 @@ fun VideoFullscreenOverlay(
             onDismiss = { showDetailsDialog = false },
         )
     }
+
+    PopupVisibility(visible = showSleepTimerDialog) {
+        SleepTimerDialog(onDismiss = { showSleepTimerDialog = false })
+    }
+
+    PopupVisibility(visible = showCastDialog) {
+        DesktopCastDialog(onDismiss = { showCastDialog = false })
+    }
 }
 
 @Composable
@@ -286,6 +297,8 @@ private fun VideoPlayerArea(
     onSubtitleOffsetChange: (IntOffset) -> Unit,
     toggleWindowFullscreen: () -> Unit,
     onShowDetailsDialog: () -> Unit,
+    onShowSleepTimerDialog: () -> Unit,
+    onShowCastDialog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isControlsVisible by remember { mutableStateOf(true) }
@@ -453,25 +466,6 @@ private fun VideoPlayerArea(
         }
 
         if (!OsUtil.isWindows) {
-            AnimatedVisibility(
-                visible = areControlsVisible,
-                modifier = Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = if (PlayerState.isFullscreen) 64.dp else 16.dp),
-                enter = fadeIn(tween(200)),
-                exit = fadeOut(tween(200)),
-            ) {
-                IconButton(
-                    onClick = PlayerState::toggleFullscreenVideo,
-                    modifier =
-                        Modifier
-                            .hoverable(topControlsInteractionSource)
-                            .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                            .size(40.dp),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(MetrolistIcons.Outlined.MusicNote, stringResource(Res.string.switch_to_audio), tint = Color.White)
-                }
-            }
-
             if (PlayerState.isFullscreen) {
                 AnimatedVisibility(
                     visible = areControlsVisible,
@@ -549,6 +543,8 @@ private fun VideoPlayerArea(
                 modifier = Modifier.hoverable(bottomControlsInteractionSource),
                 toggleWindowFullscreen = toggleWindowFullscreen,
                 onShowDetailsDialog = onShowDetailsDialog,
+                onShowSleepTimerDialog = onShowSleepTimerDialog,
+                onShowCastDialog = onShowCastDialog,
             )
         }
     }
@@ -565,6 +561,8 @@ private fun FullscreenVideoControls(
     onUserInteract: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     onShowDetailsDialog: () -> Unit,
+    onShowSleepTimerDialog: () -> Unit,
+    onShowCastDialog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
@@ -760,19 +758,11 @@ private fun FullscreenVideoControls(
                                 Spacer(Modifier.width(16.dp))
                                 val isLiked = SongLikeState.isLikedAsState(track.id)
                                 Box {
-                                    PlayerLikeShareButtons(
+                                    PeekLikeMoreButtons(
                                         isLiked = isLiked,
                                         onLikeClick = {
                                             onUserInteract()
                                             PlayerState.toggleLike(track)
-                                        },
-                                        onShareClick = {
-                                            onUserInteract()
-                                            AppState.shareLink(ShareUrls.song(track.id), track.title)
-                                        },
-                                        onAltShareClick = { onCopied ->
-                                            onUserInteract()
-                                            AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                         },
                                         onMoreClick = {
                                             onUserInteract()
@@ -797,7 +787,14 @@ private fun FullscreenVideoControls(
                                             playerMenu.dismiss()
                                             onShowDetailsDialog()
                                         },
-                                        onShowSleepTimerDialog = null,
+                                        onShowSleepTimerDialog = {
+                                            playerMenu.dismiss()
+                                            onShowSleepTimerDialog()
+                                        },
+                                        onShowCastDialog =
+                                            onShowCastDialog.takeIf {
+                                                !isListenTogetherGuest && Settings.shared.isPlayerCastButtonVisible
+                                            },
                                     )
                                 }
                             }

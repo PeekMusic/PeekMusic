@@ -60,6 +60,7 @@ import com.metrolist.shared.generated.resources.add_romanization_below_lyrics
 import com.metrolist.shared.generated.resources.ai_translation
 import com.metrolist.shared.generated.resources.automatic_mode
 import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.details
 import com.metrolist.shared.generated.resources.display_gaps_between_sections
@@ -133,6 +134,8 @@ import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.utils.ShareUrls
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
 
@@ -509,6 +512,7 @@ fun PlayerMenuPanel(
     isLyricsActive: Boolean = false,
     onToggleFullscreen: (() -> Unit)? = null,
     isFullscreen: Boolean = false,
+    onShowCastDialog: (() -> Unit)? = null,
 ) {
     val currentTrack = PlayerState.currentTrack
     val playback = LocalPlaybackController.current
@@ -554,6 +558,11 @@ fun PlayerMenuPanel(
     }
     val sleepActive = PlayerState.sleepTimerEnabled
     val sleepTimeLeft = if (expanded && sleepActive) PlayerState.sleepTimerTimeLeftMs.collectAsState().value else 0L
+    val isCasting by remember {
+        PlayerState.castManager.state
+            .map { it.isConnected }
+            .distinctUntilChanged()
+    }.collectAsState(PlayerState.castManager.state.value.isConnected)
     MediaContextMenu(
         expanded = expanded,
         offset = offset,
@@ -608,6 +617,17 @@ fun PlayerMenuPanel(
                         currentTrack?.album?.id?.let { albumId -> { PlaylistAlbumState.fetchAlbumData(albumId) } },
                         currentTrack?.album?.name,
                     ),
+                ),
+                listOfNotNull(
+                    onShowCastDialog?.takeIf { !isListenTogetherGuest && Settings.shared.isPlayerCastButtonVisible }?.let { openCast ->
+                        PlayerMenuAction(
+                            if (isCasting) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
+                            stringResource(Res.string.cast),
+                        ) {
+                            openCast()
+                            onDismiss()
+                        }
+                    },
                 ),
                 listOfNotNull(
                     currentTrack?.let { track -> songDownloadAction(track, onDismiss) },

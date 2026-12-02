@@ -192,7 +192,7 @@ fun DesktopPlayerConnectedButtonGroup(
                 ?.takeIf {
                     Settings.shared.isPlayerCastButtonVisible
                 }?.let { PlayerControlAction(MetrolistIcons.Outlined.Cast, stringResource(Res.string.cast), it, isCasting) },
-            onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
+            onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton || isVideoActive }?.let {
                 PlayerControlAction(
                     MetrolistIcons.Filled.Movie,
                     stringResource(Res.string.video_viewer),
