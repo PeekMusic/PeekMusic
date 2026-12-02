@@ -191,6 +191,7 @@ import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.video
 import com.metrolist.shared.peek.PeekClassicToggleButtons
 import com.metrolist.shared.peek.PeekLyricsLine
+import com.metrolist.shared.peek.PeekLyricsView
 import com.metrolist.shared.peek.peekLyricsMatchPlayback
 import com.metrolist.shared.peek.rememberPeekPlayerToggles
 import com.metrolist.shared.playback.LocalPlayerSession
@@ -1336,6 +1337,10 @@ fun PlayerScreen(
                                 onToggleFullscreen = viewModel::toggleFullscreen,
                                 onShowPlayerMenu = { showPlayerMenu = true },
                                 onShowSleepTimer = { showSleepTimerDialog = true },
+                                onShowLyricsMenu = { showLyricsMenu = true },
+                                showLyricsOffsetEditor = showLyricsOffsetEditor,
+                                onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
+                                onDoneLyricsOffset = { showLyricsOffsetEditor = false },
                                 onVideoClick =
                                     if (isVideoModeActive || showVideoButton) {
                                         {
@@ -2612,8 +2617,8 @@ fun PlayerScreen(
                                                 openQueueSheet()
                                             },
                                             onLyricsClick = {
-                                                hapticManager.toggle(!uiState.isLyricsVisible)
-                                                viewModel.setLyricsVisible(!uiState.isLyricsVisible)
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                showLyricsMenu = true
                                             },
                                             contentColor = textBackgroundColor,
                                             modifier = Modifier.padding(bottom = navigationBarBottomPadding),
@@ -2630,7 +2635,7 @@ fun PlayerScreen(
                                             onOpenQueue = ::openQueueSheet,
                                             onShowPlayerMenu = { showPlayerMenu = true },
                                             isLyricsVisible = uiState.isLyricsVisible,
-                                            onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
+                                            onIsLyricsVisibleChange = { showLyricsMenu = true },
                                             isVideoAvailable = uiState.isVideoAvailable,
                                             isListenTogetherGuest = isListenTogetherGuest,
                                             onCastClick =
@@ -2834,14 +2839,67 @@ fun PlayerScreen(
                     }
 
                     PopupVisibility(visible = showLyricsMenu) {
+                        val isVideoFullscreenLyrics = isFullscreen && shouldPresentMusicVideo
+                        val selectedView =
+                            if (isVideoFullscreenLyrics) {
+                                when {
+                                    uiState.isLyricsVisible -> PeekLyricsView.LYRICS
+                                    uiState.isSubtitleActive -> PeekLyricsView.PEEK
+                                    else -> PeekLyricsView.OFF
+                                }
+                            } else {
+                                when {
+                                    uiState.isLyricsVisible -> PeekLyricsView.LYRICS
+                                    Settings.shared.showLyricsOnPlayer -> PeekLyricsView.PEEK
+                                    else -> PeekLyricsView.OFF
+                                }
+                            }
                         platform.LyricsMenu(
                             viewModel = viewModel,
                             onDismiss = { showLyricsMenu = false },
                             onShowLyricsOffset = {
                                 showLyricsMenu = false
                                 // PeekMusic: the offset editor lives on the lyrics page, so open it from the player too.
+                                viewModel.setSubtitleActive(false)
                                 viewModel.setLyricsVisible(true)
                                 showLyricsOffsetEditor = true
+                            },
+                            selectedView = selectedView,
+                            onSelectView = { view ->
+                                if (isVideoFullscreenLyrics) {
+                                    when (view) {
+                                        PeekLyricsView.LYRICS -> {
+                                            viewModel.setLyricsVisible(true)
+                                            viewModel.setSubtitleActive(false)
+                                        }
+
+                                        PeekLyricsView.PEEK -> {
+                                            viewModel.setLyricsVisible(false)
+                                            viewModel.setSubtitleActive(true)
+                                        }
+
+                                        PeekLyricsView.OFF -> {
+                                            viewModel.setLyricsVisible(false)
+                                            viewModel.setSubtitleActive(false)
+                                        }
+                                    }
+                                } else {
+                                    when (view) {
+                                        PeekLyricsView.LYRICS -> {
+                                            viewModel.setLyricsVisible(true)
+                                        }
+
+                                        PeekLyricsView.PEEK -> {
+                                            viewModel.setLyricsVisible(false)
+                                            Settings.shared.showLyricsOnPlayer = true
+                                        }
+
+                                        PeekLyricsView.OFF -> {
+                                            viewModel.setLyricsVisible(false)
+                                            Settings.shared.showLyricsOnPlayer = false
+                                        }
+                                    }
+                                }
                             },
                         )
                     }

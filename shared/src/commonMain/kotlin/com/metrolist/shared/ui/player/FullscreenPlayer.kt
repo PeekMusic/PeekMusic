@@ -118,6 +118,7 @@ import com.metrolist.shared.ui.components.applySheetBackContentTransform
 import com.metrolist.shared.ui.components.applySheetBackTransform
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
+import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.rememberSheetBackProgress
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
@@ -151,6 +152,10 @@ fun FullscreenPlayerContent(
     onToggleFullscreen: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onShowSleepTimer: () -> Unit,
+    onShowLyricsMenu: () -> Unit = {},
+    showLyricsOffsetEditor: Boolean = false,
+    onLyricsOffsetChange: (Int) -> Unit = {},
+    onDoneLyricsOffset: () -> Unit = {},
     onVideoClick: (() -> Unit)? = null,
     isVideoActive: Boolean = false,
     isVideoEnabled: Boolean = true,
@@ -268,12 +273,11 @@ fun FullscreenPlayerContent(
                         onToggleLike = onToggleLike,
                         onToggleFullscreen = onToggleFullscreen,
                         onNavigateToArtist = onNavigateToArtist,
-                        onToggleLyrics = { viewModel.setLyricsVisible(!uiState.isLyricsVisible) },
+                        onShowLyricsMenu = onShowLyricsMenu,
                         onToggleQueue = { viewModel.setQueueVisible(!uiState.isQueueVisible) },
                         onToggleShuffle = viewModel::toggleShuffle,
                         onToggleRepeat = viewModel::toggleRepeat,
                         onShowPlayerMenu = onShowPlayerMenu,
-                        onToggleSubtitle = { viewModel.setSubtitleActive(!uiState.isSubtitleActive) },
                         onVideoClick = onVideoClick,
                         isVideoActive = isVideoActive,
                         isVideoEnabled = isVideoEnabled,
@@ -313,20 +317,31 @@ fun FullscreenPlayerContent(
                 ) {
                     Box(Modifier.fillMaxSize().graphicsLayer { applySheetBackContentTransform(backProgress.value) }) {
                         if (uiState.isLyricsVisible) {
-                            Box(modifier = Modifier.padding(24.dp)) {
-                                LyricsViewWithPosition(
-                                    viewModel = viewModel,
-                                    lyrics = uiState.lyrics,
-                                    songwriters = uiState.lyricsSongwriters,
-                                    agents = uiState.lyricsAgents,
-                                    provider = uiState.lyricsProvider,
-                                    timingOffsetMs = uiState.lyricsOffsetMs,
-                                    onSeek = viewModel::seekToPosition,
-                                    isLoading = uiState.isLyricsLoading,
-                                    textColor = Color.White,
-                                    isCasting = isCasting,
-                                    isBuffering = isBuffering,
-                                )
+                            Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+                                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                    LyricsViewWithPosition(
+                                        viewModel = viewModel,
+                                        lyrics = uiState.lyrics,
+                                        songwriters = uiState.lyricsSongwriters,
+                                        agents = uiState.lyricsAgents,
+                                        provider = uiState.lyricsProvider,
+                                        timingOffsetMs = uiState.lyricsOffsetMs,
+                                        onSeek = viewModel::seekToPosition,
+                                        isLoading = uiState.isLyricsLoading,
+                                        textColor = Color.White,
+                                        isCasting = isCasting,
+                                        isBuffering = isBuffering,
+                                    )
+                                }
+                                AnimatedVisibility(visible = showLyricsOffsetEditor) {
+                                    LyricsOffsetEditor(
+                                        offsetMs = uiState.lyricsOffsetMs,
+                                        onOffsetChange = onLyricsOffsetChange,
+                                        onDone = onDoneLyricsOffset,
+                                        contentColor = Color.White,
+                                        modifier = Modifier.padding(top = 8.dp),
+                                    )
+                                }
                             }
                         } else if (uiState.isQueueVisible || queueClosing) {
                             QueueScreen(
@@ -361,12 +376,11 @@ private fun FullscreenControlsOverlay(
     onToggleLike: () -> Unit,
     onToggleFullscreen: () -> Unit,
     onNavigateToArtist: (String) -> Unit,
-    onToggleLyrics: () -> Unit,
+    onShowLyricsMenu: () -> Unit,
     onToggleQueue: () -> Unit,
     onToggleShuffle: () -> Unit,
     onToggleRepeat: () -> Unit,
     onShowPlayerMenu: () -> Unit,
-    onToggleSubtitle: () -> Unit,
     onVideoClick: (() -> Unit)? = null,
     isVideoActive: Boolean = false,
     isVideoEnabled: Boolean = true,
@@ -604,8 +618,8 @@ private fun FullscreenControlsOverlay(
                             PlayerConnectedButtonGroup(
                                 modifier = Modifier.weight(1f, fill = false),
                                 onQueueClick = onToggleQueue,
-                                onLyricsClick = onToggleLyrics,
-                                isLyricsActive = uiState.isLyricsVisible,
+                                onLyricsClick = onShowLyricsMenu,
+                                isLyricsActive = uiState.isLyricsVisible || uiState.isSubtitleActive,
                                 isQueueActive = uiState.isQueueVisible,
                                 isShuffled = uiState.isShuffleOn,
                                 onShuffleClick = onToggleShuffle.takeIf { canControlPlayback },
@@ -619,8 +633,6 @@ private fun FullscreenControlsOverlay(
                                 onVideoClick = onVideoClick,
                                 isVideoActive = isVideoActive,
                                 isVideoEnabled = isVideoEnabled,
-                                onSubtitleClick = onToggleSubtitle,
-                                isSubtitleActive = uiState.isSubtitleActive,
                                 touchTarget = 40.dp,
                             )
                         }

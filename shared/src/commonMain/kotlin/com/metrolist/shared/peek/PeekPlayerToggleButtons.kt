@@ -48,7 +48,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.canvas
 import com.metrolist.shared.generated.resources.more_options
-import com.metrolist.shared.generated.resources.peek_title
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
@@ -66,11 +65,10 @@ private data class PeekButton(
     val onClick: () -> Unit,
 )
 
-/** Peek (opens the lyrics menu) and Canvas, the two buttons every player design gets. */
+/** Canvas toggle shown beside like; Peek now lives inside the unified lyrics menu. */
 @Composable
 private fun peekButtons(toggles: PeekPlayerToggles): List<PeekButton> =
     listOf(
-        PeekButton(MetrolistIcons.Outlined.Lyrics, stringResource(Res.string.peek_title), toggles.peekOn, toggles::openLyricsMenu),
         PeekButton(
             PeekIcons.Animation,
             stringResource(Res.string.canvas),

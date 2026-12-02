@@ -63,6 +63,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.peek.PeekBuiltInTranslations
+import com.metrolist.shared.peek.PeekLyricsView
+import com.metrolist.shared.peek.PeekLyricsViewChoice
 import com.metrolist.shared.peek.PeekPlayerMenu
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
@@ -96,6 +98,8 @@ fun LyricsMenu(
     onWebSearch: ((String) -> Boolean)? = null,
     onNewAiTranslation: (() -> Unit)? = null,
     onCopied: (() -> Unit)? = null,
+    selectedView: PeekLyricsView? = null,
+    onSelectView: ((PeekLyricsView) -> Unit)? = null,
 ) {
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
@@ -255,28 +259,40 @@ fun LyricsMenu(
                     ),
             )
 
+            if (selectedView != null && onSelectView != null) {
+                PeekLyricsViewChoice(
+                    selected = selectedView,
+                    onSelect = onSelectView,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
             Material3MenuGroup(
                 items =
                     listOfNotNull(
                         // PeekMusic: translation is automatic (Google Translate, or the one shipped with the lyrics),
                         // so the per-track AI switch is gone; see the Android LyricsMenu.
-                        Material3MenuItemData(
-                            title = { Text(stringResource(Res.string.peek_title)) },
-                            icon = { Icon(imageVector = MetrolistIcons.Outlined.Lyrics, contentDescription = null) },
-                            onClick = {
-                                peekOn = !peekOn
-                                Settings.shared.showLyricsOnPlayer = peekOn
-                            },
-                            trailingContent = {
-                                ExpressiveSwitch(
-                                    checked = peekOn,
-                                    onCheckedChange = {
-                                        peekOn = it
-                                        Settings.shared.showLyricsOnPlayer = it
-                                    },
-                                )
-                            },
-                        ),
+                        if (selectedView == null || onSelectView == null) {
+                            Material3MenuItemData(
+                                title = { Text(stringResource(Res.string.peek_title)) },
+                                icon = { Icon(imageVector = MetrolistIcons.Outlined.Lyrics, contentDescription = null) },
+                                onClick = {
+                                    peekOn = !peekOn
+                                    Settings.shared.showLyricsOnPlayer = peekOn
+                                },
+                                trailingContent = {
+                                    ExpressiveSwitch(
+                                        checked = peekOn,
+                                        onCheckedChange = {
+                                            peekOn = it
+                                            Settings.shared.showLyricsOnPlayer = it
+                                        },
+                                    )
+                                },
+                            )
+                        } else {
+                            null
+                        },
                         Material3MenuItemData(
                             title = { Text(stringResource(Res.string.lyrics_show_translations)) },
                             description =

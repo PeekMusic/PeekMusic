@@ -557,6 +557,7 @@ fun StandardBottomPlayer(
     var showSleepDialog by remember { mutableStateOf(false) }
     var showDetailsDialog by remember { mutableStateOf(false) }
     var showCastDialog by remember { mutableStateOf(false) }
+    var showLyricsMenu by remember { mutableStateOf(false) }
 
     // Switch during composition so open popups dispose before Compose measures their owners.
     val windowWidth = LocalWindowInfo.current.containerSize.width
@@ -1112,7 +1113,7 @@ fun StandardBottomPlayer(
                         DesktopPlayerConnectedButtonGroup(
                             onQueueClick = UiState::togglePersistentPlayerDrawer,
                             onLyricsClick = {
-                                LyricsState.toggleLyricsDrawer()
+                                showLyricsMenu = true
                             },
                             isLyricsActive = UiState.showLyricsDrawer,
                             isQueueActive = UiState.showPersistentPlayerDrawer,
@@ -1146,6 +1147,14 @@ fun StandardBottomPlayer(
                             isDeviceConnectActive =
                                 UiState.showDeviceConnectPanel || deviceConnectState.sessionId != null,
                         )
+                        Box {
+                            LyricsActionsMenuCard(
+                                expanded = showLyricsMenu,
+                                colorScheme = colorScheme,
+                                onDismiss = { showLyricsMenu = false },
+                                showViewToggles = true,
+                            )
+                        }
                         // PeekMusic: a visible way to open the full player, tonal like the button group next to it.
                         FilledTonalIconButton(
                             onClick = { PlayerState.enterExpanded() },

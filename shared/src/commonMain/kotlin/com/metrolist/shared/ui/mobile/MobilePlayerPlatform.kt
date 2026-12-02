@@ -35,6 +35,7 @@ import com.metrolist.shared.generated.resources.unavailable
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.peek.PeekLyricsView
 import com.metrolist.shared.peek.PeekPlayerMenu
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.BlockedContent
@@ -332,6 +333,8 @@ internal class MobilePlayerPlatform(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
+        selectedView: PeekLyricsView?,
+        onSelectView: ((PeekLyricsView) -> Unit)?,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val current = uiState.currentSong ?: return onDismiss()
@@ -391,6 +394,8 @@ internal class MobilePlayerPlatform(
             onShowLyricsOffset = onShowLyricsOffset,
             onLyricsChanged = { viewModel.refreshEditedLyrics(current.id) },
             onManualAiTranslationChange = viewModel::setManualLyricsTranslation,
+            selectedView = selectedView,
+            onSelectView = onSelectView,
         )
     }
 

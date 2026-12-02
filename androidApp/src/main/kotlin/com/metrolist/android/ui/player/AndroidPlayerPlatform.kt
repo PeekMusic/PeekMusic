@@ -66,6 +66,7 @@ import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.peek.PeekLyricsView
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.SongLikeState
@@ -382,6 +383,8 @@ class AndroidPlayerPlatform(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
+        selectedView: PeekLyricsView?,
+        onSelectView: ((PeekLyricsView) -> Unit)?,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val currentSong = uiState.currentSong ?: return onDismiss()
@@ -463,6 +466,8 @@ class AndroidPlayerPlatform(
             onNewAiTranslation = {
                 viewModel.setManualLyricsTranslation(true)
             },
+            selectedView = selectedView,
+            onSelectView = onSelectView,
         )
     }
 

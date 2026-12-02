@@ -13,8 +13,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,10 +35,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,7 +51,6 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.lyrics
-import com.metrolist.shared.generated.resources.lyrics_menu
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
@@ -64,7 +59,6 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.PlayerGradientBackground
 import com.metrolist.shared.ui.theme.getGradientColors
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
@@ -174,7 +168,6 @@ internal fun DesktopLyricsContent(
                 )
             }
             Column(modifier = Modifier.fillMaxSize()) {
-                var showLyricsMenu by remember { mutableStateOf(false) }
                 Surface(
                     color = headerBg,
                     shape = RoundedCornerShape(16.dp),
@@ -193,49 +186,20 @@ internal fun DesktopLyricsContent(
                             color = headerTextColor,
                             modifier = Modifier.weight(1f),
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        IconButton(
+                            onClick = {
+                                LyricsState.showLyricsOffsetEditor = false
+                                onClose()
+                            },
+                            modifier = Modifier.size(36.dp),
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Box {
-                                IconButton(
-                                    onClick = { showLyricsMenu = !showLyricsMenu },
-                                    modifier = Modifier.size(36.dp).navigationPopupSource(),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        MetrolistIcons.Outlined.MoreVert,
-                                        contentDescription = stringResource(Res.string.lyrics_menu),
-                                        modifier = Modifier.size(20.dp),
-                                        tint = headerIconTint,
-                                    )
-                                }
-                                LyricsActionsMenuCard(
-                                    expanded = showLyricsMenu,
-                                    colorScheme = colorScheme,
-                                    onDismiss = { showLyricsMenu = false },
-                                    onShowLyricsOffset = {
-                                        showLyricsMenu = false
-                                        LyricsState.showLyricsOffsetEditor = true
-                                    },
-                                )
-                            }
-                            IconButton(
-                                onClick = {
-                                    showLyricsMenu = false
-                                    LyricsState.showLyricsOffsetEditor = false
-                                    onClose()
-                                },
-                                modifier = Modifier.size(36.dp),
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    MetrolistIcons.Default.Close,
-                                    contentDescription = stringResource(Res.string.close),
-                                    modifier = Modifier.size(20.dp),
-                                    tint = headerIconTint,
-                                )
-                            }
+                            Icon(
+                                MetrolistIcons.Default.Close,
+                                contentDescription = stringResource(Res.string.close),
+                                modifier = Modifier.size(20.dp),
+                                tint = headerIconTint,
+                            )
                         }
                     }
                 }
@@ -262,17 +226,6 @@ internal fun DesktopLyricsContent(
                         }
                     }
                     DesktopLyricsContent(textColor = textBackgroundColor, isVisible = isVisible)
-                    if (showLyricsMenu) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .clickable(
-                                        indication = null,
-                                        interactionSource = remember { MutableInteractionSource() },
-                                    ) { showLyricsMenu = false },
-                        )
-                    }
                 }
 
                 AnimatedVisibility(

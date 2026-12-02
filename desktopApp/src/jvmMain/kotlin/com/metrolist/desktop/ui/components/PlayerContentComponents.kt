@@ -401,15 +401,6 @@ fun PlayerCoreContent(
                             null
                         },
                     isVideoActive = false,
-                    onSubtitleClick =
-                        if (PlayerState.isVideoActive) {
-                            {
-                                PlayerState.isSubtitleActive = !PlayerState.isSubtitleActive
-                            }
-                        } else {
-                            null
-                        },
-                    isSubtitleActive = PlayerState.isSubtitleActive,
                     onCastClick = if (!isListenTogetherGuest) ({ showCastDialog = true }) else null,
                     isCasting = isCasting,
                     onFullscreenClick = toggleWindowFullscreen,

@@ -50,9 +50,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalToggleButtonDefaults
@@ -84,7 +82,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -625,7 +622,7 @@ internal fun TabletPlayerContent(
                         onOpenQueue = onOpenQueue,
                         onShowPlayerMenu = onShowPlayerMenu,
                         isLyricsVisible = uiState.isLyricsVisible,
-                        onIsLyricsVisibleChange = onIsLyricsVisibleChange,
+                        onIsLyricsVisibleChange = { onShowLyricsMenu() },
                         isVideoAvailable = uiState.isVideoAvailable,
                         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
                         isListenTogetherGuest = isListenTogetherGuest,
@@ -1002,7 +999,7 @@ internal fun LandscapePlayerContent(
                         },
                         onLyricsClick = {
                             hapticManager.perform(HapticEvent.PRESS)
-                            onIsLyricsVisibleChange(!uiState.isLyricsVisible)
+                            onShowLyricsMenu()
                         },
                         contentColor = controlsColor,
                         horizontalPadding = 0.dp,
@@ -1022,7 +1019,7 @@ internal fun LandscapePlayerContent(
                             onQueueClick = onOpenQueue,
                             onLyricsClick = {
                                 hapticManager.perform(HapticEvent.PRESS)
-                                onIsLyricsVisibleChange(!uiState.isLyricsVisible)
+                                onShowLyricsMenu()
                             },
                             isLyricsActive = uiState.isLyricsVisible,
                             isQueueActive = false,
@@ -1644,22 +1641,8 @@ private fun PlayerActionButtons(
     val hapticManager = rememberMetrolistHaptics()
 
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (uiState.isLyricsVisible) {
-            FocusedPlayerActionIconButton(
-                onClick = {
-                    hapticManager.perform(HapticEvent.PRESS)
-                    onShowLyricsMenu()
-                },
-                shape = CircleShape,
-            ) {
-                Icon(
-                    MetrolistIcons.Default.MoreHoriz,
-                    contentDescription = stringResource(Res.string.more_lyrics_options),
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        } else if (peekToggles != null) {
-            // PeekMusic: translation, romanization and artwork toggles replace the share button.
+        if (peekToggles != null) {
+            // PeekMusic: Canvas and like toggles replace the share button.
             PeekActionButtonGroup(
                 toggles = peekToggles,
                 isLiked = isLiked,
@@ -1697,31 +1680,6 @@ private fun PlayerActionButtons(
     }
 }
 
-@Composable
-private fun FocusedPlayerActionIconButton(
-    onClick: () -> Unit,
-    shape: Shape,
-    content: @Composable () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-
-    FilledIconButton(
-        onClick = onClick,
-        shapes = IconButtonDefaults.shapes(shape = shape),
-        interactionSource = interactionSource,
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        modifier =
-            Modifier
-                .size(48.dp)
-                .focusedPlayerBorder(shape, color = MaterialTheme.colorScheme.onPrimary, borderWidth = 3.dp),
-        content = content,
-    )
-}
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun PlayerActionRow(
@@ -1751,91 +1709,27 @@ internal fun PlayerActionRow(
             }
         val expandDescription = stringResource(Res.string.expand)
         val collapseDescription = stringResource(Res.string.collapse)
-        val moreLyricsOptionsDescription = stringResource(Res.string.more_lyrics_options)
         val expandInteractionSource = remember { MutableInteractionSource() }
-        val menuInteractionSource = remember { MutableInteractionSource() }
 
-        ButtonGroup(
-            overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
-            expandedRatio = 1f,
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier.height(40.dp).playerControlBlend(),
+        ToggleButton(
+            checked = isLyricsExpanded,
+            onCheckedChange = { onToggleLyricsExpanded() },
+            shapes = ToggleButtonDefaults.shapesFor(40.dp),
+            contentPadding = PaddingValues(0.dp),
+            colors = colors,
+            interactionSource = expandInteractionSource,
+            modifier =
+                modifier
+                    .size(width = 48.dp, height = 40.dp)
+                    .playerControlBlend()
+                    .semantics {
+                        contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
+                    },
         ) {
-            customItem(
-                buttonGroupContent = {
-                    ToggleButton(
-                        checked = isLyricsExpanded,
-                        onCheckedChange = { onToggleLyricsExpanded() },
-                        shapes = staticConnectedLeadingButtonShapes(),
-                        contentPadding = PaddingValues(0.dp),
-                        colors = colors,
-                        interactionSource = expandInteractionSource,
-                        modifier =
-                            Modifier
-                                .animateWidth(expandInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
-                                .semantics {
-                                    contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
-                                },
-                    ) {
-                        Icon(
-                            if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                },
-                menuContent = { menuState ->
-                    DropdownMenuItem(
-                        leadingIcon = {
-                            Icon(
-                                if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
-                                contentDescription = null,
-                            )
-                        },
-                        text = { Text(stringResource(if (isLyricsExpanded) Res.string.collapse else Res.string.expand)) },
-                        onClick = {
-                            onToggleLyricsExpanded()
-                            menuState.dismiss()
-                        },
-                    )
-                },
-            )
-            customItem(
-                buttonGroupContent = {
-                    ToggleButton(
-                        checked = false,
-                        onCheckedChange = { onShowLyricsMenu() },
-                        shapes = staticConnectedTrailingButtonShapes(),
-                        contentPadding = PaddingValues(0.dp),
-                        colors = colors,
-                        interactionSource = menuInteractionSource,
-                        modifier =
-                            Modifier
-                                .animateWidth(menuInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
-                                .semantics { contentDescription = moreLyricsOptionsDescription }
-                                .navigationPopupSource(),
-                    ) {
-                        Icon(
-                            MetrolistIcons.Default.MoreHoriz,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                },
-                menuContent = { menuState ->
-                    DropdownMenuItem(
-                        modifier = Modifier.navigationPopupSource(),
-                        leadingIcon = { Icon(MetrolistIcons.Default.MoreHoriz, contentDescription = null) },
-                        text = { Text(moreLyricsOptionsDescription) },
-                        onClick = {
-                            onShowLyricsMenu()
-                            menuState.dismiss()
-                        },
-                    )
-                },
+            Icon(
+                if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
             )
         }
     } else if (peekToggles != null) {

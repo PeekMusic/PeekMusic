@@ -100,6 +100,7 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.peek.PeekLikeMoreButtons
+import com.metrolist.shared.peek.PeekLyricsView
 import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
@@ -304,6 +305,7 @@ private fun VideoPlayerArea(
     var isControlsVisible by remember { mutableStateOf(true) }
     var lastActivityTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var isDraggingSeekbar by remember { mutableStateOf(false) }
+    var showLyricsMenu by remember { mutableStateOf(false) }
     val bottomControlsInteractionSource = remember { MutableInteractionSource() }
     val isBottomControlsHovered by bottomControlsInteractionSource.collectIsHoveredAsState()
     val topControlsInteractionSource = remember { MutableInteractionSource() }
@@ -314,7 +316,8 @@ private fun VideoPlayerArea(
             !PlayerState.isPlaying ||
             isDraggingSeekbar ||
             isBottomControlsHovered ||
-            isTopControlsHovered
+            isTopControlsHovered ||
+            showLyricsMenu
 
     val resetInactivity =
         remember {
@@ -340,12 +343,14 @@ private fun VideoPlayerArea(
         isDraggingSeekbar,
         isBottomControlsHovered,
         isTopControlsHovered,
+        showLyricsMenu,
     ) {
         if (!isControlsVisible ||
             !PlayerState.isPlaying ||
             isDraggingSeekbar ||
             isBottomControlsHovered ||
-            isTopControlsHovered
+            isTopControlsHovered ||
+            showLyricsMenu
         ) {
             return@LaunchedEffect
         }
@@ -534,10 +539,8 @@ private fun VideoPlayerArea(
                     onQueueClick()
                 },
                 showLyrics = showLyrics,
-                onLyricsClick = {
-                    resetInactivity()
-                    onLyricsClick()
-                },
+                showLyricsMenu = showLyricsMenu,
+                onShowLyricsMenuChange = { showLyricsMenu = it },
                 onDraggingChange = { isDraggingSeekbar = it },
                 onUserInteract = resetInactivity,
                 modifier = Modifier.hoverable(bottomControlsInteractionSource),
@@ -556,7 +559,8 @@ private fun FullscreenVideoControls(
     showQueue: Boolean,
     onQueueClick: () -> Unit,
     showLyrics: Boolean,
-    onLyricsClick: () -> Unit,
+    showLyricsMenu: Boolean,
+    onShowLyricsMenuChange: (Boolean) -> Unit,
     onDraggingChange: (Boolean) -> Unit,
     onUserInteract: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
@@ -897,9 +901,9 @@ private fun FullscreenVideoControls(
                         },
                         onLyricsClick = {
                             onUserInteract()
-                            onLyricsClick()
+                            onShowLyricsMenuChange(true)
                         },
-                        isLyricsActive = showLyrics,
+                        isLyricsActive = showLyrics || PlayerState.isSubtitleActive,
                         isQueueActive = showQueue,
                         modifier = Modifier,
                         compact = false,
@@ -948,15 +952,52 @@ private fun FullscreenVideoControls(
                             PlayerState.toggleFullscreenVideo()
                         },
                         isVideoActive = true,
-                        onSubtitleClick = {
-                            onUserInteract()
-                            PlayerState.isSubtitleActive = !PlayerState.isSubtitleActive
-                            if (PlayerState.isSubtitleActive && LyricsState.currentLyricsEntries.isEmpty()) {
-                                PlayerState.currentTrack?.let(LyricsState::fetchLyrics)
-                            }
-                        },
-                        isSubtitleActive = PlayerState.isSubtitleActive,
                     )
+                    Box {
+                        val selectedView =
+                            when {
+                                showLyrics -> PeekLyricsView.LYRICS
+                                PlayerState.isSubtitleActive -> PeekLyricsView.PEEK
+                                else -> PeekLyricsView.OFF
+                            }
+                        LyricsActionsMenuCard(
+                            expanded = showLyricsMenu,
+                            colorScheme = colorScheme,
+                            onDismiss = { onShowLyricsMenuChange(false) },
+                            onShowLyricsOffset = {
+                                onShowLyricsMenuChange(false)
+                                UiState.showVideoFullscreenLyrics = true
+                                PlayerState.isSubtitleActive = false
+                                LyricsState.showLyricsOffsetEditor = true
+                            },
+                            showViewToggles = true,
+                            selectedView = selectedView,
+                            onSelectView = { view ->
+                                when (view) {
+                                    PeekLyricsView.LYRICS -> {
+                                        UiState.showVideoFullscreenLyrics = true
+                                        PlayerState.isSubtitleActive = false
+                                        if (LyricsState.currentLyricsEntries.isEmpty()) {
+                                            PlayerState.currentTrack?.let(LyricsState::fetchLyrics)
+                                        }
+                                    }
+
+                                    PeekLyricsView.PEEK -> {
+                                        UiState.showVideoFullscreenLyrics = false
+                                        PlayerState.isSubtitleActive = true
+                                        if (LyricsState.currentLyricsEntries.isEmpty()) {
+                                            PlayerState.currentTrack?.let(LyricsState::fetchLyrics)
+                                        }
+                                    }
+
+                                    PeekLyricsView.OFF -> {
+                                        UiState.showVideoFullscreenLyrics = false
+                                        PlayerState.isSubtitleActive = false
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

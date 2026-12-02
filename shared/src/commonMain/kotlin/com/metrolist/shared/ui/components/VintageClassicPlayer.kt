@@ -271,15 +271,13 @@ fun VintageClassicActionButtons(
             }
         }
 
-        AnimatedContent(targetState = isLyricsVisible, label = "VintageSecondAction") { showLyrics ->
-            VintageCircleButton(
-                icon = MetrolistIcons.Default.MoreHoriz,
-                description = if (showLyrics) moreLyricsDescription else moreDescription,
-                onClick = if (showLyrics) onShowLyricsMenu else onShowPlayerMenu,
-                buttonColor = buttonColor,
-                onButtonColor = onButtonColor,
-            )
-        }
+        VintageCircleButton(
+            icon = MetrolistIcons.Default.MoreHoriz,
+            description = moreDescription,
+            onClick = onShowPlayerMenu,
+            buttonColor = buttonColor,
+            onButtonColor = onButtonColor,
+        )
     }
 }
 
