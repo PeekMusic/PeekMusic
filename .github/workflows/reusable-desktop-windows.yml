@@ -63,13 +63,14 @@ jobs:
   package:
     name: ${{ matrix.arch }} ZIP
     # Blacksmith has no Windows ARM64 runners; GitHub's native one avoids cross-building the runtime and launcher.
-    runs-on: ${{ matrix.arch == 'arm64' && (vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || 'windows-2025' }}
-    timeout-minutes: ${{ matrix.arch == 'arm64' && 60 || 30 }}
+    runs-on: ${{ matrix.arch == 'arm64' && (vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || 'blacksmith-4vcpu-windows-2025' }}
+    # PeekMusic: 60 minutes, since a cold FFmpeg cache builds FFmpeg from source first.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       # Per-architecture values are expressions: include entries would add jobs for architectures left out.
       matrix:
-        # PeekMusic: GitHub-hosted runners (we have no Blacksmith ones), see runs-on.
+        # PeekMusic: x64 runs on Blacksmith like upstream; FFmpeg's dav1d does not compile with the MSVC on GitHub's windows-2025.
         arch: ${{ fromJSON(inputs.architectures) }}
     env:
       PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'PeekMusic-Desktop-Windows-arm64.zip' || 'PeekMusic-Desktop-Windows.zip' }}
