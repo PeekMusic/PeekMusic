@@ -1207,8 +1207,7 @@ fun MobileApp(
                                                     .align(Alignment.BottomEnd)
                                                     .padding(
                                                         end = 16.dp,
-                                                        bottom =
-                                                            padding.calculateBottomPadding() + playerContentPadding + 16.dp,
+                                                        bottom = playerContentPadding + 16.dp,
                                                     ),
                                         ) {
                                             FloatingActionButton(
