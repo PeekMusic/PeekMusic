@@ -56,6 +56,8 @@ internal fun IntervalIndicator(
     onLayoutShift: (Float) -> Unit = {},
     color: Color,
     modifier: Modifier = Modifier,
+    // PeekMusic: ring only, without the lyrics list's spacing, for Peek's pill.
+    compact: Boolean = false,
 ) {
     val animAlpha = remember { Animatable(0f) }
     val animScale = remember { Animatable(if (visible) 1f else 0f) }
@@ -117,8 +119,8 @@ internal fun IntervalIndicator(
                     }
                     lastLayoutH[0] = layoutH
                     layout(placeable.width, layoutH) { placeable.place(0, 0) }
-                }.height(IntervalIndicatorHeight)
-                .padding(bottom = 16.dp)
+                }.height(if (compact) 36.dp else IntervalIndicatorHeight)
+                .padding(bottom = if (compact) 0.dp else 16.dp)
                 .graphicsLayer {
                     this.alpha = animAlpha.value
                     this.clip = false

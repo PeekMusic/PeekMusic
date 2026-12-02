@@ -137,7 +137,7 @@ private sealed interface PeekContent {
 private fun peekPillColor(): Color {
     val base = MaterialTheme.colorScheme.secondaryContainer
     val darken = if (base.luminance() >= 0.5f) 0.55f else 0.25f
-    return lerp(base, Color.Black, darken).copy(alpha = 0.88f)
+    return lerp(base, Color.Black, darken).copy(alpha = 0.75f)
 }
 
 /**
@@ -319,6 +319,7 @@ fun PeekLyricsLine(
                             isPlaying = isPlaying,
                             color = color,
                             modifier = Modifier.clickable(onClick = onShowLyrics),
+                            compact = withBackground,
                         )
                     }
 
@@ -341,6 +342,7 @@ fun PeekLyricsLine(
             contentAlignment = Alignment.Center,
         ) {
             if (withBackground) {
+                val gapPill = content is PeekContent.Gap
                 Surface(
                     color = pillColor,
                     shape = MaterialTheme.shapes.large,
@@ -349,10 +351,15 @@ fun PeekLyricsLine(
                             .padding(horizontal = 16.dp)
                             .wrapContentSize(Alignment.Center)
                             .animateContentSize(animationSpec = tween(200))
-                            .widthIn(min = 120.dp, max = 640.dp),
+                            .widthIn(min = if (gapPill) 0.dp else 120.dp, max = 640.dp),
                 ) {
                     Box(
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                        modifier =
+                            if (gapPill) {
+                                Modifier.padding(8.dp)
+                            } else {
+                                Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         peekAnimatedContent()
@@ -527,10 +534,15 @@ fun PeekSubtitleOverlay(
                             .onSizeChanged { subtitleSize = it }
                             .wrapContentSize(Alignment.Center)
                             .animateContentSize(animationSpec = tween(200))
-                            .widthIn(min = 120.dp, max = maxWidth),
+                            .widthIn(min = if (displayedContent is PeekContent.Gap) 0.dp else 120.dp, max = maxWidth),
                 ) {
                     Box(
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
+                        modifier =
+                            if (displayedContent is PeekContent.Gap) {
+                                Modifier.padding(8.dp)
+                            } else {
+                                Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         if (displayedContent != null) {
@@ -555,6 +567,7 @@ fun PeekSubtitleOverlay(
                                             visible = true,
                                             isPlaying = isPlaying,
                                             color = Color.White,
+                                            compact = true,
                                         )
                                     }
 
@@ -817,7 +830,13 @@ private fun PeekAdlibLayer(
                                 fontStyle = FontStyle.Italic,
                             ),
                         textMeasurer = textMeasurer,
-                        alignment = if (isLeft) TextAlign.Start else TextAlign.End,
+                        // In a pill the text sits centred; free-standing call-outs lean towards their side.
+                        alignment =
+                            when {
+                                withBackground -> TextAlign.Center
+                                isLeft -> TextAlign.Start
+                                else -> TextAlign.End
+                            },
                         maxLines = 2,
                         fillWidth = false,
                         useFixedTone = false,
@@ -842,7 +861,10 @@ private fun PeekAdlibLayer(
                             color = pillColor,
                             shape = RoundedCornerShape(50),
                         ) {
-                            Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)) {
+                            Box(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 adlibContent()
                             }
                         }
