@@ -116,8 +116,6 @@ fun PeekCanvasLikeButtons(
     isMoreActive: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
-    val moreDesc = stringResource(Res.string.more_options)
     Row(modifier = modifier.height(groupHeight), verticalAlignment = Alignment.CenterVertically) {
         PeekConnectedButtonGroup(
             buttons =
@@ -131,26 +129,7 @@ fun PeekCanvasLikeButtons(
             modifier = Modifier.playerControlBlend(),
         )
         Spacer(Modifier.width(8.dp))
-        ToggleButton(
-            checked = isMoreActive,
-            onCheckedChange = { onMoreClick() },
-            shapes = ToggleButtonDefaults.shapesFor(groupHeight),
-            contentPadding = PaddingValues(0.dp),
-            colors =
-                ToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-            modifier =
-                Modifier
-                    .size(buttonWidth, groupHeight)
-                    .semantics { contentDescription = moreDesc }
-                    .navigationPopupSource(),
-        ) {
-            Icon(MetrolistIcons.Default.MoreVert, contentDescription = null, modifier = Modifier.size(iconSize))
-        }
+        PeekMoreButton(isMoreActive, onMoreClick, groupHeight, buttonWidth, iconSize)
     }
 }
 
@@ -164,38 +143,14 @@ fun PeekFullscreenLikeButton(
     iconSize: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = rememberMetrolistHaptics()
-    val likeInteractionSource = rememberPeekPressSource()
-    val likeDesc = stringResource(Res.string.action_like)
-    val button = likeButton(isLiked, onLikeClick)
-    ToggleButton(
-        checked = isLiked,
-        onCheckedChange = {
-            haptics.perform(HapticEvent.PRESS)
-            button.onClick()
-        },
-        shapes = ToggleButtonDefaults.shapesFor(groupHeight),
-        contentPadding = PaddingValues(0.dp),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = playerInactiveControlContainerColor(),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        interactionSource = likeInteractionSource,
-        modifier =
-            modifier
-                .size(width = buttonWidth, height = groupHeight)
-                .playerControlBlend()
-                .tvFocusHighlight(
-                    RoundedCornerShape(50),
-                    scale = 1f,
-                    color = if (isLiked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-                ).semantics { contentDescription = likeDesc },
-    ) {
-        Icon(button.icon, contentDescription = null, modifier = Modifier.size(iconSize))
-    }
+    PeekConnectedButtonGroup(
+        buttons = listOf(likeButton(isLiked, onLikeClick)),
+        groupHeight = groupHeight,
+        buttonWidth = buttonWidth,
+        iconSize = iconSize,
+        modifier = modifier.playerControlBlend(),
+        tvFocus = true,
+    )
 }
 
 /** Desktop fullscreen video bar: like and ⋮ without the redundant share button. */
@@ -210,8 +165,6 @@ fun PeekLikeMoreButtons(
     iconSize: Dp = 18.dp,
     modifier: Modifier = Modifier,
 ) {
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
-    val moreDesc = stringResource(Res.string.more_options)
     Row(modifier = modifier.height(groupHeight), verticalAlignment = Alignment.CenterVertically) {
         PeekFullscreenLikeButton(
             isLiked = isLiked,
@@ -221,26 +174,40 @@ fun PeekLikeMoreButtons(
             iconSize = iconSize,
         )
         Spacer(Modifier.width(8.dp))
-        ToggleButton(
-            checked = isMoreActive,
-            onCheckedChange = { onMoreClick() },
-            shapes = ToggleButtonDefaults.shapesFor(groupHeight),
-            contentPadding = PaddingValues(0.dp),
-            colors =
-                ToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-            modifier =
-                Modifier
-                    .size(buttonWidth, groupHeight)
-                    .semantics { contentDescription = moreDesc }
-                    .navigationPopupSource(),
-        ) {
-            Icon(MetrolistIcons.Default.MoreVert, contentDescription = null, modifier = Modifier.size(iconSize))
-        }
+        PeekMoreButton(isMoreActive, onMoreClick, groupHeight, buttonWidth, iconSize)
+    }
+}
+
+/** The ⋮ button beside Peek's like groups. */
+@Composable
+private fun PeekMoreButton(
+    isMoreActive: Boolean,
+    onMoreClick: () -> Unit,
+    groupHeight: Dp,
+    buttonWidth: Dp,
+    iconSize: Dp,
+) {
+    val darkTheme = Settings.shared.getCurrentThemeIsDark()
+    val moreDesc = stringResource(Res.string.more_options)
+    ToggleButton(
+        checked = isMoreActive,
+        onCheckedChange = { onMoreClick() },
+        shapes = ToggleButtonDefaults.shapesFor(groupHeight),
+        contentPadding = PaddingValues(0.dp),
+        colors =
+            ToggleButtonDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
+        modifier =
+            Modifier
+                .size(buttonWidth, groupHeight)
+                .semantics { contentDescription = moreDesc }
+                .navigationPopupSource(),
+    ) {
+        Icon(MetrolistIcons.Default.MoreVert, contentDescription = null, modifier = Modifier.size(iconSize))
     }
 }
 
@@ -263,6 +230,7 @@ private fun PeekConnectedButtonGroup(
     buttonWidth: Dp,
     iconSize: Dp,
     modifier: Modifier = Modifier,
+    tvFocus: Boolean = false,
 ) {
     val haptics = rememberMetrolistHaptics()
     val colors =
@@ -275,9 +243,10 @@ private fun PeekConnectedButtonGroup(
     val interactionSources = remember(buttons.size) { List(buttons.size) { peekPressSource() } }
     val shapes: List<ToggleButtonShapes> =
         buttons.indices.map { index ->
-            when (index) {
-                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                buttons.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+            when {
+                buttons.size == 1 -> ToggleButtonDefaults.shapesFor(groupHeight)
+                index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                index == buttons.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
             }
         }
@@ -305,7 +274,22 @@ private fun PeekConnectedButtonGroup(
                             Modifier
                                 .size(width = buttonWidth, height = groupHeight)
                                 .animateWidth(interactionSources[index], 12.dp)
-                                .semantics { contentDescription = button.label },
+                                .then(
+                                    if (tvFocus) {
+                                        Modifier.tvFocusHighlight(
+                                            RoundedCornerShape(50),
+                                            scale = 1f,
+                                            color =
+                                                if (button.checked) {
+                                                    MaterialTheme.colorScheme.onPrimary
+                                                } else {
+                                                    MaterialTheme.colorScheme.primary
+                                                },
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                ).semantics { contentDescription = button.label },
                     ) {
                         Icon(button.icon, contentDescription = null, modifier = Modifier.size(iconSize))
                     }
