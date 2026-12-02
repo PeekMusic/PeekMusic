@@ -85,7 +85,6 @@ import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.WaylandScale
-import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close_video_fullscreen
 import com.metrolist.shared.generated.resources.copy_debug_info
@@ -114,7 +113,6 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -430,31 +428,16 @@ private fun VideoPlayerArea(
                     }
                 val castState = PlayerState.castManager.state.value
                 val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
-                val smoothPosition =
-                    rememberCaptionLyricsPositionState(
-                        lyrics = LyricsState.currentLyricsEntries,
-                        currentPositionFlow = PlayerState.playbackPosition,
-                        positionReader = PlayerState::currentMediaPositionMs,
-                        playbackSpeed =
-                            PlayerState.player.playbackSpeed
-                                .collectAsState()
-                                .value,
-                        timingOffsetMs = LyricsState.currentLyricsOffsetMs,
-                        isPlaying = PlayerState.isPlaying,
-                        songId = PlayerState.currentTrack?.id,
-                        isCasting = castStatus.first,
-                        isBuffering = castStatus.second,
-                        finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
-                    )
                 val animatedBottomPadding by animateDpAsState(
                     targetValue = if (areControlsVisible) 220.dp else 120.dp,
                     animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
                     label = "subtitleBottomPadding",
                 )
                 SubtitleOverlay(
-                    lyricsPositionState = smoothPosition,
                     offset = subtitleOffset,
                     onOffsetChange = onSubtitleOffsetChange,
+                    isCasting = castStatus.first,
+                    isBuffering = castStatus.second,
                     bottomPadding = animatedBottomPadding.coerceAtLeast(0.dp),
                 )
             }

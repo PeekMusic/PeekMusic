@@ -211,13 +211,13 @@ fun PlayerCoreContent(
                 label = "PlayerContentTextColor",
             )
 
-            // PeekMusic: our Peek instead of upstream's active lyrics line; subtitles of a music video keep upstream's line.
-            if (PlayerState.isSubtitleActive) {
-                ActiveLyricsLine(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-            } else {
-                // Room above the line for the tilted adlib call-outs, so they stay off the cover.
-                DesktopPeekLyricsLine(textColor = textBackgroundColor, modifier = Modifier.fillMaxWidth().padding(top = 28.dp))
-            }
+            // PeekMusic: our Peek in the desktop full player, with an accent pill over a Canvas backdrop.
+            // Room above the line for the tilted adlib call-outs, so they stay off the cover.
+            DesktopPeekLyricsLine(
+                textColor = textBackgroundColor,
+                withBackground = canvasInBackground,
+                modifier = Modifier.fillMaxWidth().padding(top = 28.dp),
+            )
 
             Spacer(Modifier.height(54.dp * scale))
 

@@ -1345,6 +1345,7 @@ internal fun LandscapePlayerContent(
                                 onShowLyrics = { onIsLyricsVisibleChange(true) },
                                 onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
                                 compact = compactHeight,
+                                withBackground = usesCanvasThumbnail && !showVideoSurface,
                                 modifier = Modifier.padding(bottom = if (compactHeight) 4.dp else 16.dp),
                             )
                         }

@@ -7,21 +7,15 @@
 
 package com.metrolist.shared.ui.player
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,13 +31,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -55,15 +47,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,27 +63,17 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.close
@@ -103,10 +82,10 @@ import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.peek.PeekFullscreenLikeButton
+import com.metrolist.shared.peek.PeekSubtitleOverlay
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsInPipMode
@@ -117,9 +96,7 @@ import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.applySheetBackContentTransform
 import com.metrolist.shared.ui.components.applySheetBackTransform
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
-import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.rememberSheetBackProgress
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -131,10 +108,8 @@ import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -289,14 +264,23 @@ fun FullscreenPlayerContent(
                     )
                 }
                 if (uiState.isSubtitleActive && !uiState.isLyricsVisible) {
-                    SubtitleOverlay(
-                        uiState = uiState,
-                        currentPositionFlow = viewModel.currentPosition,
+                    val playerSession = LocalPlayerSession.current
+                    val playbackSpeed = playerSession?.playbackSpeedFlow?.collectAsState()?.value ?: Settings.shared.playbackSpeed
+                    PeekSubtitleOverlay(
+                        positionFlow = viewModel.currentPosition,
+                        positionReader = playerSession?.let { it::currentPositionMs } ?: viewModel::currentPositionMs,
+                        playbackSpeed = playbackSpeed,
+                        lyrics = uiState.lyrics,
+                        songId = uiState.currentSong?.id,
+                        timingOffsetMs = uiState.lyricsOffsetMs,
                         isPlaying = isPlaying,
                         isCasting = isCasting,
                         isBuffering = isBuffering,
                         offset = subtitleOffset,
                         onOffsetChange = { subtitleOffset = it },
+                        bottomPadding = 64.dp,
+                        maxWidth = 600.dp,
+                        compact = true,
                     )
                 }
             }
@@ -647,164 +631,6 @@ private fun FullscreenControlsOverlay(
                                 contentDescription = stringResource(Res.string.more_options),
                                 tint = Color.White,
                                 modifier = Modifier.size(24.dp),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SubtitleOverlay(
-    uiState: PlayerViewModel.PlayerUiState,
-    currentPositionFlow: StateFlow<Long>,
-    isPlaying: Boolean,
-    isCasting: Boolean,
-    isBuffering: Boolean = false,
-    offset: IntOffset,
-    onOffsetChange: (IntOffset) -> Unit,
-) {
-    var viewportSize by remember { mutableStateOf(IntSize.Zero) }
-    var subtitleSize by remember { mutableStateOf(IntSize.Zero) }
-    val boundedOffset = clampSubtitleOffset(offset, viewportSize, subtitleSize)
-    val latestOffset by rememberUpdatedState(boundedOffset)
-    val resetLabel = stringResource(Res.string.reset)
-    val latestOnOffsetChange by rememberUpdatedState(onOffsetChange)
-    val lyrics = uiState.lyrics
-    if (!LyricsUtils.hasPlaybackTiming(lyrics)) return
-    val lyricsOffsetMs = uiState.lyricsOffsetMs
-    val playerSession = LocalPlayerSession.current
-    val lyricsPositionState =
-        rememberCaptionLyricsPositionState(
-            lyrics = lyrics,
-            currentPositionFlow = currentPositionFlow,
-            positionReader = playerSession?.let { it::currentPositionMs },
-            playbackSpeed = playerSession?.playbackSpeedFlow?.collectAsState()?.value ?: Settings.shared.playbackSpeed,
-            isPlaying = isPlaying,
-            enabled = LocalPlayerPositionActive.current,
-            songId = uiState.currentSong?.id,
-            timingOffsetMs = lyricsOffsetMs,
-            isCasting = isCasting,
-            isBuffering = isBuffering,
-            finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
-        )
-
-    val currentLineIndex by remember(lyrics, lyricsPositionState) {
-        derivedStateOf(structuralEqualityPolicy()) { LyricsUtils.findCurrentLineIndex(lyrics, lyricsPositionState.value) }
-    }
-    val currentLine = lyrics.getOrNull(currentLineIndex)
-    val nextLine = lyrics.getOrNull(currentLineIndex + 1)
-
-    val lineEndTime =
-        if (currentLine != null) {
-            LyricsUtils.getLineEndTime(currentLine, nextLine, LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS)
-        } else {
-            0L
-        }
-
-    val isVisible by remember(lyrics, currentLineIndex, currentLine, nextLine, lineEndTime, lyricsPositionState) {
-        derivedStateOf(structuralEqualityPolicy()) {
-            val lyricsPosition = lyricsPositionState.value
-            val inSignificantGap =
-                currentLine != null &&
-                    nextLine != null &&
-                    lyricsPosition > lineEndTime &&
-                    (nextLine.time - lineEndTime) > 5000L
-            val afterLastLine = currentLine != null && nextLine == null && lyricsPosition > lineEndTime + 2000L
-            val isBeforeFirstLine =
-                currentLineIndex == -1 &&
-                    (lyrics.firstOrNull()?.time ?: 0L) > 5000L &&
-                    lyricsPosition < (lyrics.firstOrNull()?.time ?: 0L)
-            currentLine != null && !inSignificantGap && !afterLastLine && !isBeforeFirstLine
-        }
-    }
-
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(bottom = 64.dp, start = 32.dp, end = 32.dp)
-                .onSizeChanged { viewportSize = it },
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        AnimatedVisibility(
-            visible = isVisible,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier =
-                Modifier
-                    .offset { boundedOffset }
-                    .onSizeChanged { subtitleSize = it }
-                    .semantics {
-                        customActions =
-                            listOf(
-                                CustomAccessibilityAction(resetLabel) {
-                                    latestOnOffsetChange(IntOffset.Zero)
-                                    true
-                                },
-                            )
-                    }.pointerInput(Unit) {
-                        detectTapGestures(onDoubleTap = { latestOnOffsetChange(IntOffset.Zero) })
-                    }.pointerInput(viewportSize, subtitleSize) {
-                        detectDragGestures { change, dragAmount ->
-                            change.consume()
-                            latestOnOffsetChange(
-                                clampSubtitleOffset(
-                                    IntOffset(
-                                        (latestOffset.x + dragAmount.x).roundToInt(),
-                                        (latestOffset.y + dragAmount.y).roundToInt(),
-                                    ),
-                                    viewportSize,
-                                    subtitleSize,
-                                ),
-                            )
-                        }
-                    },
-        ) {
-            Surface(
-                color = lerp(MaterialTheme.colorScheme.secondaryContainer, Color.Black, 0.25f).copy(alpha = 0.88f),
-                shape = MaterialTheme.shapes.large,
-                modifier =
-                    Modifier
-                        .wrapContentSize(Alignment.Center)
-                        .animateContentSize(animationSpec = tween(200))
-                        .widthIn(min = 120.dp, max = 600.dp),
-            ) {
-                Box(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AnimatedContent(
-                        targetState = currentLine to lineEndTime,
-                        transitionSpec = {
-                            (fadeIn(animationSpec = tween(200)) + slideInVertically(initialOffsetY = { it / 4 }))
-                                .togetherWith(fadeOut(animationSpec = tween(200)))
-                        },
-                        label = "subtitleContentSwitch",
-                    ) { (line, displayedLineEndTime) ->
-                        if (line != null) {
-                            val isActive by remember(line, displayedLineEndTime, lyricsPositionState) {
-                                derivedStateOf(structuralEqualityPolicy()) { lyricsPositionState.value in line.time..displayedLineEndTime }
-                            }
-                            val style =
-                                MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = Settings.shared.subtitleTextSize.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
-                                )
-                            ActiveLyricsLineContent(
-                                entry = line,
-                                isActive = isActive,
-                                positionProvider = { lyricsPositionState.value },
-                                lineEndTimeMs = displayedLineEndTime,
-                                isPlaying = isPlaying,
-                                textColor = Color.White,
-                                lyricStyle = style,
-                                textMeasurer = rememberTextMeasurer(),
-                                alignment = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
-                                fillWidth = false,
                             )
                         }
                     }

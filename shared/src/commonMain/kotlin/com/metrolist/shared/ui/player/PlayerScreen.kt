@@ -1943,6 +1943,7 @@ fun PlayerScreen(
                                                             onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
                                                             matchesPlayback = peekLyricsMatchPlayback(uiState),
                                                             alwaysVisible = canvasMinimalUi,
+                                                            withBackground = isCanvasBackdropVisible,
                                                             modifier =
                                                                 Modifier
                                                                     .fillMaxWidth()

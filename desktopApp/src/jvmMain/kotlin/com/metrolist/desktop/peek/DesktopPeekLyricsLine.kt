@@ -25,6 +25,7 @@ import com.metrolist.shared.settings.Settings
 internal fun DesktopPeekLyricsLine(
     textColor: Color,
     modifier: Modifier = Modifier,
+    withBackground: Boolean = false,
 ) {
     val currentTrack = PlayerState.currentTrack
     val showPeek = Settings.shared.showLyricsOnPlayer
@@ -52,5 +53,6 @@ internal fun DesktopPeekLyricsLine(
         onSearchLyrics = openPanel,
         modifier = modifier,
         matchesPlayback = !UiState.showLyricsDrawer && !UiState.videoFullscreenObscuresPlayer,
+        withBackground = withBackground,
     )
 }

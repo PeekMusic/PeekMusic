@@ -8,6 +8,7 @@ package com.metrolist.shared.peek
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -16,18 +17,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,16 +45,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -54,6 +73,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.lyrics_not_found
 import com.metrolist.shared.generated.resources.no_provider_results_found
 import com.metrolist.shared.generated.resources.peek_plain_lyrics_hint
+import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.search_lyrics
 import com.metrolist.shared.model.LyricsEntry
@@ -71,9 +91,11 @@ import com.metrolist.shared.ui.components.lyrics.resolveLyricsTextColor
 import com.metrolist.shared.ui.menu.LyricsProviderDialog
 import com.metrolist.shared.ui.menu.LyricsSearchDialog
 import com.metrolist.shared.ui.player.LocalPlayerPositionActive
+import com.metrolist.shared.ui.player.clampSubtitleOffset
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 /** Text sizes of the Peek line: as in the legacy PeekMusic player, smaller where vertical space is tight. */
 private const val PEEK_TEXT_SIZE_SP = 24f
@@ -111,6 +133,13 @@ private sealed interface PeekContent {
     ) : PeekContent
 }
 
+@Composable
+private fun peekPillColor(): Color {
+    val base = MaterialTheme.colorScheme.secondaryContainer
+    val darken = if (base.luminance() >= 0.5f) 0.55f else 0.25f
+    return lerp(base, Color.Black, darken).copy(alpha = 0.88f)
+}
+
 /**
  * The PeekMusic lyrics Peek: the current line between artwork and player controls, with background vocals as tilted
  * call-outs above it,
@@ -132,6 +161,7 @@ internal fun PeekLyricsLine(
     compact: Boolean = false,
     matchesPlayback: Boolean = true,
     alwaysVisible: Boolean = false,
+    withBackground: Boolean = false,
 ) {
     var searching by remember { mutableStateOf(false) }
     if (searching) PeekLyricsSearch(viewModel, onDismiss = { searching = false })
@@ -153,6 +183,7 @@ internal fun PeekLyricsLine(
         compact = compact,
         matchesPlayback = matchesPlayback,
         alwaysVisible = alwaysVisible,
+        withBackground = withBackground,
     )
 }
 
@@ -180,6 +211,7 @@ fun PeekLyricsLine(
     matchesPlayback: Boolean = true,
     // Shown even with the Peek setting off, as the canvas-only view shows its lyric line regardless.
     alwaysVisible: Boolean = false,
+    withBackground: Boolean = false,
 ) {
     AnimatedVisibility(
         visible = (alwaysVisible || Settings.shared.showLyricsOnPlayer) && matchesPlayback,
@@ -247,20 +279,11 @@ fun PeekLyricsLine(
                 }
             }
         }
-        val color = resolveLyricsTextColor(textColor)
+        val color = if (withBackground) Color.White else resolveLyricsTextColor(textColor)
+        val pillColor = if (withBackground) peekPillColor() else Color.Unspecified
         val adlibs = remember(peekLyrics) { peekAdlibs(peekLyrics) }
         val textSizeSp = if (compact) PEEK_COMPACT_TEXT_SIZE_SP else PEEK_TEXT_SIZE_SP
-        Box(
-            modifier = Modifier.fillMaxWidth().heightIn(min = if (compact) PeekCompactMinHeight else PeekMinHeight),
-            contentAlignment = Alignment.Center,
-        ) {
-            PeekAdlibLayer(
-                adlibs = adlibs,
-                position = { positionState.value },
-                isPlaying = isPlaying,
-                color = color,
-                modifier = Modifier.align(Alignment.TopCenter),
-            )
+        val peekAnimatedContent: @Composable () -> Unit = {
             AnimatedContent(
                 targetState = content,
                 // No clipping: adlib call-outs stand out of the line's bounds.
@@ -307,8 +330,266 @@ fun PeekLyricsLine(
                             color = color,
                             textSizeSp = textSizeSp,
                             onShowLyrics = onShowLyrics,
+                            withBackground = withBackground,
                         )
                     }
+                }
+            }
+        }
+        Box(
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (compact) PeekCompactMinHeight else PeekMinHeight),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (withBackground) {
+                Surface(
+                    color = pillColor,
+                    shape = MaterialTheme.shapes.large,
+                    modifier =
+                        Modifier
+                            .padding(horizontal = 16.dp)
+                            .wrapContentSize(Alignment.Center)
+                            .animateContentSize(animationSpec = tween(200))
+                            .widthIn(min = 120.dp, max = 640.dp),
+                ) {
+                    Box(
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        peekAnimatedContent()
+                    }
+                }
+            } else {
+                peekAnimatedContent()
+            }
+            // Rendered after the pill so tilted adlib pills float cleanly above it instead of behind it.
+            PeekAdlibLayer(
+                adlibs = adlibs,
+                position = { positionState.value },
+                isPlaying = isPlaying,
+                color = color,
+                withBackground = withBackground,
+                pillColor = pillColor,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        }
+    }
+}
+
+/**
+ * Draggable Peek subtitle overlay for fullscreen music videos (mobile and desktop), showing our Peek with adlibs and
+ * instrumental gap ring inside the darkened accent pill.
+ */
+@Composable
+fun PeekSubtitleOverlay(
+    positionFlow: StateFlow<Long>,
+    positionReader: () -> Long,
+    playbackSpeed: Float,
+    lyrics: List<LyricsEntry>,
+    songId: String?,
+    timingOffsetMs: Int,
+    isPlaying: Boolean,
+    isCasting: Boolean,
+    offset: IntOffset,
+    onOffsetChange: (IntOffset) -> Unit,
+    modifier: Modifier = Modifier,
+    isBuffering: Boolean = false,
+    bottomPadding: Dp = 64.dp,
+    maxWidth: Dp = 640.dp,
+    compact: Boolean = false,
+) {
+    val peekLyrics = remember(lyrics) { mergeBackgroundLines(lyrics) }
+    if (!LyricsUtils.hasPlaybackTiming(peekLyrics)) return
+
+    var viewportSize by remember { mutableStateOf(IntSize.Zero) }
+    var subtitleSize by remember { mutableStateOf(IntSize.Zero) }
+    val boundedOffset = clampSubtitleOffset(offset, viewportSize, subtitleSize)
+    val latestOffset by rememberUpdatedState(boundedOffset)
+    val latestOnOffsetChange by rememberUpdatedState(onOffsetChange)
+    val resetLabel = stringResource(Res.string.reset)
+
+    val positionState =
+        rememberCaptionLyricsPositionState(
+            lyrics = peekLyrics,
+            currentPositionFlow = positionFlow,
+            positionReader = positionReader,
+            playbackSpeed = playbackSpeed,
+            isPlaying = isPlaying,
+            enabled = LocalPlayerPositionActive.current,
+            songId = songId,
+            timingOffsetMs = timingOffsetMs,
+            isCasting = isCasting,
+            isBuffering = isBuffering,
+            finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
+        )
+    val smoothPosition =
+        rememberSmoothLyricsPositionState(
+            positionFlow = positionFlow,
+            playbackSpeed = playbackSpeed,
+            positionReader = positionReader,
+            isPlaying = isPlaying,
+            songId = songId,
+            isCasting = isCasting,
+            enabled = LocalPlayerPositionActive.current,
+        )
+    val offsetMs = LyricsUtils.combinedLyricsOffsetMs(timingOffsetMs, Settings.shared.globalLyricsOffsetMs)
+    val gapPosition =
+        remember(smoothPosition, offsetMs) {
+            derivedStateOf { LyricsUtils.lyricsPositionForOffset(smoothPosition.longValue, offsetMs) }
+        }
+    val gaps = remember(peekLyrics) { buildLyricsListItems(peekLyrics).filterIsInstance<LyricsListItem.Indicator>() }
+    val content by remember(peekLyrics, gaps, positionState, gapPosition) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            val now = positionState.value
+            val firstTime = peekLyrics.firstOrNull()?.time ?: 0L
+            val currentIndex = LyricsUtils.findCurrentLineIndex(peekLyrics, now)
+            when {
+                currentIndex < 0 && firstTime > 5_000L && now < firstTime -> {
+                    null
+                }
+
+                currentIndex == peekLyrics.lastIndex &&
+                    now >
+                    LyricsUtils.getLineEndTime(
+                        peekLyrics[currentIndex],
+                        null,
+                        LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
+                    ) + 2_000L -> {
+                    null
+                }
+
+                else -> {
+                    val gapNow = gapPosition.value
+                    gaps
+                        .firstOrNull { it.gapStartMs > 0L && gapNow in (it.gapStartMs - LYRICS_GAP_START_LAG_MS) until it.gapEndMs }
+                        ?.let(PeekContent::Gap)
+                        ?: if (currentIndex >= 0 || firstTime <= 5_000L) {
+                            peekLine(peekLyrics, peekLineIndex(peekLyrics, now))
+                        } else {
+                            null
+                        }
+                }
+            }
+        }
+    }
+    val lastContent = remember(songId) { arrayOfNulls<PeekContent>(1) }
+    val displayedContent = content?.also { lastContent[0] = it } ?: lastContent[0]
+    val adlibs = remember(peekLyrics) { peekAdlibs(peekLyrics) }
+    val pillColor = peekPillColor()
+    val textSizeSp = if (compact) PEEK_COMPACT_TEXT_SIZE_SP else PEEK_TEXT_SIZE_SP
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(bottom = bottomPadding.coerceAtLeast(0.dp), start = 32.dp, end = 32.dp)
+                .onSizeChanged { viewportSize = it },
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        AnimatedVisibility(
+            visible = content != null,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier =
+                Modifier
+                    .offset { boundedOffset }
+                    .semantics {
+                        customActions =
+                            listOf(
+                                CustomAccessibilityAction(resetLabel) {
+                                    latestOnOffsetChange(IntOffset.Zero)
+                                    true
+                                },
+                            )
+                    }.pointerInput(Unit) {
+                        detectTapGestures(onDoubleTap = { latestOnOffsetChange(IntOffset.Zero) })
+                    }.pointerInput(viewportSize, subtitleSize) {
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            latestOnOffsetChange(
+                                clampSubtitleOffset(
+                                    IntOffset(
+                                        (latestOffset.x + dragAmount.x).roundToInt(),
+                                        (latestOffset.y + dragAmount.y).roundToInt(),
+                                    ),
+                                    viewportSize,
+                                    subtitleSize,
+                                ),
+                            )
+                        }
+                    },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Surface(
+                    color = pillColor,
+                    shape = MaterialTheme.shapes.large,
+                    modifier =
+                        Modifier
+                            .onSizeChanged { subtitleSize = it }
+                            .wrapContentSize(Alignment.Center)
+                            .animateContentSize(animationSpec = tween(200))
+                            .widthIn(min = 120.dp, max = maxWidth),
+                ) {
+                    Box(
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (displayedContent != null) {
+                            AnimatedContent(
+                                targetState = displayedContent,
+                                transitionSpec = {
+                                    (
+                                        fadeIn(
+                                            tween(400),
+                                        ) togetherWith fadeOut(tween(400))
+                                    ).using(SizeTransform(clip = false))
+                                },
+                                contentAlignment = Alignment.Center,
+                                label = "peekSubtitleOverlay",
+                            ) { shown ->
+                                when (shown) {
+                                    is PeekContent.Gap -> {
+                                        IntervalIndicator(
+                                            gapStartMs = shown.item.gapStartMs,
+                                            gapEndMs = shown.item.gapEndMs,
+                                            currentPositionMs = { gapPosition.value.coerceIn(shown.item.gapStartMs, shown.item.gapEndMs) },
+                                            visible = true,
+                                            isPlaying = isPlaying,
+                                            color = Color.White,
+                                        )
+                                    }
+
+                                    is PeekContent.Line -> {
+                                        PeekLine(
+                                            line = shown,
+                                            position = { positionState.value },
+                                            isPlaying = isPlaying,
+                                            color = Color.White,
+                                            textSizeSp = textSizeSp,
+                                            onShowLyrics = null,
+                                            withBackground = true,
+                                        )
+                                    }
+
+                                    else -> {
+                                        Unit
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // Match only the main pill so adlibs float above it without inflating subtitleSize for drag clamping.
+                Box(modifier = Modifier.matchParentSize(), contentAlignment = Alignment.TopCenter) {
+                    PeekAdlibLayer(
+                        adlibs = adlibs,
+                        position = { positionState.value },
+                        isPlaying = isPlaying,
+                        color = Color.White,
+                        withBackground = true,
+                        pillColor = pillColor,
+                        unboundedWidth = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
@@ -404,28 +685,60 @@ private fun PeekLine(
     isPlaying: Boolean,
     color: Color,
     textSizeSp: Float,
-    onShowLyrics: () -> Unit,
+    onShowLyrics: (() -> Unit)?,
+    withBackground: Boolean = false,
 ) {
     // Adlibs are drawn by PeekAdlibLayer, so they can outlast this line.
     val mainEntry = remember(line.entry) { splitAdlib(line.entry).first }
     val isActive by remember(line) { derivedStateOf { position() in line.entry.time..line.endTimeMs } }
     val textMeasurer = rememberTextMeasurer()
-    Box(contentAlignment = Alignment.Center) {
-        InlineLyricsLine(
-            entry = mainEntry,
-            isActive = isActive,
-            distance = 0,
-            currentPosition = position,
-            adjustedEndTimeMs = line.endTimeMs,
-            isAutoScrollEnabled = false,
-            isLrcSynced = true,
-            onSeek = onShowLyrics,
-            alignment = TextAlign.Center,
-            textSizeMultiplier = textSizeSp / Settings.shared.lyricsTextSize,
-            textColor = color,
-            textMeasurer = textMeasurer,
-            isPlaying = isPlaying,
-        )
+    if (withBackground) {
+        // InlineLyricsLine hardcodes fillMaxWidth(), which would stretch the pill across the whole row; ActiveLyricsLineContent
+        // with fillWidth = false hugs the line while keeping word sync, romanization and translations intact.
+        val peekStyle =
+            MaterialTheme.typography.bodyLarge.copy(
+                fontSize = textSizeSp.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = (textSizeSp * Settings.shared.lyricsLineSpacing).sp,
+                letterSpacing = (-0.5).sp,
+                textAlign = TextAlign.Center,
+            )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = if (onShowLyrics != null) Modifier.clickable(onClick = onShowLyrics) else Modifier,
+        ) {
+            ActiveLyricsLineContent(
+                entry = mainEntry,
+                isActive = isActive,
+                positionProvider = position,
+                lineEndTimeMs = line.endTimeMs,
+                isPlaying = isPlaying,
+                textColor = color,
+                lyricStyle = peekStyle,
+                textMeasurer = textMeasurer,
+                alignment = TextAlign.Center,
+                fillWidth = false,
+                useFixedTone = false,
+            )
+        }
+    } else {
+        Box(contentAlignment = Alignment.Center) {
+            InlineLyricsLine(
+                entry = mainEntry,
+                isActive = isActive,
+                distance = 0,
+                currentPosition = position,
+                adjustedEndTimeMs = line.endTimeMs,
+                isAutoScrollEnabled = false,
+                isLrcSynced = true,
+                onSeek = onShowLyrics ?: {},
+                alignment = TextAlign.Center,
+                textSizeMultiplier = textSizeSp / Settings.shared.lyricsTextSize,
+                textColor = color,
+                textMeasurer = textMeasurer,
+                isPlaying = isPlaying,
+            )
+        }
     }
 }
 
@@ -458,6 +771,9 @@ private fun PeekAdlibLayer(
     isPlaying: Boolean,
     color: Color,
     modifier: Modifier = Modifier,
+    withBackground: Boolean = false,
+    pillColor: Color = Color.Unspecified,
+    unboundedWidth: Boolean = false,
 ) {
     if (adlibs.isEmpty()) return
     // Adlibs are composed a little before they are sung: the word animation prepares its glyph masks on first use, and
@@ -479,19 +795,14 @@ private fun PeekAdlibLayer(
                     label = "peekAdlib",
                 )
                 val isLeft = adlib.lineIndex % 2 == 0
-                Box(
-                    Modifier
-                        .align(if (isLeft) Alignment.TopStart else Alignment.TopEnd)
-                        .offset(x = if (isLeft) 24.dp else (-24).dp, y = (-20).dp)
-                        .graphicsLayer {
-                            // As in the legacy Peek: grows in from half size, rising slightly, tilted to its side.
-                            alpha = progress
-                            scaleX = 0.5f + 0.5f * progress
-                            scaleY = scaleX
-                            translationY = (1f - progress) * size.height / 2f
-                            rotationZ = if (isLeft) -6f else 6f
-                        },
-                ) {
+                val xOffset = if (unboundedWidth) 12.dp else 24.dp
+                val yOffset =
+                    when {
+                        unboundedWidth -> (-26).dp
+                        withBackground -> (-24).dp
+                        else -> (-20).dp
+                    }
+                val adlibContent: @Composable () -> Unit = {
                     ActiveLyricsLineContent(
                         entry = adlib.entry,
                         isActive = true,
@@ -511,6 +822,33 @@ private fun PeekAdlibLayer(
                         fillWidth = false,
                         useFixedTone = false,
                     )
+                }
+                Box(
+                    Modifier
+                        .align(if (isLeft) Alignment.TopStart else Alignment.TopEnd)
+                        .then(if (unboundedWidth) Modifier.wrapContentWidth(unbounded = true).widthIn(max = 260.dp) else Modifier)
+                        .offset(x = if (isLeft) xOffset else -xOffset, y = yOffset)
+                        .graphicsLayer {
+                            // As in the legacy Peek: grows in from half size, rising slightly, tilted to its side.
+                            alpha = progress
+                            scaleX = 0.5f + 0.5f * progress
+                            scaleY = scaleX
+                            translationY = (1f - progress) * size.height / 2f
+                            rotationZ = if (isLeft) -6f else 6f
+                        },
+                ) {
+                    if (withBackground) {
+                        Surface(
+                            color = pillColor,
+                            shape = RoundedCornerShape(50),
+                        ) {
+                            Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)) {
+                                adlibContent()
+                            }
+                        }
+                    } else {
+                        adlibContent()
+                    }
                 }
             }
         }
