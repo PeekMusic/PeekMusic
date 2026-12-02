@@ -292,7 +292,7 @@ class YouTubeSubtitleLyricsProvider(
                     baseUrl = baseUrl,
                 )
             if (index == defaultAudioTrackIndex) defaultAudioVssId = vssId
-            deduplicated.putIfAbsent(vssId, info)
+            if (vssId !in deduplicated) deduplicated[vssId] = info
         }
         return deduplicated.values.toList() to defaultAudioVssId
     }
