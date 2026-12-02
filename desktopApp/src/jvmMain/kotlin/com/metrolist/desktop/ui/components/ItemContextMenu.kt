@@ -427,7 +427,7 @@ fun AlbumContextMenu(
             },
             onDownload =
                 {
-                    withMediaSongs(album, songs) { loaded -> loaded.forEach(DownloadManager::download) }
+                    withMediaSongs(album, songs, DownloadManager::downloadAll)
                     Unit
                 }.takeIf { showDownload },
             onHideFromLibrary = onHideFromLibrary,
@@ -758,7 +758,7 @@ fun PodcastContextMenu(
             },
             onToggleSaved = onToggleSaved,
             onRemoveFromLibrary = onRemoveFromLibrary,
-            onDownload = { withMediaSongs(podcast, songs) { loaded -> loaded.forEach(DownloadManager::download) } },
+            onDownload = { withMediaSongs(podcast, songs, DownloadManager::downloadAll) },
             additionalActions = additionalActions,
         )
     }

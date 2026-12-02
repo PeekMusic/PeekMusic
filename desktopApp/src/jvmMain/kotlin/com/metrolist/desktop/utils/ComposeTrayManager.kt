@@ -47,6 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.awt.Desktop
 import java.awt.Frame
 import java.awt.Window
+import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Tray as StockTray
 import dev.nucleusframework.composenativetray.tray.api.Tray as NativeTray
@@ -296,7 +297,7 @@ object ComposeTrayManager {
                     }
                 }
             NativeTray(
-                iconPath = iconPath,
+                iconPath = File(iconPath).toURI().toString(),
                 tooltip = tooltip,
                 primaryAction = onTrayAction,
                 menuContent = {
