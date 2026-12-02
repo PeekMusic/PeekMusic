@@ -51,6 +51,7 @@ internal class IosMusicVideoSurfacePlayer(
     private val foreground: Boolean
         get() = seekLifecycle.isForeground
     private var expectingProgress = false
+    private var baseSpeed = 1f
     private var lastPositionMs: Long? = null
     private var renderedProgress = 0L
     private var completedSeekGeneration = 0L
@@ -130,11 +131,35 @@ internal class IosMusicVideoSurfacePlayer(
         latestTargetPositionMs = targetPositionMs
         latestTargetUpdatedAt = TimeSource.Monotonic.markNow()
         applyPendingSeek()
-        if (playing && player.rate != playbackSpeed) {
+        // PeekMusic: followAudioClock nudges the rate around baseSpeed, so only a paused player or a new speed resets it.
+        if (playing && (player.rate == 0f || playbackSpeed != baseSpeed)) {
+            baseSpeed = playbackSpeed
             player.rate = playbackSpeed
         } else if (!playing && player.rate != 0f) {
             player.pause()
         }
+    }
+
+    /**
+     * PeekMusic: fine sync against the audio player's own clock. Seeks only fix drift above [SEEK_DRIFT_TOLERANCE_MS];
+     * below that the muted video speeds up or slows down slightly until picture and sound line up.
+     */
+    fun followAudioClock(audioPositionMs: Long) {
+        if (closed || !foreground || !expectingProgress || seekLifecycle.seekInFlight || player.rate == 0f) return
+        if (player.currentItem?.status != AVPlayerItemStatusReadyToPlay) return
+        latestTargetPositionMs = audioPositionMs.coerceAtLeast(0L)
+        latestTargetUpdatedAt = TimeSource.Monotonic.markNow()
+        val seconds = CMTimeGetSeconds(player.currentTime())
+        if (!seconds.isFinite()) return
+        val driftMs = (seconds * 1000.0).toLong() - latestTargetPositionMs
+        val correction =
+            if (abs(driftMs) <= FINE_SYNC_TOLERANCE_MS) {
+                0f
+            } else {
+                (-driftMs.toFloat() / FINE_SYNC_CATCH_UP_MS).coerceIn(-MAX_RATE_CORRECTION, MAX_RATE_CORRECTION)
+            }
+        val rate = baseSpeed * (1f + correction)
+        if (abs(player.rate - rate) > 0.005f) player.rate = rate
     }
 
     fun setForeground(isForeground: Boolean) {
@@ -269,6 +294,9 @@ internal class IosMusicVideoSurfacePlayer(
     private companion object {
         const val MAX_NATURAL_PROGRESS_STEP_MS = 2_000L
         const val SEEK_DRIFT_TOLERANCE_MS = 750L
+        const val FINE_SYNC_TOLERANCE_MS = 40L
+        const val FINE_SYNC_CATCH_UP_MS = 2_000f
+        const val MAX_RATE_CORRECTION = 0.15f
         const val SEEK_POST_SEEK_DRIFT_TOLERANCE_MS = 1_500L
         const val SEEK_USER_TARGET_CHANGE_TOLERANCE_MS = 1_500L
         const val SEEK_RETRY_COOLDOWN_MS = 2_000L

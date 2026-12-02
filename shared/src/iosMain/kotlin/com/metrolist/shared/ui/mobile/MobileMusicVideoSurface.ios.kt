@@ -127,7 +127,15 @@ internal actual fun MobileMusicVideoSurface(
                 controller.reportVideoPlaybackFailure()
                 break
             }
-            if (foreground && surfaceVisible) video.applyPendingSeek()
+            if (foreground && surfaceVisible) {
+                // PeekMusic: follow the audio player's precise clock rather than the sampled UI position.
+                val audioPositionMs = controller.currentPositionMs()
+                val positionMap = state.videoPositionMap
+                if (state.isVideoModeActive && positionMap?.containsSourcePosition(audioPositionMs) != false) {
+                    video.followAudioClock(positionMap?.mapPosition(audioPositionMs) ?: audioPositionMs)
+                }
+                video.applyPendingSeek()
+            }
             if (foreground && surfaceVisible && video.ready && video.positionSynchronized) {
                 firstFrameRendered = true
             } else {
