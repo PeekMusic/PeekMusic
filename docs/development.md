@@ -95,6 +95,8 @@ The [PR disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) comments
 
 ## Icons
 
+Metromallow is a bundled alternate icon on Android and iOS. It keeps the original artwork, the `METROMALLOW` preference and the Android `MainActivityMetromallow` launcher alias.
+
 Gradient app icon sources live in `assets/app-icons/gradient/`. Its foreground, monochrome and full SVGs center the glyph in a 52 dp box on the 108 dp adaptive canvas, matching the visual size of Android's Original glyph. Render `foreground.svg` and `full.svg` with `rsvg-convert -w 512 -h 512`, then encode them as lossless WebP for Android's `drawable-nodpi` resources. Keep the Android monochrome vector's transform in sync with `monochrome.svg`. Render `full.svg` at 1024 px and convert it to an RGB PNG for iOS's `GRADIENT.appiconset/AppIcon.png`. Gradient is an optional Android and iOS icon; desktop has no alternate-icon selector.
 
 Android's Original icon matches the README icon (`fastlane/metadata/android/en-US/images/icon.png`). The picker, the adaptive icon and the legacy launcher icon share `ic_launcher_foreground.xml` and `app_icon_original_background.xml`; themed icons use `ic_launcher_monochrome.xml`. Below API 31 it is a white glyph on black. On API 31+ `values-v31/colors.xml` uses the wallpaper's primary container and on-primary-container colors, like the About screen logo. Desktop's `logo.*` files and iOS's `AppIcon.appiconset` use separate artwork.
@@ -257,7 +259,7 @@ Speed Dial tiles resolve song titles through `SongMetadataState`, so metadata ed
 
 Artist and podcast menus offer Hide from Home. It removes them from Home shelves and Speed Dial suggestions, along with tracks and albums whose primary artist is hidden and episodes of hidden podcasts. Explicit Speed Dial pins stay visible. Search, library and account state are unaffected. Privacy settings list hidden items, and settings backups include them.
 
-Android Home's top app bar links to History, which is also in the account menu.
+Android Home and Library top app bars link to History, so the Android account menu omits it. Desktop layouts hide that action when History is in the sidebar. iOS has no History top bar action and keeps History in the account menu.
 
 History shows the latest eligible play per song. Select all uses displayed rows across pages. Deletion removes only those plays, so an older play of the same song can appear afterward. The search field stays visible while a query is active, including empty, loading and failed results; the no-history state applies only to an empty history without a query.
 
@@ -401,7 +403,11 @@ The lyrics settings preview uses the current song's lyrics only during active pl
 
 Google romanization fails if any batch request fails or returns missing or misaligned lines. Failed batches must not substitute source text and enter the completed translation cache.
 
-Automatic translation uses glyphmind's bundled language detector for each main and background vocal. It checks whole lines, script runs and overlapping three-word passages. Confident foreign passages trigger translation through the selected provider; unknown lines remain unchanged unless translation is forced. There are no detection HTTP requests or detector model setting. Short phrases and names can be missed or misclassified. See [romanization and detection](romanization.md) for the model, downloads and behavior changes. Completed translations survive detector-policy changes when source, target, translation mode and provider configuration match. Negative decisions require the same detection policy and never block a forced request.
+Automatic translation prepares glyphmind's downloaded core pack before local detection for each main and background vocal. It shares persistent storage and the bounded Ktor transport with romanization. Core contains all lookup tables, Unicode data and the detector model; Japanese and Mandarin also download their dictionaries when needed. Preparation failures retry through the detection-failure path and never create negative translation cache entries. Cancellation propagates.
+
+Detection checks whole lines, script runs and overlapping three-word passages. Confident foreign passages trigger translation through the selected provider; unknown lines remain unchanged unless translation is forced. There are no per-lyric detection HTTP requests or detector model setting. Short phrases and names can be missed or misclassified. See [romanization and detection](romanization.md) for the model, downloads and behavior changes.
+
+Completed translations survive detector-policy changes when source, target, translation mode and provider configuration match. Glyphmind 0.2.0 invalidates old generated romanization and negative decisions while preserving user lyrics and translations. Negative decisions require the same detection policy and never block a forced request.
 
 Translation retries once after a failure, except for cancellation, missing credentials, HTTP 401/403 and 429. A final failure keeps the original lyrics and shows a short snackbar naming the cause. HTTP 200 alone does not prove a usable translation. Playback exports record the stage, provider, model, failure category, output lengths, finish reason and reasoning presence, but never lyrics, response bodies or credentials. Gemini thought parts are excluded. Manual translation enriches displayed lyrics without refetching and keeps the source, offset and video retiming.
 

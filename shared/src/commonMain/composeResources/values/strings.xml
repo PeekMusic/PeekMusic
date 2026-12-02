@@ -113,7 +113,7 @@
     <string name="shuffle">Shuffle</string>
     <!-- Translators: Imperative action label for reset in the settings. -->
     <string name="reset">Reset</string>
-    <!-- Translators: Content description of the icon button that restores a setting's default value. -->
+    <!-- Translators: Action or icon button label that restores a setting's default value. -->
     <string name="settings_reset_to_default">Reset to default</string>
     <!-- Translators: Label for mix in the Home and browse screens. -->
     <string name="mix">Mix</string>
@@ -186,6 +186,8 @@
     <string name="add_to_playlist">Add to playlist</string>
     <!-- Translators: Imperative action label for view artist in the multiple app screens. -->
     <string name="view_artist">View artist</string>
+    <!-- Translators: Imperative action label that opens the artist list for a song with several artists. -->
+    <string name="view_artists">View artists</string>
     <!-- Translators: Imperative action label for view song info in the player menu. -->
     <string name="view_song_info">View song information</string>
     <!-- Translators: Imperative action label for view album in the multiple app screens. -->
@@ -730,7 +732,7 @@
     <!-- Translators: Imperative action label for dismiss in the playlist import and integration settings. -->
     <string name="dismiss">Dismiss</string>
     <string name="bottom_sheet_pane_title">Bottom sheet</string>
-    <!-- Translators: Label for preview; retained for translation compatibility but not currently referenced by app code. -->
+    <!-- Translators: Heading above a preview of how a setting will look. -->
     <string name="preview">Preview</string>
 
     <!-- Translators: Settings destination containing app information and credits. -->
@@ -1043,6 +1045,8 @@
     <string name="app_icon_leap_dark">Leap Dark</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_leap_light">Leap Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_metromallow">Metromallow</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_pride_aurora">Pride Aurora</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
@@ -1774,6 +1778,14 @@
     <string name="player_actions_at_bottom">Player actions at the bottom</string>
     <!-- Translators: Supporting text beneath the player actions at the bottom option. -->
     <string name="player_actions_at_bottom_description">Move collapse, cast and video into the bottom controls, within reach of your thumb</string>
+    <!-- Translators: Settings page for configuring the buttons in the bottom row of the player. -->
+    <string name="player_bottom_buttons">Player buttons</string>
+    <!-- Translators: Supporting text beneath the Player buttons settings entry and page. -->
+    <string name="player_bottom_buttons_description">Choose the order and visibility of the buttons at the bottom of the player</string>
+    <!-- Translators: Note beneath the preview of the player's bottom buttons in the Player buttons settings. -->
+    <string name="player_bottom_buttons_preview_description">Some buttons appear only when available. Buttons that do not fit move to the overflow menu.</string>
+    <!-- Translators: Accessibility label for the drag handle of a player button. %1$s is the button name, such as Queue or Shuffle. -->
+    <string name="player_bottom_button_reorder">Reorder %1$s</string>
     <!-- Translators: Option or section label for artwork in the settings. -->
     <string name="artwork">Artwork</string>
     <!-- Translators: Heading for artwork in the Apple Music playlist import. -->
@@ -2216,7 +2228,7 @@
     <!-- Translators: Empty-state message for not found in the downloads. -->
     <string name="download_not_found">Download not found</string>
     <!-- Translators: Label for notifications required in the downloads. -->
-    <!-- Translators: Label for drag to reorder in the playback queue. -->
+    <!-- Translators: Hint or heading for a list the user can reorder by dragging. -->
     <string name="drag_to_reorder">Drag to reorder</string>
     <!-- Translators: Label for duplicate song in the playlist screen. -->
     <string name="duplicate_song">Duplicate song</string>
@@ -4653,6 +4665,8 @@
     <string name="desktop_tray_toggle_on_click">Hide or show on tray click</string>
     <string name="desktop_tray_toggle_on_click_desc">Left-clicking the tray icon will open or close the Metrolist window</string>
     <string name="desktop_tray_toggle_on_click_desc_mac">Right-clicking the tray icon will open or close the Metrolist window</string>
+    <string name="desktop_show_taskbar_progress">Show playback progress on taskbar</string>
+    <string name="desktop_show_taskbar_progress_desc">Display the current track progress on the taskbar icon</string>
     <!-- Translators: Imperative action label for show miniplayer in the desktop system tray. -->
     <string name="tray_show_miniplayer">Show miniplayer</string>
     <!-- Translators: Imperative action label for hide miniplayer in the desktop system tray. -->
@@ -5112,6 +5126,10 @@
     <string name="display_density">Display density</string>
     <string name="enable_landscape_scaling">Landscape scaling</string>
     <string name="enable_landscape_scaling_desc">Scale the interface for larger screens in landscape mode</string>
+    <!-- Translators: Title of the appearance switch that allows song titles to wrap in lists. -->
+    <string name="multiline_song_titles">Multiline song titles</string>
+    <!-- Translators: Supporting text beneath the multiline song titles switch in appearance settings. -->
+    <string name="multiline_song_titles_description">Allow long song titles in lists to wrap up to 3 lines instead of truncating</string>
     <string name="force_bottom_navbar">Force bottom navigation bar</string>
     <string name="density_massive">Massive (200%)</string>
     <string name="density_huge">Huge (175%)</string>
@@ -5770,6 +5788,10 @@
     <string name="wrapped_top_album">Your top album</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
     <string name="wrapped_minutes_listened">minutes listened</string>
+    <string name="wrapped_peak_hour">Your peak hour</string>
+    <string name="wrapped_longest_streak">Your longest streak</string>
+    <string name="wrapped_longest_session">Your longest session</string>
+    <string name="wrapped_biggest_day">Your biggest day</string>
     <string name="wrapped_home_title">Your %1$s Wrapped is here</string>
     <string name="wrapped_home_body">See your year in music and share it.</string>
     <string name="wrapped_home_card_dismissed">You can find your %1$s Wrapped in Statistics until December 31.</string>

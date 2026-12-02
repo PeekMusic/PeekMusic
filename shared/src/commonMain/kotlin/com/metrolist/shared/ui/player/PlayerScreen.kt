@@ -230,6 +230,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.components.playerBottomButtonOrder
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
@@ -1072,11 +1073,6 @@ fun PlayerScreen(
                 targetValue = currentArtworkContrast?.textColor ?: textBackgroundColor,
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "MetadataColor",
-            )
-            val metadataScrimColor by animateColorAsState(
-                targetValue = currentArtworkContrast?.scrimColor ?: Color.Transparent,
-                animationSpec = if (!playerContentState.isActive) snap() else spring(),
-                label = "MetadataScrimColor",
             )
             val favoriteColor by animateColorAsState(
                 targetValue = currentArtworkContrast?.favoriteColor ?: textBackgroundColor,
@@ -2177,7 +2173,6 @@ fun PlayerScreen(
                                             ) { displayedSong ->
                                                 Column(
                                                     verticalArrangement = Arrangement.spacedBy(4.dp),
-                                                    modifier = Modifier.background(metadataScrimColor),
                                                 ) {
                                                     Text(
                                                         text = displayedSong?.title ?: stringResource(Res.string.unknown),
@@ -2656,6 +2651,7 @@ fun PlayerScreen(
                                             // The player menu also opens the sleep timer.
                                             showSleepTimerButton = !playerActionsAtBottom,
                                             compactHandleSpace = usesCompactQueuePeek,
+                                            buttonOrder = playerBottomButtonOrder(isTv),
                                         )
                                     }
                                 },
