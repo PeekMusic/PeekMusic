@@ -112,7 +112,8 @@ All builds are on [GitHub Releases](https://github.com/PeekMusic/PeekMusic/relea
 - **Android** (Android 7+): the APK, or [add it to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/PeekMusic/PeekMusic/).
 - **Windows** (x64): the installer, or the portable ZIP.
 - **Linux** (x64): the AppImage, or the `.deb` (Debian, Ubuntu) and `.rpm` (Fedora, openSUSE) packages.
-- **iOS** (iOS 15+): the IPA, to sideload with SideStore or AltStore.
+- **iOS** (iOS 15+): the IPA, to sideload with SideStore or AltStore. For updates inside SideStore or AltStore, add
+  the source `https://github.com/PeekMusic/PeekMusic/releases/latest/download/peekmusic-altstore.json`.
 
 The desktop and iOS builds are not signed, so Windows SmartScreen asks once before the first start. The app has a
 built-in updater. PeekMusic installs next to Metrolist; the two don't share data.
