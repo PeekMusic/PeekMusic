@@ -1,6 +1,6 @@
 # Maintainer: PeekMusic <contact@peekmusic.org>
 pkgname=peekmusic-bin
-pkgver=2.1.0
+pkgver=2.2.0
 pkgrel=1
 pkgdesc='YouTube Music client with lyrics in the player, based on Metrolist (prebuilt release)'
 arch=('x86_64')
@@ -14,7 +14,7 @@ options=('!strip' '!debug')
 _appimage="peekmusic-desktop-linux-x64-$pkgver.AppImage"
 source=("$_appimage::$url/releases/download/v$pkgver/$_appimage")
 noextract=("$_appimage")
-sha256sums=('57de43d28827060a89e8938f7b78bd3288908066fdb53cfe4e86ef6a613a99c3')
+sha256sums=('b1d5fd2807c08232f6aee83a7a670b57b954f1118bf3aa59642eadee2e72eefa')
 
 prepare() {
   rm -rf squashfs-root
