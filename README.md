@@ -26,8 +26,8 @@ PeekMusic 2 is built on **Metrolist 14**, the Kotlin Multiplatform rewrite of Me
 Android, iOS and desktop. That brings a new player, new settings, casting, statistics and many fixes, plus faster
 updates from upstream.
 
-**Now on desktop, with iOS next.** Since 2.1, PeekMusic runs on Android, Windows and Linux, with the Peek, PeekParty
-friends and Canvas on every platform. The iOS build follows shortly.
+**Now on iPhone too.** Since 2.2, PeekMusic runs on Android, iOS, Windows and Linux, with the Peek, PeekParty friends
+and Canvas on every platform. On iPhone, music videos and YouTube Canvas play, with the sound from the video itself.
 
 **A big thank you to the [Metrolist team](https://github.com/MetrolistGroup) and every contributor.** The rewrite is
 their work, and PeekMusic would not exist without it. If you like the app, consider
@@ -71,7 +71,8 @@ Most of this comes from Metrolist 14. What PeekMusic adds on top is below.
 
 **Lyrics Peek.** The current lyric line sits between the cover and the song title, big enough to read along without
 opening the lyrics. It shows word-by-word karaoke, background vocals and a ring during instrumental breaks. In landscape
-it sits next to the controls, and on desktop it sits in the full player.
+it sits next to the controls, and on desktop it sits in the full player. Over a Canvas or a music video it sits in a dark
+pill so it stays readable, and in music video fullscreen it replaces the plain subtitles.
 
 **Lyrics that load fast.** Metrolist asks the lyrics providers one after another. PeekMusic starts the next provider
 when the previous one is slow, so lyrics appear sooner without changing which source wins.
@@ -80,8 +81,12 @@ when the previous one is slow, so lyrics appear sooner without changing which so
 lyrics already ship with an official translation (for example from Apple Music), PeekMusic shows that one and names
 the source. Songs that mix languages get every line translated, not just the main language.
 
-**Quick switches in the player.** The share button became two buttons: **Peek** opens the lyrics menu (Peek,
-translation, romanization) and **Canvas** turns the moving artwork on and off. Sharing moved to the ⋮ menu.
+**One lyrics button.** The lyrics button opens the lyrics menu on every player and platform: pick **Lyrics**, **Peek**
+or **Off** at the top, with translation, romanization, sources and timing below. The share button became a **Canvas**
+switch for the moving artwork, and sharing moved to the ⋮ menu.
+
+**Podcast subtitles.** Podcasts can show YouTube's subtitles as a Peek under the cover or as a pill in video
+fullscreen. Turn them on and pick the language from the lyrics button; they are off by default.
 
 **PeekParty.** Listen Together with friends. Add friends by code or link, see who is online, and invite them to your
 party with a notification they can accept or decline. PeekParty runs on its own server at `listen.peekmusic.org`.
@@ -106,8 +111,8 @@ All builds are on [GitHub Releases](https://github.com/PeekMusic/PeekMusic/relea
 
 - **Android** (Android 7+): the APK, or [add it to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/PeekMusic/PeekMusic/).
 - **Windows** (x64): the installer, or the portable ZIP.
-- **Linux** (x64): the AppImage.
-- **iOS** (iOS 15+): the IPA, to sideload with SideStore or AltStore. It follows shortly after 2.1.0.
+- **Linux** (x64): the AppImage, or the `.deb` (Debian, Ubuntu) and `.rpm` (Fedora, openSUSE) packages.
+- **iOS** (iOS 15+): the IPA, to sideload with SideStore or AltStore.
 
 The desktop and iOS builds are not signed, so Windows SmartScreen asks once before the first start. The app has a
 built-in updater. PeekMusic installs next to Metrolist; the two don't share data.
