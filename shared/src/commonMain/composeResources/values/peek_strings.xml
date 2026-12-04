@@ -118,6 +118,9 @@
     <string name="peek_friends_share_link">Share link</string>
     <string name="peek_friends_link_title">Add friend?</string>
     <string name="peek_friends_link_text">Send a friend request to %1$s?</string>
+    <string name="peek_friends_appear_offline">Appear offline</string>
+    <string name="peek_friends_appear_offline_desc">Friends see you as offline and cannot invite you. You can still host rooms or join with a code.</string>
+    <string name="peek_friends_invite_offline">You are set to offline</string>
     <string name="peek_precache_upcoming">Cache ahead</string>
     <string name="peek_precache_upcoming_desc">Download the next songs in the queue while music plays, so playback keeps going on a weak connection</string>
     <string name="peek_precache_upcoming_off">Off</string>

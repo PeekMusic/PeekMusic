@@ -56,6 +56,8 @@ import com.metrolist.shared.generated.resources.peek_friends_add
 import com.metrolist.shared.generated.resources.peek_friends_add_failed
 import com.metrolist.shared.generated.resources.peek_friends_add_label
 import com.metrolist.shared.generated.resources.peek_friends_added
+import com.metrolist.shared.generated.resources.peek_friends_appear_offline
+import com.metrolist.shared.generated.resources.peek_friends_appear_offline_desc
 import com.metrolist.shared.generated.resources.peek_friends_code_hint
 import com.metrolist.shared.generated.resources.peek_friends_connecting
 import com.metrolist.shared.generated.resources.peek_friends_copy_code
@@ -74,6 +76,7 @@ import com.metrolist.shared.generated.resources.peek_friends_invite_action
 import com.metrolist.shared.generated.resources.peek_friends_invite_decline
 import com.metrolist.shared.generated.resources.peek_friends_invite_declined
 import com.metrolist.shared.generated.resources.peek_friends_invite_none
+import com.metrolist.shared.generated.resources.peek_friends_invite_offline
 import com.metrolist.shared.generated.resources.peek_friends_invite_text
 import com.metrolist.shared.generated.resources.peek_friends_invite_title
 import com.metrolist.shared.generated.resources.peek_friends_invited
@@ -98,6 +101,7 @@ import com.metrolist.shared.peek.friends.PeekFriend
 import com.metrolist.shared.peek.friends.PeekFriendsEvent
 import com.metrolist.shared.peek.friends.PeekFriendsManager
 import com.metrolist.shared.peek.friends.displayName
+import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.delay
@@ -116,10 +120,33 @@ internal fun LazyListScope.peekFriendsItems(
     onShareText: ((String) -> Unit)?,
 ) {
     item(key = "peek_friends_code") { PeekFriendCodeCard(friends, onCopyText, onShareText) }
+    item(key = "peek_friends_offline") { PeekOfflineToggleCard(friends) }
     item(key = "peek_friends_add") { PeekAddFriendRow(friends) }
     item(key = "peek_friends_incoming") { PeekIncomingRequests(friends) }
     item(key = "peek_friends_list") { PeekFriendList(friends, onJoinRoom) }
     item(key = "peek_friends_outgoing") { PeekOutgoingRequests(friends) }
+}
+
+@Composable
+private fun PeekOfflineToggleCard(friends: PeekFriendsManager) {
+    val appearOffline by friends.appearOffline.collectAsState()
+    SettingsSubScreenGroup(
+        horizontalPadding = 0.dp,
+        items =
+            listOf(
+                SettingsSubScreenItem(
+                    title = stringResource(Res.string.peek_friends_appear_offline),
+                    description = stringResource(Res.string.peek_friends_appear_offline_desc),
+                    onClick = { friends.setAppearOffline(!appearOffline) },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = appearOffline,
+                            onCheckedChange = friends::setAppearOffline,
+                        )
+                    },
+                ),
+            ),
+    )
 }
 
 @Composable
@@ -129,6 +156,7 @@ private fun PeekFriendCodeCard(
     onShareText: ((String) -> Unit)?,
 ) {
     val code by friends.friendCode.collectAsState()
+    val appearOffline by friends.appearOffline.collectAsState()
     val copyLabel = stringResource(Res.string.peek_friends_copy_code)
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -143,7 +171,8 @@ private fun PeekFriendCodeCard(
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.peek_friends_your_code), style = MaterialTheme.typography.labelLarge)
                 Text(
-                    text = code ?: stringResource(Res.string.peek_friends_connecting),
+                    text =
+                        code ?: stringResource(if (appearOffline) Res.string.peek_friends_offline else Res.string.peek_friends_connecting),
                     style = if (code != null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.bodyLarge,
                     fontFamily = if (code != null) FontFamily.Monospace else null,
                     fontWeight = FontWeight.Bold,
@@ -168,6 +197,7 @@ private fun PeekFriendCodeCard(
 private fun PeekAddFriendRow(friends: PeekFriendsManager) {
     var input by remember { mutableStateOf("") }
     val connected by friends.connected.collectAsState()
+    val appearOffline by friends.appearOffline.collectAsState()
     val valid = input.length == 9
     val submit = {
         if (valid) {
@@ -179,6 +209,7 @@ private fun PeekAddFriendRow(friends: PeekFriendsManager) {
         OutlinedTextField(
             value = input,
             onValueChange = { value -> input = value.filter { it.isLetterOrDigit() }.uppercase().take(9) },
+            enabled = !appearOffline,
             visualTransformation = FriendCodeDashes,
             label = { Text(stringResource(Res.string.peek_friends_add_label)) },
             placeholder = { Text("ABC-123-XYZ") },
@@ -248,6 +279,7 @@ private fun PeekFriendList(
     onJoinRoom: (String) -> Unit,
 ) {
     val list by friends.friends.collectAsState()
+    val appearOffline by friends.appearOffline.collectAsState()
     var removing by remember { mutableStateOf<PeekFriend?>(null) }
     removing?.let { friend ->
         PopupVisibility(visible = true) {
@@ -296,7 +328,7 @@ private fun PeekFriendList(
                                     Text(stringResource(Res.string.peek_friends_join))
                                 }
                             }
-                            IconButton(onClick = { removing = friend }) {
+                            IconButton(onClick = { removing = friend }, enabled = !appearOffline) {
                                 Icon(
                                     MetrolistIcons.Filled.PersonRemove,
                                     contentDescription = stringResource(Res.string.peek_friends_remove),
@@ -371,6 +403,18 @@ internal fun PeekInviteFriendsCard(
     friends: PeekFriendsManager,
     roomCode: String,
 ) {
+    val appearOffline by friends.appearOffline.collectAsState()
+    if (appearOffline) {
+        SettingsSubScreenGroup(title = stringResource(Res.string.peek_friends_invite)) {
+            Text(
+                stringResource(Res.string.peek_friends_invite_offline),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+        return
+    }
     val list by friends.friends.collectAsState()
     val candidates = list.filter { it.online && it.roomCode == null }
     var invited by remember(roomCode) { mutableStateOf(setOf<String>()) }

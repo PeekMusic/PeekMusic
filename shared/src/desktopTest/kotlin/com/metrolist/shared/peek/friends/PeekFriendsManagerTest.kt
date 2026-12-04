@@ -21,18 +21,26 @@ import kotlin.test.assertTrue
 class PeekFriendsManagerTest {
     private var savedToken = ""
     private var savedCache = ""
+    private var savedOffline = false
+    private var savedCode = ""
 
     @BeforeTest
     fun saveSettings() {
         savedToken = Settings.shared.listenTogetherAuthToken
         savedCache = Settings.shared.peekFriendsCache
+        savedOffline = Settings.shared.peekFriendsOffline
+        savedCode = Settings.shared.peekFriendsCode
         Settings.shared.peekFriendsCache = ""
+        Settings.shared.peekFriendsOffline = false
+        Settings.shared.peekFriendsCode = ""
     }
 
     @AfterTest
     fun restoreSettings() {
         Settings.shared.listenTogetherAuthToken = savedToken
         Settings.shared.peekFriendsCache = savedCache
+        Settings.shared.peekFriendsOffline = savedOffline
+        Settings.shared.peekFriendsCode = savedCode
     }
 
     private fun info(
@@ -127,5 +135,25 @@ class PeekFriendsManagerTest {
             testScheduler.runCurrent()
             assertEquals(listOf<PeekFriendsEvent>(PeekFriendsEvent.Failed("")), events)
             manager.setActive(false)
+        }
+
+    @Test
+    fun appearOfflineSendsNoPresence() =
+        runTest {
+            Settings.shared.listenTogetherAuthToken = "test-token-0123456789abcdef"
+            val manager = PeekFriendsManager(backgroundScope, HttpClient(MockEngine { error("No network expected while offline") }))
+            val events = mutableListOf<PeekFriendsEvent>()
+            val collector = backgroundScope.launch { manager.events.collect { events += it } }
+            testScheduler.runCurrent()
+
+            manager.setAppearOffline(true)
+            assertNull(PeekFriendsManager.partySignIn())
+            manager.addFriend("BBB-BBB-BBB")
+            testScheduler.runCurrent()
+            assertEquals(listOf<PeekFriendsEvent>(PeekFriendsEvent.Failed("")), events)
+
+            manager.setAppearOffline(false)
+            assertEquals(true, PeekFriendsManager.partySignIn()?.presenceOnly)
+            collector.cancel()
         }
 }
