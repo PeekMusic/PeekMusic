@@ -6,6 +6,7 @@
 package com.metrolist.shared.peek
 
 import com.metrolist.shared.model.LyricsEntry
+import com.metrolist.shared.model.MlxMeta
 import com.metrolist.shared.model.WordTimestamp
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlin.test.Test
@@ -70,9 +71,25 @@ class PeekLineIndexTest {
 
     @Test
     fun peekHidesDuringVideoUntilLyricsAreRetimed() {
+        val videoSong =
+            PlayerViewModel.SongUiModel(
+                id = "v1",
+                title = "Song",
+                artists = emptyList(),
+                thumbnail = null,
+                duration = null,
+                isVideoSong = true,
+            )
         assertTrue(peekLyricsMatchPlayback(PlayerViewModel.PlayerUiState()))
+        assertTrue(peekLyricsMatchPlayback(PlayerViewModel.PlayerUiState(currentSong = videoSong, isVideoModeActive = false)))
         assertFalse(peekLyricsMatchPlayback(PlayerViewModel.PlayerUiState(isVideoModeActive = true)))
         assertTrue(peekLyricsMatchPlayback(PlayerViewModel.PlayerUiState(isVideoModeActive = true, mvLyricsRetimed = true)))
+        assertTrue(peekLyricsMatchPlayback(PlayerViewModel.PlayerUiState(isVideoModeActive = true, lyricsUserSelected = true)))
+        assertTrue(
+            peekLyricsMatchPlayback(
+                PlayerViewModel.PlayerUiState(isVideoModeActive = true, lyricsMeta = MlxMeta(ignoreRetiming = true)),
+            ),
+        )
     }
 
     @Test

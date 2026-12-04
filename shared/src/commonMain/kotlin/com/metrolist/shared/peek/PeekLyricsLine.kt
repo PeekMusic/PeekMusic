@@ -950,13 +950,16 @@ internal fun splitAdlib(entry: LyricsEntry): Pair<LyricsEntry, LyricsEntry?> {
 }
 
 /**
- * Whether the displayed lyrics follow what is playing. Music videos often add intros, pauses or scenes, so studio
- * timings only fit a video once upstream's retimer has aligned them; otherwise the Peek stays hidden.
+ * Whether the displayed lyrics follow what is playing. Music videos often add intros, pauses or scenes, so while video
+ * mode is active studio timings only fit once upstream's retimer has aligned them (or the lyrics are already video-aware
+ * or user-selected); in audio mode the Peek stays visible like the lyrics page.
  */
 internal fun peekLyricsMatchPlayback(uiState: PlayerViewModel.PlayerUiState): Boolean =
     uiState.currentSong?.isPodcast == true ||
+        !uiState.isVideoModeActive ||
         uiState.mvLyricsRetimed ||
-        !(uiState.isVideoModeActive || uiState.currentSong?.isVideoSong == true)
+        uiState.lyricsUserSelected ||
+        uiState.lyricsMeta?.ignoreRetiming == true
 
 /** Opens the lyrics search straight away: title and artist, then the provider results. */
 @Composable
