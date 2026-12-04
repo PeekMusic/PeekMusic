@@ -8,9 +8,8 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
-import com.metrolist.shared.model.isOfficialMusicVideo
+import com.metrolist.shared.model.isNonMusicalVideo
 import com.metrolist.shared.model.isPodcast
-import com.metrolist.shared.model.isVideoSong
 
 internal const val SPEED_DIAL_ITEM_LIMIT = SpeedDialDao.MAX_PINNED_ITEMS
 
@@ -20,11 +19,10 @@ fun shouldShowSpeedDialSurprise(
 ): Boolean = isPinned || mediaItemCount > 0
 
 /**
- * Excludes podcasts, podcast episodes and non-official videos from automatic Speed Dial suggestions while keeping
- * songs, official music videos, albums, artists and music playlists (and leaving user-pinned items untouched).
+ * PeekMusic: keeps podcasts, podcast episodes and non-musical videos out of automatic Speed Dial suggestions. Songs,
+ * music videos (including lyric and other music uploads), albums, artists, playlists and user pins stay.
  */
-internal fun isExcludedFromSpeedDialRecommendations(item: YTItem): Boolean =
-    item.isPodcast || (item is SongItem && item.isVideoSong && !item.isOfficialMusicVideo)
+internal fun isExcludedFromSpeedDialRecommendations(item: YTItem): Boolean = item.isPodcast || (item is SongItem && item.isNonMusicalVideo)
 
 internal fun speedDialRecommendations(
     quickPicks: List<SongItem>,
