@@ -23,7 +23,6 @@ internal fun ContentHints.withIosAudioCapabilities(
     allowHls = allowHls,
     allowSabr = allowSabr,
     allowBoundedRange = allowBoundedRange,
-    // AVPlayer cannot play WebM, so music videos must come from MP4 formats.
     allowWebmVideo = false,
 )
 
