@@ -20,6 +20,7 @@ import android.graphics.Shader
 import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.core.graphics.createBitmap
@@ -30,6 +31,7 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.roundToInt
 
 internal data class WidgetState(
     val title: String,
@@ -136,6 +138,76 @@ internal fun getWideCardArtworkBitmap(bitmap: Bitmap): Bitmap {
         }
     canvas.drawRoundRect(rect, radius, radius, paint)
     return output
+}
+
+internal fun createThemedPlaceholderBitmap(
+    context: Context,
+    width: Int,
+    height: Int,
+    cornerRadius: Float,
+    backgroundColor: Int,
+    iconColor: Int,
+): Bitmap {
+    val output = createBitmap(width, height)
+    val canvas = Canvas(output)
+    val paint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = backgroundColor
+        }
+    canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), cornerRadius, cornerRadius, paint)
+    drawThemedPlaceholderGlyph(context, canvas, width, height, iconColor)
+    return output
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun createThemedCookie12PlaceholderBitmap(
+    context: Context,
+    backgroundColor: Int,
+    iconColor: Int,
+): Bitmap = createThemedPolygonPlaceholderBitmap(context, MAX_WIDGET_ARTWORK_SIZE, cookie12Polygon(), backgroundColor, iconColor)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun createThemedCookie9PlaceholderBitmap(
+    context: Context,
+    backgroundColor: Int,
+    iconColor: Int,
+): Bitmap = createThemedPolygonPlaceholderBitmap(context, MAX_WIDGET_ARTWORK_SIZE, cookie9Polygon(), backgroundColor, iconColor)
+
+private fun createThemedPolygonPlaceholderBitmap(
+    context: Context,
+    size: Int,
+    polygon: RoundedPolygon,
+    backgroundColor: Int,
+    iconColor: Int,
+): Bitmap {
+    val output = createBitmap(size, size)
+    val canvas = Canvas(output)
+    val path = polygon.toFittedAndroidPath(size.toFloat(), size.toFloat())
+    val paint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = backgroundColor
+            style = Paint.Style.FILL
+        }
+    canvas.drawPath(path, paint)
+    drawThemedPlaceholderGlyph(context, canvas, size, size, iconColor)
+    return output
+}
+
+private fun drawThemedPlaceholderGlyph(
+    context: Context,
+    canvas: Canvas,
+    width: Int,
+    height: Int,
+    iconColor: Int,
+) {
+    AppCompatResources.getDrawable(context, R.drawable.ic_launcher_foreground)?.mutate()?.let { glyph ->
+        glyph.setTint(iconColor)
+        val iconSize = (minOf(width, height) * 0.9f).roundToInt()
+        val left = (width - iconSize) / 2
+        val top = (height - iconSize) / 2
+        glyph.setBounds(left, top, left + iconSize, top + iconSize)
+        glyph.draw(canvas)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

@@ -37,7 +37,7 @@
                 android:layout_height="48dp"
                 android:contentDescription="@string/album_art"
                 android:scaleType="fitCenter"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/widget_default_art" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -111,7 +111,7 @@
                 android:layout_height="48dp"
                 android:contentDescription="@null"
                 android:scaleType="centerCrop"
-                android:src="@mipmap/ic_launcher" />
+                android:src="@drawable/widget_default_art" />
 
             <TextView
                 android:id="@+id/widget_playlist_compact_quick_pick_title"

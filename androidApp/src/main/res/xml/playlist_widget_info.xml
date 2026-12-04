@@ -9,7 +9,7 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/widget_default_art"
     android:previewLayout="@layout/widget_playlist_compact"
     android:initialLayout="@layout/widget_playlist_compact"
     android:description="@string/widget_playlists_description"

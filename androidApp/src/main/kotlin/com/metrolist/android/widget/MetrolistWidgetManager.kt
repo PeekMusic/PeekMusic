@@ -11,18 +11,13 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.graphics.createBitmap
 import androidx.core.os.BundleCompat
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -56,8 +51,8 @@ class MetrolistWidgetManager(
     private var cachedPillArt: Bitmap? = null
     private var cachedWideCardArt: Bitmap? = null
     private var cachedArtworkSeed: Color? = null
-    private val cookie12DefaultIcon by lazy { getCookieBitmap(appIconBitmap()) }
-    private val cookie9DefaultIcon by lazy { getCookie9Bitmap(appIconBitmap()) }
+    private var cachedCookie12Placeholder: Pair<Pair<Int, Int>, Bitmap>? = null
+    private var cachedCookie9Placeholder: Pair<Pair<Int, Int>, Bitmap>? = null
 
     private val progressDemand = MutableStateFlow(false)
     internal val hasProgressWidgets = progressDemand.asStateFlow()
@@ -397,11 +392,11 @@ class MetrolistWidgetManager(
                     }
 
                     MusicWidgetLayout.COMPACT -> {
-                        createCompactRemoteViews(title, artist, albumArt, duration, currentPosition, policy)
+                        createCompactRemoteViews(title, artist, albumArt, duration, currentPosition, policy, schemes)
                     }
 
                     MusicWidgetLayout.WIDE -> {
-                        createCompactWideRemoteViews(title, artist, albumArt, policy)
+                        createCompactWideRemoteViews(title, artist, albumArt, policy, schemes)
                     }
 
                     MusicWidgetLayout.SQUARE -> {
@@ -417,7 +412,7 @@ class MetrolistWidgetManager(
                     }
 
                     MusicWidgetLayout.PLAYER -> {
-                        createPlayerRemoteViews(title, artist, albumArt, duration, currentPosition)
+                        createPlayerRemoteViews(title, artist, albumArt, duration, currentPosition, schemes)
                     }
                 }
             bindMusicControls(views, policy.layout, controls, isLiked)
@@ -641,11 +636,12 @@ class MetrolistWidgetManager(
         albumArt: Bitmap?,
         duration: Long,
         currentPosition: Long,
+        schemes: WidgetColorSchemes,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_music_player)
         views.setTextViewText(R.id.widget_song_title, title)
         views.setTextViewText(R.id.widget_artist_name, artist)
-        views.setImageViewBitmap(R.id.widget_album_art, getCachedCookie9Art(albumArt) ?: cookie9DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_album_art, getCachedCookie9Art(albumArt) ?: getCookie9DefaultIcon(schemes))
         if (duration > 0) {
             views.setViewVisibility(R.id.widget_progress_container, View.VISIBLE)
             views.setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
@@ -699,6 +695,7 @@ class MetrolistWidgetManager(
         duration: Long,
         currentPosition: Long,
         policy: MusicWidgetSizePolicy,
+        schemes: WidgetColorSchemes,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_compact)
         views.setViewVisibility(R.id.widget_wide_artwork, if (policy.showArtwork) View.VISIBLE else View.GONE)
@@ -708,7 +705,7 @@ class MetrolistWidgetManager(
         views.setTextViewText(R.id.widget_wide_song_title, title)
         views.setTextViewText(R.id.widget_wide_artist_name, artist)
         views.setViewVisibility(R.id.widget_wide_artist_name, if (policy.showArtist) View.VISIBLE else View.GONE)
-        views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie12Art(albumArt) ?: cookie12DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie12Art(albumArt) ?: getCookie12DefaultIcon(schemes))
         if (duration > 0 && policy.showProgress) {
             views.setViewVisibility(R.id.widget_progress_container, View.VISIBLE)
             views.setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
@@ -724,13 +721,14 @@ class MetrolistWidgetManager(
         artist: String,
         albumArt: Bitmap?,
         policy: MusicWidgetSizePolicy,
+        schemes: WidgetColorSchemes,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_compact_wide)
         views.setViewVisibility(R.id.widget_wide_artwork, if (policy.showArtwork) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.widget_wide_song_title, title)
         views.setTextViewText(R.id.widget_wide_artist_name, artist)
         views.setViewVisibility(R.id.widget_wide_artist_name, if (policy.showArtist) View.VISIBLE else View.GONE)
-        views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie9Art(albumArt) ?: cookie9DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie9Art(albumArt) ?: getCookie9DefaultIcon(schemes))
         views.setOnClickPendingIntent(R.id.widget_wide_album_art, getOpenAppIntent())
         return views
     }
@@ -781,6 +779,7 @@ class MetrolistWidgetManager(
         views.setWidgetTint(context, R.id.widget_prev, schemes) { it.onTertiaryContainer }
         views.setWidgetTint(context, R.id.widget_next, schemes) { it.onTertiaryContainer }
 
+        views.setOnClickPendingIntent(R.id.widget_expressive_artwork_container, getOpenAppIntent())
         views.setContentDescription(R.id.widget_play_pause_container, context.getString(label))
         views.setBoolean(R.id.widget_play_pause_container, "setEnabled", controls.canPlayPause)
         views.setOnClickPendingIntent(
@@ -813,7 +812,7 @@ class MetrolistWidgetManager(
         isLiked: Boolean,
         schemes: WidgetColorSchemes,
     ): RemoteViews {
-        val artwork = cookieAlbumArt ?: cookie12DefaultIcon
+        val artwork = cookieAlbumArt ?: getCookie12DefaultIcon(schemes)
         return remoteViewsForSizes(options) { width, height ->
             createTurntableRemoteViews(artwork, controls, isLiked, schemes).apply {
                 val (horizontal, vertical) = turntableWidgetPadding(width, height)
@@ -832,7 +831,7 @@ class MetrolistWidgetManager(
         schemes: WidgetColorSchemes,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_turntable)
-        views.setImageViewBitmap(R.id.widget_turntable_album_art, cookieAlbumArt ?: cookie12DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_turntable_album_art, cookieAlbumArt ?: getCookie12DefaultIcon(schemes))
         views.setImageViewBitmap(R.id.widget_turntable_play_bg, cookie12MaskBitmap())
         if (isLiked) {
             views.setImageViewBitmap(R.id.widget_turntable_like_bg, cookie9MaskBitmap())
@@ -939,48 +938,33 @@ class MetrolistWidgetManager(
             }.getOrNull()
         }
 
-    private fun appIconBitmap(): Bitmap {
-        val drawable = context.packageManager.getApplicationIcon(context.packageName)
-        val bitmap = createBitmap(240, 240)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, 240, 240)
-        drawable.draw(canvas)
-        return bitmap
+    private fun getCookie12DefaultIcon(schemes: WidgetColorSchemes): Bitmap {
+        val scheme = schemes.current(context)
+        val key = scheme.primaryContainer.toArgb() to scheme.onPrimaryContainer.toArgb()
+        cachedCookie12Placeholder?.takeIf { it.first == key }?.let { return it.second }
+        return createThemedCookie12PlaceholderBitmap(context, key.first, key.second).also {
+            cachedCookie12Placeholder = key to it
+        }
+    }
+
+    private fun getCookie9DefaultIcon(schemes: WidgetColorSchemes): Bitmap {
+        val scheme = schemes.current(context)
+        val key = scheme.primaryContainer.toArgb() to scheme.onPrimaryContainer.toArgb()
+        cachedCookie9Placeholder?.takeIf { it.first == key }?.let { return it.second }
+        return createThemedCookie9PlaceholderBitmap(context, key.first, key.second).also {
+            cachedCookie9Placeholder = key to it
+        }
     }
 
     private fun getWideCardDefaultIcon(schemes: WidgetColorSchemes): Bitmap =
         createThemedPlaceholderBitmap(
+            context = context,
             width = 280,
             height = 160,
             cornerRadius = 38f,
             backgroundColor = schemes.current(context).primaryContainer.toArgb(),
             iconColor = schemes.current(context).onPrimaryContainer.toArgb(),
         )
-
-    private fun createThemedPlaceholderBitmap(
-        width: Int,
-        height: Int,
-        cornerRadius: Float,
-        backgroundColor: Int,
-        iconColor: Int,
-    ): Bitmap {
-        val output = createBitmap(width, height)
-        val canvas = Canvas(output)
-        val paint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = backgroundColor
-            }
-        canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), cornerRadius, cornerRadius, paint)
-        AppCompatResources.getDrawable(context, R.drawable.ic_launcher_foreground)?.mutate()?.let { glyph ->
-            glyph.setTint(iconColor)
-            val iconSize = (minOf(width, height) * 0.9f).roundToInt()
-            val left = (width - iconSize) / 2
-            val top = (height - iconSize) / 2
-            glyph.setBounds(left, top, left + iconSize, top + iconSize)
-            glyph.draw(canvas)
-        }
-        return output
-    }
 
     private fun getOpenAppIntent(): PendingIntent = openAppPendingIntent(context, 0)
 
