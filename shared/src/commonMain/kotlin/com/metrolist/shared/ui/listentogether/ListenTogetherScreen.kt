@@ -220,6 +220,8 @@ import com.metrolist.shared.generated.resources.listen_together_waiting_for_appr
 import com.metrolist.shared.generated.resources.listen_together_you_are_blocked
 import com.metrolist.shared.generated.resources.not_set
 import com.metrolist.shared.generated.resources.ok
+import com.metrolist.shared.generated.resources.peek_friends_appear_offline
+import com.metrolist.shared.generated.resources.peek_friends_appear_offline_desc
 import com.metrolist.shared.generated.resources.peek_friends_delete
 import com.metrolist.shared.generated.resources.peek_friends_delete_desc
 import com.metrolist.shared.generated.resources.peek_friends_title
@@ -259,6 +261,7 @@ import com.metrolist.shared.listentogether.network.RejectionReasons
 import com.metrolist.shared.listentogether.network.RoomState
 import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.listentogether.network.UserInfo
+import com.metrolist.shared.peek.friends.PeekFriendsManager
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
@@ -499,6 +502,7 @@ fun ListenTogetherSettingsScreen(
             onNavigateToBlockedUsers,
             onNavigateToLogs,
             onShowHelp = { showHelp = true },
+            peekFriends = peekFriends,
             onDeleteFriendsData = peekFriends?.let { { confirmDeleteFriends = true } },
         )
     if (peekFriends != null) {
@@ -558,6 +562,7 @@ private fun ListenTogetherSettingsTab(
             onNavigateToBlockedUsers,
             onNavigateToLogs,
             onShowHelp = { showHelp = true },
+            peekFriends = peekFriends,
             onDeleteFriendsData = peekFriends?.let { { confirmDeleteFriends = true } },
             includeMainSwitch = false,
         )
@@ -578,6 +583,7 @@ internal fun listenTogetherSettingsPage(
     onNavigateToBlockedUsers: () -> Unit = {},
     onNavigateToLogs: () -> Unit = {},
     onShowHelp: () -> Unit = {},
+    peekFriends: PeekFriendsManager? = null,
     onDeleteFriendsData: (() -> Unit)? = null,
     includeMainSwitch: Boolean = true,
 ): SettingsPageRegistration {
@@ -590,6 +596,7 @@ internal fun listenTogetherSettingsPage(
     val syncHostVolume = manager.syncHostVolume.collectAsState().value
     val role = manager.role.collectAsState().value
     val inRoom = manager.isInRoom.collectAsState().value
+    val appearOffline = peekFriends?.appearOffline?.collectAsState()?.value
     val enabled = Settings.shared.listenTogetherEnabled
     val settingsEnabled = listenTogetherControls(enabled, role, inRoom).settingsEnabled
     val builder = SettingsUiRegistryBuilder()
@@ -635,6 +642,15 @@ internal fun listenTogetherSettingsPage(
                 onChoiceSelected = manager::setServerUrl,
                 description = stringResource(Res.string.settings_room_server_summary),
             )
+            if (peekFriends != null && appearOffline != null) {
+                switch(
+                    id = "peekFriendsAppearOffline",
+                    title = stringResource(Res.string.peek_friends_appear_offline),
+                    description = stringResource(Res.string.peek_friends_appear_offline_desc),
+                    checked = appearOffline,
+                    onCheckedChange = peekFriends::setAppearOffline,
+                )
+            }
             onDeleteFriendsData?.let { onDelete ->
                 action(
                     id = "peekFriendsDelete",

@@ -102,7 +102,9 @@ class PeekFriendsManager(
 
     private val _connected = MutableStateFlow(false)
     val connected: StateFlow<Boolean> = _connected.asStateFlow()
-    private val _friendCode = MutableStateFlow<String?>(null)
+    private val _appearOffline = MutableStateFlow(Settings.shared.peekFriendsOffline)
+    val appearOffline: StateFlow<Boolean> = _appearOffline.asStateFlow()
+    private val _friendCode = MutableStateFlow(Settings.shared.peekFriendsCode.ifBlank { null })
     val friendCode: StateFlow<String?> = _friendCode.asStateFlow()
     private val _friends = MutableStateFlow(loadCache())
     val friends: StateFlow<List<PeekFriend>> = _friends.asStateFlow()
@@ -133,6 +135,7 @@ class PeekFriendsManager(
     fun setActive(value: Boolean) {
         active = value
         if (value) {
+            if (_appearOffline.value) return
             wake.trySend(Unit)
             idleJob?.cancel()
             idleJob = null
@@ -147,8 +150,29 @@ class PeekFriendsManager(
         }
     }
 
+    /** Disconnects from the friends server and hides your presence/parties while keeping room hosting & joining working. */
+    fun setAppearOffline(offline: Boolean) {
+        Settings.shared.peekFriendsOffline = offline
+        if (_appearOffline.value == offline) return
+        _appearOffline.value = offline
+        if (offline) {
+            idleJob?.cancel()
+            idleJob = null
+            _activeInvite.value = null
+            _incomingRequests.value = emptyList()
+            _outgoingRequests.value = emptyList()
+            disconnect()
+        } else if (active) {
+            wake.trySend(Unit)
+            idleJob?.cancel()
+            idleJob = null
+            if (connectionJob?.isActive != true) connectionJob = scope.launch { runConnection() }
+        }
+    }
+
     /** Sends the current name again, e.g. after it changed in PeekParty. */
     fun refreshName() {
+        if (_appearOffline.value) return
         scope.launch { send(PeekFriendMessages.AUTHENTICATE, PeekAuthenticate(authToken(), Settings.shared.listenTogetherUsername)) }
     }
 
@@ -157,12 +181,20 @@ class PeekFriendsManager(
     fun acceptRequest(code: String) = request(PeekFriendMessages.ACCEPT_FRIEND_REQUEST, code)
 
     fun declineRequest(code: String) {
+        if (_appearOffline.value) {
+            _events.tryEmit(PeekFriendsEvent.Failed(""))
+            return
+        }
         _incomingRequests.value = _incomingRequests.value.filterNot { it.code == code }
         request(PeekFriendMessages.DECLINE_FRIEND_REQUEST, code)
     }
 
     /** Ends a friendship or withdraws your own request. */
     fun removeFriend(code: String) {
+        if (_appearOffline.value) {
+            _events.tryEmit(PeekFriendsEvent.Failed(""))
+            return
+        }
         _friends.value = _friends.value.filterNot { it.code == code }
         _outgoingRequests.value = _outgoingRequests.value.filterNot { it.code == code }
         saveCache()
@@ -220,11 +252,12 @@ class PeekFriendsManager(
 
     private suspend fun runConnection() {
         var attempt = 0
-        while (active || idleJob != null) {
+        while ((active || idleJob != null) && !_appearOffline.value) {
             if (!Settings.shared.listenTogetherEnabled) {
                 delay(5.seconds)
                 continue
             }
+            if (_appearOffline.value) break
             try {
                 val ws = httpClient.webSocketSession { url(serverUrl()) }
                 session = ws
@@ -273,7 +306,7 @@ class PeekFriendsManager(
                 _connected.value = false
                 markAllOffline()
             }
-            if (!active && idleJob == null) break
+            if ((!active && idleJob == null) || _appearOffline.value) break
             waitBeforeRetry(++attempt)
         }
     }
@@ -290,6 +323,7 @@ class PeekFriendsManager(
         type: String,
         payload: Any?,
     ): Boolean {
+        if (_appearOffline.value) return false
         val wasActive = active
         if (!wasActive) setActive(true)
         try {
@@ -319,6 +353,7 @@ class PeekFriendsManager(
     ) {
         when (payload) {
             is PeekAuthSuccess -> {
+                Settings.shared.peekFriendsCode = payload.friendCode
                 _friendCode.value = payload.friendCode
                 _connected.value = true
             }
@@ -388,6 +423,7 @@ class PeekFriendsManager(
             null -> {
                 if (type == PeekFriendMessages.FRIEND_ACCOUNT_DELETED) {
                     Settings.shared.listenTogetherAuthToken = ""
+                    Settings.shared.peekFriendsCode = ""
                     _friendCode.value = null
                     _friends.value = emptyList()
                     _incomingRequests.value = emptyList()
@@ -426,11 +462,13 @@ class PeekFriendsManager(
                     .also { Settings.shared.listenTogetherAuthToken = it }
             }
 
-        /** What the party connection sends so friends see which party you are in; null before friends were used. */
+        /** What the party connection sends so friends see which party you are in; null when offline or before friends were used. */
         fun partySignIn(): PeekAuthenticate? =
-            Settings.shared.listenTogetherAuthToken.takeIf { it.isNotBlank() }?.let {
-                PeekAuthenticate(it, Settings.shared.listenTogetherUsername, presenceOnly = true)
-            }
+            Settings.shared.listenTogetherAuthToken
+                .takeIf { it.isNotBlank() && !Settings.shared.peekFriendsOffline }
+                ?.let {
+                    PeekAuthenticate(it, Settings.shared.listenTogetherUsername, presenceOnly = true)
+                }
     }
 }
 

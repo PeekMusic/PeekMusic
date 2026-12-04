@@ -115,6 +115,9 @@
     <string name="peek_friends_share_link">Link teilen</string>
     <string name="peek_friends_link_title">Freund hinzufügen?</string>
     <string name="peek_friends_link_text">Freundschaftsanfrage an %1$s schicken?</string>
+    <string name="peek_friends_appear_offline">Offline anzeigen</string>
+    <string name="peek_friends_appear_offline_desc">Freunde sehen dich als offline und können dich nicht einladen. Räume hosten und per Code beitreten klappt weiter.</string>
+    <string name="peek_friends_invite_offline">Du bist auf offline gestellt</string>
     <string name="peek_precache_upcoming">Vorab cachen</string>
     <string name="peek_precache_upcoming_desc">Lädt die nächsten Songs der Warteschlange schon beim Hören, damit es bei schwachem Netz weiterläuft</string>
     <string name="peek_precache_upcoming_off">Aus</string>

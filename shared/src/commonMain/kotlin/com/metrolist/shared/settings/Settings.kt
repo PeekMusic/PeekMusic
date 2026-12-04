@@ -163,6 +163,8 @@ import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
 import com.metrolist.shared.constants.PauseOnMuteKey
+import com.metrolist.shared.constants.PeekFriendsCodeKey
+import com.metrolist.shared.constants.PeekFriendsOfflineKey
 import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
@@ -773,6 +775,8 @@ class Settings(
     // PeekMusic: PeekParty friends. The token key is PeekMusic 1.3.0's, so friend codes survive the update.
     var listenTogetherAuthToken by preference("")
     var peekFriendsCache by preference("")
+    var peekFriendsCode by preference(PeekFriendsCodeKey, "")
+    var peekFriendsOffline by preference(PeekFriendsOfflineKey, false)
     var listenTogetherServerUrl by preference(DEFAULT_LISTEN_TOGETHER_SERVER_URL)
     var listenTogetherCustomServers by preference("")
     var listenTogetherServerMetadata by preference(ListenTogetherServerMetadataKey, "{}")
