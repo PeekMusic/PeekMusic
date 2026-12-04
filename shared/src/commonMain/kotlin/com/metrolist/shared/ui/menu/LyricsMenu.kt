@@ -262,7 +262,10 @@ fun LyricsMenu(
             if (selectedView != null && onSelectView != null) {
                 PeekLyricsViewChoice(
                     selected = selectedView,
-                    onSelect = onSelectView,
+                    onSelect = { view ->
+                        onSelectView(view)
+                        onDismiss()
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

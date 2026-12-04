@@ -411,7 +411,10 @@ fun LyricsActionsMenuCard(
                 }
                 PeekLyricsViewChoice(
                     selected = selectedView ?: defaultSelected,
-                    onSelect = onSelectView ?: defaultOnSelect,
+                    onSelect = { view ->
+                        (onSelectView ?: defaultOnSelect)(view)
+                        onDismiss()
+                    },
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
