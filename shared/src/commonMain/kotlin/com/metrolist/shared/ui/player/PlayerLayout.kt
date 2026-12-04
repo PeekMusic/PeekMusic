@@ -20,6 +20,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -163,15 +164,18 @@ import com.metrolist.shared.ui.components.VintageClassicControlsText
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
+import com.metrolist.shared.ui.components.hasPreviousTrack
+import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.lyrics.LyricsView
 import com.metrolist.shared.ui.components.lyrics.contextLyricsText
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.lyrics.resolveLyricsTextColor
+import com.metrolist.shared.ui.components.nextArtworkUrl
 import com.metrolist.shared.ui.components.playbackMarquee
-import com.metrolist.shared.ui.components.playerBottomButtonOrder
 import com.metrolist.shared.ui.components.playerControlBlend
+import com.metrolist.shared.ui.components.previousArtworkUrl
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.vintageOnButtonColor
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -200,6 +204,7 @@ internal fun TabletPlayerContent(
     onLyricsOffsetChange: (Int) -> Unit,
     onDoneLyricsOffset: () -> Unit,
     currentSong: PlayerViewModel.SongUiModel?,
+    replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
     isPlaying: Boolean,
@@ -409,17 +414,27 @@ internal fun TabletPlayerContent(
                                     )
                                 }
                             } else if (currentSong?.displayThumbnail != null || showVideoSurface) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
+                                ArtworkSwipeBox(
+                                    enabled = artworkSwipeEnabled,
+                                    sensitivity = artworkSwipeSensitivity,
+                                    canNavigatePrevious = uiState.hasPreviousTrack(),
+                                    canNavigateNext = uiState.canSkipNext,
+                                    previousArtworkUrl = uiState.previousArtworkUrl(),
+                                    nextArtworkUrl = uiState.nextArtworkUrl(),
+                                    trackKey =
+                                        uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
+                                            "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
+                                        },
+                                    trackArtworkUrl = uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail,
+                                    replacementArtworkReady = replacementArtworkReady,
+                                    currentPositionFlow = viewModel.currentPosition,
+                                    playbackTrackKey = viewModel::currentTrackKey,
+                                    onPrevious = viewModel::previous,
+                                    onNext = viewModel::next,
                                     modifier =
                                         Modifier
                                             .requiredSize(artworkSize)
-                                            .artworkSwipe(
-                                                enabled = artworkSwipeEnabled,
-                                                sensitivity = artworkSwipeSensitivity,
-                                                onPrevious = viewModel::previous,
-                                                onNext = viewModel::next,
-                                            ).artworkSeekGestures(
+                                            .artworkSeekGestures(
                                                 seekEnabled = !isListenTogetherGuest,
                                                 stepMs = artworkSeekStepMs,
                                                 onTap = null,
@@ -427,6 +442,20 @@ internal fun TabletPlayerContent(
                                                 progressive = Settings.shared.seekExtraSeconds,
                                                 onSeek = onArtworkSeek,
                                             ),
+                                    overlay = {
+                                        SeekFeedbackOverlay(
+                                            feedback = seekFeedback,
+                                            visible = seekFeedbackVisible,
+                                        )
+                                    },
+                                    adjacentArtwork = { url ->
+                                        AsyncImage(
+                                            url = url,
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                        )
+                                    },
                                 ) {
                                     if (showVideoSurface) {
                                         platform.MusicVideoSurface(
@@ -455,10 +484,6 @@ internal fun TabletPlayerContent(
                                             Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
-                                    SeekFeedbackOverlay(
-                                        feedback = seekFeedback,
-                                        visible = seekFeedbackVisible,
-                                    )
                                 }
                             }
 
@@ -633,7 +658,6 @@ internal fun TabletPlayerContent(
                         isListenTogetherGuest = isListenTogetherGuest,
                         controlHeight = if (compactHeight) 48.dp else 56.dp,
                         touchTarget = if (compactWidth) 40.dp else 48.dp,
-                        buttonOrder = playerBottomButtonOrder(isTv),
                     )
                 }
             }
@@ -842,6 +866,9 @@ private fun LandscapePlayerCastButton(
 private val LandscapeRightPaneStartGap = 24.dp
 private val LandscapeRightPaneEndGap = 32.dp
 
+/** Hides neighboring landscape artwork; keep padding below the 32.dp pane gap. */
+private val LandscapeArtworkSwipeEdgePadding = 24.dp
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun LandscapePlayerContent(
@@ -852,6 +879,7 @@ internal fun LandscapePlayerContent(
     onLyricsOffsetChange: (Int) -> Unit,
     onDoneLyricsOffset: () -> Unit,
     currentSong: PlayerViewModel.SongUiModel?,
+    replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
     isPlaying: Boolean,
@@ -929,7 +957,7 @@ internal fun LandscapePlayerContent(
                 .landscapePlayerInsets(),
     ) {
         val compactHeight = maxHeight < 520.dp
-        val centerControls = !isTv && maxHeight >= 600.dp
+        val centerControls = !isTv
         val primaryControlSize = if (compactHeight) 64.dp else 104.dp
         val horizontalPadding = if (compactHeight) 16.dp else LandscapePlayerHorizontalPadding
         val verticalPadding = if (compactHeight) 8.dp else LandscapePlayerVerticalPadding
@@ -1071,7 +1099,6 @@ internal fun LandscapePlayerContent(
                                     ?.let(::formatSleepTimerRemaining),
                             sleepTimerContentDescription = sleepTimerContentDescription(sleepTimerState),
                             touchTarget = if (compactHeight) 36.dp else 40.dp,
-                            buttonOrder = playerBottomButtonOrder(isTv),
                         )
 
                         overflowButton()
@@ -1208,6 +1235,16 @@ internal fun LandscapePlayerContent(
                 Column(modifier = Modifier.fillMaxSize()) {
                     BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                         val artworkSize = if (isTv) tvArtworkSize else minOf(maxHeight, maxWidth)
+                        // Limit swipes to the artwork lane in landscape.
+                        val artworkSwipeEdgePadding =
+                            if (usesFullscreenThumbnail || usesCanvasThumbnail) {
+                                0.dp
+                            } else {
+                                minOf(
+                                    LandscapeArtworkSwipeEdgePadding,
+                                    ((maxWidth - artworkSize) / 2).coerceAtLeast(0.dp),
+                                )
+                            }
                         AnimatedContent(
                             targetState = uiState.isLyricsVisible,
                             transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -1230,42 +1267,63 @@ internal fun LandscapePlayerContent(
                                     isBuffering = castState.isBuffering,
                                 )
                             } else if (showVideoSurface || currentSong?.displayThumbnail != null) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier =
-                                        if (usesFullscreenThumbnail || usesCanvasThumbnail) {
-                                            Modifier
-                                                .fillMaxSize()
-                                                .artworkSwipe(
-                                                    enabled = artworkSwipeEnabled,
-                                                    sensitivity = artworkSwipeSensitivity,
-                                                    onPrevious = viewModel::previous,
-                                                    onNext = viewModel::next,
-                                                ).artworkSeekGestures(
-                                                    seekEnabled = !isListenTogetherGuest,
-                                                    stepMs = artworkSeekStepMs,
-                                                    onTap = null,
-                                                    tapLabel = null,
-                                                    progressive = Settings.shared.seekExtraSeconds,
-                                                    onSeek = onArtworkSeek,
-                                                )
-                                        } else {
-                                            Modifier
-                                                .requiredSize(artworkSize)
-                                                .artworkSwipe(
-                                                    enabled = artworkSwipeEnabled,
-                                                    sensitivity = artworkSwipeSensitivity,
-                                                    onPrevious = viewModel::previous,
-                                                    onNext = viewModel::next,
-                                                ).artworkSeekGestures(
-                                                    seekEnabled = !isListenTogetherGuest,
-                                                    stepMs = artworkSeekStepMs,
-                                                    onTap = null,
-                                                    tapLabel = null,
-                                                    progressive = Settings.shared.seekExtraSeconds,
-                                                    onSeek = onArtworkSeek,
-                                                )
+                                ArtworkSwipeBox(
+                                    enabled = artworkSwipeEnabled,
+                                    sensitivity = artworkSwipeSensitivity,
+                                    canNavigatePrevious = uiState.hasPreviousTrack(),
+                                    canNavigateNext = uiState.canSkipNext,
+                                    previousArtworkUrl = uiState.previousArtworkUrl(),
+                                    nextArtworkUrl = uiState.nextArtworkUrl(),
+                                    trackKey =
+                                        uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
+                                            "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                         },
+                                    trackArtworkUrl = uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail,
+                                    replacementArtworkReady = replacementArtworkReady,
+                                    currentPositionFlow = viewModel.currentPosition,
+                                    playbackTrackKey = viewModel::currentTrackKey,
+                                    onPrevious = viewModel::previous,
+                                    onNext = viewModel::next,
+                                    swipeEdgePadding = artworkSwipeEdgePadding,
+                                    modifier =
+                                        (
+                                            if (usesFullscreenThumbnail || usesCanvasThumbnail) {
+                                                Modifier.fillMaxSize()
+                                            } else {
+                                                Modifier.requiredSize(
+                                                    width = artworkSize + artworkSwipeEdgePadding * 2,
+                                                    height = artworkSize,
+                                                )
+                                            }
+                                        ).clipToBounds().artworkSeekGestures(
+                                            seekEnabled = !isListenTogetherGuest,
+                                            stepMs = artworkSeekStepMs,
+                                            onTap = null,
+                                            tapLabel = null,
+                                            progressive = Settings.shared.seekExtraSeconds,
+                                            onSeek = onArtworkSeek,
+                                        ),
+                                    overlay = {
+                                        SeekFeedbackOverlay(
+                                            feedback = seekFeedback,
+                                            visible = seekFeedbackVisible,
+                                        )
+                                    },
+                                    adjacentArtwork = { url ->
+                                        AsyncImage(
+                                            url = url,
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier =
+                                                if (usesFullscreenThumbnail || usesCanvasThumbnail) {
+                                                    Modifier.fillMaxSize()
+                                                } else {
+                                                    Modifier
+                                                        .fillMaxSize()
+                                                        .clip(RoundedCornerShape(PlayerArtworkCornerRadius))
+                                                },
+                                        )
+                                    },
                                 ) {
                                     if (showVideoSurface) {
                                         platform.MusicVideoSurface(
@@ -1294,10 +1352,6 @@ internal fun LandscapePlayerContent(
                                             Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
-                                    SeekFeedbackOverlay(
-                                        feedback = seekFeedback,
-                                        visible = seekFeedbackVisible,
-                                    )
                                 }
                             }
                         }
@@ -1498,7 +1552,7 @@ internal fun LandscapePlayerContent(
 
                             // PeekMusic: no gap inside the Peek block.
                             if (centerControls && !showPeek) {
-                                Spacer(Modifier.height(24.dp))
+                                Spacer(Modifier.height(if (compactHeight) 12.dp else 24.dp))
                             } else if (!isTv && !showPeek) {
                                 Spacer(Modifier.weight(1f))
                             }
