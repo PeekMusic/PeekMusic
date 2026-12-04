@@ -68,6 +68,7 @@ import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
+import com.metrolist.android.widget.PeekWidgetManager
 import com.metrolist.android.widget.WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.WidgetControls
 import com.metrolist.android.widget.sampleWidgetProgress
@@ -159,6 +160,7 @@ import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -172,6 +174,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
@@ -312,6 +317,7 @@ class MusicService :
     private val musicVideoResolver: MusicVideoResolver by inject()
     private val database: MusicDatabase by inject()
     private val widgetManager: MetrolistWidgetManager by inject()
+    private val peekWidgetManager: PeekWidgetManager by inject() // PeekMusic:
 
     lateinit var player: AndroidPlaybackPlayer
         private set
@@ -774,6 +780,7 @@ class MusicService :
         startPlaybackPersistence()
         startWidgetUpdates()
         startWidgetProgressUpdates()
+        startPeekWidgetUpdates() // PeekMusic:
         observeSettingsChanges()
 
         running.value = true
@@ -2793,6 +2800,14 @@ class MusicService :
                     playbackRequested = playbackRequested,
                 ),
         )
+        // PeekMusic: update Peek homescreen widget
+        peekWidgetManager.updatePlayback(
+            song = currentSong?.let(SongMetadataState::apply),
+            title = state.title,
+            artist = state.artist,
+            artworkUri = state.artworkUri,
+            positionMs = state.currentPosition,
+        )
     }
 
     private fun widgetDuration(): Long =
@@ -2861,6 +2876,99 @@ class MusicService :
             duration,
             media3Player?.currentPosition ?: player.getRealtimePositionMs(),
         )
+    }
+
+    // PeekMusic: schedule live lyrics updates for the Peek widget only at line boundaries while visible
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun startPeekWidgetUpdates() {
+        val interactive =
+            widgetScreenInteractive(this)
+                .onEach { if (it) updatePeekWidgetPositionNow() }
+                .stateIn(serviceScope, SharingStarted.Eagerly, false)
+        val playback =
+            combine(
+                player.isPlaying,
+                combine(player.playbackStateFlow, player.currentPlaybackResource) { state, _ -> state },
+                player.currentSong,
+                player.duration,
+                castManager.state.map { Triple(it.isConnected, it.isPlaying, it.durationMs) }.distinctUntilChanged(),
+            ) { _, _, _, _, _ ->
+                val session = media3Player
+                val playing = session?.isPlaying == true
+                val ready = session?.playbackState == Player.STATE_READY
+                val hasSong = player.currentSong.value != null
+                val speed = session?.playbackParameters?.speed ?: 1f
+                Triple(playing && ready && hasSong, speed, Unit)
+            }.distinctUntilChanged()
+
+        serviceScope.launch {
+            combine(
+                playback,
+                interactive,
+                peekWidgetManager.hasPeekWidgets,
+                peekWidgetManager.lyricsRevision,
+            ) { (active, speed, _), screenOn, hasWidget, _ ->
+                if (active && screenOn && hasWidget) speed else null
+            }.collectLatest { speed ->
+                val playbackSpeed = speed ?: return@collectLatest
+                while (currentCoroutineContext().isActive) {
+                    val pos = currentPeekWidgetPositionMs()
+                    peekWidgetManager.updatePosition(pos)
+                    val waitMs = peekWidgetManager.nextLineDelayMs(pos, playbackSpeed) ?: break
+                    delay(waitMs)
+                }
+            }
+        }
+        serviceScope.launch {
+            peekWidgetManager.hasPeekWidgets
+                .flatMapLatest { hasWidget ->
+                    if (!hasWidget) {
+                        emptyFlow()
+                    } else {
+                        snapshotFlow {
+                            listOf(
+                                Settings.shared.lyricsShowTranslations,
+                                Settings.shared.lyricsAiTranslationEnabled,
+                                Settings.shared.lyricsRomanizeLanguages,
+                                Settings.shared.lyricsRomanizeAsMain,
+                                Settings.shared.lyricsShowOriginalLyrics,
+                                Settings.shared.globalLyricsOffsetMs,
+                                Settings.shared.peekPodcastCaptionsEnabled,
+                            )
+                        }.distinctUntilChanged().drop(1)
+                    }
+                }.collectLatest {
+                    peekWidgetManager.onLyricsSettingsChanged(currentPeekWidgetPositionMs())
+                }
+        }
+        serviceScope.launch {
+            castManager.state
+                .map { it.seekGeneration }
+                .distinctUntilChanged()
+                .collect { updatePeekWidgetPositionNow() }
+        }
+        player.addPlayerListener(
+            object : Player.Listener {
+                override fun onPositionDiscontinuity(
+                    oldPosition: Player.PositionInfo,
+                    newPosition: Player.PositionInfo,
+                    reason: Int,
+                ) {
+                    updatePeekWidgetPositionNow()
+                }
+            },
+        )
+    }
+
+    private fun currentPeekWidgetPositionMs(): Long = media3Player?.currentPosition ?: player.getRealtimePositionMs()
+
+    private fun updatePeekWidgetPositionNow() {
+        serviceScope.launch {
+            val power = requireNotNull(getSystemService(PowerManager::class.java))
+            val keyguard = requireNotNull(getSystemService(KeyguardManager::class.java))
+            if (!power.isInteractive || keyguard.isKeyguardLocked || !peekWidgetManager.hasPeekWidgets.value) return@launch
+            peekWidgetManager.updatePosition(currentPeekWidgetPositionMs())
+        }
     }
 
     private fun updatePodcastProgress() {
@@ -3407,6 +3515,7 @@ class MusicService :
         super.onConfigurationChanged(newConfig)
         if (::player.isInitialized) {
             widgetManager.refreshProgressDemand()
+            peekWidgetManager.refreshWidgetPresence() // PeekMusic:
             updateWidgetsNow()
         }
     }
@@ -3424,6 +3533,7 @@ class MusicService :
         isDestroying = true
         isRunning = false
         AndroidPeekFriends.setPlaying(false) // PeekMusic
+        peekWidgetManager.notifyServiceStopped() // PeekMusic:
         if (::audioManager.isInitialized) audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
         if (!::player.isInitialized) {
             podcastWriterScope.cancel()

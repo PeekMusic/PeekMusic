@@ -58,6 +58,8 @@ import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.android.widget.ExpressiveWidgetReceiver
 import com.metrolist.android.widget.MetrolistWidgetManager
 import com.metrolist.android.widget.MusicWidgetReceiver
+import com.metrolist.android.widget.PeekWidgetManager
+import com.metrolist.android.widget.PeekWidgetReceiver
 import com.metrolist.android.widget.PlaylistWidgetReceiver
 import com.metrolist.android.widget.RecognizerWidgetReceiver
 import com.metrolist.android.widget.RecognizerWidgets
@@ -237,6 +239,7 @@ class App :
             PlaylistWidgetReceiver::class.java,
             TurntableWidgetReceiver::class.java,
             RecognizerWidgetReceiver::class.java,
+            PeekWidgetReceiver::class.java, // PeekMusic:
         ).forEach { receiver ->
             val component = ComponentName(this, receiver)
             val ids = manager.getAppWidgetIds(component)
@@ -287,6 +290,13 @@ class App :
         }.onFailure { error ->
             if (error is CancellationException) throw error
             Timber.tag(TAG).w(error, "Failed to refresh widgets after theme change")
+        }
+        // PeekMusic: refresh Peek lyrics widget theme
+        runCatching {
+            get<PeekWidgetManager>().refreshWidgetsTheme()
+        }.onFailure { error ->
+            if (error is CancellationException) throw error
+            Timber.tag(TAG).w(error, "Failed to refresh Peek widgets after theme change")
         }
     }
 

@@ -153,4 +153,6 @@
     <string name="peek_play_videos_in_mini_player_desc">Show a floating 16:9 video card while the player is collapsed</string>
     <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
     <string name="peek_video_mini_open_player">Open player</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Shows the current lyrics line on your home screen</string>
 </resources>

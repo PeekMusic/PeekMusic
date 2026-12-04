@@ -148,4 +148,5 @@
     <string name="peek_lyrics_provider_peeklyrics_description">PeekMusics eigener Lyrics-Dienst: fragt viele Quellen auf einmal und nimmt die beste Version</string>
     <string name="peek_play_videos_in_mini_player_desc">Zeigt eine schwebende 16:9-Videokarte, wenn der Player eingeklappt ist</string>
     <string name="peek_video_mini_open_player">Player öffnen</string>
+    <string name="peek_widget_description">Zeigt die aktuelle Lyrics-Zeile auf dem Startbildschirm</string>
 </resources>
