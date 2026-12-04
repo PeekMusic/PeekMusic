@@ -114,6 +114,7 @@ import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.theme.PlayerColorExtractor
+import com.metrolist.android.utils.isAndroidAutomotive
 import com.metrolist.shared.constants.MiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerHorizontalPadding
 import com.metrolist.shared.constants.modernMiniPlayerHeight
@@ -307,6 +308,8 @@ fun MiniPlayer(
     val coroutineScope = rememberCoroutineScope()
     val hapticManager = rememberMetrolistHaptics()
     val context = LocalContext.current
+    val isTv = LocalIsTv.current
+    val isAutomotive = remember(context) { context.isAndroidAutomotive() }
 
     val layoutDirection = LocalLayoutDirection.current
     val dragOffset = remember { mutableStateOf(Offset.Zero) }
@@ -517,7 +520,8 @@ fun MiniPlayer(
                     hasVideo = playbackResource?.hasVideo == true,
                     presentationAllowed =
                         Settings.shared.playVideosInMiniPlayer &&
-                            miniPlayerActive,
+                            miniPlayerActive &&
+                            (isTv || isAutomotive), // PeekMusic: touch devices use floating PeekVideoMiniCard
                 ),
             focusRequester = cardFocusRequester,
         )

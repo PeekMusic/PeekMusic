@@ -80,6 +80,7 @@ val ShowLyricsOnPlayerKey = "showLyricsOnPlayer"
 val PeekPodcastCaptionsEnabledKey = "peekPodcastCaptionsEnabled"
 val PeekFriendsCodeKey = "peekFriendsCode"
 val PeekFriendsOfflineKey = "peekFriendsOffline"
+val PeekVideoMiniCornerKey = "peekVideoMiniCorner" // PeekMusic:
 val PlayerActionsAtBottomKey = "playerActionsAtBottom"
 val ActiveLyricsTextPositionKey = "activeLyricsTextPosition"
 val ActiveLyricsAboveArtworkKey = "activeLyricsAboveArtwork"

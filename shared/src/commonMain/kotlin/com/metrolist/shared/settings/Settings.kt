@@ -166,6 +166,7 @@ import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PeekFriendsCodeKey
 import com.metrolist.shared.constants.PeekFriendsOfflineKey
 import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
+import com.metrolist.shared.constants.PeekVideoMiniCornerKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
 import com.metrolist.shared.constants.PendingSongVotesJsonKey
@@ -241,6 +242,7 @@ import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.peek.PeekFork
+import com.metrolist.shared.peek.PeekVideoMiniCorner
 import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
@@ -777,6 +779,9 @@ class Settings(
     var peekFriendsCache by preference("")
     var peekFriendsCode by preference(PeekFriendsCodeKey, "")
     var peekFriendsOffline by preference(PeekFriendsOfflineKey, false)
+
+    // PeekMusic: remembered corner for the floating mobile 16:9 video card.
+    var peekVideoMiniCorner by preference(PeekVideoMiniCornerKey, PeekVideoMiniCorner.BOTTOM_START.name)
     var listenTogetherServerUrl by preference(DEFAULT_LISTEN_TOGETHER_SERVER_URL)
     var listenTogetherCustomServers by preference("")
     var listenTogetherServerMetadata by preference(ListenTogetherServerMetadataKey, "{}")

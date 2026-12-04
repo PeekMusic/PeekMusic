@@ -149,4 +149,8 @@
     <string name="peek_podcast_captions_unavailable">No subtitles available</string>
     <string name="peek_brand_peeklyrics" translatable="false">PeekLyrics</string>
     <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic's own lyrics service: asks many sources at once and keeps the best version</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Show a floating 16:9 video card while the player is collapsed</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Open player</string>
 </resources>
