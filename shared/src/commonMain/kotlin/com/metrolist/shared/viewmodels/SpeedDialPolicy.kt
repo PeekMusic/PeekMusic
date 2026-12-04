@@ -36,16 +36,16 @@ internal fun speedDialRecommendations(
                 otherShelves.forEach { shelf -> shelf.getOrNull(index)?.let(::add) }
             }
         }
-    return (quickPicks + balancedHomeItems)
-        .filterNot { item ->
-            isExcludedFromSpeedDialRecommendations(item) ||
-                (item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in excludedPlaylistIds))
-        }.distinctBy(::canonicalHomeItemId)
-        .ifEmpty {
-            localFallback
-                .filterNot(::isExcludedFromSpeedDialRecommendations)
-                .distinctBy(::canonicalHomeItemId)
-        }
+    val remote =
+        (quickPicks + balancedHomeItems)
+            .filterNot { item ->
+                isExcludedFromSpeedDialRecommendations(item) ||
+                    (item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in excludedPlaylistIds))
+            }.distinctBy(::canonicalHomeItemId)
+    // PeekMusic: without podcasts the home shelves often fill fewer than three pages, so local songs top them up.
+    if (remote.size >= SPEED_DIAL_ITEM_LIMIT - 1) return remote
+    return (remote + localFallback.filterNot(::isExcludedFromSpeedDialRecommendations))
+        .distinctBy(::canonicalHomeItemId)
 }
 
 internal fun <T> personalizedSection(
