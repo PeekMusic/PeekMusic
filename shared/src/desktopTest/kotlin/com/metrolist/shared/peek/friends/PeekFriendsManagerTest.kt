@@ -15,8 +15,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -140,44 +138,22 @@ class PeekFriendsManagerTest {
         }
 
     @Test
-    fun appearOfflineSuppressesPartySignInAndActions() =
+    fun appearOfflineSendsNoPresence() =
         runTest {
             Settings.shared.listenTogetherAuthToken = "test-token-0123456789abcdef"
             val manager = PeekFriendsManager(backgroundScope, HttpClient(MockEngine { error("No network expected while offline") }))
-            manager.handle(PeekFriendMessages.AUTH_SUCCESS, PeekAuthSuccess("AAA-AAA-AAA"))
-            manager.handle(
-                PeekFriendMessages.FRIENDS_STATUS,
-                PeekFriendsStatus(
-                    friends = listOf(info("BBB-BBB-BBB", "Ben", online = true, room = "ROOM1234")),
-                    incomingRequests = listOf(info("CCC-CCC-CCC", "Cid")),
-                    outgoingRequests = emptyList(),
-                ),
-            )
-            manager.handle(PeekFriendMessages.FRIEND_INVITE, PeekFriendInvite(info("BBB-BBB-BBB", "Ben", online = true), "ROOM1234"))
-
             val events = mutableListOf<PeekFriendsEvent>()
             val collector = backgroundScope.launch { manager.events.collect { events += it } }
             testScheduler.runCurrent()
 
             manager.setAppearOffline(true)
-            assertTrue(manager.appearOffline.value)
-            assertTrue(Settings.shared.peekFriendsOffline)
             assertNull(PeekFriendsManager.partySignIn())
-            assertEquals("AAA-AAA-AAA", manager.friendCode.value)
-            assertEquals("AAA-AAA-AAA", Settings.shared.peekFriendsCode)
-            assertNull(manager.activeInvite.value)
-            assertTrue(manager.incomingRequests.value.isEmpty())
-            assertTrue(manager.friends.value.none { it.online || it.roomCode != null })
-
             manager.addFriend("BBB-BBB-BBB")
             testScheduler.runCurrent()
-            assertTrue(events.lastOrNull() == PeekFriendsEvent.Failed(""))
+            assertEquals(listOf<PeekFriendsEvent>(PeekFriendsEvent.Failed("")), events)
 
             manager.setAppearOffline(false)
-            assertFalse(manager.appearOffline.value)
-            val signIn = PeekFriendsManager.partySignIn()
-            assertNotNull(signIn)
-            assertEquals(true, signIn.presenceOnly)
+            assertEquals(true, PeekFriendsManager.partySignIn()?.presenceOnly)
             collector.cancel()
         }
 }

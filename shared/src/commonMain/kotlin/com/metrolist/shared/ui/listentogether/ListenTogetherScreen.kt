@@ -657,6 +657,8 @@ internal fun listenTogetherSettingsPage(
                     title = stringResource(Res.string.peek_friends_delete),
                     description = stringResource(Res.string.peek_friends_delete_desc),
                     onClick = onDelete,
+                    // Deleting needs the friends server, which offline mode stays away from.
+                    enabled = appearOffline != true,
                 )
             }
         }
