@@ -8,6 +8,9 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
+import com.metrolist.shared.model.isOfficialMusicVideo
+import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.model.isVideoSong
 
 internal const val SPEED_DIAL_ITEM_LIMIT = SpeedDialDao.MAX_PINNED_ITEMS
 
@@ -15,6 +18,13 @@ fun shouldShowSpeedDialSurprise(
     mediaItemCount: Int,
     isPinned: Boolean,
 ): Boolean = isPinned || mediaItemCount > 0
+
+/**
+ * Excludes podcasts, podcast episodes and non-official videos from automatic Speed Dial suggestions while keeping
+ * songs, official music videos, albums, artists and music playlists (and leaving user-pinned items untouched).
+ */
+internal fun isExcludedFromSpeedDialRecommendations(item: YTItem): Boolean =
+    item.isPodcast || (item is SongItem && item.isVideoSong && !item.isOfficialMusicVideo)
 
 internal fun speedDialRecommendations(
     quickPicks: List<SongItem>,
@@ -29,9 +39,15 @@ internal fun speedDialRecommendations(
             }
         }
     return (quickPicks + balancedHomeItems)
-        .filterNot { it is PlaylistItem && (it.isEditable || canonicalHomeItemId(it) in excludedPlaylistIds) }
-        .distinctBy(::canonicalHomeItemId)
-        .ifEmpty { localFallback.distinctBy(::canonicalHomeItemId) }
+        .filterNot { item ->
+            isExcludedFromSpeedDialRecommendations(item) ||
+                (item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in excludedPlaylistIds))
+        }.distinctBy(::canonicalHomeItemId)
+        .ifEmpty {
+            localFallback
+                .filterNot(::isExcludedFromSpeedDialRecommendations)
+                .distinctBy(::canonicalHomeItemId)
+        }
 }
 
 internal fun <T> personalizedSection(
@@ -46,7 +62,7 @@ internal fun mergeSpeedDialItems(
 ): List<YTItem> {
     val pins = enrichSpeedDialPins(pinned, recommendations.associateBy { it.id }).distinctBy(::canonicalHomeItemId)
     val mediaItemLimit = maxOf(SPEED_DIAL_ITEM_LIMIT - 1, pins.size)
-    return (pins + recommendations)
+    return (pins + recommendations.filterNot(::isExcludedFromSpeedDialRecommendations))
         .distinctBy(::canonicalHomeItemId)
         .take(mediaItemLimit)
 }

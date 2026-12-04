@@ -32,6 +32,7 @@ import com.metrolist.shared.model.heardInShortsItemIds
 import com.metrolist.shared.model.isLibrarySection
 import com.metrolist.shared.model.isNonMusicalVideo
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.model.isPodcastBrowseId
 import com.metrolist.shared.model.isPodcastChip
 import com.metrolist.shared.model.isQuickPicksSection
 import com.metrolist.shared.model.mergeAndDeduplicateHomeSections
@@ -348,7 +349,8 @@ class HomeViewModel(
                     restoredState
                         .speedDialUnpinnedItems()
                         .filterNot { item ->
-                            item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in userPlaylistIds)
+                            isExcludedFromSpeedDialRecommendations(item) ||
+                                (item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in userPlaylistIds))
                         }
                 latestSpeedDialItemMetadata =
                     restoredState.speedDialItems
@@ -390,7 +392,11 @@ class HomeViewModel(
                                 hydratedState
                                     .speedDialUnpinnedItems()
                                     .filterNot { item ->
-                                        item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in hydratedUserPlaylistIds)
+                                        isExcludedFromSpeedDialRecommendations(item) ||
+                                            (
+                                                item is PlaylistItem &&
+                                                    (item.isEditable || canonicalHomeItemId(item) in hydratedUserPlaylistIds)
+                                            )
                                     }
                         }
                         hydratedState
@@ -939,7 +945,7 @@ class HomeViewModel(
                             rawSpeedDialSections
                                 .withLocalSongMetadata(localSongMetadata)
                                 .withoutNonMusicalVideos()
-                                .filterNot { it.isLibrarySection(userPlaylistIds) }
+                                .filterNot { it.isLibrarySection(userPlaylistIds) || it.browseId.isPodcastBrowseId() }
                         Logger.d(
                             HOME_LOG_TAG,
                             "metadata merge localSongs=${localSongMetadata.size} homeSections=${homeSections.size} " +
@@ -1704,7 +1710,8 @@ class HomeViewModel(
                 restored
                     .speedDialUnpinnedItems()
                     .filterNot { item ->
-                        item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in userPlaylistIds)
+                        isExcludedFromSpeedDialRecommendations(item) ||
+                            (item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in userPlaylistIds))
                     }
             _uiState.value = restored.withoutBlockedContent()
             saveLastHomePage(restored)
@@ -2385,7 +2392,10 @@ internal fun HomeViewModel.HomeUiState.withoutBlockedContent(): HomeViewModel.Ho
         trending = BlockedContent.filterSongs(trending, snapshot),
         albumCharts = BlockedContent.filterItems(albumCharts, snapshot).filterIsInstance<AlbumItem>(),
         quickPicks = BlockedContent.filterSongs(quickPicks, snapshot),
-        speedDialItems = BlockedContent.filterItems(speedDialItems, snapshot),
+        speedDialItems =
+            BlockedContent
+                .filterItems(speedDialItems, snapshot)
+                .filter { it.id in speedDialPinnedIds || !isExcludedFromSpeedDialRecommendations(it) },
         newReleases = BlockedContent.filterItems(newReleases, snapshot).filterIsInstance<AlbumItem>(),
         keepListening = BlockedContent.filterSongs(keepListening, snapshot),
         forgottenFavorites = BlockedContent.filterSongs(forgottenFavorites, snapshot),
