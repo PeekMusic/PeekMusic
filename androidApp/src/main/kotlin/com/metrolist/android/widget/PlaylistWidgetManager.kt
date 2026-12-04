@@ -75,7 +75,7 @@ class PlaylistWidgetManager(
     @Volatile private var cachedArtworkSeed: Color? = null
     private val fallbackArtworkCache = LruCache<FallbackArtworkKey, Bitmap>(8)
 
-    @Volatile private var cookieAppIcon: Bitmap? = null
+    @Volatile private var cookiePlaceholder: Pair<Pair<Int, Int>, Bitmap>? = null
 
     @Volatile
     private var lastWidgetState =
@@ -289,7 +289,7 @@ class PlaylistWidgetManager(
         val views = RemoteViews(context.packageName, R.layout.widget_playlist)
         views.setTextViewText(R.id.widget_playlist_song_title, title)
         views.setTextViewText(R.id.widget_playlist_artist_name, artist)
-        views.setImageViewBitmap(R.id.widget_playlist_album_art, albumArt?.let { getCookieAlbumArt(it) } ?: getCookieAppIcon())
+        views.setImageViewBitmap(R.id.widget_playlist_album_art, albumArt?.let { getCookieAlbumArt(it) } ?: getCookiePlaceholder(schemes))
         views.setImageViewBitmap(R.id.widget_playlist_play_bg, cookie12MaskBitmap())
         if (isLiked) {
             views.setImageViewBitmap(R.id.widget_playlist_like_bg, cookie9MaskBitmap())
@@ -370,7 +370,7 @@ class PlaylistWidgetManager(
         views.setTextViewText(R.id.widget_playlist_compact_artist_name, artist)
         views.setImageViewBitmap(
             R.id.widget_playlist_compact_album_art,
-            albumArt?.let { getCookieAlbumArt(it) } ?: getCookieAppIcon(),
+            albumArt?.let { getCookieAlbumArt(it) } ?: getCookiePlaceholder(schemes),
         )
         views.setImageViewBitmap(R.id.widget_playlist_compact_play_bg, cookie12MaskBitmap())
         views.setImageViewResource(
@@ -692,14 +692,13 @@ class PlaylistWidgetManager(
         return bitmap
     }
 
-    private fun getCookieAppIcon(): Bitmap {
-        cookieAppIcon?.let { return it }
-        val drawable = context.packageManager.getApplicationIcon(context.packageName)
-        val bitmap = createBitmap(240, 240)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, 240, 240)
-        drawable.draw(canvas)
-        return getCookie9Bitmap(bitmap).also { cookieAppIcon = it }
+    private fun getCookiePlaceholder(schemes: WidgetColorSchemes): Bitmap {
+        val scheme = schemes.current(context)
+        val key = scheme.primaryContainer.toArgb() to scheme.onPrimaryContainer.toArgb()
+        cookiePlaceholder?.takeIf { it.first == key }?.let { return it.second }
+        return createThemedCookie9PlaceholderBitmap(context, key.first, key.second).also {
+            cookiePlaceholder = key to it
+        }
     }
 
     private fun getOpenAppIntent(): PendingIntent = openAppPendingIntent(context, 500)

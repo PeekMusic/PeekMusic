@@ -10,7 +10,7 @@
         android:left="12dp"
         android:top="8dp"
         android:gravity="top|left"
-        android:drawable="@mipmap/ic_launcher" />
+        android:drawable="@drawable/widget_default_art" />
     <item
         android:width="144dp"
         android:height="10dp"

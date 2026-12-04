@@ -10,12 +10,12 @@
     tools:ignore="UseAppTint">
 
     <FrameLayout
-        android:id="@+id/widget_play_pause_container"
+        android:id="@+id/widget_expressive_artwork_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clickable="true"
-        android:contentDescription="@string/play"
+        android:contentDescription="@string/album_art"
         android:focusable="true">
 
         <ImageView
@@ -26,14 +26,24 @@
             android:scaleType="fitCenter"
             android:src="@drawable/widget_pill_background" />
 
-        <ImageView
-            android:id="@+id/widget_play_pause"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+        <FrameLayout
+            android:id="@+id/widget_play_pause_container"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_widget_play"
-            android:tint="@color/widget_on_surface" />
+            android:clickable="true"
+            android:contentDescription="@string/play"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/widget_play_pause"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_play"
+                android:tint="@color/widget_on_surface" />
+        </FrameLayout>
     </FrameLayout>
 
     <!-- Weights split height between rows and width between the transport buttons. -->

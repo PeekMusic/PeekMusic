@@ -48,7 +48,7 @@
                     android:layout_height="match_parent"
                     android:contentDescription="@string/album_art"
                     android:scaleType="fitCenter"
-                    android:src="@mipmap/ic_launcher" />
+                    android:src="@drawable/widget_default_art" />
             </FrameLayout>
 
             <LinearLayout

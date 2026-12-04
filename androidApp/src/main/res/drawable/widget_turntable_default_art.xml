@@ -5,7 +5,9 @@
             <solid android:color="@color/widget_primary_container" />
         </shape>
     </item>
-    <item
-        android:drawable="@drawable/ic_launcher_foreground"
-        android:gravity="center" />
+    <item>
+        <bitmap
+            android:src="@drawable/ic_launcher_foreground"
+            android:tint="@color/widget_on_primary_container" />
+    </item>
 </layer-list>
