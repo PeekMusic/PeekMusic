@@ -8,6 +8,8 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
+import com.metrolist.shared.model.isNonMusicalVideo
+import com.metrolist.shared.model.isPodcast
 
 internal const val SPEED_DIAL_ITEM_LIMIT = SpeedDialDao.MAX_PINNED_ITEMS
 
@@ -15,6 +17,12 @@ fun shouldShowSpeedDialSurprise(
     mediaItemCount: Int,
     isPinned: Boolean,
 ): Boolean = isPinned || mediaItemCount > 0
+
+/**
+ * PeekMusic: keeps podcasts, podcast episodes and non-musical videos out of automatic Speed Dial suggestions. Songs,
+ * music videos (including lyric and other music uploads), albums, artists, playlists and user pins stay.
+ */
+internal fun isExcludedFromSpeedDialRecommendations(item: YTItem): Boolean = item.isPodcast || (item is SongItem && item.isNonMusicalVideo)
 
 internal fun speedDialRecommendations(
     quickPicks: List<SongItem>,
@@ -28,10 +36,16 @@ internal fun speedDialRecommendations(
                 otherShelves.forEach { shelf -> shelf.getOrNull(index)?.let(::add) }
             }
         }
-    return (quickPicks + balancedHomeItems)
-        .filterNot { it is PlaylistItem && (it.isEditable || canonicalHomeItemId(it) in excludedPlaylistIds) }
+    val remote =
+        (quickPicks + balancedHomeItems)
+            .filterNot { item ->
+                isExcludedFromSpeedDialRecommendations(item) ||
+                    (item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in excludedPlaylistIds))
+            }.distinctBy(::canonicalHomeItemId)
+    // PeekMusic: without podcasts the home shelves often fill fewer than three pages, so local songs top them up.
+    if (remote.size >= SPEED_DIAL_ITEM_LIMIT - 1) return remote
+    return (remote + localFallback.filterNot(::isExcludedFromSpeedDialRecommendations))
         .distinctBy(::canonicalHomeItemId)
-        .ifEmpty { localFallback.distinctBy(::canonicalHomeItemId) }
 }
 
 internal fun <T> personalizedSection(
@@ -46,7 +60,7 @@ internal fun mergeSpeedDialItems(
 ): List<YTItem> {
     val pins = enrichSpeedDialPins(pinned, recommendations.associateBy { it.id }).distinctBy(::canonicalHomeItemId)
     val mediaItemLimit = maxOf(SPEED_DIAL_ITEM_LIMIT - 1, pins.size)
-    return (pins + recommendations)
+    return (pins + recommendations.filterNot(::isExcludedFromSpeedDialRecommendations))
         .distinctBy(::canonicalHomeItemId)
         .take(mediaItemLimit)
 }
