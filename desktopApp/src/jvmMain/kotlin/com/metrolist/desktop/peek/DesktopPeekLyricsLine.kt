@@ -38,6 +38,7 @@ internal fun DesktopPeekLyricsLine(
     val castState by PlayerState.castManager.state.collectAsState()
     val openPanel = { if (!UiState.showLyricsDrawer) LyricsState.toggleLyricsDrawer() }
     val onTap = if (isPodcast) ({ onOpenCaptionsMenu?.invoke() ?: Unit }) else openPanel
+    val isMatchingTrack = currentTrack?.id != null && currentTrack.id == LyricsState.currentLyricsSongId
     PeekLyricsLine(
         positionFlow = PlayerState.playbackPosition,
         positionReader = PlayerState::currentMediaPositionMs,
@@ -45,9 +46,9 @@ internal fun DesktopPeekLyricsLine(
             PlayerState.player.playbackSpeed
                 .collectAsState()
                 .value,
-        lyrics = LyricsState.currentLyricsEntries,
+        lyrics = if (isMatchingTrack) LyricsState.currentLyricsEntries else emptyList(),
         songId = currentTrack?.id,
-        timingOffsetMs = LyricsState.currentLyricsOffsetMs,
+        timingOffsetMs = if (isMatchingTrack) LyricsState.currentLyricsOffsetMs else 0,
         isPlaying = PlayerState.isPlaying,
         isLoading = LyricsState.isLyricsLoading,
         textColor = textColor,

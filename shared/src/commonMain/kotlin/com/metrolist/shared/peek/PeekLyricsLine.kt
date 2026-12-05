@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -93,6 +94,7 @@ import com.metrolist.shared.ui.menu.LyricsSearchDialog
 import com.metrolist.shared.ui.player.LocalPlayerPositionActive
 import com.metrolist.shared.ui.player.clampSubtitleOffset
 import com.metrolist.shared.viewmodels.PlayerViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -106,6 +108,7 @@ private const val ADLIB_HOLD_MS = 1_200L
 private const val ADLIB_MIN_VISIBLE_MS = 2_500L
 private const val ADLIB_PREPARE_MS = 2_000L
 private const val ADLIB_ANIMATION_MS = 300L
+private const val PEEK_LOADING_GRACE_MS = 600L
 
 /** Fixed minimum heights keep the artwork and controls still while the Peek switches between lines, gaps and states. */
 private val PeekMinHeight = 80.dp
@@ -263,10 +266,23 @@ fun PeekLyricsLine(
                 derivedStateOf { LyricsUtils.lyricsPositionForOffset(smoothPosition.longValue, offsetMs) }
             }
         val gaps = remember(peekLyrics) { buildLyricsListItems(peekLyrics).filterIsInstance<LyricsListItem.Indicator>() }
-        val content by remember(peekLyrics, isLoading, hasTiming, gaps, positionState, gapPosition) {
+        // PlayerViewModel resets lyrics = emptyList() and isLyricsLoading = false on track change before the fetch
+        // starts (and Desktop LyricsState checks cached misses before raising isLyricsLoading). Hold Loading across
+        // that handoff so a new song never flashes NotFound, bounded by a short grace period for cached misses or
+        // offline fast-fails where isLoading may never be observed as true.
+        var awaitingInitialLoad by remember(songId) { mutableStateOf(songId != null && lyrics.isEmpty() && !isLoading) }
+        LaunchedEffect(songId, isLoading, lyrics.isEmpty()) {
+            if (isLoading || lyrics.isNotEmpty()) {
+                awaitingInitialLoad = false
+            } else if (awaitingInitialLoad) {
+                delay(PEEK_LOADING_GRACE_MS)
+                awaitingInitialLoad = false
+            }
+        }
+        val content by remember(peekLyrics, isLoading, awaitingInitialLoad, hasTiming, gaps, positionState, gapPosition) {
             derivedStateOf(structuralEqualityPolicy()) {
                 when {
-                    peekLyrics.isEmpty() && isLoading -> {
+                    peekLyrics.isEmpty() && (isLoading || awaitingInitialLoad) -> {
                         PeekContent.Loading
                     }
 
