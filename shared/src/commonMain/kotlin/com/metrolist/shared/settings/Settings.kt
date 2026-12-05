@@ -165,6 +165,8 @@ import com.metrolist.shared.constants.MusicVideoQualityKey
 import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PeekFriendsCodeKey
 import com.metrolist.shared.constants.PeekFriendsOfflineKey
+import com.metrolist.shared.constants.PeekLyricsProviderMigratedKey
+import com.metrolist.shared.constants.PeekLyricsResetPendingKey
 import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
 import com.metrolist.shared.constants.PeekVideoMiniCornerKey
 import com.metrolist.shared.constants.PeekWidgetConfigsKey
@@ -786,6 +788,12 @@ class Settings(
 
     // PeekMusic: JSON map of appWidgetId to the Peek widget's own settings.
     var peekWidgetConfigs by preference(PeekWidgetConfigsKey, "{}")
+
+    // PeekMusic: set once the install was moved to PeekLyrics (provider list and lyrics reset, 2.3.1).
+    var peekLyricsProviderMigrated by preference(PeekLyricsProviderMigratedKey, false)
+
+    // PeekMusic: the database drops all fetched lyrics on its next open, then clears this.
+    var peekLyricsResetPending by preference(PeekLyricsResetPendingKey, false)
     var listenTogetherServerUrl by preference(DEFAULT_LISTEN_TOGETHER_SERVER_URL)
     var listenTogetherCustomServers by preference("")
     var listenTogetherServerMetadata by preference(ListenTogetherServerMetadataKey, "{}")
