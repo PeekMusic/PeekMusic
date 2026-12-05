@@ -26,6 +26,7 @@ import coil3.toBitmap
 import com.metrolist.android.R
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.ui.theme.extractThemeColor
+import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.peek.PeekWidgetLineState
@@ -41,6 +42,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -84,6 +88,7 @@ class PeekWidgetManager(
     private val context: Context,
     lyricsRepository: LyricsRepository,
     private val imageLoader: ImageLoader,
+    private val databaseDao: DatabaseDao,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutex = Mutex()
@@ -267,14 +272,23 @@ class PeekWidgetManager(
         activeLyrics = ActivePeekLyrics(songId = song.id)
         lyricsFetchJob =
             scope.launch {
-                lyricsLoader.load(song, artistName) { entries, offsetMs ->
+                val publish: suspend (List<LyricsEntry>, Int) -> Unit = { entries, offsetMs ->
                     mutex.withLock {
-                        if (currentSong?.id != song.id) return@withLock
-                        activeLyrics = ActivePeekLyrics(songId = song.id, lyrics = entries, offsetMs = offsetMs)
-                        lyricsRevisionState.value++
-                        renderLocked(force = true)
+                        if (currentSong?.id == song.id) {
+                            activeLyrics = ActivePeekLyrics(songId = song.id, lyrics = entries, offsetMs = offsetMs)
+                            lyricsRevisionState.value++
+                            renderLocked(force = true)
+                        }
                     }
                 }
+                lyricsLoader.load(song, artistName, publish)
+                // Lyrics reloaded or picked in the app land in the cache; follow them instead of keeping the first copy.
+                databaseDao
+                    .lyrics(song.id)
+                    .map { it?.lyrics }
+                    .distinctUntilChanged()
+                    .drop(1)
+                    .collect { lyricsLoader.load(song, artistName, publish) }
             }
     }
 
@@ -451,22 +465,24 @@ class PeekWidgetManager(
             return
         }
 
-        val hasSecondary = line.secondaryLine != null
-        val hasTranslation = line.translationLine != null
-        val hasAnySubLine = hasSecondary || hasTranslation
-        val hasBothSubLines = hasSecondary && hasTranslation
+        // One clear order instead of everything at once: main line, then romanization, then translation; the next
+        // line and the footer only fill space that is left. Compact widgets show at most one extra line.
+        val subLines =
+            listOfNotNull(line.secondaryLine, line.translationLine).take(if (isTall) 2 else 1)
+        val secondaryText = line.secondaryLine?.takeIf { it in subLines }
+        val translationText = line.translationLine?.takeIf { it in subLines && it != secondaryText }
 
         views.setTextViewText(R.id.widget_peek_main_line, line.mainLine)
         views.setTextViewTextSize(R.id.widget_peek_main_line, TypedValue.COMPLEX_UNIT_SP, if (isTall) 18f else 15f)
-        views.setInt(R.id.widget_peek_main_line, "setMaxLines", if (isTall || !hasAnySubLine) 2 else 1)
+        views.setInt(R.id.widget_peek_main_line, "setMaxLines", if (subLines.isEmpty() || (isTall && subLines.size == 1)) 2 else 1)
 
-        val subLineSizeSp = if (isTall) 12f else 11f
-        setOptionalLine(views, R.id.widget_peek_secondary_line, line.secondaryLine, subLineSizeSp)
-        setOptionalLine(views, R.id.widget_peek_translation_line, line.translationLine, subLineSizeSp)
+        val subLineSizeSp = if (isTall) 13f else 12f
+        setOptionalLine(views, R.id.widget_peek_secondary_line, secondaryText, subLineSizeSp)
+        setOptionalLine(views, R.id.widget_peek_translation_line, translationText, subLineSizeSp)
 
-        val nextText = if (isTall || !hasBothSubLines) line.nextLine else null
+        val nextText = if (subLines.isEmpty() || (isTall && subLines.size == 1)) line.nextLine else null
         setOptionalLine(views, R.id.widget_peek_next_line, nextText, if (isTall) 13f else 11.5f)
-        setOptionalLine(views, R.id.widget_peek_footer, if (isTall) footer else null, 11f)
+        setOptionalLine(views, R.id.widget_peek_footer, if (isTall && subLines.isEmpty()) footer else null, 11f)
     }
 
     private fun setOptionalLine(

@@ -110,6 +110,7 @@ val appModule =
                 context = androidContext(),
                 lyricsRepository = get(),
                 imageLoader = get(),
+                databaseDao = get(),
             )
         }
 

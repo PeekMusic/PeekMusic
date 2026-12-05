@@ -318,6 +318,7 @@ class MusicService :
     private val database: MusicDatabase by inject()
     private val widgetManager: MetrolistWidgetManager by inject()
     private val peekWidgetManager: PeekWidgetManager by inject() // PeekMusic:
+    private val peekWidgetSeeks = MutableStateFlow(0L) // PeekMusic: bumps on every seek to restart the widget ticker
 
     lateinit var player: AndroidPlaybackPlayer
         private set
@@ -2908,7 +2909,7 @@ class MusicService :
                 playback,
                 interactive,
                 peekWidgetManager.hasPeekWidgets,
-                peekWidgetManager.lyricsRevision,
+                combine(peekWidgetManager.lyricsRevision, peekWidgetSeeks) { revision, seeks -> revision to seeks },
             ) { (active, speed, _), screenOn, hasWidget, _ ->
                 if (active && screenOn && hasWidget) speed else null
             }.collectLatest { speed ->
@@ -2947,7 +2948,10 @@ class MusicService :
             castManager.state
                 .map { it.seekGeneration }
                 .distinctUntilChanged()
-                .collect { updatePeekWidgetPositionNow() }
+                .collect {
+                    peekWidgetSeeks.value++
+                    updatePeekWidgetPositionNow()
+                }
         }
         player.addPlayerListener(
             object : Player.Listener {
@@ -2956,6 +2960,8 @@ class MusicService :
                     newPosition: Player.PositionInfo,
                     reason: Int,
                 ) {
+                    // Restart the ticker: its pending wait was computed for the old position.
+                    peekWidgetSeeks.value++
                     updatePeekWidgetPositionNow()
                 }
             },
