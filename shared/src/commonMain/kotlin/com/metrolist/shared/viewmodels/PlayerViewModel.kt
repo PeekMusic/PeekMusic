@@ -1991,7 +1991,12 @@ class PlayerViewModel(
                         ?.takeIf { it > 0L }
             }
         val search =
-            LyricsProviderSearch(viewModelScope, providerOrder) { provider ->
+            // PeekMusic: when PeekLyrics is configured, let LyricsProviderSearch query it first instead of every source.
+            LyricsProviderSearch(
+                viewModelScope,
+                providerOrder,
+                preferLyprio = lyricsRepository.hasLyprioProvider,
+            ) { provider ->
                 lyricsRepository.getProviderResults(
                     videoId = songId.takeUnless { isCustomQuery && provider != LyricsProvider.USER },
                     title = title,

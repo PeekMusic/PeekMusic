@@ -593,7 +593,12 @@ open class DesktopLyricsState internal constructor(
         queryTitle = resolvedTitle
         queryArtist = resolvedArtist
         providerSearch =
-            LyricsProviderSearch(scope, Settings.shared.lyricsProviderOrder) { provider ->
+            // PeekMusic: when PeekLyrics is configured, let LyricsProviderSearch query it first instead of every source.
+            LyricsProviderSearch(
+                scope,
+                Settings.shared.lyricsProviderOrder,
+                preferLyprio = lyricsRepository.hasLyprioProvider,
+            ) { provider ->
                 lyricsRepository.getProviderResults(
                     videoId = song.id.takeUnless { isCustomQuery && provider != LyricsProvider.USER },
                     title = resolvedTitle,

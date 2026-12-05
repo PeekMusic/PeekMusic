@@ -4,6 +4,8 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsProviderResult
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -20,62 +22,144 @@ data class LyricsProviderGroup(
     val loading: Boolean = false,
     val results: List<LyricsProviderResult>? = null,
     val failed: Boolean = false,
+    val subprovider: String? = null,
 ) {
     val hasResults: Boolean get() = !loading && !results.isNullOrEmpty()
+    val key: String get() = subprovider?.let { "${provider.name}:$it" } ?: provider.name
 }
 
 class LyricsProviderSearch(
     private val scope: CoroutineScope,
     providerOrder: String,
+    // PeekMusic: when PeekLyrics is configured, query it plus device-only sources first and fall back only on error.
+    private val preferLyprio: Boolean = false,
     private val fetch: suspend (LyricsProvider) -> List<LyricsProviderResult>,
 ) {
+    private val lock = SynchronizedObject()
     private var cancelled = false
     private val jobs = mutableMapOf<LyricsProvider, Job>()
+    private val directFallbackProviders: List<LyricsProvider> =
+        LyricsProvider.parseUserOrderFromStoredCsv(providerOrder).filter { it != LyricsProvider.LYPRIO }
+    private val initialProviders: List<LyricsProvider> =
+        if (preferLyprio) {
+            listOf(LyricsProvider.USER, LyricsProvider.LYPRIO) + LyricsProvider.afterUserLyricsFallbacks
+        } else {
+            listOf(LyricsProvider.USER) + LyricsProvider.parseUserOrderFromStoredCsv(providerOrder) +
+                LyricsProvider.afterUserLyricsFallbacks
+        }
     private val _groups =
         MutableStateFlow(
-            (
-                listOf(LyricsProvider.USER) + LyricsProvider.parseUserOrderFromStoredCsv(providerOrder) +
-                    LyricsProvider.afterUserLyricsFallbacks
-            ).map { LyricsProviderGroup(it, loading = true) },
+            initialProviders.map { LyricsProviderGroup(it, loading = true) },
         )
     val groups = _groups.asStateFlow()
 
     init {
-        _groups.value.forEach { group ->
-            val provider = group.provider
-            jobs[provider] =
-                scope.launch {
-                    try {
-                        val results = fetch(provider)
-                        currentCoroutineContext().ensureActive()
+        initialProviders.forEach(::launchProvider)
+    }
+
+    private fun launchProvider(provider: LyricsProvider) {
+        val job =
+            scope.launch {
+                try {
+                    val results = fetch(provider)
+                    currentCoroutineContext().ensureActive()
+                    if (provider == LyricsProvider.LYPRIO && preferLyprio) {
+                        if (results.isEmpty()) {
+                            update(provider) { it.copy(loading = false, results = emptyList()) }
+                        } else {
+                            val splitGroups =
+                                results
+                                    .groupBy {
+                                        it.subprovider
+                                            ?.trim()
+                                            ?.takeIf(String::isNotBlank)
+                                            ?.lowercase()
+                                    }.values
+                                    .map { groupResults ->
+                                        LyricsProviderGroup(
+                                            provider = LyricsProvider.LYPRIO,
+                                            loading = false,
+                                            results = groupResults,
+                                            subprovider =
+                                                groupResults
+                                                    .first()
+                                                    .subprovider
+                                                    ?.trim()
+                                                    ?.takeIf(String::isNotBlank),
+                                        )
+                                    }
+                            _groups.update { groups ->
+                                groups.flatMap {
+                                    if (it.provider == LyricsProvider.LYPRIO && it.subprovider == null) splitGroups else listOf(it)
+                                }
+                            }
+                        }
+                    } else {
                         update(provider) { it.copy(loading = false, results = results) }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        currentCoroutineContext().ensureActive()
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    if (provider == LyricsProvider.LYPRIO && preferLyprio && directFallbackProviders.isNotEmpty()) {
+                        startDirectFallbacks()
+                    } else {
                         update(provider) { it.copy(loading = false, failed = true) }
                     }
                 }
+            }
+        val shouldCancel =
+            synchronized(lock) {
+                if (cancelled) {
+                    true
+                } else {
+                    jobs[provider] = job
+                    false
+                }
+            }
+        if (shouldCancel) job.cancel()
+    }
+
+    private fun startDirectFallbacks() {
+        val shouldLaunch = synchronized(lock) { !cancelled }
+        if (!shouldLaunch) return
+        _groups.update { groups ->
+            groups.flatMap {
+                if (it.provider == LyricsProvider.LYPRIO && it.subprovider == null) {
+                    directFallbackProviders.map { fallback -> LyricsProviderGroup(fallback, loading = true) }
+                } else {
+                    listOf(it)
+                }
+            }
+        }
+        directFallbackProviders.forEach(::launchProvider)
+    }
+
+    fun toggle(groupKey: String) {
+        if (synchronized(lock) { cancelled }) return
+        _groups.update { groups ->
+            groups.map { if (it.key == groupKey && it.hasResults) it.copy(expanded = !it.expanded) else it }
         }
     }
 
-    fun toggle(provider: LyricsProvider) {
-        if (cancelled) return
-        update(provider) { if (it.hasResults) it.copy(expanded = !it.expanded) else it }
-    }
+    fun toggle(provider: LyricsProvider) = toggle(provider.name)
 
     fun select(
         result: LyricsProviderResult,
         onSelect: (LyricsProviderResult) -> Unit,
     ) {
-        if (cancelled || _groups.value.none { result in it.results.orEmpty() }) return
+        if (synchronized(lock) { cancelled } || _groups.value.none { result in it.results.orEmpty() }) return
         cancel()
         onSelect(result)
     }
 
     fun cancel() {
-        cancelled = true
-        jobs.values.forEach(Job::cancel)
+        val activeJobs =
+            synchronized(lock) {
+                cancelled = true
+                jobs.values.toList()
+            }
+        activeJobs.forEach(Job::cancel)
     }
 
     private fun update(

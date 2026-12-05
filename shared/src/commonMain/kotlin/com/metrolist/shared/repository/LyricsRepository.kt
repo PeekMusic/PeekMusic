@@ -277,6 +277,7 @@ class LyricsRepository(
     private val aiModelCatalog: AiModelCatalog? = null,
     private val isOnline: () -> Boolean = { PlaybackNetworkStateStore.current.connected },
 ) {
+    val hasLyprioProvider: Boolean get() = lyricsClient.hasLyprioProvider
     private val translationLocksGuard = Mutex()
     private val translationLocks = linkedMapOf<String, Mutex>()
     private val songwritersCacheGuard = Mutex()
@@ -560,10 +561,14 @@ class LyricsRepository(
                             val parsed = document?.lines ?: LyricsUtils.parseLyrics(result.lyrics)
                             if (provider != LyricsProvider.USER && !usableProviderLyrics(parsed)) continue
 
+                            val subprovider =
+                                result.subprovider?.takeIf(String::isNotBlank)
+                                    ?: document?.meta?.subprovider?.takeIf(String::isNotBlank)
+
                             send(
                                 LyricsProviderResult(
                                     provider = provider,
-                                    providerName = lyricsProviderLabel(result.provider, document) ?: result.provider,
+                                    providerName = lyricsProviderLabel(result.provider, document, subprovider) ?: result.provider,
                                     lyrics = result.lyrics,
                                     timingKind = lyricsTimingKind(parsed),
                                     song =
@@ -574,6 +579,7 @@ class LyricsRepository(
                                             durationMs = document?.song?.durationMs?.takeIf { it > 0 } ?: duration,
                                         ),
                                     preview = lyricsResultPreview(parsed),
+                                    subprovider = subprovider,
                                 ),
                             )
                         }

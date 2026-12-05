@@ -115,13 +115,11 @@ data class MlxDocument(
 fun lyricsProviderLabel(
     provider: String?,
     document: MlxDocument?,
+    subprovider: String? = null,
 ): String? =
     if (provider.equals("Lyprio", ignoreCase = true)) {
         // PeekMusic: this provider is PeekLyrics, PeekMusic's own service.
-        document
-            ?.meta
-            ?.subprovider
-            ?.takeIf(String::isNotBlank)
+        (subprovider?.takeIf(String::isNotBlank) ?: document?.meta?.subprovider?.takeIf(String::isNotBlank))
             ?.let { "${PeekFork.LYRICS_SERVICE_NAME}/$it" }
             ?: PeekFork.LYRICS_SERVICE_NAME
     } else {
@@ -170,7 +168,7 @@ private fun isUnisonLyrics(
     lyricSource: String?,
 ): Boolean =
     provider.equals("Unison", ignoreCase = true) ||
-        provider.equals("Lyprio/UNISON", ignoreCase = true) ||
+        relayedLyricsSource(provider).equals("Unison", ignoreCase = true) ||
         (provider?.substringBefore('/').equals("Lyprio", ignoreCase = true) && lyricSource.equals("Unison", ignoreCase = true)) ||
         // PeekMusic: the same provider is labelled PeekLyrics in this fork.
         (
@@ -194,6 +192,7 @@ data class LyricsWithProvider(
     val provider: String,
     val isComplete: Boolean = true,
     val isUserSelected: Boolean = false,
+    val subprovider: String? = null,
 )
 
 enum class LyricsTimingKind {
@@ -209,6 +208,7 @@ data class LyricsProviderResult(
     val timingKind: LyricsTimingKind,
     val song: MlxSong = MlxSong(),
     val preview: String = "",
+    val subprovider: String? = null,
 )
 
 val LyricsProvider.supportedTimingKinds: Set<LyricsTimingKind>

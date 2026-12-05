@@ -77,10 +77,17 @@ class LyprioLyricsProvider internal constructor(
     ): LyricsWithProvider? =
         withTimeout(SEARCH_TIMEOUT_MS) {
             var result = requestLyrics(title, artist, duration, album, videoId, allSources = false)
-            if (result.complete && result.lyrics.isEmpty()) {
+            if (result.complete && result.results.isEmpty()) {
                 result = requestLyrics(title, artist, duration, album, videoId, allSources = true)
             }
-            result.lyrics.firstOrNull()?.let { LyricsWithProvider(it, "Lyprio", result.complete) }
+            result.results.firstOrNull()?.let {
+                LyricsWithProvider(
+                    lyrics = it.lyrics,
+                    provider = "Lyprio",
+                    isComplete = result.complete,
+                    subprovider = it.subprovider.takeIf(String::isNotBlank),
+                )
+            }
         }
 
     suspend fun getLyricsResults(
@@ -89,7 +96,22 @@ class LyprioLyricsProvider internal constructor(
         duration: Long?,
         album: String? = null,
         videoId: String? = null,
-    ): List<String> = requestLyrics(title, artist, duration, album, videoId, allSources = true).lyrics
+    ): List<LyricsWithProvider> {
+        val result = requestLyrics(title, artist, duration, album, videoId, allSources = true)
+        // PeekMusic: an incomplete empty response (e.g. HTTP 503 with complete=true) is a provider failure,
+        // not a confirmed miss, so manual search can fall back to direct providers.
+        if (!result.complete && result.results.isEmpty()) {
+            throw LyricsHttpStatusException(HttpStatusCode.ServiceUnavailable.value)
+        }
+        return result.results.map { entry ->
+            LyricsWithProvider(
+                lyrics = entry.lyrics,
+                provider = "Lyprio",
+                isComplete = result.complete,
+                subprovider = entry.subprovider.takeIf(String::isNotBlank),
+            )
+        }
+    }
 
     private suspend fun requestLyrics(
         title: String,
@@ -161,7 +183,7 @@ class LyprioLyricsProvider internal constructor(
         val results = linkedMapOf<String, ConvertedLyrics>()
         var previousConversions = emptyMap<LyprioLyricsResult, String?>()
 
-        fun accumulated(complete: Boolean) = SearchResult(results.values.sortedByDescending { it.quality }.map { it.lyrics }, complete)
+        fun accumulated(complete: Boolean) = SearchResult(results.values.sortedByDescending { it.quality }, complete)
         var totalWaitMs = 0L
         var response = sendRequest(V2_SEARCH_PATH, body)
         val pollingStarted = TimeSource.Monotonic.markNow()
@@ -197,7 +219,7 @@ class LyprioLyricsProvider internal constructor(
                         val previous = results[result.subprovider]
                         val quality = lyrics.syncQuality()
                         if (previous == null || quality >= previous.quality) {
-                            results[result.subprovider] = ConvertedLyrics(lyrics, quality)
+                            results[result.subprovider] = ConvertedLyrics(lyrics, quality, result.subprovider)
                         }
                     }
                     if (payload.complete) return accumulated(complete = true)
@@ -290,7 +312,7 @@ class LyprioLyricsProvider internal constructor(
         body: String,
         title: String,
         artist: String,
-    ): List<String> {
+    ): List<ConvertedLyrics> {
         val response = sendRequest(V1_SEARCH_PATH, body, useClientRomanization = true)
         val responseBody = response.body ?: error("Lyprio response is too large")
         if (response.status == HttpStatusCode.NotFound) return emptyList()
@@ -317,11 +339,14 @@ class LyprioLyricsProvider internal constructor(
     private fun Collection<LyprioLyricsResult>.toMlxResults(
         title: String,
         artist: String,
-    ): List<String> =
+    ): List<ConvertedLyrics> =
         this
             .filter { it.namesArtist(artist) }
-            .mapNotNull { result -> result.toMlx(title, artist) }
-            .sortedByDescending { it.syncQuality() }
+            .mapNotNull { result ->
+                result.toMlx(title, artist)?.let { lyrics ->
+                    ConvertedLyrics(lyrics, lyrics.syncQuality(), result.subprovider)
+                }
+            }.sortedByDescending { it.quality }
 
     private fun String.syncQuality(): Int = lyricsTimingKind(LyricsUtils.parseLyrics(this)).ordinal
 
@@ -379,10 +404,11 @@ class LyprioLyricsProvider internal constructor(
     private data class ConvertedLyrics(
         val lyrics: String,
         val quality: Int,
+        val subprovider: String,
     )
 
     private data class SearchResult(
-        val lyrics: List<String>,
+        val results: List<ConvertedLyrics>,
         val complete: Boolean,
     )
 
