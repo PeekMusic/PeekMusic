@@ -140,7 +140,7 @@ jobs:
           set -euo pipefail
           mkdir packages
           # Only the packages; the smoke-test evidence artifacts stay out of the release.
-          find artifacts -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.zip' -o -name '*.exe' -o -name '*.dmg' \) \
+          find artifacts -type f \( -name '*.AppImage' -o -name '*.AppImage.zsync' -o -name '*.deb' -o -name '*.rpm' -o -name '*.zip' -o -name '*.exe' -o -name '*.dmg' \) \
             -not -path 'artifacts/desktop-smoke-*' -exec mv -t packages {} +
           cd packages
           # The installer downloads the portable ZIP under this exact name.
@@ -151,6 +151,7 @@ jobs:
           ls -la
           test -f "peekmusic-installer-windows-x64-${VERSION}.exe"
           test -f "peekmusic-desktop-linux-x64-${VERSION}.AppImage"
+          test -f "peekmusic-desktop-linux-x64-${VERSION}.AppImage.zsync"
           test -f "peekmusic_${VERSION}_amd64.deb"
           test -f "peekmusic-${VERSION}-1.x86_64.rpm"
           gh release upload "$RELEASE_TAG" ./* --clobber --repo "$GITHUB_REPOSITORY"

@@ -80,8 +80,13 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;x-scheme-han
     }
 
     doLast {
-        val processBuilder =
-            ProcessBuilder(appImageTool.absolutePath, "--appimage-extract-and-run", appDir.absolutePath, outFile.absolutePath)
+        // PeekMusic: release builds embed where to find updates, so AppImage updaters (Gear Lever, AppImageUpdate) need no setup.
+        val updateInformation = System.getenv("APPIMAGE_UPDATE_INFORMATION")?.takeIf(String::isNotBlank)
+        val command =
+            listOf(appImageTool.absolutePath, "--appimage-extract-and-run") +
+                updateInformation?.let { listOf("--updateinformation", it) }.orEmpty() +
+                listOf(appDir.absolutePath, outFile.absolutePath)
+        val processBuilder = ProcessBuilder(command)
         processBuilder.environment().remove("SOURCE_DATE_EPOCH")
         val process = processBuilder.inheritIO().start()
 
