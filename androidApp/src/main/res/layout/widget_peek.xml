@@ -82,7 +82,7 @@
             android:id="@+id/widget_peek_lyrics_container"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:orientation="vertical"
             android:paddingStart="16dp"
             android:paddingTop="10dp"
@@ -92,6 +92,8 @@
 
             <TextView
                 android:id="@+id/widget_peek_main_line"
+                android:gravity="center_horizontal"
+                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -103,6 +105,8 @@
 
             <TextView
                 android:id="@+id/widget_peek_secondary_line"
+                android:gravity="center_horizontal"
+                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
@@ -115,6 +119,8 @@
 
             <TextView
                 android:id="@+id/widget_peek_translation_line"
+                android:gravity="center_horizontal"
+                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
@@ -127,6 +133,8 @@
 
             <TextView
                 android:id="@+id/widget_peek_next_line"
+                android:gravity="center_horizontal"
+                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
@@ -139,6 +147,8 @@
 
             <TextView
                 android:id="@+id/widget_peek_footer"
+                android:gravity="center_horizontal"
+                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
