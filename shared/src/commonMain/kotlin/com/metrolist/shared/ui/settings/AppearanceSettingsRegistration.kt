@@ -380,7 +380,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description =
                         stringResource(
                             if (settings.musicVideoPlaybackEnabled) {
-                                Res.string.appearance_play_videos_in_mini_player_desc
+                                // PeekMusic: floating 16:9 video card instead of tiny inline mini-player thumbnail
+                                Res.string.peek_play_videos_in_mini_player_desc
                             } else {
                                 Res.string.mini_player_video_prerequisite
                             },

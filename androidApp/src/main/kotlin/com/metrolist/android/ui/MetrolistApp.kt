@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -171,6 +173,7 @@ import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.listentogether.AndroidPeekFriends
 import com.metrolist.android.locale.AppLocale
+import com.metrolist.android.peek.PeekVideoMiniCard
 import com.metrolist.android.playback.AndroidPlaybackController
 import com.metrolist.android.playback.ListenTogetherPlaybackRequest
 import com.metrolist.android.playback.LocalPlayerConnection
@@ -2025,6 +2028,43 @@ fun MetrolistApp(
                             )
                         }
                     }
+
+                    // PeekMusic: floating 16:9 video card while player is collapsed
+                    val showPeekVideoMiniCard =
+                        !isAndroidTv &&
+                            !isAutomotive &&
+                            !isInPipMode &&
+                            shouldRenderMiniPlayer &&
+                            !playerBottomSheetState.isDismissed &&
+                            !immersiveContent.value &&
+                            Settings.shared.playVideosInMiniPlayer &&
+                            playerBottomSheetState.isCollapsed &&
+                            hasVideo &&
+                            videoPlayer != null
+                    val layoutDirection = LocalLayoutDirection.current
+                    val horizontalBarPadding = horizontalSystemBars.asPaddingValues()
+                    PeekVideoMiniCard(
+                        visible = showPeekVideoMiniCard,
+                        videoPlayer = videoPlayer,
+                        artworkUrl = currentSong?.thumbnail,
+                        topInset = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding() + 12.dp,
+                        bottomInset = miniPlayerCollapsedBound + 12.dp,
+                        startInset = miniPlayerRailPadding() + horizontalBarPadding.calculateStartPadding(layoutDirection) + 12.dp,
+                        endInset = horizontalBarPadding.calculateEndPadding(layoutDirection) + 12.dp,
+                        // Home keeps its recognize and shuffle buttons stacked in the bottom-end corner.
+                        bottomEndExtraInset = 136.dp,
+                        onExpand = {
+                            focusManager.clearFocus(force = true)
+                            keyboardController?.hide()
+                            focusPlayPauseOnPlayerExpand = false
+                            playerBottomSheetState.expandSoft()
+                        },
+                        onClose = {
+                            hapticManager.perform(HapticEvent.PRESS)
+                            playerConnection.setVideoMode(false)
+                        },
+                        modifier = Modifier.zIndex(2f),
+                    )
 
                     SnackbarHost(
                         hostState = snackbarHostState,
