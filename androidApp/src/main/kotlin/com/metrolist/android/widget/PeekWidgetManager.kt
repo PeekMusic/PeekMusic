@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.Color
@@ -53,6 +54,13 @@ import timber.log.Timber
 import kotlin.math.roundToInt
 
 private const val TALL_WIDGET_MIN_HEIGHT_DP = 110
+private val LYRIC_LINE_IDS =
+    listOf(
+        R.id.widget_peek_main_line,
+        R.id.widget_peek_secondary_line,
+        R.id.widget_peek_translation_line,
+        R.id.widget_peek_next_line,
+    )
 private const val ARTWORK_SEED_SAMPLE_SIZE_PX = 128
 private const val IDLE_PLACEHOLDER_SIZE_PX = 120
 private const val IDLE_PLACEHOLDER_CORNER_PX = 32f
@@ -80,6 +88,7 @@ private data class PeekWidgetRenderKey(
     val translationLine: String?,
     /** The artist under the title while no lyric line is showing. */
     val subtitle: String?,
+    val config: PeekWidgetConfig,
 )
 
 /** Manages the standalone Peek live-lyrics homescreen widget without touching upstream widget state. */
@@ -214,6 +223,12 @@ class PeekWidgetManager(
         }
     }
 
+    /** Redraws one widget after its own settings changed. */
+    internal suspend fun refreshWidget(appWidgetId: Int) {
+        if (!refreshWidgetPresence()) return
+        mutex.withLock { renderLocked(force = true, targetIds = intArrayOf(appWidgetId)) }
+    }
+
     internal suspend fun refreshWidgetsTheme() {
         if (!refreshWidgetPresence()) return
         mutex.withLock {
@@ -332,6 +347,7 @@ class PeekWidgetManager(
         idsToUpdate.forEach { widgetId ->
             val options = manager.getAppWidgetOptions(widgetId)
             val sizes = widgetSizes(options)
+            val config = PeekWidgetConfigStore.get(widgetId)
             val key =
                 PeekWidgetRenderKey(
                     sizes = sizes,
@@ -341,6 +357,7 @@ class PeekWidgetManager(
                     secondaryLine = resolvedLine?.secondaryLine,
                     translationLine = resolvedLine?.translationLine,
                     subtitle = if (resolvedLine == null) currentArtist else null,
+                    config = config,
                 )
             if (!force && lastRenderedKeys[widgetId] == key) return@forEach
 
@@ -353,6 +370,7 @@ class PeekWidgetManager(
                     title = currentTitle,
                     artist = currentArtist,
                     schemes = schemes,
+                    config = config,
                 )
             try {
                 manager.updateAppWidget(widgetId, remoteViews)
@@ -371,12 +389,14 @@ class PeekWidgetManager(
         title: String,
         artist: String,
         schemes: WidgetColorSchemes,
+        config: PeekWidgetConfig,
     ): RemoteViews {
         val layouts =
             sizes.map { (_, heightDp) ->
                 val isTall = heightDp >= TALL_WIDGET_MIN_HEIGHT_DP
                 val views = RemoteViews(context.packageName, R.layout.widget_peek)
                 views.setWidgetTint(context, R.id.widget_peek_background, schemes, ::widgetSurfaceRole)
+                views.setInt(R.id.widget_peek_background, "setImageAlpha", (config.opacityPercent.coerceIn(0, 100) * 255) / 100)
                 views.setOnClickPendingIntent(
                     R.id.widget_peek_root,
                     openAppPendingIntent(context, PEEK_WIDGET_OPEN_APP_REQUEST_CODE),
@@ -385,7 +405,7 @@ class PeekWidgetManager(
                 if (isIdle) {
                     bindIdleViews(views, schemes)
                 } else {
-                    bindActiveViews(views, isTall, line, title, artist, schemes)
+                    bindActiveViews(views, isTall, line, title, artist, schemes, config)
                 }
                 views
             }
@@ -427,9 +447,14 @@ class PeekWidgetManager(
         title: String,
         artist: String,
         schemes: WidgetColorSchemes,
+        config: PeekWidgetConfig,
     ) {
         views.setViewVisibility(R.id.widget_peek_idle_container, View.GONE)
         views.setViewVisibility(R.id.widget_peek_lyrics_container, View.VISIBLE)
+        val gravity = if (config.alignment == PeekWidgetAlignment.CENTER) Gravity.CENTER_HORIZONTAL else Gravity.START
+        views.setInt(R.id.widget_peek_lyrics_container, "setGravity", gravity or Gravity.CENTER_VERTICAL)
+        LYRIC_LINE_IDS.forEach { views.setInt(it, "setGravity", gravity) }
+        val scale = config.textSize.scale
 
         views.setWidgetTextColor(context, R.id.widget_peek_main_line, schemes) { it.onSurface }
         views.setWidgetTextColor(context, R.id.widget_peek_secondary_line, schemes) { it.onSurfaceVariant }
@@ -438,7 +463,7 @@ class PeekWidgetManager(
 
         if (line == null) {
             views.setTextViewText(R.id.widget_peek_main_line, title)
-            views.setTextViewTextSize(R.id.widget_peek_main_line, TypedValue.COMPLEX_UNIT_SP, if (isTall) 18f else 15f)
+            views.setTextViewTextSize(R.id.widget_peek_main_line, TypedValue.COMPLEX_UNIT_SP, (if (isTall) 18f else 15f) * scale)
             views.setInt(R.id.widget_peek_main_line, "setMaxLines", if (isTall) 2 else 1)
             views.setViewVisibility(R.id.widget_peek_secondary_line, View.GONE)
             views.setViewVisibility(R.id.widget_peek_translation_line, View.GONE)
@@ -446,22 +471,23 @@ class PeekWidgetManager(
                 views = views,
                 viewId = R.id.widget_peek_next_line,
                 text = artist.takeIf { it.isNotBlank() },
-                sizeSp = if (isTall) 13f else 12f,
+                sizeSp = (if (isTall) 13f else 12f) * scale,
             )
             return
         }
 
         // Like the Peek: the current line, then romanization, then translation. Compact widgets show one extra line.
-        val subLines =
-            listOfNotNull(line.secondaryLine, line.translationLine).take(if (isTall) 2 else 1)
-        val secondaryText = line.secondaryLine?.takeIf { it in subLines }
-        val translationText = line.translationLine?.takeIf { it in subLines && it != secondaryText }
+        val romanization = line.secondaryLine?.takeIf { config.showRomanization }
+        val translation = line.translationLine?.takeIf { config.showTranslation }
+        val subLines = listOfNotNull(romanization, translation).take(if (isTall) 2 else 1)
+        val secondaryText = romanization?.takeIf { it in subLines }
+        val translationText = translation?.takeIf { it in subLines && it != secondaryText }
 
         views.setTextViewText(R.id.widget_peek_main_line, line.mainLine)
-        views.setTextViewTextSize(R.id.widget_peek_main_line, TypedValue.COMPLEX_UNIT_SP, if (isTall) 18f else 15f)
+        views.setTextViewTextSize(R.id.widget_peek_main_line, TypedValue.COMPLEX_UNIT_SP, (if (isTall) 18f else 15f) * scale)
         views.setInt(R.id.widget_peek_main_line, "setMaxLines", if (subLines.isEmpty() || (isTall && subLines.size == 1)) 2 else 1)
 
-        val subLineSizeSp = if (isTall) 13f else 12f
+        val subLineSizeSp = (if (isTall) 13f else 12f) * scale
         setOptionalLine(views, R.id.widget_peek_secondary_line, secondaryText, subLineSizeSp)
         setOptionalLine(views, R.id.widget_peek_translation_line, translationText, subLineSizeSp)
 

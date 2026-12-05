@@ -167,6 +167,7 @@ import com.metrolist.shared.constants.PeekFriendsCodeKey
 import com.metrolist.shared.constants.PeekFriendsOfflineKey
 import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
 import com.metrolist.shared.constants.PeekVideoMiniCornerKey
+import com.metrolist.shared.constants.PeekWidgetConfigsKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
 import com.metrolist.shared.constants.PendingSongVotesJsonKey
@@ -782,6 +783,9 @@ class Settings(
 
     // PeekMusic: remembered corner for the floating mobile 16:9 video card.
     var peekVideoMiniCorner by preference(PeekVideoMiniCornerKey, PeekVideoMiniCorner.BOTTOM_START.name)
+
+    // PeekMusic: JSON map of appWidgetId to the Peek widget's own settings.
+    var peekWidgetConfigs by preference(PeekWidgetConfigsKey, "{}")
     var listenTogetherServerUrl by preference(DEFAULT_LISTEN_TOGETHER_SERVER_URL)
     var listenTogetherCustomServers by preference("")
     var listenTogetherServerMetadata by preference(ListenTogetherServerMetadataKey, "{}")

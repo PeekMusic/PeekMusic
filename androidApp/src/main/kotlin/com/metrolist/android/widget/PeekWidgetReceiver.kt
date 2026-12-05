@@ -44,6 +44,7 @@ class PeekWidgetReceiver :
         appWidgetIds: IntArray,
     ) {
         super.onDeleted(context, appWidgetIds)
+        PeekWidgetConfigStore.remove(appWidgetIds)
         launchAsync {
             runCatching {
                 (context.applicationContext as App).startup.await()

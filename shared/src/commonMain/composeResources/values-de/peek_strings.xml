@@ -149,4 +149,14 @@
     <string name="peek_play_videos_in_mini_player_desc">Zeigt eine schwebende 16:9-Videokarte, wenn der Player eingeklappt ist</string>
     <string name="peek_video_mini_open_player">Player öffnen</string>
     <string name="peek_widget_description">Zeigt die aktuelle Lyrics-Zeile auf dem Startbildschirm</string>
+    <string name="peek_widget_settings_title">Peek-Widget</string>
+    <string name="peek_widget_opacity">Deckkraft des Hintergrunds</string>
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Textgröße</string>
+    <string name="peek_widget_text_size_normal">Normal</string>
+    <string name="peek_widget_text_size_large">Groß</string>
+    <string name="peek_widget_alignment">Ausrichtung</string>
+    <string name="peek_widget_show_romanization">Romanisierung anzeigen</string>
+    <string name="peek_widget_show_translation">Übersetzung anzeigen</string>
+    <string name="peek_widget_player_setting_hint">Nur wenn sie für die Lyrics im Player an ist</string>
 </resources>

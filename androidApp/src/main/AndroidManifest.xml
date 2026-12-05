@@ -706,6 +706,19 @@
                 android:resource="@xml/expressive_widget_info" />
         </receiver>
 
+        <!-- PeekMusic: settings of one Peek widget (long-press → settings) -->
+        <activity
+            android:name="com.metrolist.android.widget.PeekWidgetConfigureActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/peek_title"
+            android:theme="@style/Theme.Metrolist"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- PeekMusic: Peek homescreen widget -->
         <receiver
             android:name="com.metrolist.android.widget.PeekWidgetReceiver"

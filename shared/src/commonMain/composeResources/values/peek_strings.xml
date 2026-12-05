@@ -155,4 +155,17 @@
     <string name="peek_video_mini_open_player">Open player</string>
     <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
     <string name="peek_widget_description">Shows the current lyrics line on your home screen</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek widget</string>
+    <string name="peek_widget_opacity">Background opacity</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Text size</string>
+    <string name="peek_widget_text_size_normal">Normal</string>
+    <string name="peek_widget_text_size_large">Large</string>
+    <string name="peek_widget_alignment">Alignment</string>
+    <string name="peek_widget_show_romanization">Show romanization</string>
+    <string name="peek_widget_show_translation">Show translation</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Only when it is turned on for lyrics in the player</string>
 </resources>

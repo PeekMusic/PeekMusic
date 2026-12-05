@@ -13,7 +13,7 @@
         android:id="@+id/widget_peek_root"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/widget_background"
+        android:background="@drawable/widget_peek_clip"
         android:clipToOutline="true"
         tools:ignore="UselessParent">
 
@@ -93,7 +93,6 @@
             <TextView
                 android:id="@+id/widget_peek_main_line"
                 android:gravity="center_horizontal"
-                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -106,7 +105,6 @@
             <TextView
                 android:id="@+id/widget_peek_secondary_line"
                 android:gravity="center_horizontal"
-                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
@@ -120,7 +118,6 @@
             <TextView
                 android:id="@+id/widget_peek_translation_line"
                 android:gravity="center_horizontal"
-                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
@@ -134,7 +131,6 @@
             <TextView
                 android:id="@+id/widget_peek_next_line"
                 android:gravity="center_horizontal"
-                android:textAlignment="center"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
