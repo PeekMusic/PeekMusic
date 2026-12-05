@@ -143,4 +143,7 @@
     <string name="peek_podcast_captions">Untertitel</string>
     <string name="peek_podcast_captions_language">Sprache</string>
     <string name="peek_podcast_captions_unavailable">Keine Untertitel verfügbar</string>
+    <string name="peek_translation_source_original">Original-Übersetzung</string>
+    <string name="peek_translation_source_automatic">Automatische Übersetzung</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusics eigener Lyrics-Dienst: fragt viele Quellen auf einmal und nimmt die beste Version</string>
 </resources>

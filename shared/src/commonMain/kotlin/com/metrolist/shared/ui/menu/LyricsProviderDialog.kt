@@ -45,7 +45,6 @@ import com.metrolist.shared.generated.resources.brand_better_lyrics
 import com.metrolist.shared.generated.resources.brand_kugou
 import com.metrolist.shared.generated.resources.brand_lrclib
 import com.metrolist.shared.generated.resources.brand_lrcred
-import com.metrolist.shared.generated.resources.brand_lyprio
 import com.metrolist.shared.generated.resources.brand_paxsenix
 import com.metrolist.shared.generated.resources.brand_unison
 import com.metrolist.shared.generated.resources.choose_lyrics
@@ -65,6 +64,7 @@ import com.metrolist.shared.generated.resources.lyrics_timing_line_synced
 import com.metrolist.shared.generated.resources.lyrics_timing_unsynced
 import com.metrolist.shared.generated.resources.lyrics_timing_word_synced
 import com.metrolist.shared.generated.resources.lyrics_youtube_captions
+import com.metrolist.shared.generated.resources.peek_brand_peeklyrics
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsProviderResult
@@ -286,7 +286,7 @@ private fun providerName(provider: LyricsProvider): String =
     stringResource(
         when (provider) {
             LyricsProvider.USER -> Res.string.lyrics_provider_user
-            LyricsProvider.LYPRIO -> Res.string.brand_lyprio
+            LyricsProvider.LYPRIO -> Res.string.peek_brand_peeklyrics
             LyricsProvider.BETTERLYRICS -> Res.string.brand_better_lyrics
             LyricsProvider.LRCRED -> Res.string.brand_lrcred
             LyricsProvider.UNISON -> Res.string.brand_unison

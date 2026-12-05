@@ -1,5 +1,6 @@
 package com.metrolist.shared.model
 
+import com.metrolist.shared.peek.PeekFork
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -116,12 +117,13 @@ fun lyricsProviderLabel(
     document: MlxDocument?,
 ): String? =
     if (provider.equals("Lyprio", ignoreCase = true)) {
+        // PeekMusic: this provider is PeekLyrics, PeekMusic's own service.
         document
             ?.meta
             ?.subprovider
             ?.takeIf(String::isNotBlank)
-            ?.let { "$provider/$it" }
-            ?: provider
+            ?.let { "${PeekFork.LYRICS_SERVICE_NAME}/$it" }
+            ?: PeekFork.LYRICS_SERVICE_NAME
     } else {
         provider
     }
@@ -132,16 +134,18 @@ fun lyricsProviderUrl(
     lyricSource: String? = null,
 ): String? {
     val id = sourceId?.takeIf { it.isNotBlank() } ?: return null
+    // PeekMusic: lyrics relayed by PeekLyrics carry the original source after the slash, which needs its link too.
+    val source = relayedLyricsSource(provider) ?: provider
     return when {
         isUnisonLyrics(provider, lyricSource) && UNISON_VIDEO_ID.matches(id) -> {
             "https://unison.betterlyrics.org/song/$id"
         }
 
-        provider.equals("lrc.red", ignoreCase = true) && ISRC.matches(id) -> {
+        source.equals("lrc.red", ignoreCase = true) && ISRC.matches(id) -> {
             "https://lrc.red/s/$id"
         }
 
-        provider.equals("LrcLib", ignoreCase = true) && id.toLongOrNull() != null -> {
+        source.equals("LrcLib", ignoreCase = true) && id.toLongOrNull() != null -> {
             "https://lrclib.net/tracks/$id"
         }
 
@@ -167,7 +171,19 @@ private fun isUnisonLyrics(
 ): Boolean =
     provider.equals("Unison", ignoreCase = true) ||
         provider.equals("Lyprio/UNISON", ignoreCase = true) ||
-        (provider?.substringBefore('/').equals("Lyprio", ignoreCase = true) && lyricSource.equals("Unison", ignoreCase = true))
+        (provider?.substringBefore('/').equals("Lyprio", ignoreCase = true) && lyricSource.equals("Unison", ignoreCase = true)) ||
+        // PeekMusic: the same provider is labelled PeekLyrics in this fork.
+        (
+            provider?.substringBefore('/').equals(PeekFork.LYRICS_SERVICE_NAME, ignoreCase = true) &&
+                lyricSource.equals("Unison", ignoreCase = true)
+        )
+
+/** The original source behind a relayed label like "PeekLyrics/lrc.red", or null for direct providers. */
+private fun relayedLyricsSource(provider: String?): String? {
+    val relay = provider?.substringBefore('/', missingDelimiterValue = "") ?: return null
+    val isRelay = relay.equals("Lyprio", ignoreCase = true) || relay.equals(PeekFork.LYRICS_SERVICE_NAME, ignoreCase = true)
+    return provider.substringAfter('/').takeIf { isRelay && it.isNotBlank() }
+}
 
 private val UNISON_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 private val UNISON_CURATOR_ID = Regex("[A-Za-z0-9][A-Za-z0-9._~-]*")

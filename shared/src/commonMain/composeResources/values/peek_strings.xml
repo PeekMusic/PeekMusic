@@ -26,9 +26,10 @@
     <string name="peek_video_filter_all">All videos</string>
     <string name="peek_video_filter_music">Music videos only</string>
     <string name="peek_video_filter_none">No videos</string>
-    <!-- Translators: Under the lyrics translation switch; %1$s is the lyrics provider, e.g. BetterLyrics. -->
-    <string name="peek_translation_source_builtin">Included with the lyrics from %1$s</string>
-    <string name="peek_translation_source_google" translatable="false">Google Translate</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Original translation</string>
+    <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automatic translation</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Your PeekMusic 1.x library is here</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -146,4 +147,6 @@
     <string name="peek_podcast_captions">Subtitles</string>
     <string name="peek_podcast_captions_language">Language</string>
     <string name="peek_podcast_captions_unavailable">No subtitles available</string>
+    <string name="peek_brand_peeklyrics" translatable="false">PeekLyrics</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic's own lyrics service: asks many sources at once and keeps the best version</string>
 </resources>
