@@ -270,14 +270,12 @@ fun PeekLyricsLine(
         // starts (and Desktop LyricsState checks cached misses before raising isLyricsLoading). Hold Loading across
         // that handoff so a new song never flashes NotFound, bounded by a short grace period for cached misses or
         // offline fast-fails where isLoading may never be observed as true.
-        var awaitingInitialLoad by remember(songId) { mutableStateOf(songId != null && lyrics.isEmpty() && !isLoading) }
-        LaunchedEffect(songId, isLoading, lyrics.isEmpty()) {
-            if (isLoading || lyrics.isNotEmpty()) {
-                awaitingInitialLoad = false
-            } else if (awaitingInitialLoad) {
-                delay(PEEK_LOADING_GRACE_MS)
-                awaitingInitialLoad = false
-            }
+        // The previous song's lyrics may still be there for a frame, so this starts on every new song and only ends
+        // once a fetch was seen (or the grace period ran out); Loading itself still needs empty lyrics.
+        var awaitingInitialLoad by remember(songId) { mutableStateOf(songId != null) }
+        LaunchedEffect(songId, isLoading) {
+            if (!isLoading && awaitingInitialLoad) delay(PEEK_LOADING_GRACE_MS)
+            awaitingInitialLoad = false
         }
         val content by remember(peekLyrics, isLoading, awaitingInitialLoad, hasTiming, gaps, positionState, gapPosition) {
             derivedStateOf(structuralEqualityPolicy()) {
