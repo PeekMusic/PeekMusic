@@ -17,6 +17,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 
 interface LyricsFetcher {
+    val hasLyprioProvider: Boolean get() = false
+
     suspend fun getLyrics(
         title: String,
         artist: String,
@@ -44,6 +46,7 @@ class LyricsClient(
     youtubeLyricsApi: YouTubeLyricsApi,
     private val lyprioLyricsProvider: LyprioLyricsProvider?,
 ) : LyricsFetcher {
+    override val hasLyprioProvider: Boolean get() = lyprioLyricsProvider != null
     private val betterLyricsProvider = BetterLyricsProvider(httpClient)
     private val unisonLyricsProvider = UnisonProvider(httpClient)
     private val lrcLibProvider = LrcLibLyricsProvider(httpClient)
@@ -187,7 +190,6 @@ class LyricsClient(
             if (provider == LyricsProvider.LYPRIO) {
                 lyprioLyricsProvider
                     ?.getLyricsResults(title, artist, duration, album, videoId)
-                    ?.map { LyricsWithProvider(it, "Lyprio") }
                     .orEmpty()
             } else {
                 listOfNotNull(fetchLyrics(title, artist, duration, album, videoId, provider, isVideoContext))

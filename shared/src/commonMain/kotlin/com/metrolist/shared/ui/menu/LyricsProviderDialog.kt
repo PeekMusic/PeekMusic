@@ -70,6 +70,7 @@ import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsProviderResult
 import com.metrolist.shared.model.LyricsTimingKind
 import com.metrolist.shared.model.supportedTimingKinds
+import com.metrolist.shared.repository.LyricsProviderGroup
 import com.metrolist.shared.repository.LyricsProviderSearch
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.GroupedListItem
@@ -124,7 +125,7 @@ fun LyricsProviderDialog(
                         }
                     }
                     visibleGroups.forEachIndexed { index, group ->
-                        key(group.provider) {
+                        key(group.key) {
                             GroupedListItem(index, visibleGroups.size) {
                                 Column {
                                     Row(
@@ -132,19 +133,26 @@ fun LyricsProviderDialog(
                                             Modifier
                                                 .fillMaxWidth()
                                                 .tvFocusHighlight()
-                                                .clickable { search.toggle(group.provider) }
+                                                .clickable { search.toggle(group.key) }
                                                 .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Column(Modifier.weight(1f)) {
-                                            Text(providerName(group.provider), style = MaterialTheme.typography.titleMedium)
+                                            Text(groupTitle(group), style = MaterialTheme.typography.titleMedium)
+                                            val capabilities = providerCapabilities(group.provider, group.results.orEmpty())
+                                            val subtitle =
+                                                if (group.provider == LyricsProvider.LYPRIO && group.subprovider != null) {
+                                                    "$capabilities · ${stringResource(Res.string.peek_brand_peeklyrics)}"
+                                                } else {
+                                                    capabilities
+                                                }
                                             Text(
-                                                providerCapabilities(group.provider, group.results.orEmpty()),
+                                                subtitle,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                         }
-                                        ExpandButton(group.expanded) { search.toggle(group.provider) }
+                                        ExpandButton(group.expanded) { search.toggle(group.key) }
                                     }
                                     AnimatedVisibility(group.expanded) {
                                         Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) {
@@ -279,6 +287,25 @@ private fun ProviderLoadingRows() {
             )
         }
     }
+}
+
+@Composable
+private fun groupTitle(group: LyricsProviderGroup): String {
+    val subprovider = group.subprovider?.trim()?.takeIf(String::isNotBlank)
+    if (subprovider != null) {
+        val known =
+            LyricsProvider.parseTokenFromSettings(subprovider)
+                ?: LyricsProvider.parseTokenFromSettings(subprovider.uppercase())
+        if (known != null &&
+            known != LyricsProvider.AUTO &&
+            known != LyricsProvider.SIMPMUSIC &&
+            known != LyricsProvider.USER
+        ) {
+            return providerName(known)
+        }
+        return subprovider
+    }
+    return providerName(group.provider)
 }
 
 @Composable
