@@ -88,6 +88,7 @@ fun PeekVideoMiniCard(
     bottomInset: Dp,
     startInset: Dp,
     endInset: Dp,
+    bottomEndExtraInset: Dp,
     onExpand: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -142,12 +143,18 @@ fun PeekVideoMiniCard(
         val maxX = (maxWidthPx - rightInsetPx - cardWidthPx).coerceAtLeast(minX)
         val minY = topInsetPx
         val maxY = (maxHeightPx - bottomInsetPx - cardHeightPx).coerceAtLeast(minY)
+        val bottomEndMaxY = (maxY - with(density) { bottomEndExtraInset.toPx() }).coerceAtLeast(minY)
 
         val isStart = corner == PeekVideoMiniCorner.TOP_START || corner == PeekVideoMiniCorner.BOTTOM_START
         val isLeft = if (isRtl) !isStart else isStart
         val isTop = corner == PeekVideoMiniCorner.TOP_START || corner == PeekVideoMiniCorner.TOP_END
         val targetX = if (isLeft) minX else maxX
-        val targetY = if (isTop) minY else maxY
+        val targetY =
+            when {
+                isTop -> minY
+                isStart -> maxY
+                else -> bottomEndMaxY
+            }
 
         val offsetX = remember { Animatable(targetX) }
         val offsetY = remember { Animatable(targetY) }

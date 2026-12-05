@@ -2051,6 +2051,8 @@ fun MetrolistApp(
                         bottomInset = miniPlayerCollapsedBound + 12.dp,
                         startInset = miniPlayerRailPadding() + horizontalBarPadding.calculateStartPadding(layoutDirection) + 12.dp,
                         endInset = horizontalBarPadding.calculateEndPadding(layoutDirection) + 12.dp,
+                        // Home keeps its recognize and shuffle buttons stacked in the bottom-end corner.
+                        bottomEndExtraInset = 136.dp,
                         onExpand = {
                             focusManager.clearFocus(force = true)
                             keyboardController?.hide()
