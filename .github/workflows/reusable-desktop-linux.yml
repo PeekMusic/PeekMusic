@@ -108,6 +108,8 @@ jobs:
           LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+          # PeekMusic: lets AppImage updaters find the newest release's .zsync for this architecture.
+          APPIMAGE_UPDATE_INFORMATION: gh-releases-zsync|PeekMusic|PeekMusic|latest|peekmusic-desktop-linux-${{ matrix.arch }}-*.AppImage.zsync
         run: ./scripts/build_appimage.sh -Pmetrolist.verifyPackaging=${{ inputs.run-verification }}
 
       - name: Upload desktop Sentry source context
@@ -136,6 +138,11 @@ jobs:
           esac
           output="dist/peekmusic-desktop-linux-${{ matrix.arch }}-${version}.AppImage"
           mv "$source" "$output"
+          # PeekMusic: the .zsync names the final file, so make it after the rename (appimagetool's own copy names the old one).
+          rm -f "$source.zsync"
+          if ! command -v zsyncmake >/dev/null; then sudo apt-get update && sudo apt-get install -y zsync; fi
+          (cd dist && zsyncmake -u "$(basename "$output")" -o "$(basename "$output").zsync" "$(basename "$output")")
+          test -s "$output.zsync"
           echo "path=$output" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
@@ -188,6 +195,7 @@ jobs:
           name: ${{ inputs.artifact-prefix }}desktop-linux-${{ matrix.arch }}
           path: |
             ${{ steps.package.outputs.path }}
+            ${{ steps.package.outputs.path }}.zsync
             dist/linux-packages/*
           if-no-files-found: error
           retention-days: 4
