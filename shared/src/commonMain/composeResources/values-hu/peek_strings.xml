@@ -24,8 +24,8 @@
     <string name="peek_video_filter_all">Minden videó</string>
     <string name="peek_video_filter_music">Csak zenei videók</string>
     <string name="peek_video_filter_none">Nincs videó</string>
-    <!-- Translators: Under the lyrics translation switch; %1$s is the lyrics provider, e.g. BetterLyrics. -->
-    <string name="peek_translation_source_builtin">A(z) %1$s dalszövegével együtt érkezik</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Itt van a PeekMusic 1.x könyvtárad</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->

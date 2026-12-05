@@ -5,7 +5,8 @@
     <!-- Translators: Settings page with audio quality, sound, crossfade and cast. -->
     <!-- Translators: Supporting text beneath Export logs in the privacy settings: shares the local diagnostic log file. -->
     <!-- Translators: Content setting that decides which videos appear in search and playlists. -->
-    <!-- Translators: Under the lyrics translation switch; %1$s is the lyrics provider, e.g. BetterLyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
     <!-- Translators: Onboarding text after the PeekMusic 1.x library and account were moved over. -->
