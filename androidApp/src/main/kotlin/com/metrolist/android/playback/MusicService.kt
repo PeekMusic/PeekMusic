@@ -2892,11 +2892,13 @@ class MusicService :
                 player.currentSong,
                 player.duration,
                 castManager.state.map { Triple(it.isConnected, it.isPlaying, it.durationMs) }.distinctUntilChanged(),
-            ) { _, _, _, _, _ ->
+            ) { isPlaying, playbackState, song, _, _ ->
+                // Trust the emitted values too: the session player can still report the previous state when the
+                // flows fire, and nothing would emit again to start the ticker.
                 val session = media3Player
-                val playing = session?.isPlaying == true
-                val ready = session?.playbackState == Player.STATE_READY
-                val hasSong = player.currentSong.value != null
+                val playing = isPlaying || session?.isPlaying == true
+                val ready = playbackState == Player.STATE_READY || session?.playbackState == Player.STATE_READY
+                val hasSong = song != null
                 val speed = session?.playbackParameters?.speed ?: 1f
                 Triple(playing && ready && hasSong, speed, Unit)
             }.distinctUntilChanged()
