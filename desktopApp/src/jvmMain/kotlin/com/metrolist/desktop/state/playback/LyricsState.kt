@@ -26,6 +26,7 @@ import com.metrolist.shared.model.MlxDocument
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
+import com.metrolist.shared.model.lyricsProviderLabel
 import com.metrolist.shared.repository.LyricsProviderSearch
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.repository.USER_LYRICS_PROVIDER
@@ -270,7 +271,7 @@ open class DesktopLyricsState internal constructor(
                     currentLyricsAgents = emptyMap()
                     currentLyricsSongwriters = emptyList()
                     currentLyricsEntries = entries
-                    currentLyricsProvider = result?.provider
+                    currentLyricsProvider = result?.provider?.let { lyricsProviderLabel(it, document, result.subprovider) ?: it }
                     currentLyricsOffsetMs = offsetMs
                     mvLyricsRetimed = false
                 } finally {
@@ -439,7 +440,7 @@ open class DesktopLyricsState internal constructor(
                             currentLyricsAgents = document?.agents ?: emptyMap()
                             currentLyricsSongwriters = document?.song?.songwriters.orEmpty()
                             currentLyricsEntries = entries
-                            currentLyricsProvider = result?.provider
+                            currentLyricsProvider = result?.provider?.let { lyricsProviderLabel(it, document, result.subprovider) ?: it }
                             mvLyricsRetimed = false
                             isLyricsLoading = skipCache
                         }
