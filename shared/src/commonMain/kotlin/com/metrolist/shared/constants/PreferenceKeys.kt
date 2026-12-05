@@ -81,6 +81,7 @@ val PeekPodcastCaptionsEnabledKey = "peekPodcastCaptionsEnabled"
 val PeekFriendsCodeKey = "peekFriendsCode"
 val PeekFriendsOfflineKey = "peekFriendsOffline"
 val PeekVideoMiniCornerKey = "peekVideoMiniCorner" // PeekMusic:
+val PeekWidgetConfigsKey = "peekWidgetConfigs" // PeekMusic: per-widget settings of the Peek home screen widget
 val PlayerActionsAtBottomKey = "playerActionsAtBottom"
 val ActiveLyricsTextPositionKey = "activeLyricsTextPosition"
 val ActiveLyricsAboveArtworkKey = "activeLyricsAboveArtwork"

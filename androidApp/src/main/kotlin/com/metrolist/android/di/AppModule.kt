@@ -12,6 +12,7 @@ import com.metrolist.android.playback.ExoPlaybackBenchmarkPlayer
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.widget.MetrolistWidgetManager
+import com.metrolist.android.widget.PeekWidgetManager
 import com.metrolist.android.widget.PlaylistWidgetManager
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.cipher.RemotePlayerConfigStore
@@ -100,6 +101,16 @@ val appModule =
                 context = androidContext(),
                 playlistWidgetManager = get(),
                 imageLoader = get(),
+            )
+        }
+
+        // PeekMusic: standalone Peek lyrics homescreen widget manager
+        single<PeekWidgetManager> {
+            PeekWidgetManager(
+                context = androidContext(),
+                lyricsRepository = get(),
+                imageLoader = get(),
+                databaseDao = get(),
             )
         }
 
