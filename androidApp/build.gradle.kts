@@ -295,7 +295,7 @@ android {
         minSdk = 24
         targetSdk = 37
         // PeekMusic: legacy PeekMusic 1.3.0 shipped versionCode 4140, 2.0.0 shipped 5000; raise it with every release.
-        versionCode = 5300
+        versionCode = 5400
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
