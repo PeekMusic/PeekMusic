@@ -20,6 +20,7 @@ internal fun getDesktopDatabaseBuilder(dbFile: File): RoomDatabase.Builder<Music
         ).setDriver(JdbcSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .addCallback(LegacyUserLyricsRecovery)
+        .addCallback(PeekLyricsReset)
         .addCallback(SongPlayTimeRecovery)
         .addMigrations(*DATABASE_MIGRATIONS)
 }

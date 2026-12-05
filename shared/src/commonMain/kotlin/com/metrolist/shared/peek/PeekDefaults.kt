@@ -10,6 +10,7 @@ import com.metrolist.shared.constants.FloatingNavBarKey
 import com.metrolist.shared.constants.FloatingTopBarKey
 import com.metrolist.shared.constants.LyricsProgressiveBlurKey
 import com.metrolist.shared.constants.UseLegacyShuffleKey
+import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
@@ -25,6 +26,7 @@ object PeekDefaults {
     internal const val VERSION = 4
 
     fun apply(settings: Settings = Settings.shared) {
+        switchToPeekLyricsOnce(settings)
         if (settings.peekDefaultsVersion >= VERSION) return
         with(settings) {
             setIfUnset("showLyricsOnPlayer") { showLyricsOnPlayer = true }
@@ -48,6 +50,26 @@ object PeekDefaults {
             setIfUnset("themePaletteStyle") { themePaletteStyle = ThemePaletteStyle.TONAL_SPOT }
         }
         settings.peekDefaultsVersion = VERSION
+    }
+
+    /**
+     * PeekMusic 2.3.1 moves every install to PeekLyrics once. Builds without PeekLyrics (2.2.0 and older) hid it in the
+     * provider settings, so toggling any provider stored a list without LYPRIO, and
+     * [LyricsProvider.parseEnabledFromStoredCsv] keeps such a list as it is. Adds LYPRIO to a stored list that lacks it
+     * (a blank list means all providers, "NONE" stays off; disabling it later sticks) and asks the database to drop all
+     * fetched lyrics on its next open, see [com.metrolist.shared.db.PeekLyricsReset].
+     */
+    private fun switchToPeekLyricsOnce(settings: Settings) {
+        if (settings.peekLyricsProviderMigrated) return
+        val stored = settings.lyricsEnabledProviders.trim()
+        if (stored.isNotBlank() && !stored.equals("NONE", ignoreCase = true)) {
+            val tokens = stored.split(",").map(String::trim).filter(String::isNotEmpty)
+            if (tokens.none { LyricsProvider.parseTokenFromSettings(it) == LyricsProvider.LYPRIO }) {
+                settings.lyricsEnabledProviders = (listOf(LyricsProvider.LYPRIO.name) + tokens).joinToString(",")
+            }
+        }
+        settings.peekLyricsResetPending = true
+        settings.peekLyricsProviderMigrated = true
     }
 
     /**
