@@ -57,7 +57,6 @@ private const val ARTWORK_SEED_SAMPLE_SIZE_PX = 128
 private const val IDLE_PLACEHOLDER_SIZE_PX = 120
 private const val IDLE_PLACEHOLDER_CORNER_PX = 32f
 private const val PEEK_WIDGET_OPEN_APP_REQUEST_CODE = 700
-private const val FOOTER_SEPARATOR = " · "
 
 private data class ActivePeekLyrics(
     val songId: String? = null,
@@ -79,8 +78,8 @@ private data class PeekWidgetRenderKey(
     val mainLine: String,
     val secondaryLine: String?,
     val translationLine: String?,
-    val nextLine: String?,
-    val footer: String?,
+    /** The artist under the title while no lyric line is showing. */
+    val subtitle: String?,
 )
 
 /** Manages the standalone Peek live-lyrics homescreen widget without touching upstream widget state. */
@@ -330,13 +329,6 @@ class PeekWidgetManager(
                 darkSurface = widgetSurfaceRole(schemes.dark).toArgb(),
                 darkPrimary = schemes.dark.primary.toArgb(),
             )
-        val footerText =
-            if (song != null && resolvedLine != null) {
-                buildFooterText(currentTitle, currentArtist)
-            } else {
-                null
-            }
-
         idsToUpdate.forEach { widgetId ->
             val options = manager.getAppWidgetOptions(widgetId)
             val sizes = widgetSizes(options)
@@ -348,8 +340,7 @@ class PeekWidgetManager(
                     mainLine = resolvedLine?.mainLine ?: currentTitle,
                     secondaryLine = resolvedLine?.secondaryLine,
                     translationLine = resolvedLine?.translationLine,
-                    nextLine = if (song == null) currentArtist else resolvedLine?.nextLine ?: currentArtist,
-                    footer = footerText,
+                    subtitle = if (resolvedLine == null) currentArtist else null,
                 )
             if (!force && lastRenderedKeys[widgetId] == key) return@forEach
 
@@ -361,7 +352,6 @@ class PeekWidgetManager(
                     line = resolvedLine,
                     title = currentTitle,
                     artist = currentArtist,
-                    footer = footerText,
                     schemes = schemes,
                 )
             try {
@@ -380,7 +370,6 @@ class PeekWidgetManager(
         line: PeekWidgetLineState?,
         title: String,
         artist: String,
-        footer: String?,
         schemes: WidgetColorSchemes,
     ): RemoteViews {
         val layouts =
@@ -396,7 +385,7 @@ class PeekWidgetManager(
                 if (isIdle) {
                     bindIdleViews(views, schemes)
                 } else {
-                    bindActiveViews(views, isTall, line, title, artist, footer, schemes)
+                    bindActiveViews(views, isTall, line, title, artist, schemes)
                 }
                 views
             }
@@ -437,7 +426,6 @@ class PeekWidgetManager(
         line: PeekWidgetLineState?,
         title: String,
         artist: String,
-        footer: String?,
         schemes: WidgetColorSchemes,
     ) {
         views.setViewVisibility(R.id.widget_peek_idle_container, View.GONE)
@@ -447,7 +435,6 @@ class PeekWidgetManager(
         views.setWidgetTextColor(context, R.id.widget_peek_secondary_line, schemes) { it.onSurfaceVariant }
         views.setWidgetTextColor(context, R.id.widget_peek_translation_line, schemes) { it.primary }
         views.setWidgetTextColor(context, R.id.widget_peek_next_line, schemes) { it.onSurfaceVariant.copy(alpha = 0.65f) }
-        views.setWidgetTextColor(context, R.id.widget_peek_footer, schemes) { it.onSurfaceVariant.copy(alpha = 0.75f) }
 
         if (line == null) {
             views.setTextViewText(R.id.widget_peek_main_line, title)
@@ -461,12 +448,10 @@ class PeekWidgetManager(
                 text = artist.takeIf { it.isNotBlank() },
                 sizeSp = if (isTall) 13f else 12f,
             )
-            views.setViewVisibility(R.id.widget_peek_footer, View.GONE)
             return
         }
 
-        // One clear order instead of everything at once: main line, then romanization, then translation; the next
-        // line and the footer only fill space that is left. Compact widgets show at most one extra line.
+        // Like the Peek: the current line, then romanization, then translation. Compact widgets show one extra line.
         val subLines =
             listOfNotNull(line.secondaryLine, line.translationLine).take(if (isTall) 2 else 1)
         val secondaryText = line.secondaryLine?.takeIf { it in subLines }
@@ -480,9 +465,7 @@ class PeekWidgetManager(
         setOptionalLine(views, R.id.widget_peek_secondary_line, secondaryText, subLineSizeSp)
         setOptionalLine(views, R.id.widget_peek_translation_line, translationText, subLineSizeSp)
 
-        val nextText = if (subLines.isEmpty() || (isTall && subLines.size == 1)) line.nextLine else null
-        setOptionalLine(views, R.id.widget_peek_next_line, nextText, if (isTall) 13f else 11.5f)
-        setOptionalLine(views, R.id.widget_peek_footer, if (isTall && subLines.isEmpty()) footer else null, 11f)
+        views.setViewVisibility(R.id.widget_peek_next_line, View.GONE)
     }
 
     private fun setOptionalLine(
@@ -517,11 +500,6 @@ class PeekWidgetManager(
         val verticalPx = (verticalDp * density).roundToInt()
         views.setViewPadding(android.R.id.background, 0, verticalPx, 0, verticalPx)
     }
-
-    private fun buildFooterText(
-        title: String,
-        artist: String,
-    ): String = if (artist.isBlank()) title else "$title$FOOTER_SEPARATOR$artist"
 
     private suspend fun resolveSchemesLocked(artworkUri: String?): WidgetColorSchemes {
         val config = WidgetThemeConfig.fromSettings()

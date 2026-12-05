@@ -32,7 +32,6 @@ data class PeekWidgetLineState(
     val mainLine: String,
     val secondaryLine: String?,
     val translationLine: String?,
-    val nextLine: String?,
 )
 
 /** Active Peek widget line (null during intros/blank spacers/missing timing) and next timestamp to wake at. */
@@ -53,7 +52,7 @@ fun preparePeekWidgetLyrics(lyrics: List<LyricsEntry>): List<LyricsEntry> {
     return if (LyricsUtils.hasPlaybackTiming(merged)) merged else emptyList()
 }
 
-/** Resolves the active lyric line, optional romanization/translation, upcoming line, and next wake-up position. */
+/** Resolves the active lyric line, optional romanization/translation and the next wake-up position. */
 fun resolvePeekWidgetSnapshot(
     lyrics: List<LyricsEntry>,
     positionMs: Long,
@@ -122,20 +121,6 @@ fun resolvePeekWidgetSnapshot(
                     !it.equals(mainLine, ignoreCase = true) &&
                     !it.equals(secondaryLine, ignoreCase = true)
             }
-    val nextLine =
-        lyrics
-            .drop(index + 1)
-            .firstNotNullOfOrNull { candidate ->
-                val nextMain = splitAdlib(candidate).first
-                val nextRaw = nextMain.text.normalized()
-                if (nextRaw.isEmpty()) {
-                    null
-                } else if (options.romanizationEnabled && options.romanizeAsMain) {
-                    entryRomanizedText(nextMain) ?: nextRaw
-                } else {
-                    nextRaw
-                }
-            }
 
     return PeekWidgetResolved(
         line =
@@ -143,7 +128,6 @@ fun resolvePeekWidgetSnapshot(
                 mainLine = mainLine,
                 secondaryLine = secondaryLine,
                 translationLine = translationLine,
-                nextLine = nextLine,
             ),
         nextChangeLyricsPosMs = nextChangeLyricsPosMs,
     )
