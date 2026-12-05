@@ -40,8 +40,14 @@ object PeekFork {
     /** Release APK name the legacy (pre-KMP) PeekMusic updater recognizes: prefix `PeekMusic-`, suffix `Release.apk`. */
     fun releaseApkName(version: String): String = "PeekMusic-$version-fossRelease.apk"
 
-    /** Lyprio needs upstream's private signing key; builds without it skip the provider and hide it from settings. */
+    /**
+     * The LYPRIO provider talks to PeekLyrics, PeekMusic's own lyrics service (lyrics.peekmusic.org), through the
+     * Lyprio protocol. Builds without its URL and signing key skip the provider and hide it from settings.
+     */
     val LYPRIO_AVAILABLE: Boolean get() = BuildConfig.LYPRIO_BASE_URL.isNotBlank()
+
+    /** Name shown wherever the LYPRIO provider appears as a lyrics source; stored lyrics keep the internal "Lyprio". */
+    const val LYRICS_SERVICE_NAME = "PeekLyrics"
 
     /** Upstream's Sentry project is not ours, so crash reporting stays off until PeekMusic has its own DSN. */
     const val CRASH_REPORTING_AVAILABLE = false

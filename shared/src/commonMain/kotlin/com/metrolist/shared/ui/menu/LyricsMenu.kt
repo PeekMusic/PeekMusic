@@ -53,8 +53,8 @@ import com.metrolist.shared.generated.resources.lyrics_show_translations
 import com.metrolist.shared.generated.resources.no_provider_results_found
 import com.metrolist.shared.generated.resources.offset_ms
 import com.metrolist.shared.generated.resources.peek_title
-import com.metrolist.shared.generated.resources.peek_translation_source_builtin
-import com.metrolist.shared.generated.resources.peek_translation_source_google
+import com.metrolist.shared.generated.resources.peek_translation_source_automatic
+import com.metrolist.shared.generated.resources.peek_translation_source_original
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.sources
@@ -302,9 +302,10 @@ fun LyricsMenu(
                                 if (hasTranslations) {
                                     {
                                         Text(
-                                            builtInTranslationSource?.let {
-                                                stringResource(Res.string.peek_translation_source_builtin, it)
-                                            } ?: stringResource(Res.string.peek_translation_source_google),
+                                            stringResource(
+                                                builtInTranslationSource?.let { Res.string.peek_translation_source_original }
+                                                    ?: Res.string.peek_translation_source_automatic,
+                                            ),
                                         )
                                     }
                                 } else {
