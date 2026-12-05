@@ -24,8 +24,10 @@
     <string name="peek_video_filter_all">Alle Videos</string>
     <string name="peek_video_filter_music">Nur Musikvideos</string>
     <string name="peek_video_filter_none">Keine Videos</string>
-    <!-- Translators: Under the lyrics translation switch; %1$s is the lyrics provider, e.g. BetterLyrics. -->
-    <string name="peek_translation_source_builtin">Mitgeliefert von %1$s</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Original-Übersetzung</string>
+    <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automatische Übersetzung</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Deine Bibliothek aus PeekMusic 1.x ist da</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -143,8 +145,6 @@
     <string name="peek_podcast_captions">Untertitel</string>
     <string name="peek_podcast_captions_language">Sprache</string>
     <string name="peek_podcast_captions_unavailable">Keine Untertitel verfügbar</string>
-    <string name="peek_translation_source_original">Original-Übersetzung</string>
-    <string name="peek_translation_source_automatic">Automatische Übersetzung</string>
     <string name="peek_lyrics_provider_peeklyrics_description">PeekMusics eigener Lyrics-Dienst: fragt viele Quellen auf einmal und nimmt die beste Version</string>
     <string name="peek_play_videos_in_mini_player_desc">Zeigt eine schwebende 16:9-Videokarte, wenn der Player eingeklappt ist</string>
     <string name="peek_video_mini_open_player">Player öffnen</string>

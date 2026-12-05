@@ -24,8 +24,8 @@
     <string name="peek_video_filter_all">所有影片</string>
     <string name="peek_video_filter_music">僅音樂影片</string>
     <string name="peek_video_filter_none">不顯示影片</string>
-    <!-- Translators: Under the lyrics translation switch; %1$s is the lyrics provider, e.g. BetterLyrics. -->
-    <string name="peek_translation_source_builtin">隨 %1$s 的歌詞提供</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">已找到你的 PeekMusic 1.x 音樂庫</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->

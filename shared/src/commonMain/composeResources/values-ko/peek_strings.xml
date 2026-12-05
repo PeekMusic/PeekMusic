@@ -24,8 +24,8 @@
     <string name="peek_video_filter_all">모든 동영상</string>
     <string name="peek_video_filter_music">뮤직비디오만</string>
     <string name="peek_video_filter_none">동영상 없음</string>
-    <!-- Translators: Under the lyrics translation switch; %1$s is the lyrics provider, e.g. BetterLyrics. -->
-    <string name="peek_translation_source_builtin">%1$s의 가사에 포함됨</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">PeekMusic 1.x 보관함을 찾았어요</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->

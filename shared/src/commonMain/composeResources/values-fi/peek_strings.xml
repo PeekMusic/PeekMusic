@@ -24,8 +24,8 @@
     <string name="peek_video_filter_all">Kaikki videot</string>
     <string name="peek_video_filter_music">Vain musiikkivideot</string>
     <string name="peek_video_filter_none">Ei videoita</string>
-    <!-- Translators: Under the lyrics translation switch; %1$s is the lyrics provider, e.g. BetterLyrics. -->
-    <string name="peek_translation_source_builtin">Mukana palvelun %1$s sanoituksissa</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">PeekMusic 1.x -kirjastosi on täällä</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->

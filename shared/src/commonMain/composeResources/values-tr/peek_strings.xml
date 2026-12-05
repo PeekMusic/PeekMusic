@@ -24,8 +24,8 @@
     <string name="peek_video_filter_all">Tüm videolar</string>
     <string name="peek_video_filter_music">Yalnızca müzik videoları</string>
     <string name="peek_video_filter_none">Video yok</string>
-    <!-- Translators: Under the lyrics translation switch; %1$s is the lyrics provider, e.g. BetterLyrics. -->
-    <string name="peek_translation_source_builtin">%1$s şarkı sözleriyle birlikte gelir</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">PeekMusic 1.x kitaplığınız burada</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
