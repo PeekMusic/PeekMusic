@@ -25,6 +25,7 @@ import com.metrolist.shared.api.lyrics.romanizer.LyricsRomanizer
 import com.metrolist.shared.api.lyrics.romanizer.prepareRomanizationDictionaries
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.entities.LyricsEntity
+import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsProviderResult
@@ -1016,8 +1017,13 @@ class LyricsRepository(
                 if (separateVocals && entry.isBackground) entry.text else translationSourceLine(entry)
             } + backgroundSources.map { it.second }
         val sourceWordsPerLine = nonEmpty.map { (_, entry) -> translationSourceWords(entry) } + backgroundSources.map { null }
-        // Keep identical to peeklyrics TranslationCache.translationSourceHash so client/server hashes match.
         val sourceHash = translationLines.joinToString("\n").hashCode().toString()
+        // Key of the shared PeekLyrics translation cache; must match peeklyrics TranslationCache.translationSourceHash.
+        val peekTextHash by lazy {
+            DeviceCrypto.sha256(translationLines.joinToString("\n").encodeToByteArray()).joinToString("") { byte ->
+                (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+            }
+        }
         val skipLanguageDetection = forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Automatic"
         val remoteTranslationAllowed = allowRemoteTranslation && (isOnline() || isLoopbackAiEndpoint())
         val aiTranslationEnabled = Settings.shared.lyricsAiTranslationEnabled
@@ -1090,7 +1096,7 @@ class LyricsRepository(
                             when (
                                 val lookup =
                                     lyricsClient.lookupPeekTranslation(
-                                        textHash = sourceHash,
+                                        textHash = peekTextHash,
                                         targetLang = normalizePeekLang(targetLanguage),
                                         knownRevision = knownRevision,
                                     )
@@ -1166,7 +1172,7 @@ class LyricsRepository(
                                     when (
                                         val lookup =
                                             lyricsClient.lookupPeekTranslation(
-                                                textHash = sourceHash,
+                                                textHash = peekTextHash,
                                                 targetLang = normalizePeekLang(targetLanguage),
                                             )
                                     ) {
