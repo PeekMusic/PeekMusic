@@ -2087,6 +2087,15 @@ class PlayerViewModel(
         onDictionaryPreparation: suspend () -> Unit = {},
     ): List<LyricsEntry> {
         try {
+            val song = _uiState.value.currentSong?.takeIf { it.id == songId }
+            val lookupTitle = _uiState.value.lyricsQueryTitle?.takeIf(String::isNotBlank) ?: song?.title
+            val lookupArtist =
+                _uiState.value.lyricsQueryArtist?.takeIf(String::isNotBlank)
+                    ?: song?.artists?.joinToString { it.name }
+            val lookupDurationSeconds =
+                (song?.duration ?: _uiState.value.duration.takeIf { it > 0L && song != null })
+                    ?.takeIf { it > 0L }
+                    ?.div(1_000L)
             return lyricsRepository.enrichLyricsEntries(
                 songId,
                 entries,
@@ -2108,6 +2117,9 @@ class PlayerViewModel(
                         translationFailures.trySend(failure)
                     }
                 },
+                title = lookupTitle,
+                artist = lookupArtist,
+                durationSeconds = lookupDurationSeconds,
             )
         } finally {
             if (isCurrentLyricsRequest(songId, requestId)) {

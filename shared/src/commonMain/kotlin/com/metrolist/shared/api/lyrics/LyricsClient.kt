@@ -44,6 +44,9 @@ interface LyricsFetcher {
         textHash: String,
         targetLang: String,
         knownRevision: Int? = null,
+        title: String? = null,
+        artist: String? = null,
+        duration: Long? = null,
     ): PeekTranslationLookup? = null
 }
 
@@ -206,9 +209,12 @@ class LyricsClient(
         textHash: String,
         targetLang: String,
         knownRevision: Int?,
+        title: String?,
+        artist: String?,
+        duration: Long?,
     ): PeekTranslationLookup? =
         withContext(QuietHttpFailures) {
-            lyprioLyricsProvider?.lookupTranslation(textHash, targetLang, knownRevision)
+            lyprioLyricsProvider?.lookupTranslation(textHash, targetLang, knownRevision, title, artist, duration)
         }
 
     private suspend fun result(

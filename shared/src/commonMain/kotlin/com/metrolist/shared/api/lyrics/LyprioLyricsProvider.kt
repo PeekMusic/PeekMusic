@@ -117,9 +117,22 @@ class LyprioLyricsProvider internal constructor(
         textHash: String,
         targetLang: String,
         knownRevision: Int? = null,
+        title: String? = null,
+        artist: String? = null,
+        duration: Long? = null,
     ): PeekTranslationLookup? {
         if (textHash.isBlank() || targetLang.isBlank()) return null
-        val body = json.encodeToString(LyprioTranslationLookupRequest(textHash, targetLang, knownRevision))
+        val body =
+            json.encodeToString(
+                LyprioTranslationLookupRequest(
+                    textHash = textHash,
+                    targetLang = targetLang,
+                    knownRevision = knownRevision,
+                    title = title?.takeIf(String::isNotBlank),
+                    artist = artist?.takeIf(String::isNotBlank),
+                    duration = duration?.takeIf { it > 0L },
+                ),
+            )
         val response =
             try {
                 withTimeoutOrNull(TRANSLATION_LOOKUP_TIMEOUT_MS) {
@@ -564,6 +577,9 @@ private data class LyprioTranslationLookupRequest(
     val textHash: String,
     val targetLang: String,
     val knownRevision: Int? = null,
+    val title: String? = null,
+    val artist: String? = null,
+    val duration: Long? = null,
 )
 
 @Serializable

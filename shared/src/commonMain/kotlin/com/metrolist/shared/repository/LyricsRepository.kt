@@ -1076,6 +1076,9 @@ class LyricsRepository(
         onDictionaryPreparation: suspend () -> Unit = {},
         onTranslationProgress: suspend (LyricsTranslationProgress) -> Unit = {},
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit = {},
+        title: String? = null,
+        artist: String? = null,
+        durationSeconds: Long? = null,
     ): List<LyricsEntry> {
         if (entries.isEmpty()) return entries
         val targetLanguage = lyricsTranslationTargetLanguage()
@@ -1172,6 +1175,18 @@ class LyricsRepository(
                     allowNotNeeded = !forceAiTranslation,
                 )
             val lyricsEntity = databaseDao?.lyrics(videoId)?.firstOrNull()
+            val lookupSongMeta by lazy {
+                lyricsEntity
+                    ?.lyrics
+                    ?.takeIf(String::isNotBlank)
+                    ?.let(LyricsUtils::parseMlxDocument)
+                    ?.song
+            }
+            val lookupTitle = title?.takeIf(String::isNotBlank) ?: lookupSongMeta?.title?.takeIf(String::isNotBlank)
+            val lookupArtist = artist?.takeIf(String::isNotBlank) ?: lookupSongMeta?.artist?.takeIf(String::isNotBlank)
+            val lookupDuration =
+                durationSeconds?.takeIf { it > 0L }
+                    ?: lookupSongMeta?.durationMs?.takeIf { it > 0L }?.div(1_000L)
             val canUsePeekTranslationCache =
                 translationStyle != "Romanized" &&
                     remoteTranslationAllowed &&
@@ -1222,6 +1237,9 @@ class LyricsRepository(
                                         textHash = peekTextHash,
                                         targetLang = normalizePeekLang(targetLanguage),
                                         knownRevision = knownRevision,
+                                        title = lookupTitle,
+                                        artist = lookupArtist,
+                                        duration = lookupDuration,
                                     )
                             ) {
                                 is PeekTranslationLookup.Ready -> {
@@ -1297,6 +1315,9 @@ class LyricsRepository(
                                             lyricsClient.lookupPeekTranslation(
                                                 textHash = peekTextHash,
                                                 targetLang = normalizePeekLang(targetLanguage),
+                                                title = lookupTitle,
+                                                artist = lookupArtist,
+                                                duration = lookupDuration,
                                             )
                                     ) {
                                         is PeekTranslationLookup.Ready -> {

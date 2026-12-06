@@ -758,6 +758,10 @@ open class DesktopLyricsState internal constructor(
         onDictionaryPreparation: suspend () -> Unit = {},
     ): List<LyricsEntry> {
         try {
+            val track = currentTrack()?.takeIf { it.id == songId }
+            val lookupTitle = queryTitle?.takeIf(String::isNotBlank) ?: track?.title
+            val lookupArtist = queryArtist?.takeIf(String::isNotBlank) ?: track?.artists?.joinToString { it.name }
+            val lookupDurationSeconds = track?.duration?.takeIf { it > 0L }
             return withContext(Dispatchers.IO) {
                 lyricsRepository.enrichLyricsEntries(
                     songId,
@@ -780,6 +784,9 @@ open class DesktopLyricsState internal constructor(
                             }
                         }
                     },
+                    title = lookupTitle,
+                    artist = lookupArtist,
+                    durationSeconds = lookupDurationSeconds,
                 )
             }
         } finally {
