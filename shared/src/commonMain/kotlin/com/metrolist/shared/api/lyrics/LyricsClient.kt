@@ -39,6 +39,12 @@ interface LyricsFetcher {
         provider: LyricsProvider = LyricsProvider.AUTO,
         isVideoContext: Boolean = false,
     ): List<LyricsWithProvider> = listOfNotNull(getLyrics(title, artist, duration, album, videoId, provider, isVideoContext))
+
+    suspend fun lookupPeekTranslation(
+        textHash: String,
+        targetLang: String,
+        knownRevision: Int? = null,
+    ): PeekTranslationLookup? = null
 }
 
 class LyricsClient(
@@ -194,6 +200,15 @@ class LyricsClient(
             } else {
                 listOfNotNull(fetchLyrics(title, artist, duration, album, videoId, provider, isVideoContext))
             }
+        }
+
+    override suspend fun lookupPeekTranslation(
+        textHash: String,
+        targetLang: String,
+        knownRevision: Int?,
+    ): PeekTranslationLookup? =
+        withContext(QuietHttpFailures) {
+            lyprioLyricsProvider?.lookupTranslation(textHash, targetLang, knownRevision)
         }
 
     private suspend fun result(
