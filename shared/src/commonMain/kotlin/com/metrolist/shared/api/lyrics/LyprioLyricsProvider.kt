@@ -412,50 +412,10 @@ class LyprioLyricsProvider internal constructor(
         return LyricsUtils.lyricsArtistsMatch(artist, resultArtist)
     }
 
-    private fun LyprioLyricsResult.syncQuality(): Int =
-        when (syncType.lowercase().replace('_', '-')) {
-            "word", "words", "word-synced", "word-synchronized" -> 2
-            "line", "lines", "line-synced", "line-synchronized" -> 1
-            else -> 0
-        }
-
     private fun LyprioLyricsResult.toMlx(
         title: String,
         artist: String,
-    ): String? {
-        val content = lyrics.takeIf { it.isNotBlank() } ?: return null
-        val mlx =
-            when (format.lowercase()) {
-                "mlx" -> {
-                    content.takeIf(isMlxFormat)
-                }
-
-                "ttml" -> {
-                    parseTtmlToMlx(content, title, artist, "Lyprio").takeIf { it.isNotBlank() }
-                }
-
-                "lrc" -> {
-                    if (syncQuality() == 2) {
-                        enhancedLrcToMlx(content, title, artist, "Lyprio") ?: lrcToMlx(content, title, artist)
-                    } else {
-                        lrcToMlx(content, title, artist)
-                    }
-                }
-
-                "plain" -> {
-                    MlxBuilder()
-                        .meta("Lyprio")
-                        .song(title = title, artist = artist)
-                        .apply { content.lineSequence().filter { it.isNotBlank() }.forEach { unsyncedLine(it.trimEnd()) } }
-                        .build()
-                }
-
-                else -> {
-                    null
-                }
-            }
-        return mlx?.let { removeLyprioIntroHeader(it, title, artist) }
-    }
+    ): String? = lyprioResultToMlx(format, syncType, lyrics, title, artist, isMlxFormat)
 
     private data class ConvertedLyrics(
         val lyrics: String,
@@ -600,4 +560,57 @@ sealed interface PeekTranslationLookup {
     data object Unchanged : PeekTranslationLookup
 
     data object NotFound : PeekTranslationLookup
+}
+
+private fun lyprioSyncQuality(syncType: String): Int =
+    when (syncType.lowercase().replace('_', '-')) {
+        "word", "words", "word-synced", "word-synchronized" -> 2
+        "line", "lines", "line-synced", "line-synchronized" -> 1
+        else -> 0
+    }
+
+/**
+ * Converts one Lyprio result to the MLX the app stores. Public because the PeekLyrics server must derive the same
+ * source lines (and translation hash) from its cached results.
+ */
+fun lyprioResultToMlx(
+    format: String,
+    syncType: String,
+    lyrics: String,
+    title: String,
+    artist: String,
+    isMlxFormat: (String) -> Boolean = MlxParser::isMlxFormat,
+): String? {
+    val content = lyrics.takeIf { it.isNotBlank() } ?: return null
+    val mlx =
+        when (format.lowercase()) {
+            "mlx" -> {
+                content.takeIf(isMlxFormat)
+            }
+
+            "ttml" -> {
+                parseTtmlToMlx(content, title, artist, "Lyprio").takeIf { it.isNotBlank() }
+            }
+
+            "lrc" -> {
+                if (lyprioSyncQuality(syncType) == 2) {
+                    enhancedLrcToMlx(content, title, artist, "Lyprio") ?: lrcToMlx(content, title, artist)
+                } else {
+                    lrcToMlx(content, title, artist)
+                }
+            }
+
+            "plain" -> {
+                MlxBuilder()
+                    .meta("Lyprio")
+                    .song(title = title, artist = artist)
+                    .apply { content.lineSequence().filter { it.isNotBlank() }.forEach { unsyncedLine(it.trimEnd()) } }
+                    .build()
+            }
+
+            else -> {
+                null
+            }
+        }
+    return mlx?.let { removeLyprioIntroHeader(it, title, artist) }
 }
