@@ -54,6 +54,10 @@ class MusicQueue {
 
     private var displayedEntries = emptyList<Entry>()
     private var originalEntries = emptyList<Entry>()
+
+    // PeekMusic: tracks entry keys actually played in this queue so enabling shuffle keeps real history
+    // without locking unplayed songs that sit before a mid-playlist startIndex.
+    private val playedEntryKeys = mutableSetOf<Long>()
     private val _shuffleEnabled = MutableStateFlow(false)
     val shuffleEnabled: StateFlow<Boolean> = _shuffleEnabled.asStateFlow()
     var isShuffled: Boolean
@@ -66,6 +70,7 @@ class MusicQueue {
 
     fun restore(snapshot: MusicQueueSnapshot) {
         val hasOccurrenceKeys = snapshot.displayedEntryKeys?.size == snapshot.displayedItems.size
+        val sameQueue = hasOccurrenceKeys && snapshot.undoIdentity === queueIdentity
         queueIdentity = snapshot.undoIdentity.takeIf { hasOccurrenceKeys } ?: Any()
         val normalized = snapshot.forRestore(true)
         recommendationsSongsOnly = normalized.recommendationsSongsOnly
@@ -88,6 +93,12 @@ class MusicQueue {
         val displayed = normalized.originalIndices.map(original::get)
         originalEntries = original.filterNot { it.song.isUnavailable }
         displayedEntries = displayed.filterNot { it.song.isUnavailable }
+        if (sameQueue) {
+            val remainingKeys = displayedEntries.mapTo(mutableSetOf()) { it.key }
+            playedEntryKeys.retainAll(remainingKeys)
+        } else {
+            playedEntryKeys.clear()
+        }
         isShuffled = normalized.isShuffled
         val playableIndex =
             if (normalized.currentIndex <
@@ -110,6 +121,7 @@ class MusicQueue {
         val playableSongs = songs.filterNot { it.isUnavailable }
         originalEntries = playableSongs.map { Entry(nextEntryKey++, it) }
         displayedEntries = originalEntries
+        playedEntryKeys.clear()
         isShuffled = false
         val selectedIndex = startIndex.coerceIn(-1, songs.lastIndex)
         val playableIndex = if (selectedIndex < 0) -1 else songs.take(selectedIndex).count { !it.isUnavailable }
@@ -175,6 +187,7 @@ class MusicQueue {
 
     fun skipTo(index: Int): SongItem? {
         val song = _items.value.getOrNull(index) ?: return null
+        displayedEntries.getOrNull(index)?.let { playedEntryKeys.add(it.key) }
         _currentIndex.value = index
         _state.value = _state.value.copy(currentIndex = index)
         publishSnapshot()
@@ -283,6 +296,7 @@ class MusicQueue {
         val entries = songs.filterNot { it.isUnavailable }.map { Entry(nextEntryKey++, it) }
         displayedEntries = prefix + entries
         originalEntries = originalEntries.filter { it in retained } + entries
+        playedEntryKeys.retainAll(retained.mapTo(mutableSetOf()) { it.key })
         publishItems()
     }
 
@@ -305,6 +319,7 @@ class MusicQueue {
             }
         displayedEntries = displayedEntries.filterNot { it in removedEntries }
         originalEntries = originalEntries.filterNot { it in removedEntries }
+        removedEntries.forEach { playedEntryKeys.remove(it.key) }
         val removedIndexSet = validIndices.toHashSet()
         val currentIndex =
             if (advanceCurrentToSuccessor && previousCurrentIndex in removedIndexSet) {
@@ -390,6 +405,7 @@ class MusicQueue {
         val successorIndex = displayedEntries.take(_currentIndex.value.coerceAtLeast(0)).count { it !in removed }
         displayedEntries = displayedEntries.filterNot { it in removed }
         originalEntries = originalEntries.filterNot { it in removed }
+        removed.forEach { playedEntryKeys.remove(it.key) }
         publishItems(if (current in removed) successorIndex - 1 else displayedEntries.indexOf(current))
     }
 
@@ -411,10 +427,28 @@ class MusicQueue {
             return
         }
         val prefix =
-            if ((preserveHistory && !legacyShuffle) || isShuffled) {
-                displayedEntries.take((_currentIndex.value + 1).coerceAtLeast(0))
-            } else {
-                listOfNotNull(displayedEntries.getOrNull(_currentIndex.value))
+            when {
+                isShuffled -> {
+                    displayedEntries.take((_currentIndex.value + 1).coerceAtLeast(0))
+                }
+
+                preserveHistory && !legacyShuffle -> {
+                    // PeekMusic: keep only actually played history ahead of the current song, so starting mid-playlist
+                    // still shuffles all unplayed songs from before the start point.
+                    val currentIndex = _currentIndex.value
+                    val current = displayedEntries.getOrNull(currentIndex)
+                    val history =
+                        if (currentIndex > 0) {
+                            displayedEntries.take(currentIndex).filter { it.key in playedEntryKeys }
+                        } else {
+                            emptyList()
+                        }
+                    history + listOfNotNull(current)
+                }
+
+                else -> {
+                    listOfNotNull(displayedEntries.getOrNull(_currentIndex.value))
+                }
             }
         val retained = prefix.toSet()
         val upcoming = originalEntries.filterNot { it in retained }
@@ -432,6 +466,7 @@ class MusicQueue {
     }
 
     private fun publishItems(index: Int = _currentIndex.value) {
+        displayedEntries.getOrNull(index)?.let { playedEntryKeys.add(it.key) }
         val entries = displayedEntries.map { it.publish() }
         _items.value = entries.map { it.song }
         _currentIndex.value = index
