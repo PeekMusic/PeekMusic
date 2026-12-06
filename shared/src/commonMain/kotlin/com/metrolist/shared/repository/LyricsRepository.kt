@@ -44,14 +44,21 @@ import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.ktor.http.Url
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
@@ -285,6 +292,29 @@ class LyricsRepository(
     private val captionTracksMutex = Mutex()
     private val captionTracksCache = linkedMapOf<String, AvailableCaptionTracks>()
 
+    // PeekMusic: deduplicates concurrent remote lyrics lookups (e.g. Player + PeekWidget) on the shared singleton.
+    private val inFlightLyricsScope = CoroutineScope(SupervisorJob() + (providerResultsDispatcher ?: Dispatchers.Default))
+    private val inFlightLyricsLock = SynchronizedObject()
+    private val inFlightLyrics = mutableMapOf<InFlightLyricsKey, InFlightLyricsFetch>()
+
+    private data class InFlightLyricsKey(
+        val videoId: String,
+        val title: String,
+        val artist: String,
+        val isVideoContext: Boolean,
+        val providers: List<LyricsProvider>,
+        val preferWordSynced: Boolean,
+        val ignoreVideoIdentity: Boolean,
+    )
+
+    private class InFlightLyricsFetch(
+        val result: CompletableDeferred<LyricsWithProviderModel?>,
+        val latestCandidate: MutableStateFlow<LyricsWithProviderModel?>,
+    ) {
+        var job: Job? = null
+        var waiters: Int = 0
+    }
+
     private val previewLyricsMutex = Mutex()
     private var previewLyrics: LyricsProviderResult? = null
     private var previewLyricsProviders: List<LyricsProvider>? = null
@@ -420,121 +450,214 @@ class LyricsRepository(
             return cachedResult
         }
 
-        var finalResult = cachedResult.takeUnless { skipCache }
-        var bestTimingKind = finalResult?.let { lyricsTimingKind(LyricsUtils.parseLyrics(it.lyrics)) } ?: LyricsTimingKind.UNSYNCED
-        var bestProviderIndex = finalResult?.let { providerPriority(it.provider, providers) } ?: Int.MAX_VALUE
-        var hadProviderFailure = false
-        finalResult?.let { onLyricsAvailable(it) }
-
-        suspend fun acceptFetch(
-            fetch: ProviderLyricsFetch,
-            providerIndex: Int,
-        ) {
-            hadProviderFailure = hadProviderFailure || fetch.failed
-            for (candidate in fetch.lyrics) {
-                val parsed = LyricsUtils.parseLyrics(candidate.lyrics)
-                if (!usableProviderLyrics(parsed)) {
-                    hadProviderFailure = true
-                    continue
-                }
-                val timingKind = lyricsTimingKind(parsed)
-                val synced = timingKind != LyricsTimingKind.UNSYNCED
-                val bestSynced = bestTimingKind != LyricsTimingKind.UNSYNCED
-                val better =
-                    if (preferWordSynced && timingKind != bestTimingKind) {
-                        timingKind > bestTimingKind
-                    } else {
-                        (synced && !bestSynced) ||
-                            (
-                                synced == bestSynced &&
-                                    (
-                                        providerIndex < bestProviderIndex ||
-                                            (providerIndex == bestProviderIndex && timingKind > bestTimingKind)
-                                    )
-                            )
-                    }
-                if (finalResult == null || better) {
-                    finalResult = candidate
-                    bestTimingKind = timingKind
-                    bestProviderIndex = providerIndex
-                    currentCoroutineContext().ensureActive()
-                    onLyricsAvailable(candidate)
-                }
-            }
-        }
+        val initialResult = cachedResult.takeUnless { skipCache }
+        initialResult?.let { onLyricsAvailable(it) }
 
         // Offline, provider requests only time out; keep what is saved and cache no miss.
-        if (!isOnline()) return finalResult
+        if (!isOnline()) return initialResult
 
-        // PeekMusic: with peekParallelLyricsLookup a slow provider no longer blocks the next; priority order still decides (see HedgedFetches).
-        coroutineScope {
-            val fetches =
-                HedgedFetches(
-                    this,
-                    providers.size,
-                    hedgeDelayMs = PEEK_LYRICS_HEDGE_DELAY_MS.takeIf { Settings.shared.peekParallelLyricsLookup },
-                ) { fetchIndex ->
-                    fetchProviderLyrics(
-                        lookupVideoId,
-                        title,
-                        artist,
-                        duration,
-                        album,
-                        providers[fetchIndex],
-                        isVideoContext = isVideoContext,
-                    )
-                }
-            try {
-                for ((index, provider) in providers.withIndex()) {
-                    currentCoroutineContext().ensureActive()
-                    if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) continue
-                    val fetch =
-                        fetches.await(index) { aheadIndex, aheadFetch ->
-                            acceptFetch(aheadFetch, aheadIndex)
-                            bestTimingKind >= preferredTiming
+        suspend fun executeFetch(onCandidate: suspend (LyricsWithProviderModel) -> Unit): LyricsWithProviderModel? {
+            var finalResult = initialResult
+            var bestTimingKind = finalResult?.let { lyricsTimingKind(LyricsUtils.parseLyrics(it.lyrics)) } ?: LyricsTimingKind.UNSYNCED
+            var bestProviderIndex = finalResult?.let { providerPriority(it.provider, providers) } ?: Int.MAX_VALUE
+            var hadProviderFailure = false
+
+            suspend fun acceptFetch(
+                fetch: ProviderLyricsFetch,
+                providerIndex: Int,
+            ) {
+                hadProviderFailure = hadProviderFailure || fetch.failed
+                for (candidate in fetch.lyrics) {
+                    val parsed = LyricsUtils.parseLyrics(candidate.lyrics)
+                    if (!usableProviderLyrics(parsed)) {
+                        hadProviderFailure = true
+                        continue
+                    }
+                    val timingKind = lyricsTimingKind(parsed)
+                    val synced = timingKind != LyricsTimingKind.UNSYNCED
+                    val bestSynced = bestTimingKind != LyricsTimingKind.UNSYNCED
+                    val better =
+                        if (preferWordSynced && timingKind != bestTimingKind) {
+                            timingKind > bestTimingKind
+                        } else {
+                            (synced && !bestSynced) ||
+                                (
+                                    synced == bestSynced &&
+                                        (
+                                            providerIndex < bestProviderIndex ||
+                                                (providerIndex == bestProviderIndex && timingKind > bestTimingKind)
+                                        )
+                                )
                         }
-                    acceptFetch(fetch, index)
-                    if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) break
+                    if (finalResult == null || better) {
+                        finalResult = candidate
+                        bestTimingKind = timingKind
+                        bestProviderIndex = providerIndex
+                        currentCoroutineContext().ensureActive()
+                        onCandidate(candidate)
+                    }
                 }
-            } finally {
-                fetches.cancelRemaining()
             }
-        }
 
-        val selectedResult = finalResult
-        if (skipCache && selectedResult == null && !cachedLyrics?.lyrics.isNullOrBlank()) return null
-        if (databaseDao != null && selectedResult?.isComplete != false && (selectedResult != null || !hadProviderFailure)) {
-            currentCoroutineContext().ensureActive()
-            val offsetMs = savedLyricsOffset(videoId)
-            var expected = cachedLyrics
-            var stored: LyricsEntity?
-            do {
-                stored =
-                    databaseDao.cacheLyricsIfUnchanged(
-                        cachedLyrics?.takeIf { !skipCache && cachedResult != null && selectedResult === cachedResult }
-                            ?: LyricsEntity(
-                                id = videoId,
-                                lyrics = selectedResult?.lyrics.orEmpty(),
-                                provider = selectedResult?.provider ?: LyricsEntity.LYRICS_NOT_FOUND,
-                                offsetMs = offsetMs,
-                                missLookupKey = if (selectedResult == null) Json.encodeToString(lookupKey) else null,
-                                missExpiresAt = if (selectedResult == null) nowMs() + NEGATIVE_CACHE_TTL_MS else null,
-                            ),
-                        expected = expected,
-                        allowLegacyOverwrite = skipCache,
-                    )
-                if (stored == null || stored.isLegacyProtected || stored.isUserSelected || isLocalLyricsProvider(stored.provider) ||
-                    selectedResult == null ||
-                    !prefersLyrics(selectedResult, LyricsWithProviderModel(stored.lyrics, stored.provider), providers, preferWordSynced)
-                ) {
-                    break
+            // PeekMusic: with peekParallelLyricsLookup a slow provider no longer blocks the next; priority order still decides (see HedgedFetches).
+            coroutineScope {
+                val fetches =
+                    HedgedFetches(
+                        this,
+                        providers.size,
+                        hedgeDelayMs = PEEK_LYRICS_HEDGE_DELAY_MS.takeIf { Settings.shared.peekParallelLyricsLookup },
+                    ) { fetchIndex ->
+                        fetchProviderLyrics(
+                            lookupVideoId,
+                            title,
+                            artist,
+                            duration,
+                            album,
+                            providers[fetchIndex],
+                            isVideoContext = isVideoContext,
+                        )
+                    }
+                try {
+                    for ((index, provider) in providers.withIndex()) {
+                        currentCoroutineContext().ensureActive()
+                        if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) continue
+                        val fetch =
+                            fetches.await(index) { aheadIndex, aheadFetch ->
+                                acceptFetch(aheadFetch, aheadIndex)
+                                bestTimingKind >= preferredTiming
+                            }
+                        acceptFetch(fetch, index)
+                        if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) break
+                    }
+                } finally {
+                    fetches.cancelRemaining()
                 }
-                expected = stored
-            } while (true)
-            return cachedLyricsResult(stored, providers)
+            }
+
+            val selectedResult = finalResult
+            if (skipCache && selectedResult == null && !cachedLyrics?.lyrics.isNullOrBlank()) return null
+            if (databaseDao != null && selectedResult?.isComplete != false && (selectedResult != null || !hadProviderFailure)) {
+                currentCoroutineContext().ensureActive()
+                val offsetMs = savedLyricsOffset(videoId)
+                var expected = cachedLyrics
+                var stored: LyricsEntity?
+                do {
+                    stored =
+                        databaseDao.cacheLyricsIfUnchanged(
+                            cachedLyrics?.takeIf { !skipCache && cachedResult != null && selectedResult === cachedResult }
+                                ?: LyricsEntity(
+                                    id = videoId,
+                                    lyrics = selectedResult?.lyrics.orEmpty(),
+                                    provider = selectedResult?.provider ?: LyricsEntity.LYRICS_NOT_FOUND,
+                                    offsetMs = offsetMs,
+                                    missLookupKey = if (selectedResult == null) Json.encodeToString(lookupKey) else null,
+                                    missExpiresAt = if (selectedResult == null) nowMs() + NEGATIVE_CACHE_TTL_MS else null,
+                                ),
+                            expected = expected,
+                            allowLegacyOverwrite = skipCache,
+                        )
+                    if (stored == null || stored.isLegacyProtected || stored.isUserSelected || isLocalLyricsProvider(stored.provider) ||
+                        selectedResult == null ||
+                        !prefersLyrics(selectedResult, LyricsWithProviderModel(stored.lyrics, stored.provider), providers, preferWordSynced)
+                    ) {
+                        break
+                    }
+                    expected = stored
+                } while (true)
+                return cachedLyricsResult(stored, providers)
+            }
+
+            return getUserLyrics(videoId)?.let { LyricsWithProviderModel(it, USER_LYRICS_PROVIDER, isUserSelected = true) }
+                ?: selectedResult
         }
 
-        return getUserLyrics(videoId)?.let { LyricsWithProviderModel(it, USER_LYRICS_PROVIDER, isUserSelected = true) } ?: selectedResult
+        if (skipCache) return executeFetch(onLyricsAvailable)
+
+        val useCustomKey = ignoreVideoIdentity || videoId.isBlank()
+        val inFlightKey =
+            InFlightLyricsKey(
+                videoId = if (useCustomKey) "" else videoId,
+                title = if (useCustomKey) title else "",
+                artist = if (useCustomKey) artist else "",
+                isVideoContext = isVideoContext,
+                providers = providers,
+                preferWordSynced = preferWordSynced,
+                ignoreVideoIdentity = ignoreVideoIdentity,
+            )
+        return runSingleFlightLyrics(inFlightKey, onLyricsAvailable, ::executeFetch)
+    }
+
+    private suspend fun runSingleFlightLyrics(
+        key: InFlightLyricsKey,
+        onLyricsAvailable: suspend (LyricsWithProviderModel) -> Unit,
+        fetch: suspend (onCandidate: suspend (LyricsWithProviderModel) -> Unit) -> LyricsWithProviderModel?,
+    ): LyricsWithProviderModel? {
+        var created: InFlightLyricsFetch? = null
+        val entry =
+            synchronized(inFlightLyricsLock) {
+                val existing = inFlightLyrics[key]
+                if (existing != null && !existing.result.isCompleted) {
+                    existing.waiters++
+                    existing
+                } else {
+                    val newEntry = InFlightLyricsFetch(CompletableDeferred(), MutableStateFlow(null))
+                    newEntry.waiters = 1
+                    inFlightLyrics[key] = newEntry
+                    created = newEntry
+                    newEntry
+                }
+            }
+        created?.let { owned ->
+            val job =
+                inFlightLyricsScope.launch {
+                    try {
+                        val outcome = fetch { candidate -> owned.latestCandidate.value = candidate }
+                        owned.result.complete(outcome)
+                    } catch (error: CancellationException) {
+                        owned.result.cancel(error)
+                        throw error
+                    } catch (error: Throwable) {
+                        owned.result.completeExceptionally(error)
+                    } finally {
+                        synchronized(inFlightLyricsLock) {
+                            if (inFlightLyrics[key] === owned) inFlightLyrics.remove(key)
+                        }
+                    }
+                }
+            val cancelImmediately =
+                synchronized(inFlightLyricsLock) {
+                    owned.job = job
+                    owned.waiters == 0
+                }
+            if (cancelImmediately) job.cancel()
+        }
+        return try {
+            coroutineScope {
+                val forwarder =
+                    launch {
+                        entry.latestCandidate.collect { candidate ->
+                            if (candidate != null) onLyricsAvailable(candidate)
+                        }
+                    }
+                try {
+                    entry.result.await()
+                } finally {
+                    forwarder.cancel()
+                }
+            }
+        } finally {
+            val jobToCancel =
+                synchronized(inFlightLyricsLock) {
+                    entry.waiters--
+                    if (entry.waiters <= 0 && !entry.result.isCompleted) {
+                        if (inFlightLyrics[key] === entry) inFlightLyrics.remove(key)
+                        entry.job
+                    } else {
+                        null
+                    }
+                }
+            jobToCancel?.cancel()
+        }
     }
 
     fun getProviderResultsFlow(
