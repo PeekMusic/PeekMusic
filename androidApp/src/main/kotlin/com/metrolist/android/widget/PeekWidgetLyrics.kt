@@ -88,6 +88,9 @@ internal class PeekWidgetLyrics(
                     entries = latestRawParsed,
                     forceAiTranslation = false,
                     allowRemoteTranslation = Settings.shared.lyricsShowTranslations && Settings.shared.lyricsAiTranslationEnabled,
+                    title = song.title,
+                    artist = artistName,
+                    durationSeconds = song.duration?.takeIf { it > 0L },
                 )
             }.onFailure { error ->
                 if (error is CancellationException) throw error
