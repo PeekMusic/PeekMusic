@@ -113,6 +113,49 @@ class LyprioLyricsProvider internal constructor(
         }
     }
 
+    suspend fun lookupTranslation(
+        textHash: String,
+        targetLang: String,
+        knownRevision: Int? = null,
+    ): PeekTranslationLookup? {
+        if (textHash.isBlank() || targetLang.isBlank()) return null
+        val body = json.encodeToString(LyprioTranslationLookupRequest(textHash, targetLang, knownRevision))
+        val response =
+            try {
+                withTimeoutOrNull(TRANSLATION_LOOKUP_TIMEOUT_MS) {
+                    sendRequest(TRANSLATION_LOOKUP_PATH, body)
+                } ?: return null
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                return null
+            }
+        if (response.headers[PROTOCOL_HEADER] != PROTOCOL_VERSION) return null
+        val responseBody = response.body ?: return null
+        val payload = runCatching { json.decodeFromString<LyprioTranslationLookupResponse>(responseBody) }.getOrNull() ?: return null
+        return when {
+            response.status == HttpStatusCode.OK &&
+                payload.status == "ready" &&
+                !payload.source.isNullOrBlank() &&
+                payload.revision != null &&
+                !payload.translation.isNullOrEmpty() -> {
+                PeekTranslationLookup.Ready(payload.source, payload.revision, payload.translation)
+            }
+
+            response.status == HttpStatusCode.OK && payload.status == "unchanged" -> {
+                PeekTranslationLookup.Unchanged
+            }
+
+            response.status == HttpStatusCode.NotFound && payload.status == "not_found" -> {
+                PeekTranslationLookup.NotFound
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
     private suspend fun requestLyrics(
         title: String,
         artist: String,
@@ -415,11 +458,13 @@ class LyprioLyricsProvider internal constructor(
     companion object {
         private const val V2_SEARCH_PATH = "/v2/lyrics/search"
         private const val V1_SEARCH_PATH = "/v1/lyrics/search"
+        private const val TRANSLATION_LOOKUP_PATH = "/v2/translations/lookup"
         private const val PROTOCOL_HEADER = "X-Lyprio-Protocol"
         private const val PROTOCOL_VERSION = "2"
         private const val ROMANIZATION_HEADER = "X-Lyprio-Romanization"
         private const val CLIENT_ROMANIZATION = "client"
         private const val REQUEST_TIMEOUT_MS = 25_000L
+        private const val TRANSLATION_LOOKUP_TIMEOUT_MS = 8_000L
         internal const val SEARCH_TIMEOUT_MS = 50_000L
         private const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 
@@ -513,3 +558,30 @@ private data class LyprioLyricsResult(
     val syncType: String,
     val lyrics: String,
 )
+
+@Serializable
+private data class LyprioTranslationLookupRequest(
+    val textHash: String,
+    val targetLang: String,
+    val knownRevision: Int? = null,
+)
+
+@Serializable
+private data class LyprioTranslationLookupResponse(
+    val status: String? = null,
+    val source: String? = null,
+    val revision: Int? = null,
+    val translation: List<String>? = null,
+)
+
+sealed interface PeekTranslationLookup {
+    data class Ready(
+        val source: String,
+        val revision: Int,
+        val lines: List<String>,
+    ) : PeekTranslationLookup
+
+    data object Unchanged : PeekTranslationLookup
+
+    data object NotFound : PeekTranslationLookup
+}
