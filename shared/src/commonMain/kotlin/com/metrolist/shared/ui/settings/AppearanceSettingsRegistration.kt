@@ -379,11 +379,19 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = stringResource(Res.string.appearance_play_videos_in_mini_player),
                     description =
                         stringResource(
-                            if (settings.musicVideoPlaybackEnabled) {
-                                // PeekMusic: floating 16:9 video card instead of tiny inline mini-player thumbnail
-                                Res.string.peek_play_videos_in_mini_player_desc
-                            } else {
-                                Res.string.mini_player_video_prerequisite
+                            when {
+                                !settings.musicVideoPlaybackEnabled -> {
+                                    Res.string.mini_player_video_prerequisite
+                                }
+
+                                host.platform == SettingsPlatform.ANDROID -> {
+                                    // PeekMusic: Android shows a floating 16:9 video card; Desktop and iOS keep upstream's description.
+                                    Res.string.peek_play_videos_in_mini_player_desc
+                                }
+
+                                else -> {
+                                    Res.string.appearance_play_videos_in_mini_player_desc
+                                }
                             },
                         ),
                     enabled = settings.musicVideoPlaybackEnabled,
