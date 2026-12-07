@@ -356,6 +356,7 @@ internal class MobilePlayerPlatform(
                     isLoading = uiState.isLyricsLoading,
                     providerSearch = uiState.lyricsProviderSearch,
                     manualAiTranslationEnabled = uiState.manualAiTranslationEnabled,
+                    peekTranslationSource = uiState.peekTranslationSource,
                 ),
             onDismiss = onDismiss,
             onRefetch = { customTitle, customArtist ->

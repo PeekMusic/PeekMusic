@@ -17,4 +17,5 @@ data class LyricsUiState(
     val isLoading: Boolean = false,
     val providerSearch: LyricsProviderSearch? = null,
     val manualAiTranslationEnabled: Boolean = false,
+    val peekTranslationSource: String? = null,
 )

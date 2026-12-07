@@ -73,6 +73,7 @@ open class DesktopLyricsState internal constructor(
     val lyricsTranslationFailures = translationFailures.receiveAsFlow()
     private var failedTranslationRequestId: Long? = null
     var manualAiTranslationEnabled by mutableStateOf(false)
+    var currentTranslationSource by mutableStateOf<String?>(null)
     var currentLyricsProvider by mutableStateOf<String?>(null)
     var currentLyricsOffsetMs by mutableStateOf(0)
     var showLyricsOffsetEditor by mutableStateOf(false)
@@ -154,6 +155,7 @@ open class DesktopLyricsState internal constructor(
         currentLyricsEntries = emptyList()
         translationProgress = LyricsTranslationProgress()
         manualAiTranslationEnabled = false
+        currentTranslationSource = null
         currentLyricsSongId = null
         isLyricsLoading = false
         currentLyricsProvider = null
@@ -257,6 +259,7 @@ open class DesktopLyricsState internal constructor(
                         currentLyrics = null
                         currentLyricsEntries = emptyList()
                         currentLyricsProvider = null
+                        currentTranslationSource = null
                         return@launch
                     }
                     val result = withContext(Dispatchers.IO) { lyricsRepository.getCaptionTrackLyrics(song.id, targetTrack) }
@@ -272,6 +275,7 @@ open class DesktopLyricsState internal constructor(
                     currentLyricsSongwriters = emptyList()
                     currentLyricsEntries = entries
                     currentLyricsProvider = result?.provider?.let { lyricsProviderLabel(it, document, result.subprovider) ?: it }
+                    currentTranslationSource = null
                     currentLyricsOffsetMs = offsetMs
                     mvLyricsRetimed = false
                 } finally {
@@ -369,6 +373,7 @@ open class DesktopLyricsState internal constructor(
             currentLyricsSongwriters = emptyList()
             currentLyricsEntries = emptyList()
             manualAiTranslationEnabled = false
+            currentTranslationSource = null
             currentLyricsProvider = null
             currentLyricsOffsetMs = 0
             mvLyricsRetimed = false
@@ -627,6 +632,7 @@ open class DesktopLyricsState internal constructor(
         isLyricsLoading = true
         translationProgress = LyricsTranslationProgress()
         manualAiTranslationEnabled = false
+        currentTranslationSource = null
         lyricsFetchJob =
             scope.launch {
                 try {
@@ -699,6 +705,7 @@ open class DesktopLyricsState internal constructor(
         isLyricsLoading = false
         translationProgress = LyricsTranslationProgress()
         manualAiTranslationEnabled = false
+        currentTranslationSource = null
         lyricsFetchJob =
             scope.launch {
                 withContext(Dispatchers.IO) {
@@ -716,6 +723,7 @@ open class DesktopLyricsState internal constructor(
                 currentLyricsSongwriters = document?.song?.songwriters ?: emptyList()
                 currentLyricsEntries = parsed
                 currentLyricsProvider = USER_LYRICS_PROVIDER
+                currentTranslationSource = null
                 mvLyricsRetimed = false
                 val enriched = enrichLyrics(song.id, parsed, requestId)
                 if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
@@ -781,6 +789,13 @@ open class DesktopLyricsState internal constructor(
                                 manualAiTranslationEnabled = false
                                 translationProgress = LyricsTranslationProgress()
                                 translationFailures.trySend(failure)
+                            }
+                        }
+                    },
+                    onTranslationSource = { source ->
+                        withContext(Dispatchers.Main) {
+                            if (currentTrack()?.id == songId && requestId == lyricsRequestId) {
+                                currentTranslationSource = source
                             }
                         }
                     },

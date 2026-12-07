@@ -84,8 +84,6 @@ import com.metrolist.shared.generated.resources.no_track_playing
 import com.metrolist.shared.generated.resources.peek_podcast_captions
 import com.metrolist.shared.generated.resources.peek_podcast_captions_language
 import com.metrolist.shared.generated.resources.peek_podcast_captions_unavailable
-import com.metrolist.shared.generated.resources.peek_translation_source_automatic
-import com.metrolist.shared.generated.resources.peek_translation_source_original
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.romanize_track
@@ -425,8 +423,10 @@ fun LyricsActionsMenuCard(
                 subtitle =
                     if (hasTranslations) {
                         stringResource(
-                            builtInTranslationSource?.let { Res.string.peek_translation_source_original }
-                                ?: Res.string.peek_translation_source_automatic,
+                            PeekBuiltInTranslations.translationSourceLabel(
+                                builtInTranslationSource,
+                                LyricsState.currentTranslationSource,
+                            ),
                         )
                     } else {
                         null

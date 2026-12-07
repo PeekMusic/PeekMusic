@@ -332,6 +332,7 @@ class PlayerViewModel(
                     lyricsOffsetMs = if (isNewSong) 0 else _uiState.value.lyricsOffsetMs,
                     lyricsProviderSearch = if (isNewSong) null else _uiState.value.lyricsProviderSearch,
                     manualAiTranslationEnabled = if (isNewSong) false else _uiState.value.manualAiTranslationEnabled,
+                    peekTranslationSource = if (isNewSong) null else _uiState.value.peekTranslationSource,
                     lyricsTranslationProgress = if (isNewSong) LyricsTranslationProgress() else _uiState.value.lyricsTranslationProgress,
                     isLyricsVisible = if (isNewSong && song?.isPodcast == true) false else _uiState.value.isLyricsVisible,
                     isSubtitleActive = if (isNewSong && song?.isPodcast == true) false else _uiState.value.isSubtitleActive,
@@ -1510,6 +1511,7 @@ class PlayerViewModel(
                                 rawLyrics = null,
                                 rawLyricsProvider = null,
                                 lyricsProvider = null,
+                                peekTranslationSource = null,
                             )
                         return@launch
                     }
@@ -1532,6 +1534,7 @@ class PlayerViewModel(
                             rawLyricsProvider = result?.provider,
                             lyricsUserSelected = false,
                             lyricsProvider = lyricsProviderLabel(result?.provider, doc),
+                            peekTranslationSource = null,
                             lyricsOffsetMs = offsetMs,
                             mvLyricsRetimed = false,
                         )
@@ -2059,6 +2062,7 @@ class PlayerViewModel(
                         lyricsUserSelected = true,
                         lyricsProvider = lyricsProviderLabel(effectiveResult.providerName, document),
                         manualAiTranslationEnabled = false,
+                        peekTranslationSource = null,
                         mvLyricsRetimed = false,
                     )
                 if (mlxSongwriters.isEmpty()) {
@@ -2115,6 +2119,11 @@ class PlayerViewModel(
                         _uiState.value =
                             _uiState.value.copy(manualAiTranslationEnabled = false, lyricsTranslationProgress = LyricsTranslationProgress())
                         translationFailures.trySend(failure)
+                    }
+                },
+                onTranslationSource = { source ->
+                    if (isCurrentLyricsRequest(songId, requestId)) {
+                        _uiState.value = _uiState.value.copy(peekTranslationSource = source)
                     }
                 },
                 title = lookupTitle,
@@ -2211,6 +2220,7 @@ class PlayerViewModel(
                         rawLyricsProvider = USER_LYRICS_PROVIDER,
                         lyricsUserSelected = true,
                         lyricsProvider = USER_LYRICS_PROVIDER,
+                        peekTranslationSource = null,
                         mvLyricsRetimed = false,
                     )
                 if (mlxSongwriters.isEmpty()) {
@@ -2268,6 +2278,7 @@ class PlayerViewModel(
         val lyricsOffsetMs: Int = 0,
         val lyricsProviderSearch: LyricsProviderSearch? = null,
         val manualAiTranslationEnabled: Boolean = false,
+        val peekTranslationSource: String? = null,
         val lyricsTranslationProgress: LyricsTranslationProgress = LyricsTranslationProgress(),
         val isLyricsVisible: Boolean = false,
         val isLyricsExpanded: Boolean = false,

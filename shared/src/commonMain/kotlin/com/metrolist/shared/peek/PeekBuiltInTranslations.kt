@@ -8,8 +8,13 @@ package com.metrolist.shared.peek
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.api.lyrics.lyricsTranslationLanguageMatches
 import com.metrolist.shared.api.lyrics.lyricsTranslationTargetLanguage
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.peek_translation_source_ai
+import com.metrolist.shared.generated.resources.peek_translation_source_automatic
+import com.metrolist.shared.generated.resources.peek_translation_source_original
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.MlxDocument
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Lyrics translations that ship with the lyrics. Upstream reads them from BetterLyrics' TTML (Apple's) since
@@ -37,4 +42,15 @@ object PeekBuiltInTranslations {
         if (document.song.translationLanguage == null || document.lines.none { !it.translatedText.isNullOrBlank() }) return null
         return document.meta.lyricSource ?: document.meta.provider
     }
+
+    /** Subtitle under the lyrics translation toggle: original, PeekLyrics AI cache, or automatic fallback. */
+    fun translationSourceLabel(
+        builtInSource: String?,
+        peekTranslationSource: String?,
+    ): StringResource =
+        when {
+            builtInSource != null || peekTranslationSource == "official" -> Res.string.peek_translation_source_original
+            peekTranslationSource == "ai" -> Res.string.peek_translation_source_ai
+            else -> Res.string.peek_translation_source_automatic
+        }
 }

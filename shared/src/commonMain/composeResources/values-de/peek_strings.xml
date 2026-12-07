@@ -26,6 +26,8 @@
     <string name="peek_video_filter_none">Keine Videos</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
     <string name="peek_translation_source_original">Original-Übersetzung</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics-KI-Übersetzung</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <string name="peek_translation_source_automatic">Automatische Übersetzung</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->

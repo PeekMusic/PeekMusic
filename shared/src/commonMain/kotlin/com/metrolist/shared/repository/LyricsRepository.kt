@@ -1076,11 +1076,15 @@ class LyricsRepository(
         onDictionaryPreparation: suspend () -> Unit = {},
         onTranslationProgress: suspend (LyricsTranslationProgress) -> Unit = {},
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit = {},
+        onTranslationSource: suspend (String?) -> Unit = {},
         title: String? = null,
         artist: String? = null,
         durationSeconds: Long? = null,
     ): List<LyricsEntry> {
-        if (entries.isEmpty()) return entries
+        if (entries.isEmpty()) {
+            onTranslationSource(null)
+            return entries
+        }
         val targetLanguage = lyricsTranslationTargetLanguage()
         val translationStyle = Settings.shared.lyricsAiTranslationMode
         val preserveUserTranslations =
@@ -1111,7 +1115,10 @@ class LyricsRepository(
                     null
                 }
             }
-        if (nonEmpty.isEmpty()) return enriched
+        if (nonEmpty.isEmpty()) {
+            onTranslationSource(null)
+            return enriched
+        }
 
         val sourceLines = nonEmpty.map { (_, entry) -> translationSourceLine(entry) }
         val dictionaryDetectionText = romanizationDetectionText(entries)
@@ -1197,9 +1204,11 @@ class LyricsRepository(
                     isPeekLyricsProvider(lyricsEntity.provider) &&
                     (Settings.shared.lyricsAiProvider == "Google Translate" || cachedTranslation?.peekSource == "ai")
             val lockKey = "$videoId|$targetLanguage|$translationStyle|$sourceHash|$configKey"
+            var resolvedTranslationSource: String? = null
             val aiResult =
                 if (cachedTranslation != null) {
                     val existing = cachedTranslation.result
+                    resolvedTranslationSource = cachedTranslation.peekSource
                     val upgradeSource =
                         if (canUsePeekTranslationCache && existing != null) {
                             cachedTranslation.peekSource ?: if (Settings.shared.lyricsAiProvider == "Google Translate") "google" else null
@@ -1229,6 +1238,7 @@ class LyricsRepository(
                                     allowNotNeeded = !forceAiTranslation,
                                 )
                             val currentResult = currentCached?.result ?: return@withLock existing
+                            resolvedTranslationSource = currentCached.peekSource
                             val checkedAt = nowMs()
                             val knownRevision = if (upgradeSource == "ai") currentCached.peekRevision else null
                             when (
@@ -1257,6 +1267,7 @@ class LyricsRepository(
                                             peekRevision = lookup.revision,
                                             peekCheckedAtMs = checkedAt,
                                         )
+                                        resolvedTranslationSource = lookup.source
                                         upgraded
                                     } else {
                                         currentResult
@@ -1276,6 +1287,7 @@ class LyricsRepository(
                                         peekRevision = currentCached.peekRevision,
                                         peekCheckedAtMs = checkedAt,
                                     )
+                                    resolvedTranslationSource = upgradeSource
                                     currentResult
                                 }
 
@@ -1305,6 +1317,7 @@ class LyricsRepository(
                                 allowNotNeeded = !forceAiTranslation,
                             )
                         if (lockedCache != null) {
+                            resolvedTranslationSource = lockedCache.peekSource
                             lockedCache.result
                         } else {
                             var checkedWithNotFound = false
@@ -1341,6 +1354,7 @@ class LyricsRepository(
                                                     peekRevision = lookup.revision,
                                                     peekCheckedAtMs = nowMs(),
                                                 )
+                                                resolvedTranslationSource = lookup.source
                                                 readyResult
                                             } else {
                                                 null
@@ -1396,7 +1410,9 @@ class LyricsRepository(
                                             )
                                         },
                                         onTranslationFailure = onTranslationFailure,
-                                    )
+                                    )?.also {
+                                        resolvedTranslationSource = "google".takeIf { canUsePeekTranslationCache }
+                                    }
                                 } finally {
                                     withContext(NonCancellable) { onTranslationProgress(LyricsTranslationProgress()) }
                                 }
@@ -1404,6 +1420,7 @@ class LyricsRepository(
                         }
                     }
                 }
+            onTranslationSource(resolvedTranslationSource.takeIf { aiResult != null })
             if (aiResult != null) {
                 val needsDictionaryForAlignment =
                     needsDictionaryForAiAlignment(
@@ -1483,6 +1500,8 @@ class LyricsRepository(
                         }
                     }
             }
+        } else {
+            onTranslationSource(null)
         }
 
         val needsDictionary =
