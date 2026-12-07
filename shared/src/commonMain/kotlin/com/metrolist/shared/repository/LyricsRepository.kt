@@ -1194,8 +1194,13 @@ class LyricsRepository(
             val lookupDuration =
                 durationSeconds?.takeIf { it > 0L }
                     ?: lookupSongMeta?.durationMs?.takeIf { it > 0L }?.div(1_000L)
+            val allLinesHaveBuiltInTranslation =
+                keepExistingTranslations &&
+                    nonEmpty.all { (_, entry) -> !entry.translatedText.isNullOrBlank() } &&
+                    backgroundSources.all { (entryIndex, _) -> !enriched[entryIndex].backgroundTranslatedText.isNullOrBlank() }
             val canUsePeekTranslationCache =
                 translationStyle != "Romanized" &&
+                    !allLinesHaveBuiltInTranslation &&
                     remoteTranslationAllowed &&
                     lyricsClient.hasLyprioProvider &&
                     (activationMode != "Manual" || forceAiTranslation) &&
@@ -1320,101 +1325,133 @@ class LyricsRepository(
                             resolvedTranslationSource = lockedCache.peekSource
                             lockedCache.result
                         } else {
-                            var checkedWithNotFound = false
-                            val serverHit =
-                                if (canUsePeekTranslationCache) {
-                                    when (
-                                        val lookup =
-                                            lyricsClient.lookupPeekTranslation(
-                                                textHash = peekTextHash,
-                                                targetLang = normalizePeekLang(targetLanguage),
-                                                title = lookupTitle,
-                                                artist = lookupArtist,
-                                                duration = lookupDuration,
+                            // PeekMusic: check on-device language detection before hitting PeekLyrics so same-language
+                            // songs don't send lookup requests or record server-side translation demand.
+                            val precomputedNeeded =
+                                if (canUsePeekTranslationCache && !skipLanguageDetection) {
+                                    val detected =
+                                        retryLyricsTranslation {
+                                            lyricsTranslationClient.shouldTranslateLyricsLines(
+                                                lines = translationLines,
+                                                targetLanguage = targetLanguage,
                                             )
-                                    ) {
-                                        is PeekTranslationLookup.Ready -> {
-                                            val readyResult = LyricsAiResult(translatedLines = lookup.lines)
-                                            if (isAlignedCachedResult(
-                                                    readyResult,
-                                                    translationStyle,
-                                                    translationLines,
-                                                    sourceWordsPerLine,
-                                                )
-                                            ) {
-                                                updateTranslationCache(
-                                                    videoId = videoId,
-                                                    result = readyResult,
-                                                    targetLanguage = targetLanguage,
-                                                    translationStyle = translationStyle,
-                                                    sourceHash = sourceHash,
-                                                    configKey = configKey,
-                                                    notNeeded = false,
-                                                    peekSource = lookup.source,
-                                                    peekRevision = lookup.revision,
-                                                    peekCheckedAtMs = nowMs(),
-                                                )
-                                                resolvedTranslationSource = lookup.source
-                                                readyResult
-                                            } else {
-                                                null
-                                            }
                                         }
-
-                                        PeekTranslationLookup.NotFound -> {
-                                            checkedWithNotFound = true
-                                            null
-                                        }
-
-                                        PeekTranslationLookup.Unchanged, null -> {
-                                            null
-                                        }
+                                    detected.exceptionOrNull()?.let { error ->
+                                        if (error is CancellationException) throw error
                                     }
+                                    detected.getOrNull()
                                 } else {
                                     null
                                 }
-                            serverHit ?: if (!aiTranslationAvailable) {
+                            if (precomputedNeeded != null && precomputedNeeded.none { it }) {
+                                updateTranslationCache(
+                                    videoId = videoId,
+                                    result = LyricsAiResult(),
+                                    targetLanguage = targetLanguage,
+                                    translationStyle = translationStyle,
+                                    sourceHash = sourceHash,
+                                    configKey = configKey,
+                                    notNeeded = true,
+                                )
                                 null
                             } else {
-                                try {
-                                    translateAndCache(
-                                        videoId = videoId,
-                                        sourceLines = translationLines,
-                                        sourceWordsPerLine = sourceWordsPerLine,
-                                        targetLanguage = targetLanguage,
-                                        translationStyle = translationStyle,
-                                        sourceHash = sourceHash,
-                                        configKey = configKey,
-                                        skipLanguageDetection = skipLanguageDetection,
-                                        peekSource = "google".takeIf { canUsePeekTranslationCache },
-                                        peekCheckedAtMs = nowMs().takeIf { canUsePeekTranslationCache && checkedWithNotFound },
-                                        onTranslationProgress = { selected ->
-                                            onTranslationProgress(
-                                                LyricsTranslationProgress(
-                                                    lines =
-                                                        selected
-                                                            .mapNotNull { nonEmpty.getOrNull(it)?.first }
-                                                            .filter {
-                                                                if (translationStyle == "Romanized") {
-                                                                    entries[it].romanizedText.isNullOrBlank()
-                                                                } else {
-                                                                    enriched[it].translatedText.isNullOrBlank()
-                                                                }
-                                                            }.toSet(),
-                                                    backgroundLines =
-                                                        selected
-                                                            .mapNotNull { backgroundSources.getOrNull(it - nonEmpty.size)?.first }
-                                                            .filter { enriched[it].backgroundTranslatedText.isNullOrBlank() }
-                                                            .toSet(),
-                                                ),
-                                            )
-                                        },
-                                        onTranslationFailure = onTranslationFailure,
-                                    )?.also {
-                                        resolvedTranslationSource = "google".takeIf { canUsePeekTranslationCache }
+                                var checkedWithNotFound = false
+                                val serverHit =
+                                    if (canUsePeekTranslationCache) {
+                                        when (
+                                            val lookup =
+                                                lyricsClient.lookupPeekTranslation(
+                                                    textHash = peekTextHash,
+                                                    targetLang = normalizePeekLang(targetLanguage),
+                                                    title = lookupTitle,
+                                                    artist = lookupArtist,
+                                                    duration = lookupDuration,
+                                                )
+                                        ) {
+                                            is PeekTranslationLookup.Ready -> {
+                                                val readyResult = LyricsAiResult(translatedLines = lookup.lines)
+                                                if (isAlignedCachedResult(
+                                                        readyResult,
+                                                        translationStyle,
+                                                        translationLines,
+                                                        sourceWordsPerLine,
+                                                    )
+                                                ) {
+                                                    updateTranslationCache(
+                                                        videoId = videoId,
+                                                        result = readyResult,
+                                                        targetLanguage = targetLanguage,
+                                                        translationStyle = translationStyle,
+                                                        sourceHash = sourceHash,
+                                                        configKey = configKey,
+                                                        notNeeded = false,
+                                                        peekSource = lookup.source,
+                                                        peekRevision = lookup.revision,
+                                                        peekCheckedAtMs = nowMs(),
+                                                    )
+                                                    resolvedTranslationSource = lookup.source
+                                                    readyResult
+                                                } else {
+                                                    null
+                                                }
+                                            }
+
+                                            PeekTranslationLookup.NotFound -> {
+                                                checkedWithNotFound = true
+                                                null
+                                            }
+
+                                            PeekTranslationLookup.Unchanged, null -> {
+                                                null
+                                            }
+                                        }
+                                    } else {
+                                        null
                                     }
-                                } finally {
-                                    withContext(NonCancellable) { onTranslationProgress(LyricsTranslationProgress()) }
+                                serverHit ?: if (!aiTranslationAvailable) {
+                                    null
+                                } else {
+                                    try {
+                                        translateAndCache(
+                                            videoId = videoId,
+                                            sourceLines = translationLines,
+                                            sourceWordsPerLine = sourceWordsPerLine,
+                                            targetLanguage = targetLanguage,
+                                            translationStyle = translationStyle,
+                                            sourceHash = sourceHash,
+                                            configKey = configKey,
+                                            skipLanguageDetection = skipLanguageDetection,
+                                            precomputedNeeded = precomputedNeeded,
+                                            peekSource = "google".takeIf { canUsePeekTranslationCache },
+                                            peekCheckedAtMs = nowMs().takeIf { canUsePeekTranslationCache && checkedWithNotFound },
+                                            onTranslationProgress = { selected ->
+                                                onTranslationProgress(
+                                                    LyricsTranslationProgress(
+                                                        lines =
+                                                            selected
+                                                                .mapNotNull { nonEmpty.getOrNull(it)?.first }
+                                                                .filter {
+                                                                    if (translationStyle == "Romanized") {
+                                                                        entries[it].romanizedText.isNullOrBlank()
+                                                                    } else {
+                                                                        enriched[it].translatedText.isNullOrBlank()
+                                                                    }
+                                                                }.toSet(),
+                                                        backgroundLines =
+                                                            selected
+                                                                .mapNotNull { backgroundSources.getOrNull(it - nonEmpty.size)?.first }
+                                                                .filter { enriched[it].backgroundTranslatedText.isNullOrBlank() }
+                                                                .toSet(),
+                                                    ),
+                                                )
+                                            },
+                                            onTranslationFailure = onTranslationFailure,
+                                        )?.also {
+                                            resolvedTranslationSource = "google".takeIf { canUsePeekTranslationCache }
+                                        }
+                                    } finally {
+                                        withContext(NonCancellable) { onTranslationProgress(LyricsTranslationProgress()) }
+                                    }
                                 }
                             }
                         }
@@ -1685,6 +1722,7 @@ class LyricsRepository(
         sourceHash: String,
         configKey: String,
         skipLanguageDetection: Boolean,
+        precomputedNeeded: List<Boolean>? = null,
         peekSource: String? = null,
         peekCheckedAtMs: Long? = null,
         onTranslationProgress: suspend (List<Int>) -> Unit,
@@ -1719,6 +1757,10 @@ class LyricsRepository(
             when {
                 skipLanguageDetection -> {
                     sourceLines.map(String::isNotBlank)
+                }
+
+                detectPerLine && precomputedNeeded?.size == sourceLines.size -> {
+                    precomputedNeeded
                 }
 
                 detectPerLine -> {
