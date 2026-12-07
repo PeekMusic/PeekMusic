@@ -83,7 +83,20 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;x-scheme-han
         // PeekMusic: release builds embed where to find updates, so AppImage updaters (Gear Lever, AppImageUpdate) need no setup.
         val updateInformation = System.getenv("APPIMAGE_UPDATE_INFORMATION")?.takeIf(String::isNotBlank)
         val command =
-            listOf(appImageTool.absolutePath, "--appimage-extract-and-run") +
+            listOf(
+                appImageTool.absolutePath,
+                "--appimage-extract-and-run",
+                "--comp",
+                "zstd",
+                "--mksquashfs-opt",
+                "-b",
+                "--mksquashfs-opt",
+                "1048576",
+                "--mksquashfs-opt",
+                "-Xcompression-level",
+                "--mksquashfs-opt",
+                "19",
+            ) +
                 updateInformation?.let { listOf("--updateinformation", it) }.orEmpty() +
                 listOf(appDir.absolutePath, outFile.absolutePath)
         val processBuilder = ProcessBuilder(command)
@@ -203,8 +216,9 @@ export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
 export WEBKIT_DISABLE_COMPOSITING_MODE="${WEBKIT_DISABLE_COMPOSITING_MODE:-1}"
 
 # ── Cursor theme / size detection ────────────────────────────────────────────
-# Skip discovery if coreutils timeout is unavailable; never block startup indefinitely.
+# Skip discovery if the tool or coreutils timeout is unavailable; never block startup indefinitely.
 probe_cursor() {
+    command -v "$1" >/dev/null 2>&1 || return 1
     command -v timeout >/dev/null 2>&1 || return 1
     timeout --kill-after=1s 2s "$@" 2>/dev/null
 }

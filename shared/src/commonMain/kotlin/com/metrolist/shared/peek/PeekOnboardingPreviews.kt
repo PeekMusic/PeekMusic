@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,7 +60,6 @@ import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.VintageClassicControls
 import com.metrolist.shared.ui.components.VintageClassicControlsText
 import com.metrolist.shared.ui.components.VintagePlayerControls
-import com.metrolist.shared.ui.components.vintageOnButtonColor
 import com.metrolist.shared.ui.player.LyricsPlayerBackground
 import com.metrolist.shared.ui.player.playerGradientStops
 import com.metrolist.shared.ui.player.vintagePlayerControlsText
@@ -258,7 +258,7 @@ private fun PreviewControls(
                 onToggleLike = {},
                 contentColor = onBackground,
                 buttonColor = onBackground,
-                onButtonColor = vintageOnButtonColor(onBackground),
+                onButtonColor = if (onBackground.luminance() > 0.5f) Color.Black else Color.White,
                 buttonSize = 64.dp,
                 modifier = Modifier.fillMaxWidth(),
             )

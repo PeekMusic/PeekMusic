@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.colorResource
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.metrolist.android.extensions.findActivity
@@ -40,6 +41,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
+import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.MetrolistShapes
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.theme.animateColorScheme
@@ -78,6 +80,30 @@ fun MetrolistTheme(
     val useSystemDynamicColor = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
+
+    val playerDarkColorScheme =
+        if (useSystemDynamicColor) {
+            val configuration = LocalConfiguration.current
+            val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
+            remember(context, configuration, contrast, paletteStyle, wallpaperSeed) {
+                val generated = { themeColorScheme(wallpaperSeed, true, paletteStyle, contrast.toDouble()) }
+                if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
+                    systemDynamicColorScheme(context, true).orIfIllegible(true) { generated() }
+                } else {
+                    generated()
+                }
+            }
+        } else {
+            remember(themeColor, themeColorFromArtwork, paletteStyle, contrast) {
+                themeColorScheme(
+                    themeColor,
+                    true,
+                    paletteStyle,
+                    contrast.toDouble(),
+                    seedFromArtwork = themeColorFromArtwork,
+                )
+            }
+        }
 
     val baseColorScheme =
         if (useSystemDynamicColor) {
@@ -141,15 +167,17 @@ fun MetrolistTheme(
         onDispose { }
     }
 
-    MaterialExpressiveTheme(
-        colorScheme = animatedColorScheme,
-        typography = getAppTypography(),
-        shapes = MetrolistShapes,
-        motionScheme = motionScheme,
-    ) {
-        CompositionLocalProvider(LocalIsTv provides isTv) {
-            MetrolistHapticsProvider {
-                FocusOutlineProvider(enabled = isTv, content = content)
+    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme) {
+        MaterialExpressiveTheme(
+            colorScheme = animatedColorScheme,
+            typography = getAppTypography(),
+            shapes = MetrolistShapes,
+            motionScheme = motionScheme,
+        ) {
+            CompositionLocalProvider(LocalIsTv provides isTv) {
+                MetrolistHapticsProvider {
+                    FocusOutlineProvider(enabled = isTv, content = content)
+                }
             }
         }
     }

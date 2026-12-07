@@ -359,7 +359,7 @@ fun PlaylistScreen(
         viewModel.removePlaylistCover(uploadToYouTube) { result ->
             result.onSuccess {
                 Toast.makeText(context, coverUpdatedText, Toast.LENGTH_SHORT).show()
-                coroutineScope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
+                coroutineScope.launch(Dispatchers.IO) { previousCovers.forEach { val _ = runCatching { it.delete() } } }
             }
             result.onFailure {
                 Toast.makeText(context, coverUpdateFailedText, Toast.LENGTH_SHORT).show()
@@ -419,7 +419,7 @@ fun PlaylistScreen(
                         viewModel.uploadPlaylistCover(bytes) { result ->
                             result.onSuccess {
                                 Toast.makeText(context, coverUpdatedText, Toast.LENGTH_SHORT).show()
-                                coroutineScope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
+                                coroutineScope.launch(Dispatchers.IO) { previousCovers.forEach { val _ = runCatching { it.delete() } } }
                             }
                             result.onFailure {
                                 Toast.makeText(context, coverUpdateFailedText, Toast.LENGTH_SHORT).show()

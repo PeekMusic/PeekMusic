@@ -20,8 +20,11 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.Process
 import android.os.SystemClock
+import android.support.v4.media.session.MediaSessionCompat
 import android.widget.Toast
+import androidx.annotation.OptIn
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
@@ -44,6 +47,7 @@ import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
@@ -278,6 +282,10 @@ class MusicService :
         private const val MAX_CONSECUTIVE_FAILURE_SKIPS = 3
 
         internal val running = MutableStateFlow(false)
+
+        // Car App 1.9 still requires a MediaSessionCompat token for templated playback controls.
+        @Suppress("DEPRECATION")
+        internal val compatSessionToken = MutableStateFlow<MediaSessionCompat.Token?>(null)
 
         @Volatile
         var isRunning: Boolean = false
@@ -592,6 +600,13 @@ class MusicService :
         setupNotificationChannel()
         // An idle session with a restored queue but no current song renders as a blank "is running" card.
         setShowNotificationForIdlePlayer(SHOW_NOTIFICATION_FOR_IDLE_PLAYER_NEVER)
+        setListener(
+            object : MediaSessionService.Listener {
+                override fun onForegroundServiceStartNotAllowedException() {
+                    PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "Android playback foreground start was not allowed.")
+                }
+            },
+        )
 
         mediaNotificationProvider =
             PromotedMediaNotificationProvider(
@@ -799,6 +814,8 @@ class MusicService :
                 if (state.isAtLeast(Lifecycle.State.STARTED)) {
                     taskRemoved.value = false
                     pendingBluetoothResume?.let(::resumeOnBluetoothConnect)
+                    // A foreground start while visible gains while-in-use capability, which Android 17 needs for background audio.
+                    if (player.wantsPlayback) triggerNotificationUpdate()
                 }
             }
         }
@@ -1239,7 +1256,15 @@ class MusicService :
             }
         }
         serviceScope.launch {
-            combine(player.playbackSpeed, player.duration) { _, _ -> Unit }.collect { syncDiscordState() }
+            combine(
+                player.playbackSpeed,
+                player.duration,
+                player.wantsPlaybackState,
+                player.playbackStateFlow,
+                isPlaybackLoading,
+            ) { _, _, _, _, _ -> Unit }
+                .combine(castManager.state.map { it.isBuffering }.distinctUntilChanged()) { _, _ -> Unit }
+                .collect { syncDiscordState() }
         }
         serviceScope.launch {
             DiscordRpcManager.settingsRevision.collect { syncDiscordState() }
@@ -1275,6 +1300,7 @@ class MusicService :
     }
 
     @SuppressLint("DiscouragedApi")
+    @OptIn(UnstableApi::class)
     private fun setupMediaSession() {
         val platformBitmapLimit = MediaSession.getBitmapDimensionLimit(this)
         // Some ROMs use this integer instead of Media3's dimension resource and recycle oversized artwork.
@@ -1323,6 +1349,11 @@ class MusicService :
                     ImmutableList.of(createLikeButton(), createRepeatButton(), createShuffleButton()),
                 ).build()
                 .also(::addSession)
+                .also { session ->
+                    @Suppress("DEPRECATION")
+                    val token = MediaSessionCompat.Token.fromToken(session.platformToken)
+                    compatSessionToken.value = token
+                }
 
         serviceScope.launch {
             (application as App).startup.await()
@@ -1708,18 +1739,13 @@ class MusicService :
         var failedResource = player.currentPlaybackResource.value
         var hints = song.toAndroidContentHints(wantVideo = failedResource?.hasVideo ?: Settings.shared.videoViewerVisible)
         var lastFailure = failure.cause ?: IllegalStateException(failure.message)
-        var lastHttpStatusCode = failure.httpStatusCode ?: lastFailure.findMedia3HttpStatusCode()
+        var lastHttpStatusCode =
+            failure.httpStatusCode ?: lastFailure.findMedia3HttpStatusCode() ?: lastFailure.findPlaybackHttpStatusCode()
         var failureCategory =
             failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
                 ?: lastHttpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
                 ?: lastFailure.media3PlaybackFailureCategory()
-        val excludedProfiles =
-            PlaybackRecoveryPolicy
-                .recoveryExclusions(
-                    failureCategory,
-                    failedResource,
-                    failure.playbackPositionMs,
-                ).toMutableSet()
+        val excludedProfiles = mutableSetOf<String>()
         var budget =
             (streamRecoveryBudget ?: PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()))
                 .forPlaybackFailure(failure.playbackPositionMs, SystemClock.elapsedRealtime(), failureCategory)
@@ -1750,7 +1776,8 @@ class MusicService :
                 )
             budget = decision.budget
             if (decision.action == PlaybackRecoveryAction.NONE) break
-            excludedProfiles += PlaybackRecoveryPolicy.recoveryExclusions(failureCategory, failedResource, failure.playbackPositionMs)
+            excludedProfiles +=
+                PlaybackRecoveryPolicy.recoveryExclusions(failureCategory, failedResource, failure.playbackPositionMs, decision.action)
             PlaybackEventLog.info(
                 kind = PlaybackEventKind.RECOVERY,
                 message = "Trying Android playback recovery action ${decision.action}.",
@@ -1769,10 +1796,12 @@ class MusicService :
 
             failedResource
                 ?.takeIf {
-                    decision.action == PlaybackRecoveryAction.RETRY_CLIENT ||
-                        failureCategory == PlaybackFailureCategory.CDN_FORBIDDEN ||
-                        failureCategory == PlaybackFailureCategory.SABR_PROTOCOL ||
-                        failureCategory == PlaybackFailureCategory.SABR_ATTESTATION
+                    decision.action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG && (
+                        decision.action == PlaybackRecoveryAction.RETRY_CLIENT ||
+                            failureCategory == PlaybackFailureCategory.CDN_FORBIDDEN ||
+                            failureCategory == PlaybackFailureCategory.SABR_PROTOCOL ||
+                            failureCategory == PlaybackFailureCategory.SABR_ATTESTATION
+                    )
                 }?.let { resource ->
                     streamResolver.reportPlaybackFailure(
                         videoId = videoId,
@@ -1806,8 +1835,15 @@ class MusicService :
             val freshResource = recoveryResource.resource
             if (freshResource == null) {
                 lastFailure = recoveryResource.failure ?: lastFailure
-                failureCategory = lastFailure.media3PlaybackFailureCategory()
-                break
+                val resolveFailureCategory = lastFailure.media3PlaybackFailureCategory()
+                // A configuration retry with no playable response still needs the rejected stream's fallback.
+                if (decision.action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG ||
+                    resolveFailureCategory != PlaybackFailureCategory.PLAYABILITY
+                ) {
+                    lastHttpStatusCode = lastFailure.findMedia3HttpStatusCode() ?: lastFailure.findPlaybackHttpStatusCode()
+                    failureCategory = resolveFailureCategory
+                }
+                continue
             }
 
             var prepareFailure: Throwable? = null
@@ -1926,7 +1962,10 @@ class MusicService :
                     PlaybackRecoveryBudget
                         .starting(
                             SystemClock.elapsedRealtime(),
-                        ).copy(urlRefreshesRemaining = budget.urlRefreshesRemaining)
+                        ).copy(
+                            urlRefreshesRemaining = budget.urlRefreshesRemaining,
+                            playerConfigReloaded = budget.playerConfigReloaded,
+                        )
                 return
             }
         }
@@ -2273,8 +2312,8 @@ class MusicService :
                         }
                 }
                 var budget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
-                while (budget.canStart(SystemClock.elapsedRealtime())) {
-                    if (!canCommitSelection()) return@withQueueLoading false
+                // Prepare the resolved replacement even when it consumed the final recovery request.
+                while (canCommitSelection()) {
                     val currentQueueSong =
                         selectionQueueSong(stagedQueueReplacement = stagedShouldCommit != null, sourceSong = sourceSong) {
                             player.songQueue.value
@@ -2305,6 +2344,7 @@ class MusicService :
                             urlRecoveryBudget =
                                 PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()).copy(
                                     urlRefreshesRemaining = budget.urlRefreshesRemaining,
+                                    playerConfigReloaded = budget.playerConfigReloaded,
                                 )
                         }
                         return@withQueueLoading true
@@ -2338,19 +2378,23 @@ class MusicService :
                             category = category,
                             budget = budget,
                             nowMs = SystemClock.elapsedRealtime(),
+                            resource = resource,
+                            positionMs = playbackPosition,
                         )
                     budget = decision.budget
                     val action = decision.action
                     if (action == PlaybackRecoveryAction.NONE) break
 
                     if (
-                        action == PlaybackRecoveryAction.RETRY_CLIENT ||
-                        (
-                            currentFailure.isMediaTransportFailure() &&
+                        action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG && (
+                            action == PlaybackRecoveryAction.RETRY_CLIENT ||
                                 (
-                                    category == PlaybackFailureCategory.CDN_FORBIDDEN ||
-                                        category == PlaybackFailureCategory.SABR_PROTOCOL ||
-                                        category == PlaybackFailureCategory.SABR_ATTESTATION
+                                    currentFailure.isMediaTransportFailure() &&
+                                        (
+                                            category == PlaybackFailureCategory.CDN_FORBIDDEN ||
+                                                category == PlaybackFailureCategory.SABR_PROTOCOL ||
+                                                category == PlaybackFailureCategory.SABR_ATTESTATION
+                                        )
                                 )
                         )
                     ) {
@@ -3277,10 +3321,12 @@ class MusicService :
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
-    ): Boolean {
+    ): String? {
         if (castManager.state.value.isConnected) {
-            playQueue(songs, startIndex, queueTitle = title, fromRemote = true, startPlaying = false)
-            return true
+            val (playableSongs, selectedIndex) =
+                filteredQueueSelection(songs, startIndex, BlockedContent.snapshot()::isBlocked) ?: return null
+            playQueue(playableSongs, selectedIndex, queueTitle = title, fromRemote = true, startPlaying = false)
+            return playableSongs[selectedIndex].id
         }
         player.pause()
         player.cancelPendingQueuePlayback()
@@ -3291,13 +3337,13 @@ class MusicService :
                     isCurrent() && requestId == player.latestQueuePlaybackRequestId && !castManager.state.value.isConnected
                 }
             }
-        if (loaded) {
-            syncPlayback.onLocalTrackLoaded()
-            if (Settings.shared.autoLoadMore && queueCoordinator.recommendationBootstrapJob == null) {
-                bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: songs.getOrNull(startIndex)?.id ?: return true)
-            }
+        if (!loaded) return null
+        val selectedTrackId = player.currentSong.value?.id ?: return null
+        syncPlayback.onLocalTrackLoaded()
+        if (Settings.shared.autoLoadMore && queueCoordinator.recommendationBootstrapJob == null) {
+            bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: selectedTrackId)
         }
-        return loaded
+        return selectedTrackId
     }
 
     fun extendPlaylistBeforeSkip(resumePlayback: Boolean? = null): Boolean = queueCoordinator.extendPlaylistBeforeSkip(resumePlayback)
@@ -3555,6 +3601,7 @@ class MusicService :
             releasePlaybackState()
         } finally {
             updateCastWakeLocks(false)
+            compatSessionToken.value = null
             mediaSession?.release()
             MediaArtworkProvider.currentArtwork = null
             player.release()
@@ -3686,7 +3733,11 @@ class MusicService :
             controller: MediaSession.ControllerInfo,
         ): Boolean =
             canBrowseAutomotiveLibrary(
-                isTrusted = controller.isTrusted || session.isMediaNotificationController(controller),
+                // The in-process Android Auto templates browse through their own controller.
+                isTrusted =
+                    controller.isTrusted ||
+                        controller.uid == Process.myUid() ||
+                        session.isMediaNotificationController(controller),
                 isPackageNameVerified = controller.isPackageNameVerified,
                 isAutoCompanion = session.isAutoCompanionController(controller),
             )
@@ -3992,7 +4043,7 @@ class MusicService :
                 if (!isForPlayback) {
                     playbackRestoreJob.join()
                     val state = player.queueState.value
-                    state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
+                    val _ = state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
                     return@future MediaSession.MediaItemsWithStartPosition(
                         state.entries.map(::automotiveQueueItem),
                         state.currentIndex,
@@ -4129,7 +4180,10 @@ class MusicService :
                 return
             }
         val cast = castManager.state.value.takeIf { it.isConnected }
-        val isPlaying = cast?.isPlaying ?: player.isPlaying.value
+        val isLoading =
+            isPlaybackLoading.value ||
+                (cast?.isBuffering ?: (player.wantsPlayback && player.playbackState == Player.STATE_BUFFERING))
+        val isPlaying = !isLoading && (cast?.isPlaying ?: player.isPlaying.value)
 
         val timestamps =
             discordPlaybackTimestamps(
@@ -4189,6 +4243,7 @@ class MusicService :
             songId = song.id,
             isPlaying = isPlaying,
             status = PresenceStatus.Online,
+            isLoading = isLoading,
         )
     }
 }

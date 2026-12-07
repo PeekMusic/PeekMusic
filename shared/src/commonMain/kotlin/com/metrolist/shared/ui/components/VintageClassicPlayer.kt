@@ -59,14 +59,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
+import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
-
-fun vintageOnButtonColor(buttonColor: Color): Color = if (buttonColor.luminance() > 0.5f) Color.Black else Color.White
 
 data class VintageClassicControlsText(
     val repeat: String,
@@ -241,6 +241,8 @@ fun VintageClassicActionButtons(
     peekActions: (@Composable () -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
+    val actionButtonColor = MaterialTheme.colorScheme.primary
+    val actionContentColor = MaterialTheme.colorScheme.onPrimary
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -265,19 +267,21 @@ fun VintageClassicActionButtons(
                     icon = MetrolistIcons.Default.Share,
                     description = shareDescription,
                     onClick = onShareClick,
-                    buttonColor = buttonColor,
-                    onButtonColor = onButtonColor,
+                    buttonColor = actionButtonColor,
+                    onButtonColor = actionContentColor,
                 )
             }
         }
 
-        VintageCircleButton(
-            icon = MetrolistIcons.Default.MoreHoriz,
-            description = moreDescription,
-            onClick = onShowPlayerMenu,
-            buttonColor = buttonColor,
-            onButtonColor = onButtonColor,
-        )
+        AnimatedContent(targetState = isLyricsVisible, label = "VintageSecondAction") { showLyrics ->
+            VintageCircleButton(
+                icon = MetrolistIcons.Default.MoreHoriz,
+                description = if (showLyrics) moreLyricsDescription else moreDescription,
+                onClick = if (showLyrics) onShowLyricsMenu else onShowPlayerMenu,
+                buttonColor = actionButtonColor,
+                onButtonColor = actionContentColor,
+            )
+        }
     }
 }
 
@@ -332,7 +336,8 @@ fun VintageClassicBottomBar(
     onSleepTimerClick: (() -> Unit)?,
     sleepTimerDescription: String,
     onLyricsClick: () -> Unit,
-    contentColor: Color,
+    iconColor: Color,
+    labelColor: Color,
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 30.dp,
     verticalPadding: Dp = 12.dp,
@@ -388,7 +393,8 @@ fun VintageClassicBottomBar(
                 label = queueText,
                 showLabel = spec.showLabels,
                 spec = spec,
-                contentColor = contentColor,
+                iconColor = iconColor,
+                labelColor = labelColor,
                 onClick = onQueueClick,
             )
             if (onSleepTimerClick != null) {
@@ -397,7 +403,8 @@ fun VintageClassicBottomBar(
                     label = sleepLabel,
                     showLabel = spec.showLabels || sleepTimerActive,
                     spec = spec,
-                    contentColor = contentColor,
+                    iconColor = iconColor,
+                    labelColor = labelColor,
                     onClick = onSleepTimerClick,
                     modifier = Modifier.weight(1f, fill = false).semantics { contentDescription = sleepTimerDescription },
                 )
@@ -407,7 +414,8 @@ fun VintageClassicBottomBar(
                 label = lyricsText,
                 showLabel = spec.showLabels,
                 spec = spec,
-                contentColor = contentColor,
+                iconColor = iconColor,
+                labelColor = labelColor,
                 onClick = onLyricsClick,
             )
         }
@@ -420,7 +428,8 @@ private fun VintageBottomBarItem(
     label: String,
     showLabel: Boolean,
     spec: VintageBottomBarSpec,
-    contentColor: Color,
+    iconColor: Color,
+    labelColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -429,8 +438,8 @@ private fun VintageBottomBarItem(
             onClick = onClick,
             colors =
                 ButtonDefaults.textButtonColors(
-                    contentColor = contentColor,
-                    disabledContentColor = contentColor.copy(alpha = 0.38f),
+                    contentColor = labelColor,
+                    disabledContentColor = labelColor.copy(alpha = 0.38f),
                 ),
             contentPadding =
                 PaddingValues(
@@ -440,7 +449,12 @@ private fun VintageBottomBarItem(
             modifier = modifier.tvFocusHighlight(CircleShape),
             shapes = ButtonDefaults.shapes(),
         ) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(VintageBottomBarIconSize))
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier.size(VintageBottomBarIconSize),
+            )
             Spacer(modifier = Modifier.width(if (spec.showLabels) spec.iconGap else 4.dp))
             Text(
                 text = label,
@@ -455,8 +469,8 @@ private fun VintageBottomBarItem(
             onClick = onClick,
             colors =
                 IconButtonDefaults.iconButtonColors(
-                    contentColor = contentColor,
-                    disabledContentColor = contentColor.copy(alpha = 0.38f),
+                    contentColor = iconColor,
+                    disabledContentColor = iconColor.copy(alpha = 0.38f),
                 ),
             modifier = modifier.tvFocusHighlight(CircleShape),
             shapes = IconButtonDefaults.shapes(),
@@ -473,18 +487,40 @@ fun VintageAudioVideoModeSwitcher(
     videoDescription: String,
     isVideoActive: Boolean,
     isResolving: Boolean,
-    contentColor: Color,
     onSongClick: () -> Unit,
     onVideoClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val capsuleShape = RoundedCornerShape(50)
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    val selectedColor = contentColor
-    val selectedIconColor = vintageOnButtonColor(contentColor)
+    val isLightAppTheme = isLightPlayerAppTheme()
+    val monochromeControls = Settings.shared.monochromePlayerControls
+    val trackColor = classicPlayerControlContainerColor()
+    val iconColor = classicPlayerControlContentColor()
+    val lightSolidBackground =
+        monochromeControls &&
+            isLightAppTheme &&
+            Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
+    val selectedColor =
+        if (lightSolidBackground) {
+            Color.Black
+        } else if (monochromeControls && isLightAppTheme) {
+            Color.White
+        } else {
+            MaterialTheme.colorScheme.primary
+        }
+    val selectedIconColor =
+        if (lightSolidBackground) {
+            Color.White
+        } else if (monochromeControls && isLightAppTheme) {
+            Color.Black
+        } else {
+            MaterialTheme.colorScheme.onPrimary
+        }
+    val blendModifier = if (monochromeControls && isLightAppTheme) Modifier else Modifier.playerControlBlend()
     Row(
         modifier =
             modifier
+                .then(blendModifier)
                 .width(96.dp)
                 .height(36.dp)
                 .clip(capsuleShape)
@@ -498,7 +534,7 @@ fun VintageAudioVideoModeSwitcher(
             description = songDescription,
             icon = if (isVideoActive) MetrolistIcons.Outlined.Headphones else MetrolistIcons.Filled.Headphones,
             showProgress = isResolving && isVideoActive,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            contentColor = iconColor,
             selectedContentColor = selectedIconColor,
             selectedColor = selectedColor,
             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -510,7 +546,7 @@ fun VintageAudioVideoModeSwitcher(
             description = videoDescription,
             icon = if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
             showProgress = isResolving && !isVideoActive,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            contentColor = iconColor,
             selectedContentColor = selectedIconColor,
             selectedColor = selectedColor,
             modifier = Modifier.weight(1f).fillMaxHeight(),

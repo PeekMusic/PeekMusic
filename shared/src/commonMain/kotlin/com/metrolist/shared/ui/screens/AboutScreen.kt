@@ -32,7 +32,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -87,6 +86,7 @@ import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.stands_with_palestine
 import com.metrolist.shared.peek.PeekAbout
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -126,7 +126,7 @@ fun AboutScreen(
     var selectedContributor by remember { mutableStateOf<AboutContributor?>(null) }
     val openCommunityLink =
         onOpenCommunityLink ?: { link: AboutCommunityLink ->
-            runCatching { uriHandler.openUri(link.url) }
+            val _ = runCatching { uriHandler.openUri(link.url) }
             Unit
         }
 
@@ -165,8 +165,8 @@ fun AboutScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (onNavigateBack != null) {
-                LargeFlexibleTopAppBar(
-                    title = { Text(text.title) },
+                CollapsingTopAppBar(
+                    title = text.title,
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                             Icon(
@@ -284,7 +284,7 @@ fun AboutScreen(
             contributor = contributor,
             colorScheme = colorScheme,
             onDismiss = { selectedContributor = null },
-            onOpenUrl = { url -> runCatching { uriHandler.openUri(url) } },
+            onOpenUrl = { url -> val _ = runCatching { uriHandler.openUri(url) } },
         )
     }
 }
