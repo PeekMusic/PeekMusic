@@ -85,6 +85,7 @@ val PeekWidgetConfigsKey = "peekWidgetConfigs" // PeekMusic: per-widget settings
 val PeekLyricsProviderMigratedKey = "peekLyricsProviderMigrated" // PeekMusic: one-time switch to PeekLyrics (2.3.1)
 val PeekLyricsResetPendingKey = "peekLyricsResetPending" // PeekMusic: drop fetched lyrics on the next database open
 val PlayerActionsAtBottomKey = "playerActionsAtBottom"
+val MonochromePlayerControlsKey = "monochromePlayerControls"
 val ActiveLyricsTextPositionKey = "activeLyricsTextPosition"
 val ActiveLyricsAboveArtworkKey = "activeLyricsAboveArtwork"
 val LyricsActiveByRealTimingKey = "lyricsActiveByRealTiming"

@@ -10,6 +10,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.isNonMusicalVideo
 import com.metrolist.shared.model.isPodcast
+import kotlin.random.Random
 
 internal const val SPEED_DIAL_ITEM_LIMIT = SpeedDialDao.MAX_PINNED_ITEMS
 
@@ -25,9 +26,10 @@ fun shouldShowSpeedDialSurprise(
 internal fun isExcludedFromSpeedDialRecommendations(item: YTItem): Boolean = item.isPodcast || (item is SongItem && item.isNonMusicalVideo)
 
 internal fun speedDialRecommendations(
+    listenAgain: List<YTItem>,
     quickPicks: List<SongItem>,
+    localHistory: List<SongItem>,
     otherShelves: List<List<YTItem>>,
-    localFallback: List<SongItem>,
     excludedPlaylistIds: Set<String> = emptySet(),
 ): List<YTItem> {
     val balancedHomeItems =
@@ -36,16 +38,70 @@ internal fun speedDialRecommendations(
                 otherShelves.forEach { shelf -> shelf.getOrNull(index)?.let(::add) }
             }
         }
-    val remote =
-        (quickPicks + balancedHomeItems)
-            .filterNot { item ->
-                isExcludedFromSpeedDialRecommendations(item) ||
-                    (item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in excludedPlaylistIds))
-            }.distinctBy(::canonicalHomeItemId)
-    // PeekMusic: without podcasts the home shelves often fill fewer than three pages, so local songs top them up.
-    if (remote.size >= SPEED_DIAL_ITEM_LIMIT - 1) return remote
-    return (remote + localFallback.filterNot(::isExcludedFromSpeedDialRecommendations))
+    // General home shelves (seasonal, genre, podcast) only fill the slots the listener's own items leave free.
+    return (listenAgain + quickPicks + localHistory + balancedHomeItems)
+        .filterNot { it is SongItem && it.isUnavailable }
+        .filterNot(::isExcludedFromSpeedDialRecommendations)
+        .filterNot { it is PlaylistItem && (it.isEditable || canonicalHomeItemId(it) in excludedPlaylistIds) }
         .distinctBy(::canonicalHomeItemId)
+}
+
+// A refresh reorders only the recommendations Speed Dial shows next to the pins and the Surprise tile,
+// so filler from further down the list never moves into view. Pinned candidates keep their own positions,
+// so unpinning one later restores it at its original priority instead of promoting lower-priority filler.
+internal fun List<YTItem>.shuffledWithinSpeedDial(
+    pinnedIds: Set<String>,
+    random: Random = Random.Default,
+): List<YTItem> {
+    val visibleSlots = (SPEED_DIAL_ITEM_LIMIT - 1 - pinnedIds.size).coerceAtLeast(0)
+    val slots = indices.filter { canonicalHomeItemId(this[it]) !in pinnedIds }.take(visibleSlots)
+    val shuffled = slots.map { this[it] }.shuffled(random)
+    return toMutableList().also { result -> slots.forEachIndexed { index, slot -> result[slot] = shuffled[index] } }
+}
+
+// A shelf is shown only while every gate (the shelf's own toggle and, for personal shelves, Keep listening or Quick picks) is visible.
+internal data class SpeedDialGate(
+    val key: String,
+    val title: String,
+    val legacyKey: String? = null,
+)
+
+internal class SpeedDialShelf(
+    val items: List<YTItem>,
+    val gates: List<SpeedDialGate> = emptyList(),
+)
+
+// The full, uncapped candidate pool in priority order. It is kept so a later visibility change can pick again.
+internal class SpeedDialPool(
+    val listenAgain: List<SpeedDialShelf> = emptyList(),
+    val quickPicks: List<SpeedDialShelf> = emptyList(),
+    val localHistory: List<SpeedDialShelf> = emptyList(),
+    val otherShelves: List<SpeedDialShelf> = emptyList(),
+    val excludedPlaylistIds: Set<String> = emptySet(),
+) {
+    /**
+     * Candidates in priority order after every rule the renderer applies, before any limit is taken.
+     * [hiddenItemIds] come from the same helper the shelf builder uses and [isExcluded] covers Hide from Home and blocked content.
+     */
+    fun eligible(
+        isGateVisible: (SpeedDialGate) -> Boolean,
+        hiddenItemIds: Set<String>,
+        isExcluded: (YTItem) -> Boolean,
+    ): List<YTItem> {
+        val all = listenAgain + quickPicks + localHistory + otherShelves
+        val (visible, gatedOut) = all.partition { shelf -> shelf.gates.all(isGateVisible) }
+        val hidden = hiddenItemIds + gatedOut.flatMap { shelf -> shelf.items.map(::canonicalHomeItemId) }
+        val visibleSet = visible.toSet()
+
+        fun List<SpeedDialShelf>.items() = filter { it in visibleSet }.flatMap { it.items }
+        return speedDialRecommendations(
+            listenAgain = listenAgain.items(),
+            quickPicks = quickPicks.items().filterIsInstance<SongItem>(),
+            localHistory = localHistory.items().filterIsInstance<SongItem>(),
+            otherShelves = otherShelves.filter { it in visibleSet }.map { it.items },
+            excludedPlaylistIds = excludedPlaylistIds,
+        ).filterNot { canonicalHomeItemId(it) in hidden || isExcluded(it) }
+    }
 }
 
 internal fun <T> personalizedSection(

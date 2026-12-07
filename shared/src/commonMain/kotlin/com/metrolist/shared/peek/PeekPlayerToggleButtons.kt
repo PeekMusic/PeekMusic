@@ -98,7 +98,7 @@ internal fun PeekActionButtonGroup(
 }
 
 /**
- * Desktop full player: Canvas and like in place of upstream's like/share group, plus the ⋮ button.
+ * Desktop full player: Canvas and like in place of upstream's like/share group, with an optional ⋮ button.
  * Peek lives on the desktop's lyrics button, share stays in the ⋮ menu.
  */
 @Composable
@@ -110,8 +110,8 @@ fun PeekCanvasLikeButtons(
     groupHeight: Dp,
     buttonWidth: Dp,
     iconSize: Dp,
-    onMoreClick: () -> Unit,
-    isMoreActive: Boolean,
+    onMoreClick: (() -> Unit)? = null,
+    isMoreActive: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier.height(groupHeight), verticalAlignment = Alignment.CenterVertically) {
@@ -126,8 +126,10 @@ fun PeekCanvasLikeButtons(
             iconSize = iconSize,
             modifier = Modifier.playerControlBlend(),
         )
-        Spacer(Modifier.width(8.dp))
-        PeekMoreButton(isMoreActive, onMoreClick, groupHeight, buttonWidth, iconSize)
+        if (onMoreClick != null) {
+            Spacer(Modifier.width(8.dp))
+            PeekMoreButton(isMoreActive, onMoreClick, groupHeight, buttonWidth, iconSize)
+        }
     }
 }
 
