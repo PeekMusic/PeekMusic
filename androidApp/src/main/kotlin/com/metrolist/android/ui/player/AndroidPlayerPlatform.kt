@@ -404,6 +404,7 @@ class AndroidPlayerPlatform(
                     manualAiTranslationEnabled =
                         uiState.manualAiTranslationEnabled ||
                             uiState.lyrics.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() },
+                    peekTranslationSource = uiState.peekTranslationSource,
                 ),
             onWebSearch = { query ->
                 try {
