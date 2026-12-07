@@ -1089,7 +1089,7 @@ internal class IosPlaybackController(
                                     skipCachedAudio = true,
                                     refresh = PlaybackRecoveryPolicy.requiresFreshUrl(failure.category),
                                 )
-                            player.replacePlaybackResourceInBackground(song, fresh, isCurrent)
+                            val _ = player.replacePlaybackResourceInBackground(song, fresh, shouldCommit = isCurrent)
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
