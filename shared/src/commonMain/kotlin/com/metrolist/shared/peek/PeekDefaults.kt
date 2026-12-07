@@ -9,7 +9,6 @@ import com.metrolist.shared.constants.AppleMusicArtistVideosKey
 import com.metrolist.shared.constants.FloatingNavBarKey
 import com.metrolist.shared.constants.FloatingTopBarKey
 import com.metrolist.shared.constants.LyricsProgressiveBlurKey
-import com.metrolist.shared.constants.UseLegacyShuffleKey
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -23,11 +22,12 @@ import com.metrolist.shared.settings.ThemePaletteStyle
  * defaults in Settings stay untouched, which keeps upstream merges and tests unaffected.
  */
 object PeekDefaults {
-    internal const val VERSION = 4
+    internal const val VERSION = 5
 
     fun apply(settings: Settings = Settings.shared) {
         switchToPeekLyricsOnce(settings)
-        if (settings.peekDefaultsVersion >= VERSION) return
+        val previousVersion = settings.peekDefaultsVersion
+        if (previousVersion >= VERSION) return
         with(settings) {
             setIfUnset("showLyricsOnPlayer") { showLyricsOnPlayer = true }
             setIfUnset("isQueueLocked") { isQueueLocked = false }
@@ -42,12 +42,15 @@ object PeekDefaults {
             setIfUnset("playerBackgroundStyle") { playerBackgroundStyle = PlayerBackgroundStyle.GRADIENT }
             setIfUnset("sliderStyle") { sliderStyle = SliderStyle.SQUIGGLY }
             setIfUnset(AppleMusicArtistVideosKey) { enableAppleMusicArtistVideos = false }
-            setIfUnset(UseLegacyShuffleKey) { useLegacyShuffle = false }
             setIfUnset(LyricsProgressiveBlurKey) { lyricsProgressiveBlur = true }
             // Version 3: translate into English unless the user picked a language.
             setIfUnset("lyricsAiTargetLanguage") { lyricsAiTargetLanguage = "en" }
             // Version 4: upstream switched its default to Dynamic; PeekMusic keeps Tonal spot.
             setIfUnset("themePaletteStyle") { themePaletteStyle = ThemePaletteStyle.TONAL_SPOT }
+            // Version 5: follow upstream's legacy shuffle default (true) and migrate installs that got false from version 2.
+            if (previousVersion in 2..4) {
+                useLegacyShuffle = true
+            }
         }
         settings.peekDefaultsVersion = VERSION
     }
