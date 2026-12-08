@@ -22,7 +22,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,13 +41,19 @@ import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.components.sliders.progressAtPixel
+import com.metrolist.shared.ui.components.sliders.progressStepDelayMs
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.time.TimeSource
 
 @Composable
 internal fun PlayerProgressSlider(
@@ -68,48 +73,57 @@ internal fun PlayerProgressSlider(
     val positionActive = LocalPlayerPositionActive.current
     var trackWidthPx by remember { mutableIntStateOf(0) }
     val progressWidthPx = trackWidthPx
-    val currentPosition by key(songId) { viewModel.currentPosition.collectWhilePlayerActive(positionActive) }
+    val sampledPositionState = key(songId) { viewModel.currentPosition.collectWhilePlayerActive(positionActive) }
     val playbackSpeed by viewModel.playbackSpeed.collectWhilePlayerActive(positionActive)
     val interpolationSpeed = if (isCasting) 1f else playbackSpeed
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive(positionActive)
     val isProgressAnimating = active && isPlaying && !isPlaybackLoading && !isLive
-    val latestPosition by rememberUpdatedState(currentPosition)
     val latestSpeed by rememberUpdatedState(interpolationSpeed)
     val latestDuration by rememberUpdatedState(duration)
-    val displayedPosition by
+    val stepDelayMs = progressStepDelayMs(duration, progressWidthPx, interpolationSpeed)
+    val displayedPositionState =
         produceState(
-            currentPosition,
+            viewModel.currentPosition.value,
             songId,
+            positionActive,
             duration,
             interpolationSpeed,
             isProgressAnimating,
-            currentPosition.takeUnless { isProgressAnimating },
+            stepDelayMs,
         ) {
-            value = currentPosition
+            value = viewModel.currentPosition.value
+            if (!positionActive) return@produceState
             if (isProgressAnimating) {
-                var sampledPosition = currentPosition
-                var sampleFrameNanos = 0L
+                var sampledPosition = viewModel.currentPosition.value
+                var sampleMark = TimeSource.Monotonic.markNow()
                 var positionAdvanced = false
                 while (true) {
-                    withFrameNanos { frameNanos ->
-                        val newSample = latestPosition
-                        if (newSample != sampledPosition || sampleFrameNanos == 0L) {
-                            if (sampleFrameNanos != 0L) positionAdvanced = true
-                            sampledPosition = newSample
-                            sampleFrameNanos = frameNanos
+                    val newSample = viewModel.currentPosition.value
+                    if (newSample != sampledPosition) {
+                        positionAdvanced = true
+                        sampledPosition = newSample
+                        sampleMark = TimeSource.Monotonic.markNow()
+                    }
+                    // PeekMusic: run ahead of the player only as far as its updates can lag. A track that still
+                    // loads while marked playing (iOS) kept the slider moving at 0:00, then it jumped back.
+                    val maxLeadMs = if (positionAdvanced) PLAYBACK_POSITION_MAX_LEAD_MS else PLAYBACK_POSITION_START_LEAD_MS
+                    value =
+                        interpolatePlaybackPosition(
+                            sampledPositionMs = sampledPosition,
+                            elapsedRealtimeMs = sampleMark.elapsedNow().inWholeMilliseconds.coerceAtMost(maxLeadMs),
+                            playbackSpeed = latestSpeed,
+                            durationMs = latestDuration,
+                        )
+                    if (stepDelayMs <= 50L) {
+                        delay(stepDelayMs)
+                    } else {
+                        withTimeoutOrNull(stepDelayMs) {
+                            viewModel.currentPosition.first { it != sampledPosition && abs(it - value) >= 1_000L }
                         }
-                        // PeekMusic: run ahead of the player only as far as its updates can lag. A track that still
-                        // loads while marked playing (iOS) kept the slider moving at 0:00, then it jumped back.
-                        val maxLeadMs = if (positionAdvanced) PLAYBACK_POSITION_MAX_LEAD_MS else PLAYBACK_POSITION_START_LEAD_MS
-                        value =
-                            interpolatePlaybackPosition(
-                                sampledPositionMs = sampledPosition,
-                                elapsedRealtimeMs = ((frameNanos - sampleFrameNanos) / 1_000_000L).coerceAtMost(maxLeadMs),
-                                playbackSpeed = latestSpeed,
-                                durationMs = latestDuration,
-                            )
                     }
                 }
+            } else {
+                viewModel.currentPosition.collect { value = it }
             }
         }
     // Read the rendered clock when the slider requests it, including the frame that acknowledges a seek.
@@ -117,7 +131,7 @@ internal fun PlayerProgressSlider(
         if (isLive) {
             1f
         } else if (duration > 0L) {
-            progressAtPixel(displayedPosition.toFloat() / duration, progressWidthPx)
+            progressAtPixel(displayedPositionState.value.toFloat() / duration, progressWidthPx)
         } else {
             0f
         }
@@ -134,8 +148,8 @@ internal fun PlayerProgressSlider(
         songId = songId,
         durationMs = duration,
         enabled = canSeek && !isLive && duration > 0L,
-        position = { currentPosition },
-        renderedPosition = { displayedPosition },
+        position = { sampledPositionState.value },
+        renderedPosition = { displayedPositionState.value },
     )
     val hapticManager = rememberMetrolistHaptics()
     val displayedSecond =
