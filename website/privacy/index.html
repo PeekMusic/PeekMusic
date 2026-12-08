@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy · Datenschutz – PeekMusic</title>
-<meta name="description" content="Privacy policy of the PeekMusic app, the PeekParty server and peekmusic.org / Datenschutzerklärung von PeekMusic.">
+<meta name="description" content="Privacy policy of the PeekMusic app, PeekLyrics, PeekParty and peekmusic.org / Datenschutzerklärung von PeekMusic.">
 <meta name="theme-color" content="#fcf8ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131318" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -29,13 +29,13 @@
 <main class="wrap">
   <div class="doc-head">
     <h1>Privacy</h1>
-    <p class="meta">PeekMusic for Android · Last updated: November 15, 2026</p>
+    <p class="meta">PeekMusic (Android, Desktop, iOS) · Last updated: December 8, 2026</p>
     <nav class="seg" aria-label="Language / Sprache"><a href="#en" lang="en">English</a><a href="#de" lang="de">Deutsch</a></nav>
   </div>
   <div class="doc">
     <section id="en">
     <div class="summary">
-      <p><strong>In short:</strong> PeekMusic has no account of its own, no ads, no tracking and sends no crash reports. Your library, history and settings stay on your device. To load music, lyrics and artwork the app talks directly to the services listed below. Only PeekParty (listening together) uses a server of our own.</p>
+      <p><strong>In short:</strong> PeekMusic has no account of its own, no ads, no tracking and sends no crash reports. Your library, history and settings stay on your device. To load music, lyrics and artwork the app talks to the services listed below. Only PeekLyrics (lyrics and shared translations) and PeekParty (listening together) use servers of our own.</p>
     </div>
 
     <h2>Controller</h2>
@@ -45,13 +45,13 @@
     <p>Library, playlists, likes, listening and search history, downloads, settings and your sign-ins (YouTube and, if you use them, Spotify, Last.fm, ListenBrainz, Discord) are stored only on your device. You create backups yourself and decide where they go. Your PeekParty friend list (names and friend codes) is also kept on the device so it shows while you are offline. Uninstalling the app removes this data.</p>
 
     <h2>Services the app talks to directly</h2>
-    <p>Each of these services sees your IP address and the content of the request, and its own privacy policy applies. PeekMusic does not send data to us, except for PeekParty.</p>
+    <p>Each of these services sees your IP address and the content of the request, and its own privacy policy applies. PeekMusic does not send data to us, except for PeekLyrics and PeekParty.</p>
     <div class="table-wrap">
     <table>
       <tr><th>Service</th><th>Purpose</th><th>What is sent</th></tr>
       <tr><td>YouTube / YouTube Music (Google)</td><td>Search, playback, home, library; your account if you sign in</td><td>Searches, played tracks, your session cookies if signed in</td></tr>
-      <tr><td>Lyrics providers (BetterLyrics, lrc.red, Unison, LrcLib, KuGou, Paxsenix)</td><td>Lyrics for the current song</td><td>Title, artist, album, duration</td></tr>
-      <tr><td>Google Translate</td><td>Translating lyrics, only when turned on</td><td>Lyrics text, target language</td></tr>
+      <tr><td>Lyrics providers (BetterLyrics, lrc.red, Unison, LrcLib, KuGou, Paxsenix)</td><td>Lyrics for the current song as a fallback or when PeekLyrics is disabled</td><td>Title, artist, album, duration</td></tr>
+      <tr><td>Google Translate</td><td>Translating lyrics when turned on and no cached PeekLyrics translation is available</td><td>Lyrics text, target language</td></tr>
       <tr><td>Apple Music</td><td>Animated covers, artist images and videos, only when turned on</td><td>Title, artist, album</td></tr>
       <tr><td>Spotify and spotify-canva.vercel.app</td><td>Canvas videos, only when turned on. Without a Spotify sign-in through the public service spotify-canva.vercel.app</td><td>Title, artist, Spotify track ID; your Spotify session if signed in</td></tr>
       <tr><td>GitHub</td><td>Checking for a new version</td><td>A request for PeekMusic's release list</td></tr>
@@ -61,6 +61,16 @@
       <tr><td>paste.crdroid.net</td><td>Sharing a crash log, only when you tap "Upload" after a crash</td><td>The crash log (device, Android version, error)</td></tr>
     </table>
     </div>
+
+    <h2>PeekLyrics (lyrics and translations)</h2>
+    <p>To load lyrics and shared translations, PeekMusic talks to our own server <code>lyrics.peekmusic.org</code> (hosted by Hetzner in Germany) over an encrypted connection (TLS). You can turn off PeekLyrics or translations at any time in the app’s Lyrics settings.</p>
+    <ul>
+      <li><strong>Lyrics search:</strong> the app sends the song’s title, artist, album and duration. The server caches the lyrics fetched from providers so the same song does not have to be queried again.</li>
+      <li><strong>Shared translations (only when translation is turned on):</strong> the app sends the SHA-256 hash of the lyrics text, your target language and the song’s title, artist and duration. If a translation is already cached, the server returns it; otherwise it counts the aggregated request per song and language so missing translations can be added.</li>
+      <li><strong>No personal profiles:</strong> PeekLyrics stores no accounts, no device IDs and no personal listening history. Your IP address is kept in memory only for per-minute rate limiting and is never written to the database.</li>
+      <li><strong>Logs:</strong> the web server in front of PeekLyrics does not log normal requests, only connection errors with IP address; all logs are deleted automatically after 14 days.</li>
+    </ul>
+    <p>The legal basis is Art. 6(1)(b) GDPR (you use the lyrics and translation feature) and Art. 6(1)(f) GDPR for abuse protection (rate limiting) and troubleshooting.</p>
 
     <h2>PeekParty (listening together)</h2>
     <p>PeekParty uses our own server <code>listen.peekmusic.org</code> (hosted by Hetzner in Germany) over an encrypted connection (TLS). Only if you use PeekParty, the server stores:</p>
@@ -86,9 +96,9 @@
     <div class="divider"></div>
     <section id="de" lang="de">
     <h1 class="doc-title">Datenschutz</h1>
-    <p class="meta">PeekMusic für Android · Stand: 15. November 2026</p>
+    <p class="meta">PeekMusic (Android, Desktop, iOS) · Stand: 8. Dezember 2026</p>
     <div class="summary">
-      <p><strong>Kurz gesagt:</strong> PeekMusic hat kein eigenes Konto, keine Werbung, kein Tracking und schickt keine Absturzberichte. Deine Bibliothek, dein Verlauf und deine Einstellungen bleiben auf deinem Gerät. Um Musik, Lyrics und Cover zu laden, fragt die App direkt bei den unten genannten Diensten an. Nur für PeekParty (gemeinsames Hören) gibt es einen eigenen Server.</p>
+      <p><strong>Kurz gesagt:</strong> PeekMusic hat kein eigenes Konto, keine Werbung, kein Tracking und schickt keine Absturzberichte. Deine Bibliothek, dein Verlauf und deine Einstellungen bleiben auf deinem Gerät. Um Musik, Lyrics und Cover zu laden, spricht die App mit den unten genannten Diensten. Nur für PeekLyrics (Lyrics und geteilte Übersetzungen) und PeekParty (gemeinsames Hören) gibt es eigene Server.</p>
     </div>
 
     <h2>Verantwortlich</h2>
@@ -98,13 +108,13 @@
     <p>Bibliothek, Playlists, Likes, Hör- und Suchverlauf, Downloads, Einstellungen und deine Anmeldungen (YouTube, und falls du sie nutzt Spotify, Last.fm, ListenBrainz, Discord) speichert PeekMusic nur lokal. Backups erstellst du selbst und legst fest, wo sie landen. Deine PeekParty-Freundesliste (Namen und Freundescodes) liegt zusätzlich auf dem Gerät, damit sie auch offline angezeigt wird. Wenn du die App deinstallierst, sind diese Daten weg.</p>
 
     <h2>Dienste, mit denen die App direkt spricht</h2>
-    <p>Bei jeder dieser Anfragen sieht der jeweilige Dienst deine IP-Adresse und den Inhalt der Anfrage. Es gelten die Datenschutzbestimmungen des Dienstes. PeekMusic gibt keine Daten an uns weiter, außer bei PeekParty.</p>
+    <p>Bei jeder dieser Anfragen sieht der jeweilige Dienst deine IP-Adresse und den Inhalt der Anfrage. Es gelten die Datenschutzbestimmungen des Dienstes. PeekMusic gibt keine Daten an uns weiter, außer bei PeekLyrics und PeekParty.</p>
     <div class="table-wrap">
     <table>
       <tr><th>Dienst</th><th>Wofür</th><th>Was übertragen wird</th></tr>
       <tr><td>YouTube / YouTube Music (Google)</td><td>Suche, Wiedergabe, Startseite, Bibliothek; mit Anmeldung auch dein Konto</td><td>Suchanfragen, abgespielte Titel, bei Anmeldung deine Sitzungs-Cookies</td></tr>
-      <tr><td>Lyrics-Anbieter (BetterLyrics, lrc.red, Unison, LrcLib, KuGou, Paxsenix)</td><td>Lyrics zum laufenden Song</td><td>Titel, Interpret, Album, Dauer</td></tr>
-      <tr><td>Google Übersetzer</td><td>Lyrics übersetzen, nur wenn eingeschaltet</td><td>Text der Lyrics, Zielsprache</td></tr>
+      <tr><td>Lyrics-Anbieter (BetterLyrics, lrc.red, Unison, LrcLib, KuGou, Paxsenix)</td><td>Lyrics zum laufenden Song als Fallback oder wenn PeekLyrics deaktiviert ist</td><td>Titel, Interpret, Album, Dauer</td></tr>
+      <tr><td>Google Übersetzer</td><td>Lyrics übersetzen, wenn eingeschaltet und noch keine PeekLyrics-Übersetzung im Cache liegt</td><td>Text der Lyrics, Zielsprache</td></tr>
       <tr><td>Apple Music</td><td>Animierte Cover, Künstlerbilder und -videos, nur wenn eingeschaltet</td><td>Titel, Interpret, Album</td></tr>
       <tr><td>Spotify und spotify-canva.vercel.app</td><td>Canvas-Videos, nur wenn eingeschaltet. Ohne Spotify-Anmeldung über den öffentlichen Dienst spotify-canva.vercel.app</td><td>Titel, Interpret, Spotify-Track-ID; mit Anmeldung deine Spotify-Sitzung</td></tr>
       <tr><td>GitHub</td><td>Prüfen, ob es eine neue Version gibt</td><td>Anfrage an die Release-Liste von PeekMusic</td></tr>
@@ -114,6 +124,16 @@
       <tr><td>paste.crdroid.net</td><td>Absturzprotokoll teilen, nur wenn du nach einem Absturz auf „Hochladen“ tippst</td><td>Das Absturzprotokoll (Gerät, Android-Version, Fehlermeldung)</td></tr>
     </table>
     </div>
+
+    <h2>PeekLyrics (Lyrics und Übersetzungen)</h2>
+    <p>Zum Laden von Lyrics und geteilten Übersetzungen spricht PeekMusic über eine verschlüsselte Verbindung (TLS) mit unserem eigenen Server <code>lyrics.peekmusic.org</code> (gehostet bei Hetzner in Deutschland). Du kannst PeekLyrics oder Übersetzungen jederzeit in den Lyrics-Einstellungen der App abschalten.</p>
+    <ul>
+      <li><strong>Lyrics-Suche:</strong> Die App sendet Titel, Interpret, Album und Dauer des Songs. Der Server speichert die von Anbietern abgerufenen Lyrics in einem gemeinsamen Cache, damit derselbe Song nicht erneut abgefragt werden muss.</li>
+      <li><strong>Geteilte Übersetzungen (nur wenn Übersetzung eingeschaltet ist):</strong> Die App sendet den SHA-256-Hash des Songtexts, deine Zielsprache sowie Titel, Interpret und Dauer. Liegt bereits eine Übersetzung im Cache, liefert der Server sie aus; sonst zählt er den aggregierten Bedarf pro Song und Sprache, damit fehlende Übersetzungen ergänzt werden können.</li>
+      <li><strong>Keine Nutzerprofile:</strong> PeekLyrics speichert keine Konten, keine Geräte-IDs und keinen persönlichen Hörverlauf. Deine IP-Adresse wird ausschließlich im Arbeitsspeicher für das Minuten-Rate-Limit gehalten und niemals in die Datenbank geschrieben.</li>
+      <li><strong>Protokolle:</strong> Der Webserver vor PeekLyrics protokolliert keine normalen Zugriffe, sondern nur Verbindungsfehler mit IP-Adresse; alle Protokolle werden nach 14 Tagen automatisch gelöscht.</li>
+    </ul>
+    <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (du nutzt die Lyrics- und Übersetzungsfunktion) sowie Art. 6 Abs. 1 lit. f DSGVO für den Missbrauchsschutz (Rate-Limit) und die Fehlersuche.</p>
 
     <h2>PeekParty (gemeinsames Hören)</h2>
     <p>PeekParty läuft über unseren eigenen Server <code>listen.peekmusic.org</code> (gehostet bei Hetzner in Deutschland). Die Verbindung ist verschlüsselt (TLS). Nur wenn du PeekParty nutzt, speichert der Server:</p>
