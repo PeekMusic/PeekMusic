@@ -1401,13 +1401,23 @@ class PlayerViewModel(
         if (song.isPodcast) return
         try {
             lyricsFetchJob?.join()
-            lyricsRepository.getLyrics(
-                videoId = song.id,
-                title = song.title,
-                artist = song.artists,
-                duration = song.duration,
-                preferVideoProviders = isLiveLyricsVideo(song.musicVideoType, song.title),
-            )
+            val prefetched =
+                lyricsRepository.getLyrics(
+                    videoId = song.id,
+                    title = song.title,
+                    artist = song.artists,
+                    duration = song.duration,
+                    preferVideoProviders = isLiveLyricsVideo(song.musicVideoType, song.title),
+                )
+            if (prefetched != null && prefetched.lyrics.isNotBlank() && Settings.shared.lyricsShowTranslations) {
+                lyricsRepository.prefetchPeekTranslation(
+                    videoId = song.id,
+                    rawLyrics = prefetched.lyrics,
+                    title = song.title,
+                    artist = song.artists,
+                    durationSeconds = song.duration?.takeIf { it > 0L }?.div(1_000L),
+                )
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
