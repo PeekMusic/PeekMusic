@@ -1068,6 +1068,225 @@ class LyricsRepository(
             }
         }
 
+    /**
+     * PeekMusic: prefetches a shared PeekLyrics translation for upcoming queue songs so the translation is already in
+     * the local cache on track change. Runs on-device language detection first (matching [enrichLyricsEntries]) and
+     * never falls back to Google Translate during background prefetch.
+     */
+    suspend fun prefetchPeekTranslation(
+        videoId: String,
+        rawLyrics: String,
+        title: String? = null,
+        artist: String? = null,
+        durationSeconds: Long? = null,
+    ) {
+        if (rawLyrics.isBlank() ||
+            !Settings.shared.lyricsAiTranslationEnabled ||
+            !lyricsClient.hasLyprioProvider ||
+            !isOnline() ||
+            Settings.shared.lyricsAiActivationMode == "Manual" ||
+            Settings.shared.lyricsAiTranslationMode == "Romanized" ||
+            Settings.shared.lyricsAiProvider != "Google Translate"
+        ) {
+            return
+        }
+        val targetLanguage = lyricsTranslationTargetLanguage()
+        if (targetLanguage.isBlank()) return
+        val lyricsEntity = databaseDao?.lyrics(videoId)?.firstOrNull() ?: return
+        if (lyricsEntity.userLyrics != null || !isPeekLyricsProvider(lyricsEntity.provider)) return
+
+        val entries = LyricsUtils.parseLyrics(rawLyrics)
+        if (entries.isEmpty()) return
+
+        val translationStyle = Settings.shared.lyricsAiTranslationMode
+        val keepExistingTranslations = PeekBuiltInTranslations.PREFER_SHIPPED
+        val enriched =
+            entries.map { entry ->
+                if (entry.translationMode == translationStyle &&
+                    lyricsTranslationLanguageMatches(entry.translationLanguage.orEmpty(), targetLanguage)
+                ) {
+                    entry
+                } else {
+                    entry.copy(translatedText = null, backgroundTranslatedText = null)
+                }
+            }
+        val nonEmpty =
+            enriched.mapIndexedNotNull { index, entry ->
+                if (entry.text.isNotBlank() ||
+                    !entry.words.isNullOrEmpty() || !entry.backgroundText.isNullOrBlank()
+                ) {
+                    index to entry
+                } else {
+                    null
+                }
+            }
+        if (nonEmpty.isEmpty()) return
+
+        val backgroundSources =
+            nonEmpty.mapNotNull { (index, entry) ->
+                backgroundTranslationSourceLine(entry).takeIf(String::isNotBlank)?.let { index to it }
+            }
+        val separateVocals = backgroundSources.isNotEmpty() || nonEmpty.any { it.second.isBackground }
+        val translationLines =
+            nonEmpty.map { (_, entry) ->
+                if (separateVocals && entry.isBackground) entry.text else translationSourceLine(entry)
+            } + backgroundSources.map { it.second }
+        val sourceWordsPerLine = nonEmpty.map { (_, entry) -> translationSourceWords(entry) } + backgroundSources.map { null }
+        val allLinesHaveBuiltInTranslation =
+            keepExistingTranslations &&
+                nonEmpty.all { (_, entry) -> !entry.translatedText.isNullOrBlank() } &&
+                backgroundSources.all { (entryIndex, _) -> !enriched[entryIndex].backgroundTranslatedText.isNullOrBlank() }
+        if (allLinesHaveBuiltInTranslation) return
+
+        val sourceHash = translationLines.joinToString("\n").hashCode().toString()
+        val skipLanguageDetection = Settings.shared.lyricsAiActivationMode != "Automatic"
+        val configKey = buildTranslationConfigKey() + "|glyphmind-v2|$skipLanguageDetection"
+        val lockKey = "$videoId|$targetLanguage|$translationStyle|$sourceHash|$configKey"
+        val lookupSongMeta by lazy {
+            lyricsEntity.lyrics
+                .takeIf(String::isNotBlank)
+                ?.let(LyricsUtils::parseMlxDocument)
+                ?.song
+        }
+        val lookupTitle = title?.takeIf(String::isNotBlank) ?: lookupSongMeta?.title?.takeIf(String::isNotBlank)
+        val lookupArtist = artist?.takeIf(String::isNotBlank) ?: lookupSongMeta?.artist?.takeIf(String::isNotBlank)
+        val lookupDuration =
+            durationSeconds?.takeIf { it > 0L }
+                ?: lookupSongMeta?.durationMs?.takeIf { it > 0L }?.div(1_000L)
+        val peekTextHash by lazy {
+            DeviceCrypto.sha256(translationLines.joinToString("\n").encodeToByteArray()).joinToString("") { byte ->
+                (byte.toInt() and 0xff).toString(16).padStart(2, '0')
+            }
+        }
+
+        lockFor(lockKey).withLock {
+            val cached =
+                loadCachedTranslation(
+                    videoId,
+                    targetLanguage,
+                    translationStyle,
+                    sourceHash,
+                    configKey,
+                    translationLines,
+                    sourceWordsPerLine,
+                    allowNotNeeded = true,
+                )
+            if (cached != null) {
+                val existing = cached.result ?: return@withLock
+                val upgradeSource = cached.peekSource ?: "google"
+                val intervalMs =
+                    when (upgradeSource) {
+                        "ai" -> PEEK_AI_UPGRADE_CHECK_INTERVAL_MS
+                        "google" -> PEEK_GOOGLE_UPGRADE_CHECK_INTERVAL_MS
+                        else -> return@withLock
+                    }
+                val checkedAt = nowMs()
+                if (checkedAt - (cached.peekCheckedAtMs ?: 0L) < intervalMs) return@withLock
+                when (
+                    val lookup =
+                        lyricsClient.lookupPeekTranslation(
+                            textHash = peekTextHash,
+                            targetLang = normalizePeekLang(targetLanguage),
+                            knownRevision = if (upgradeSource == "ai") cached.peekRevision else null,
+                            title = lookupTitle,
+                            artist = lookupArtist,
+                            duration = lookupDuration,
+                        )
+                ) {
+                    is PeekTranslationLookup.Ready -> {
+                        val upgraded = LyricsAiResult(translatedLines = lookup.lines)
+                        if (isAlignedCachedResult(upgraded, translationStyle, translationLines, sourceWordsPerLine)) {
+                            updateTranslationCache(
+                                videoId = videoId,
+                                result = upgraded,
+                                targetLanguage = targetLanguage,
+                                translationStyle = translationStyle,
+                                sourceHash = sourceHash,
+                                configKey = configKey,
+                                notNeeded = false,
+                                peekSource = lookup.source,
+                                peekRevision = lookup.revision,
+                                peekCheckedAtMs = checkedAt,
+                            )
+                        }
+                    }
+
+                    PeekTranslationLookup.Unchanged, PeekTranslationLookup.NotFound -> {
+                        updateTranslationCache(
+                            videoId = videoId,
+                            result = existing,
+                            targetLanguage = targetLanguage,
+                            translationStyle = translationStyle,
+                            sourceHash = sourceHash,
+                            configKey = configKey,
+                            notNeeded = false,
+                            peekSource = upgradeSource,
+                            peekRevision = cached.peekRevision,
+                            peekCheckedAtMs = checkedAt,
+                        )
+                    }
+
+                    null -> {
+                        Unit
+                    }
+                }
+                return@withLock
+            }
+
+            if (!skipLanguageDetection) {
+                val detected =
+                    retryLyricsTranslation {
+                        lyricsTranslationClient.shouldTranslateLyricsLines(
+                            lines = translationLines,
+                            targetLanguage = targetLanguage,
+                        )
+                    }
+                detected.exceptionOrNull()?.let { error ->
+                    if (error is CancellationException) throw error
+                }
+                val needed = detected.getOrNull() ?: return@withLock
+                if (needed.none { it }) {
+                    updateTranslationCache(
+                        videoId = videoId,
+                        result = LyricsAiResult(),
+                        targetLanguage = targetLanguage,
+                        translationStyle = translationStyle,
+                        sourceHash = sourceHash,
+                        configKey = configKey,
+                        notNeeded = true,
+                    )
+                    return@withLock
+                }
+            }
+
+            val lookup =
+                lyricsClient.lookupPeekTranslation(
+                    textHash = peekTextHash,
+                    targetLang = normalizePeekLang(targetLanguage),
+                    title = lookupTitle,
+                    artist = lookupArtist,
+                    duration = lookupDuration,
+                )
+            if (lookup is PeekTranslationLookup.Ready) {
+                val readyResult = LyricsAiResult(translatedLines = lookup.lines)
+                if (isAlignedCachedResult(readyResult, translationStyle, translationLines, sourceWordsPerLine)) {
+                    updateTranslationCache(
+                        videoId = videoId,
+                        result = readyResult,
+                        targetLanguage = targetLanguage,
+                        translationStyle = translationStyle,
+                        sourceHash = sourceHash,
+                        configKey = configKey,
+                        notNeeded = false,
+                        peekSource = lookup.source,
+                        peekRevision = lookup.revision,
+                        peekCheckedAtMs = nowMs(),
+                    )
+                }
+            }
+        }
+    }
+
     suspend fun enrichLyricsEntries(
         videoId: String,
         entries: List<LyricsEntry>,
