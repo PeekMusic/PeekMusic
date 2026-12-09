@@ -25,6 +25,7 @@
     <string name="peek_video_filter_music">Yalnızca müzik videoları</string>
     <string name="peek_video_filter_none">Video yok</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">PeekMusic 1.x kitaplığınız burada</string>
@@ -137,4 +138,10 @@
     <string name="peek_animated_covers_desktop_desc">Varsa Apple Music'ten hareketli albüm kapaklarını gösterir. Daha fazla depolama ve veri kullanır.</string>
     <string name="peek_listen_together_ios_user">iPhone kullanıcısı</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone'da yalnızca YouTube videonun H.264 sürümünü sunduğunda çalışır. Birçok videoda bu yoktur, bu yüzden genellikle kapalı kalır. 720p'ye kadar.</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
 </resources>

@@ -25,6 +25,7 @@
     <string name="peek_video_filter_music">Music video lang</string>
     <string name="peek_video_filter_none">Walang video</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Narito na ang iyong PeekMusic 1.x library</string>
@@ -137,4 +138,10 @@
     <string name="peek_animated_covers_desktop_desc">Nagpapakita ng animated na album cover mula sa Apple Music kapag mayroon. Mas maraming storage at data ang gamit.</string>
     <string name="peek_listen_together_ios_user">iPhone user</string>
     <string name="peek_youtube_canvas_ios_hint">Sa iPhone, gumagana lang ito kapag may H.264 na bersyon ng video ang YouTube. Maraming video ang wala nito, kaya madalas itong hindi lumalabas. Hanggang 720p.</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
 </resources>

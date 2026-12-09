@@ -25,6 +25,7 @@
     <string name="peek_video_filter_music">Solo videos musicales</string>
     <string name="peek_video_filter_none">Sin videos</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Tu biblioteca de PeekMusic 1.x está aquí</string>
@@ -137,4 +138,10 @@
     <string name="peek_animated_covers_desktop_desc">Muestra portadas de álbum animadas de Apple Music cuando están disponibles. Usa más almacenamiento y datos.</string>
     <string name="peek_listen_together_ios_user">Usuario de iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">En iPhone solo funciona cuando YouTube ofrece una versión H.264 del video. Muchos videos no la tienen, así que a menudo no aparece. Hasta 720p.</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
 </resources>
