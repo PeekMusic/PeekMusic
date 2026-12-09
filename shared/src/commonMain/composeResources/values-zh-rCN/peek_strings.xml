@@ -25,6 +25,7 @@
     <string name="peek_video_filter_music">仅音乐视频</string>
     <string name="peek_video_filter_none">不显示视频</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">已找到你的 PeekMusic 1.x 音乐库</string>
@@ -137,4 +138,10 @@
     <string name="peek_animated_covers_desktop_desc">如有可用，显示 Apple Music 的动态专辑封面。会占用更多存储空间和流量。</string>
     <string name="peek_listen_together_ios_user">iPhone 用户</string>
     <string name="peek_youtube_canvas_ios_hint">在 iPhone 上，只有当 YouTube 提供 H.264 版本的视频时才可用。很多视频没有这个版本，所以常常保持关闭。最高 720p。</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
 </resources>

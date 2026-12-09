@@ -27,7 +27,6 @@
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
     <string name="peek_translation_source_original">Original-Übersetzung</string>
     <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
-    <string name="peek_translation_source_ai">PeekLyrics-KI-Übersetzung</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <string name="peek_translation_source_automatic">Automatische Übersetzung</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
@@ -148,17 +147,21 @@
     <string name="peek_podcast_captions_language">Sprache</string>
     <string name="peek_podcast_captions_unavailable">Keine Untertitel verfügbar</string>
     <string name="peek_lyrics_provider_peeklyrics_description">PeekMusics eigener Lyrics-Dienst: fragt viele Quellen auf einmal und nimmt die beste Version</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
     <string name="peek_play_videos_in_mini_player_desc">Zeigt eine schwebende 16:9-Videokarte, wenn der Player eingeklappt ist</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
     <string name="peek_video_mini_open_player">Player öffnen</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
     <string name="peek_widget_description">Zeigt die aktuelle Lyrics-Zeile auf dem Startbildschirm</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
     <string name="peek_widget_settings_title">Peek-Widget</string>
     <string name="peek_widget_opacity">Deckkraft des Hintergrunds</string>
-    <string name="peek_widget_opacity_value">%1$d %</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
     <string name="peek_widget_text_size">Textgröße</string>
-    <string name="peek_widget_text_size_normal">Normal</string>
     <string name="peek_widget_text_size_large">Groß</string>
     <string name="peek_widget_alignment">Ausrichtung</string>
     <string name="peek_widget_show_romanization">Romanisierung anzeigen</string>
     <string name="peek_widget_show_translation">Übersetzung anzeigen</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
     <string name="peek_widget_player_setting_hint">Nur wenn sie für die Lyrics im Player an ist</string>
 </resources>

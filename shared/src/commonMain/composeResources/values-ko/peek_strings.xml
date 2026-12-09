@@ -25,6 +25,7 @@
     <string name="peek_video_filter_music">뮤직비디오만</string>
     <string name="peek_video_filter_none">동영상 없음</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">PeekMusic 1.x 보관함을 찾았어요</string>
@@ -137,4 +138,10 @@
     <string name="peek_animated_covers_desktop_desc">가능한 경우 Apple Music의 움직이는 앨범 커버를 보여 줘요. 저장 공간과 데이터를 더 많이 사용해요.</string>
     <string name="peek_listen_together_ios_user">iPhone 사용자</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone에서는 YouTube가 영상의 H.264 버전을 제공할 때만 작동해요. 많은 영상에 이 버전이 없어서 꺼진 상태로 남는 경우가 많아요. 최대 720p.</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
 </resources>
