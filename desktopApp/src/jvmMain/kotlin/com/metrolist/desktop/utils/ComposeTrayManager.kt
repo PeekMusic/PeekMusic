@@ -34,7 +34,7 @@ import com.metrolist.shared.generated.resources.tray_unknown
 import com.metrolist.shared.generated.resources.tray_unknown_title
 import com.metrolist.shared.peek.peekLogoPainter
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.utils.OsUtil
 import dev.nucleusframework.window.tao.TaoWindow
@@ -193,7 +193,7 @@ object ComposeTrayManager {
 
         val tooltip =
             currentTrack?.let { track ->
-                val artistStr = track.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: strUnknown
+                val artistStr = track.artists.displayNames().takeIf { it.isNotBlank() } ?: strUnknown
                 val title = track.title.takeIf { it.isNotBlank() } ?: strUnknownTitle
                 if (isPlaying) {
                     stringResource(Res.string.tray_tooltip_playing, title, artistStr)
@@ -204,7 +204,7 @@ object ComposeTrayManager {
 
         val currentArtistLabel =
             currentTrack?.let { track ->
-                val artistStr = track.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: strUnknown
+                val artistStr = track.artists.displayNames().takeIf { it.isNotBlank() } ?: strUnknown
                 String.format(strTrayByTemplate, artistStr)
             }
         val currentArtistId = currentTrack?.artists?.firstOrNull { !it.id.isNullOrBlank() }?.id
@@ -297,7 +297,7 @@ object ComposeTrayManager {
                         IconResources.toTempFile("logo.png", ".png")
                     }
                 }
-            // Composable overloads in Nucleus 3.0.4 query the native theme detector without a fallback.
+            // The composable Nucleus overloads query the native theme detector without a fallback.
             @Suppress("DEPRECATION")
             NativeTray(
                 iconPath = File(iconPath).toURI().toString(),

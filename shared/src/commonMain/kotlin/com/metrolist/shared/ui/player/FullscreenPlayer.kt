@@ -77,7 +77,6 @@ import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.enter_pip
 import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.pause
@@ -88,7 +87,6 @@ import com.metrolist.shared.peek.PeekFullscreenLikeButton
 import com.metrolist.shared.peek.PeekSubtitleOverlay
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
@@ -215,9 +213,7 @@ fun FullscreenPlayerContent(
                         cornerRadius = if (isSplitScreen) uiEnhanced(16.dp, 24.dp) else 0.dp,
                         fillContainer = false,
                         showControls = false,
-                        useSurfaceView = false,
                         onFullscreenClick = null,
-                        onPiPClick = null,
                     )
                 } else if (currentSong?.displayThumbnail != null) {
                     AsyncImage(
@@ -232,37 +228,32 @@ fun FullscreenPlayerContent(
                         contentScale = ContentScale.Crop,
                     )
                 }
-                val isInPipMode = LocalIsInPipMode.current
-
-                if (!isInPipMode) {
-                    FullscreenControlsOverlay(
-                        currentSong = currentSong,
-                        isPlaying = isPlaying,
-                        duration = duration,
-                        isLiked = isLiked,
-                        uiState = uiState,
-                        showVideoSurface = showVideoSurface,
-                        onTogglePlay = viewModel::togglePlayPause,
-                        onSkipNext = viewModel::next,
-                        onSkipPrevious = viewModel::previous,
-                        onToggleLike = onToggleLike,
-                        onToggleFullscreen = onToggleFullscreen,
-                        onNavigateToArtist = onNavigateToArtist,
-                        onShowLyricsMenu = onShowLyricsMenu,
-                        onToggleQueue = { viewModel.setQueueVisible(!uiState.isQueueVisible) },
-                        onToggleShuffle = viewModel::toggleShuffle,
-                        onToggleRepeat = viewModel::toggleRepeat,
-                        onShowPlayerMenu = onShowPlayerMenu,
-                        onVideoClick = onVideoClick,
-                        isVideoActive = isVideoActive,
-                        isVideoEnabled = isVideoEnabled,
-                        isCasting = isCasting,
-                        canControlPlayback = canControlPlayback,
-                        visible = controlsVisible,
-                        onVisibilityChange = { controlsVisible = it },
-                        viewModel = viewModel,
-                    )
-                }
+                FullscreenControlsOverlay(
+                    currentSong = currentSong,
+                    isPlaying = isPlaying,
+                    duration = duration,
+                    isLiked = isLiked,
+                    uiState = uiState,
+                    onTogglePlay = viewModel::togglePlayPause,
+                    onSkipNext = viewModel::next,
+                    onSkipPrevious = viewModel::previous,
+                    onToggleLike = onToggleLike,
+                    onToggleFullscreen = onToggleFullscreen,
+                    onNavigateToArtist = onNavigateToArtist,
+                    onShowLyricsMenu = onShowLyricsMenu,
+                    onToggleQueue = { viewModel.setQueueVisible(!uiState.isQueueVisible) },
+                    onToggleShuffle = viewModel::toggleShuffle,
+                    onToggleRepeat = viewModel::toggleRepeat,
+                    onShowPlayerMenu = onShowPlayerMenu,
+                    onVideoClick = onVideoClick,
+                    isVideoActive = isVideoActive,
+                    isVideoEnabled = isVideoEnabled,
+                    isCasting = isCasting,
+                    canControlPlayback = canControlPlayback,
+                    visible = controlsVisible,
+                    onVisibilityChange = { controlsVisible = it },
+                    viewModel = viewModel,
+                )
                 val isPodcast = uiState.currentSong?.isPodcast == true
                 val showSubtitles = if (isPodcast) Settings.shared.peekPodcastCaptionsEnabled else uiState.isSubtitleActive
                 if (showSubtitles && !uiState.isLyricsVisible) {
@@ -355,7 +346,6 @@ private fun FullscreenControlsOverlay(
     duration: Long,
     isLiked: Boolean,
     uiState: PlayerViewModel.PlayerUiState,
-    showVideoSurface: Boolean,
     onTogglePlay: () -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
@@ -403,8 +393,6 @@ private fun FullscreenControlsOverlay(
     val currentSecond by viewModel.currentPosition.collectPlaybackDisplayState(contentActive && visible) {
         it.coerceAtLeast(0L) / 1_000L
     }
-
-    val platform = LocalPlayerPlatform.current
 
     Box(
         modifier =
@@ -542,21 +530,6 @@ private fun FullscreenControlsOverlay(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.padding(bottom = 4.dp),
                         ) {
-                            if (platform.supportsPictureInPicture) {
-                                IconButton(
-                                    onClick = { platform.enterPictureInPicture(isPlaying = isPlaying, hasVideo = showVideoSurface) },
-                                    modifier = Modifier.size(40.dp, 32.dp),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        imageVector = MetrolistIcons.Filled.PictureInPicture,
-                                        contentDescription = stringResource(Res.string.enter_pip),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            }
-
                             IconButton(
                                 onClick = onToggleFullscreen,
                                 modifier = Modifier.size(40.dp, 32.dp),

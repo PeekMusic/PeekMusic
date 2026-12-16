@@ -11,14 +11,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
-import android.os.Build
 import android.os.Bundle
-import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.os.BundleCompat
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -37,6 +34,13 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import kotlin.math.roundToInt
 import android.graphics.Color as AndroidColor
+
+// The same three controls fit across a short row or down a narrow column.
+private const val THREE_CONTROLS_MIN_DP = 110
+private const val COMPACT_PILL_HEIGHT_DP = 68
+
+// PeekMusic: size of the expressive widget's play/pause tap target in widget_expressive.xml.
+private const val EXPRESSIVE_PLAY_TARGET_DP = 56f
 
 class MetrolistWidgetManager(
     private val context: Context,
@@ -81,7 +85,7 @@ class MetrolistWidgetManager(
         val playlists = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
         progressDemand.value = music.any { id ->
             val options = manager.getAppWidgetOptions(id)
-            widgetSizes(options).any { (width, height) ->
+            appWidgetSizes(options).any { (width, height) ->
                 musicWidgetSizePolicy(width, height, context.resources.configuration.fontScale).rendersProgress
             }
         } ||
@@ -107,7 +111,7 @@ class MetrolistWidgetManager(
             val previous = progressBuckets[id] ?: return@forEach
             if (previous == bucket) return@forEach
             val snapshot = musicWidgetViews[id] ?: return@forEach
-            if (snapshot.sizes != widgetSizes(manager.getAppWidgetOptions(id))) return@forEach
+            if (snapshot.sizes != appWidgetSizes(manager.getAppWidgetOptions(id))) return@forEach
             // Android merges only top-level actions, so wrapped layouts need their complete tree.
             if (safeUpdateAppWidget(manager, id, snapshot.create(duration, position))) {
                 progressBuckets[id] = bucket
@@ -174,7 +178,7 @@ class MetrolistWidgetManager(
                     if (safeUpdateAppWidget(appWidgetManager, widgetId, snapshot.create())) {
                         musicWidgetViews[widgetId] = snapshot
                         if (duration > 0 &&
-                            widgetSizes(options).any { (width, height) ->
+                            appWidgetSizes(options).any { (width, height) ->
                                 musicWidgetSizePolicy(width, height, context.resources.configuration.fontScale).rendersProgress
                             }
                         ) {
@@ -388,7 +392,7 @@ class MetrolistWidgetManager(
             val views =
                 when (policy.layout) {
                     MusicWidgetLayout.CONTROLS -> {
-                        RemoteViews(context.packageName, R.layout.widget_compact_controls)
+                        return createTransportControls(width, height, controls, schemes)
                     }
 
                     MusicWidgetLayout.COMPACT -> {
@@ -423,6 +427,34 @@ class MetrolistWidgetManager(
         return remoteViewsForSizes(options, ::create)
     }
 
+    private fun createTransportControls(
+        width: Int,
+        height: Int,
+        controls: WidgetControls,
+        schemes: WidgetColorSchemes,
+    ): RemoteViews {
+        val column = width in 1 until THREE_CONTROLS_MIN_DP
+        val layout = if (column) R.layout.widget_compact_column else R.layout.widget_compact_controls
+        val views = RemoteViews(context.packageName, layout)
+        if (column) {
+            val stacked = height >= THREE_CONTROLS_MIN_DP
+            val visibility = if (stacked) View.VISIBLE else View.GONE
+            views.setViewVisibility(R.id.widget_prev_container, visibility)
+            views.setViewVisibility(R.id.widget_next_container, visibility)
+            val density = context.resources.displayMetrics.density
+            val buttonSize = minOf(width, height.takeIf { it > 0 } ?: width, COMPACT_PILL_HEIGHT_DP)
+            val columnHeight = if (stacked) 3 * buttonSize else buttonSize
+            val horizontal = ((width - buttonSize) * density / 2).roundToInt()
+            val vertical = ((height - columnHeight).coerceAtLeast(0) * density / 2).roundToInt()
+            views.setViewPadding(android.R.id.background, horizontal, vertical, horizontal, vertical)
+        } else {
+            applyResponsiveInsetPadding(views, MusicWidgetLayout.CONTROLS, width, height)
+        }
+        bindMusicControls(views, MusicWidgetLayout.CONTROLS, controls, isLiked = false)
+        bindMusicColors(views, MusicWidgetLayout.CONTROLS, controls.playbackRequested, isLiked = false, schemes = schemes)
+        return views
+    }
+
     private fun applyResponsiveInsetPadding(
         views: RemoteViews,
         layout: MusicWidgetLayout,
@@ -437,7 +469,10 @@ class MetrolistWidgetManager(
             -> {
                 // Keep 1-row pill widgets a sleek capsule vertically centered inside tall launcher rows.
                 val targetPillHeight =
-                    maxOf(if (layout == MusicWidgetLayout.WIDE) 74f else 68f, 20f + 34f * context.resources.configuration.fontScale)
+                    maxOf(
+                        if (layout == MusicWidgetLayout.WIDE) 74f else COMPACT_PILL_HEIGHT_DP.toFloat(),
+                        20f + 34f * context.resources.configuration.fontScale,
+                    )
                 val verticalDp = ((height - targetPillHeight) / 2f).coerceAtLeast(0f)
                 val verticalPx = (verticalDp * density).roundToInt()
                 views.setViewPadding(android.R.id.background, 0, verticalPx, 0, verticalPx)
@@ -461,27 +496,17 @@ class MetrolistWidgetManager(
         }
     }
 
-    private fun widgetSizes(options: Bundle): List<Pair<Int, Int>> {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val sizes = BundleCompat.getParcelableArrayList(options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
-            if (!sizes.isNullOrEmpty()) return sizes.map { it.width.toInt() to it.height.toInt() }.distinct()
-        }
-        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-        val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, minWidth)
-        val maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, minHeight)
-        return listOf(maxWidth to minHeight, minWidth to maxHeight)
-    }
-
     private fun remoteViewsForSizes(
         options: Bundle,
         create: (Int, Int) -> RemoteViews,
     ): MusicWidgetRemoteViews {
-        val sizes = widgetSizes(options)
-        val useSizeMap =
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                !BundleCompat.getParcelableArrayList(options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java).isNullOrEmpty()
-        return MusicWidgetRemoteViews(context, sizes, sizes.map { (width, height) -> create(width, height) }, useSizeMap)
+        val sizes = appWidgetSizes(options)
+        return MusicWidgetRemoteViews(
+            context,
+            sizes,
+            sizes.map { (width, height) -> create(width, height) },
+            hasExactAppWidgetSizes(options),
+        )
     }
 
     private fun bindMusicControls(
@@ -740,12 +765,25 @@ class MetrolistWidgetManager(
         schemes: WidgetColorSchemes,
     ): RemoteViews =
         remoteViewsForSizes(options) { width, height ->
+            if (width in 1 until THREE_CONTROLS_MIN_DP || height in 1 until THREE_CONTROLS_MIN_DP) {
+                return@remoteViewsForSizes createTransportControls(width, height, controls, schemes)
+            }
             createExpressiveRemoteViews(pillArt, controls, schemes).apply {
                 val (horizontal, vertical) = turntableWidgetPadding(width, height)
                 val density = context.resources.displayMetrics.density
                 val horizontalPx = (horizontal * density).roundToInt()
                 val verticalPx = (vertical * density).roundToInt()
                 setViewPadding(android.R.id.background, horizontalPx, verticalPx, horizontalPx, verticalPx)
+                expressiveIconPadding(width, height)?.let { (playPadding, skipPadding) ->
+                    // PeekMusic: the play icon sits in a fixed 56dp tap target (the artwork opens the app), so its
+                    // padding keeps upstream's icon size, capped by that target.
+                    val playIconDp = minOf(EXPRESSIVE_PLAY_TARGET_DP, playPadding * 34f / 19f)
+                    val playPx = ((EXPRESSIVE_PLAY_TARGET_DP - playIconDp) / 2f * density).roundToInt()
+                    val skipPx = (skipPadding * density).roundToInt()
+                    setViewPadding(R.id.widget_play_pause, playPx, playPx, playPx, playPx)
+                    setViewPadding(R.id.widget_prev, skipPx, skipPx, skipPx, skipPx)
+                    setViewPadding(R.id.widget_next, skipPx, skipPx, skipPx, skipPx)
+                }
             }
         }.create()
 

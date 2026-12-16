@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -64,11 +63,7 @@ internal fun PeekPodcastCaptionsSheet(
         if (enabled) viewModel.loadPodcastCaptions(song.id)
     }
 
-    LocalPlayerPlatform.current.ModalSheet(
-        onDismissRequest = onDismiss,
-        sheetMaxWidth = BottomSheetDefaults.SheetMaxWidth,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-    ) {
+    LocalPlayerPlatform.current.ModalSheet(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier

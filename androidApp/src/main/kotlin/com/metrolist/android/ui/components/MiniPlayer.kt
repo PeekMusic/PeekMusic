@@ -128,7 +128,7 @@ import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.subscribed_to_artist
-import com.metrolist.shared.generated.resources.unknown
+import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.unmute
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
@@ -138,6 +138,7 @@ import com.metrolist.shared.playback.interpolatePlaybackPosition
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -1128,7 +1129,7 @@ private fun ModernMiniPlayerContent(
             }
 
             Text(
-                text = currentSong.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: stringResource(Res.string.unknown),
+                text = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
                 color = secondaryContentColor,
                 fontSize = 11.sp,
                 lineHeight = 14.sp,
@@ -1233,7 +1234,7 @@ private fun VintageMiniPlayerContent(
             }
 
             Text(
-                text = currentSong.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: stringResource(Res.string.unknown),
+                text = currentSong.artists.displayNames().ifBlank { stringResource(Res.string.unknown_artist) },
                 color = secondaryContentColor,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
