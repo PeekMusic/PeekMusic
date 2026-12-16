@@ -2,10 +2,6 @@ package com.metrolist.shared.ui.mobile
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,12 +15,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.deviceconnect.DcSyncState
+import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.cast_keep_app_open
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.playback_pitch
 import com.metrolist.shared.generated.resources.playback_speed
@@ -42,8 +40,8 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.CastDeviceDialog
 import com.metrolist.shared.ui.components.ModalBottomSheet
-import com.metrolist.shared.ui.components.ModalSheetState
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SleepTimerDialog
@@ -55,15 +53,15 @@ import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.LyricsMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
-import com.metrolist.shared.ui.menu.MediaMenuSheetContent
+import com.metrolist.shared.ui.menu.MediaMenuSheet
 import com.metrolist.shared.ui.menu.equalizerMenuAction
+import com.metrolist.shared.ui.menu.listenTogetherMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songMediaMenuModel
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.PlayerPlatform
-import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -79,13 +77,14 @@ internal class MobilePlayerPlatform(
     private val listenTogether: ListenTogetherManager,
     private val touchExplorationEnabled: Boolean,
     private val shareLyrics: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
+    private val deviceConnect: DeviceConnectManager? = null,
+    supportsCasting: Boolean,
 ) : PlayerPlatform {
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = shareLyrics(viewModel)
 
-    override val supportsPictureInPicture = false
     override val supportsVideoPlayback = true
-    override val supportsCasting = false
+    override val supportsCasting = supportsCasting || deviceConnect != null
 
     @Composable
     override fun isListenTogetherGuest(): Boolean {
@@ -95,7 +94,11 @@ internal class MobilePlayerPlatform(
     }
 
     @Composable
-    override fun isDeviceConnectActive() = false
+    override fun isDeviceConnectActive(): Boolean {
+        val manager = deviceConnect ?: return false
+        val state by manager.remote.state.collectAsState()
+        return state.sessionId != null
+    }
 
     @Composable
     override fun isTouchExplorationEnabled() = touchExplorationEnabled
@@ -113,20 +116,14 @@ internal class MobilePlayerPlatform(
         lightStatusBars: Boolean?,
     ) = MobilePlayerWindowEffects(hideSystemBars = hideSystemBars, lockLandscape = lockLandscape)
 
-    override fun enterPictureInPicture(
-        isPlaying: Boolean,
-        hasVideo: Boolean,
-    ) = Unit
-
     @Composable
     override fun MusicVideoSurface(
         modifier: Modifier,
         cornerRadius: Dp,
         fillContainer: Boolean,
         showControls: Boolean,
-        useSurfaceView: Boolean,
         onFullscreenClick: (() -> Unit)?,
-        onPiPClick: (() -> Unit)?,
+        showPlaceholder: Boolean,
     ) = MobileMusicVideoSurface(modifier, cornerRadius, fillContainer, showControls, onFullscreenClick)
 
     @Composable
@@ -181,22 +178,6 @@ internal class MobilePlayerPlatform(
         val menuSheetState = rememberModalSheetState()
         var showEqualizer by remember { mutableStateOf(false) }
         var showTempoPitch by remember { mutableStateOf(false) }
-        var showSleepTimer by remember { mutableStateOf(false) }
-        if (playerSession != null) {
-            PopupVisibility(visible = showSleepTimer) {
-                val timerState by playerSession.sleepTimerState.collectAsState()
-                SleepTimerDialog(
-                    state = timerState,
-                    onDismiss = {
-                        showSleepTimer = false
-                        onDismiss()
-                    },
-                    onStart = playerSession::startSleepTimer,
-                    onStopAfterCurrentSong = playerSession::stopAfterCurrentSong,
-                    onCancelTimer = playerSession::cancelSleepTimer,
-                )
-            }
-        }
         if (showEqualizer) {
             EqualizerDialog(
                 onDismiss = onDismiss,
@@ -258,8 +239,37 @@ internal class MobilePlayerPlatform(
                 confirmButton = {},
             )
         }
-        MenuSheet(onDismiss, sheetState = menuSheetState) {
-            MediaMenuSheetContent(
+        var showSleepTimer by remember { mutableStateOf(false) }
+        val devicePlayback =
+            deviceConnect
+                ?.remote
+                ?.state
+                ?.collectAsState()
+                ?.value ?: DcSyncState()
+        val canUseSleepTimer = !isGuest && !(devicePlayback.sessionId != null && deviceConnect?.remote?.isFollowing == true)
+        LaunchedEffect(canUseSleepTimer) {
+            if (!canUseSleepTimer) showSleepTimer = false
+        }
+        if (playerSession != null && canUseSleepTimer) {
+            PopupVisibility(visible = showSleepTimer) {
+                val timerState by playerSession.sleepTimerState.collectAsState()
+                SleepTimerDialog(
+                    state = timerState,
+                    onDismiss = {
+                        showSleepTimer = false
+                        onDismiss()
+                    },
+                    onStart = playerSession::startSleepTimer,
+                    onStopAfterCurrentSong = playerSession::stopAfterCurrentSong,
+                    onStopAtEndOfPlaylist = playerSession::stopAtEndOfPlaylist,
+                    onCancelTimer = playerSession::cancelSleepTimer,
+                )
+            }
+        }
+        MediaMenuSheet(
+            onDismiss = onDismiss,
+            sheetState = menuSheetState,
+            model =
                 songMediaMenuModel(
                     song = song,
                     deleteUploadAction = deleteUploadAction,
@@ -296,7 +306,7 @@ internal class MobilePlayerPlatform(
                                 showDescription = true, // PeekMusic: as on Android
                             ),
                             tempoPitchMenuAction(varispeed = Settings.shared.varispeed) { showTempoPitch = true },
-                            playerSession?.takeUnless { isGuest }?.let {
+                            playerSession?.takeIf { canUseSleepTimer }?.let {
                                 PlayerMenuAction(
                                     icon = MetrolistIcons.Outlined.Bedtime,
                                     title = stringResource(Res.string.sleep_timer),
@@ -313,9 +323,8 @@ internal class MobilePlayerPlatform(
                             ).takeIf { PeekPlayerMenu.SHOW_LISTEN_TOGETHER && Settings.shared.listenTogetherEnabled },
                         ),
                 ),
-                showHeader = PeekPlayerMenu.SHOW_HEADER, // PeekMusic: as on Android
-            )
-        }
+            showHeader = PeekPlayerMenu.SHOW_HEADER, // PeekMusic: as on Android
+        )
     }
 
     @Composable
@@ -333,6 +342,7 @@ internal class MobilePlayerPlatform(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
+        onOpenLyricsSettings: () -> Unit,
         selectedView: PeekLyricsView?,
         onSelectView: ((PeekLyricsView) -> Unit)?,
     ) {
@@ -359,6 +369,7 @@ internal class MobilePlayerPlatform(
                     peekTranslationSource = uiState.peekTranslationSource,
                 ),
             onDismiss = onDismiss,
+            onOpenLyricsSettings = onOpenLyricsSettings,
             onRefetch = { customTitle, customArtist ->
                 val resolvedTitle = customTitle?.takeIf { it.isNotBlank() } ?: current.title
                 val resolvedArtist = customArtist?.trim() ?: artist
@@ -405,22 +416,50 @@ internal class MobilePlayerPlatform(
         onDismiss: () -> Unit,
         onNavigateToIntegrations: () -> Unit,
     ) {
-        LaunchedEffect(Unit) { onDismiss() }
+        val controller = LocalPlaybackController.current
+        val manager = deviceConnect
+        val playback by controller.presentationState.collectAsState(controller.state.value)
+        val devices = manager?.state?.collectAsState()?.value
+        val sync =
+            manager
+                ?.remote
+                ?.state
+                ?.collectAsState()
+                ?.value ?: DcSyncState()
+        val scope = rememberCoroutineScope()
+        LaunchedEffect(manager) { manager?.refreshPairingState() }
+        CastDeviceDialog(
+            devices = playback.castDevices,
+            state = playback.castState,
+            onDismiss = onDismiss,
+            onStartDiscovery = controller::startCastDiscovery,
+            onStopDiscovery = controller::stopCastDiscovery,
+            onDeviceClick = controller::castTo,
+            onDisconnect = controller::disconnectCast,
+            onVolumeChange = controller::setPlaybackVolume,
+            onAddManualDevice = controller.addManualCastDevice,
+            castNotice =
+                if (controller.supportsCasting && controller.castingRequiresForeground && Settings.shared.castEnabled) {
+                    stringResource(Res.string.cast_keep_app_open)
+                } else {
+                    null
+                },
+            deviceState = devices,
+            syncState = sync,
+            onEnableDeviceConnect = manager?.let { deviceManager -> { scope.launch { deviceManager.enable(Unit) } } },
+            onTransferTo = { id -> manager?.remote?.transferTo(id) },
+            onOpenIntegrations = {
+                onDismiss()
+                onNavigateToIntegrations()
+            },
+        )
     }
 
     @Composable
     override fun ModalSheet(
         onDismissRequest: () -> Unit,
-        sheetMaxWidth: Dp,
-        dragHandle: @Composable () -> Unit,
         content: @Composable ColumnScope.() -> Unit,
-    ) = ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        sheetMaxWidth = sheetMaxWidth,
-        shape = ComponentShapes.BottomSheetShape,
-        dragHandle = dragHandle,
-        content = content,
-    )
+    ) = ModalBottomSheet(onDismissRequest = onDismissRequest, content = content)
 
     @Composable
     override fun downloadedSongIds(): Set<String> {
@@ -437,7 +476,6 @@ internal class MobilePlayerPlatform(
     @Composable
     override fun QueueMenu(
         song: SongItem,
-        durationText: String?,
         isLiked: Boolean,
         onDismiss: () -> Unit,
         onRemoveFromQueue: (() -> Unit)?,
@@ -462,8 +500,10 @@ internal class MobilePlayerPlatform(
             MobileSongDetailsSheet(state = playbackState, song = song, database = database, onDismiss = onDismiss)
             return
         }
-        MenuSheet(onDismiss, sheetState = menuSheetState) {
-            MediaMenuSheetContent(
+        MediaMenuSheet(
+            onDismiss = onDismiss,
+            sheetState = menuSheetState,
+            model =
                 songMediaMenuModel(
                     song = song,
                     deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss),
@@ -496,9 +536,13 @@ internal class MobilePlayerPlatform(
                         onDismiss()
                         onAddToPlaylist(listOf(song))
                     },
+                    // PeekMusic: no PeekParty entry in the queue menu, as in the player menu.
+                    additionalActions =
+                        listOfNotNull(
+                            listenTogetherMenuAction(onDismiss, onNavigateToListenTogether.takeIf { PeekPlayerMenu.SHOW_LISTEN_TOGETHER }),
+                        ),
                 ),
-            )
-        }
+        )
     }
 
     private fun downloadState(isDownloaded: Boolean) =
@@ -508,16 +552,4 @@ internal class MobilePlayerPlatform(
         title: String,
         songs: List<SongItem>,
     ) = listenTogether.prepareQueueImport(title, songs)
-
-    @Composable
-    private fun MenuSheet(
-        onDismiss: () -> Unit,
-        sheetState: ModalSheetState = rememberModalSheetState(),
-        content: @Composable ColumnScope.() -> Unit,
-    ) = ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, shape = ComponentShapes.BottomSheetShape) {
-        Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
-            content = content,
-        )
-    }
 }

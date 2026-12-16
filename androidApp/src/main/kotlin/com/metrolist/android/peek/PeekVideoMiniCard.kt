@@ -247,7 +247,6 @@ fun PeekVideoMiniCard(
                             cornerRadius = CardCornerRadius,
                             fillContainer = true,
                             cropVideoToFill = true,
-                            useSurfaceView = false,
                             showControls = false,
                         )
                     }

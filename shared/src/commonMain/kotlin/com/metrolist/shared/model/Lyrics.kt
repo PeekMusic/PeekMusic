@@ -2,6 +2,7 @@ package com.metrolist.shared.model
 
 import com.metrolist.shared.peek.PeekFork
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class WordTimestamp(
@@ -11,6 +12,7 @@ data class WordTimestamp(
     val hasTrailingSpace: Boolean = true,
     val isBackground: Boolean = false,
     val isLineTimed: Boolean = false,
+    @Transient val romanizationPending: Boolean = false,
 )
 
 @Serializable
@@ -226,7 +228,7 @@ val LyricsProvider.supportedTimingKinds: Set<LyricsTimingKind>
                 setOf(LyricsTimingKind.LINE_SYNCED, LyricsTimingKind.UNSYNCED)
             }
 
-            LyricsProvider.USER, LyricsProvider.LYPRIO, LyricsProvider.UNISON -> {
+            LyricsProvider.USER, LyricsProvider.LYPRIO, LyricsProvider.UNISON, LyricsProvider.LIMUSIC -> {
                 setOf(LyricsTimingKind.LINE_SYNCED, LyricsTimingKind.WORD_SYNCED, LyricsTimingKind.UNSYNCED)
             }
 

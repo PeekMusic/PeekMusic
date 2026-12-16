@@ -53,7 +53,11 @@ internal fun rememberDesktopHeaderDownload(
         storable.filter { states[it.id] == DownloadState.QUEUED || states[it.id] == DownloadState.DOWNLOADING }
     val isDownloaded = storable.isNotEmpty() && storable.all { states[it.id] == DownloadState.DOWNLOADED }
     val progress =
-        if (active.isEmpty()) null else playlistDownloadProgress(storable, states, LibraryState.downloadProgress) / 100f
+        if (active.isEmpty()) {
+            null
+        } else {
+            playlistDownloadProgress(storable.mapTo(mutableSetOf(), SongItem::id), states, LibraryState.downloadProgress) / 100f
+        }
 
     var confirmCancel by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf<List<SongItem>?>(null) }

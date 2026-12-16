@@ -24,7 +24,6 @@ data class PlayerArtworkCrossfade(
 
 @Stable
 interface PlayerPlatform {
-    val supportsPictureInPicture: Boolean
     val supportsVideoPlayback: Boolean
     val supportsCasting: Boolean
 
@@ -56,20 +55,14 @@ interface PlayerPlatform {
         lightStatusBars: Boolean?,
     )
 
-    fun enterPictureInPicture(
-        isPlaying: Boolean,
-        hasVideo: Boolean,
-    )
-
     @Composable
     fun MusicVideoSurface(
         modifier: Modifier,
         cornerRadius: Dp,
         fillContainer: Boolean,
         showControls: Boolean,
-        useSurfaceView: Boolean,
         onFullscreenClick: (() -> Unit)?,
-        onPiPClick: (() -> Unit)?,
+        showPlaceholder: Boolean = true,
     )
 
     @Composable
@@ -112,6 +105,7 @@ interface PlayerPlatform {
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
+        onOpenLyricsSettings: () -> Unit,
         selectedView: PeekLyricsView? = null,
         onSelectView: ((PeekLyricsView) -> Unit)? = null,
     )
@@ -125,8 +119,6 @@ interface PlayerPlatform {
     @Composable
     fun ModalSheet(
         onDismissRequest: () -> Unit,
-        sheetMaxWidth: Dp,
-        dragHandle: @Composable () -> Unit,
         content: @Composable ColumnScope.() -> Unit,
     )
 
@@ -142,7 +134,6 @@ interface PlayerPlatform {
     @Composable
     fun QueueMenu(
         song: SongItem,
-        durationText: String?,
         isLiked: Boolean,
         onDismiss: () -> Unit,
         onRemoveFromQueue: (() -> Unit)?,

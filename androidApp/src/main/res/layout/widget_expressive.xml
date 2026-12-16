@@ -26,6 +26,8 @@
             android:scaleType="fitCenter"
             android:src="@drawable/widget_pill_background" />
 
+        <!-- PeekMusic: the artwork opens the app; only this centre target plays or pauses. MetrolistWidgetManager
+             scales the icon padding to the launcher size, capped by this target. -->
         <FrameLayout
             android:id="@+id/widget_play_pause_container"
             android:layout_width="56dp"
@@ -37,10 +39,11 @@
 
             <ImageView
                 android:id="@+id/widget_play_pause"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:importantForAccessibility="no"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_widget_play"
                 android:tint="@color/widget_on_surface" />
         </FrameLayout>
@@ -78,10 +81,11 @@
 
             <ImageView
                 android:id="@+id/widget_prev"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:importantForAccessibility="no"
+                android:padding="22dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_widget_skip_previous"
                 android:tint="@color/widget_on_tertiary_container" />
         </FrameLayout>
@@ -107,10 +111,11 @@
 
             <ImageView
                 android:id="@+id/widget_next"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:importantForAccessibility="no"
+                android:padding="22dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_widget_skip_next"
                 android:tint="@color/widget_on_tertiary_container" />
         </FrameLayout>

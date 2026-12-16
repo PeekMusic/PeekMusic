@@ -83,6 +83,7 @@ import com.metrolist.shared.peek.peekSongMenuActionGroups
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.HiddenHomeItems
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongLibraryState
 import com.metrolist.shared.ui.components.AlertDialog
@@ -164,7 +165,7 @@ fun artistNavigationMenuAction(
     return PlayerMenuAction(
         MetrolistIcons.Outlined.Person,
         if (artists.size > 1) viewArtistsLabel else viewArtistLabel,
-        description = artists.joinToString(", ") { it.displayName },
+        description = artists.displayNames(),
         onClick = {
             if (artists.size == 1) {
                 CollectionPreviews.record(artists.single())
@@ -358,7 +359,7 @@ fun songMediaMenuModel(
 
     return MediaMenuModel(
         title = song.title,
-        subtitle = song.artists.joinToString(", ") { it.displayName },
+        subtitle = song.artists.displayNames(),
         subtitleLinks =
             artistLinksText(
                 song.artists,
@@ -470,7 +471,7 @@ fun albumMediaMenuModel(
     val model =
         collectionMediaMenuModel(
             title = album.title,
-            subtitle = album.artists.joinToString(", ") { it.displayName },
+            subtitle = album.artists.displayNames(),
             subtitleLinks =
                 artistLinksText(
                     album.artists,
