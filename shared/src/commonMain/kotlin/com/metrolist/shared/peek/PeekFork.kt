@@ -20,6 +20,7 @@ object PeekFork {
     val LISTEN_TOGETHER_SERVER_LOCATION: StringResource get() = Res.string.peek_listen_together_location_germany
     const val LISTEN_TOGETHER_SERVER_OPERATOR = "Endrit"
     const val USER_AGENT_PRODUCT = "PeekMusic"
+    const val MUSIC_COMPANION_API_URL = "https://api.music-companion.org"
 
     /** Contact address that lyrics services see in our requests (lrc.red's terms require one). */
     const val CONTACT_EMAIL = "contact@peekmusic.org"

@@ -171,6 +171,10 @@ import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
 import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PeekFriendsCodeKey
+import com.metrolist.shared.constants.PeekCompanionHistoryCursorKey
+import com.metrolist.shared.constants.PeekCompanionScopesKey
+import com.metrolist.shared.constants.PeekCompanionTokenKey
+import com.metrolist.shared.constants.PeekCompanionUsernameKey
 import com.metrolist.shared.constants.PeekFriendsOfflineKey
 import com.metrolist.shared.constants.PeekLyricsProviderMigratedKey
 import com.metrolist.shared.constants.PeekMonochromeByClassicKey
@@ -523,6 +527,10 @@ class Settings(
     // PeekMusic: fork-only preferences and the stored-key check PeekDefaults uses to respect user and migrated values.
     var peekDefaultsVersion by preference(0)
     var peekParallelLyricsLookup by preference(false)
+    var peekCompanionToken by preference(PeekCompanionTokenKey, "")
+    var peekCompanionUsername by preference(PeekCompanionUsernameKey, "")
+    var peekCompanionScopes by preference(PeekCompanionScopesKey, "")
+    var peekCompanionHistoryCursor by preference(PeekCompanionHistoryCursorKey, -1L)
 
     fun hasStoredValue(key: String): Boolean = settings.hasKey(key)
 
@@ -1539,6 +1547,7 @@ class Settings(
                     "listenTogetherPairedRoomCode",
                     "deviceConnectPairedDevices",
                     "spotifySession",
+                    PeekCompanionTokenKey, // a device token belongs to this install, not to a restored copy
                     LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
                 )
@@ -1546,6 +1555,7 @@ class Settings(
             secureSettingsKeys +
                 setOf(
                     "lastFmSessionExpired",
+                    PeekCompanionHistoryCursorKey,
                     "aiSlopBlocklistCache",
                     "aiSlopBlocklistUpdatedAt",
                     SpeedDialArtworkRefreshTimesKey,

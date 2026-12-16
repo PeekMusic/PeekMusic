@@ -1,0 +1,303 @@
+package com.metrolist.shared.peek
+
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.EventWithSong
+import com.metrolist.shared.deviceconnect.getDefaultDeviceName
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.Logger
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import org.koin.mp.KoinPlatform
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * PeekMusic: the link to a Music Companion account. Pairing uses a code the user confirms on the
+ * website; afterwards the player can show and set ratings and, if allowed, upload its own plays.
+ */
+object PeekCompanion {
+    data class Account(
+        val username: String,
+        val scopes: Set<String>,
+    ) {
+        val canRate: Boolean get() = PeekCompanionApi.SCOPE_RATINGS in scopes
+        val sendsHistory: Boolean get() = PeekCompanionApi.SCOPE_HISTORY in scopes
+    }
+
+    sealed interface Pairing {
+        data object Idle : Pairing
+
+        data object Starting : Pairing
+
+        data class Waiting(
+            val userCode: String,
+            val verificationUrl: String,
+            val verificationUrlComplete: String,
+        ) : Pairing
+
+        data object Denied : Pairing
+
+        data object Expired : Pairing
+
+        data object Failed : Pairing
+    }
+
+    /** What the player knows about the song that is playing. */
+    sealed interface SongState {
+        data object Loading : SongState
+
+        data class Matched(
+            val song: PeekCompanionApi.Song,
+        ) : SongState
+
+        data class Ambiguous(
+            val candidates: List<PeekCompanionApi.Song>,
+        ) : SongState
+
+        data object NotInCatalog : SongState
+
+        data object Unavailable : SongState
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val api by lazy { PeekCompanionApi(createHttpClient()) }
+    private val _account = MutableStateFlow(storedAccount())
+    val account: StateFlow<Account?> = _account.asStateFlow()
+    private val _pairing = MutableStateFlow<Pairing>(Pairing.Idle)
+    val pairing: StateFlow<Pairing> = _pairing.asStateFlow()
+    private var pairingJob: Job? = null
+    private var historyJob: Job? = null
+    private val historyWake = Channel<Unit>(Channel.CONFLATED)
+    private val matchMutex = Mutex()
+    private val matches = mutableMapOf<String, SongState>()
+
+    private fun storedAccount(): Account? {
+        val settings = Settings.shared
+        if (settings.peekCompanionToken.isBlank()) return null
+        return Account(settings.peekCompanionUsername, settings.peekCompanionScopes.split(',').filter { it.isNotBlank() }.toSet())
+    }
+
+    /** Starts the background upload of plays; safe to call more than once. */
+    fun start() {
+        if (historyJob?.isActive == true) return
+        historyJob =
+            scope.launch {
+                delay(20.seconds)
+                while (isActive) {
+                    if (_account.value?.sendsHistory == true) uploadHistory()
+                    withTimeoutOrNull(HISTORY_INTERVAL) { historyWake.receive() }
+                }
+            }
+    }
+
+    fun startPairing(platform: String) {
+        pairingJob?.cancel()
+        _pairing.value = Pairing.Starting
+        pairingJob =
+            scope.launch {
+                try {
+                    val start = api.startPairing(getDefaultDeviceName().take(60).ifBlank { platform }, platform)
+                    _pairing.value = Pairing.Waiting(start.userCode, start.verificationUrl, start.verificationUrlComplete)
+                    val deadline = start.expiresIn.seconds
+                    val outcome =
+                        withTimeoutOrNull(deadline) {
+                            var result: PeekCompanionApi.PairingPoll
+                            do {
+                                delay(start.interval.seconds)
+                                result = api.pollPairing(start.deviceCode)
+                            } while (result.status == "pending")
+                            result
+                        }
+                    when {
+                        outcome?.status == "approved" && outcome.token != null -> completePairing(outcome.token)
+                        outcome?.status == "denied" -> _pairing.value = Pairing.Denied
+                        else -> _pairing.value = Pairing.Expired
+                    }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Logger.w("PeekCompanion", "Pairing failed: ${error.message}")
+                    _pairing.value = Pairing.Failed
+                }
+            }
+    }
+
+    fun cancelPairing() {
+        pairingJob?.cancel()
+        _pairing.value = Pairing.Idle
+    }
+
+    private suspend fun completePairing(token: String) {
+        val me = api.me(token)
+        val settings = Settings.shared
+        // Only plays from now on are sent; the device's older history stays on the device
+        settings.peekCompanionHistoryCursor = database().dao().peekCompanionLatestEventId()
+        settings.peekCompanionUsername = me.username
+        settings.peekCompanionScopes = me.scopes.joinToString(",")
+        settings.peekCompanionToken = token
+        matchMutex.withLock { matches.clear() }
+        _account.value = storedAccount()
+        _pairing.value = Pairing.Idle
+        historyWake.trySend(Unit)
+    }
+
+    /** Unpairs this device here and, when reachable, on Music Companion. */
+    fun unpair() {
+        val token = Settings.shared.peekCompanionToken
+        forget()
+        if (token.isNotBlank()) {
+            scope.launch {
+                runCatching { api.unpair(token) }.onFailure { Logger.w("PeekCompanion", "Unpair request failed: ${it.message}") }
+            }
+        }
+    }
+
+    private fun forget() {
+        val settings = Settings.shared
+        settings.peekCompanionToken = ""
+        settings.peekCompanionUsername = ""
+        settings.peekCompanionScopes = ""
+        settings.peekCompanionHistoryCursor = -1L
+        matches.clear()
+        _account.value = null
+    }
+
+    /** The catalogue song for [song], asking Music Companion once per song and session. */
+    suspend fun songState(song: SongItem): SongState {
+        val token = Settings.shared.peekCompanionToken
+        if (token.isBlank() || _account.value?.canRate != true || !YOUTUBE_VIDEO_ID.matches(song.id)) return SongState.Unavailable
+        matchMutex.withLock { matches[song.id] }?.let { return it }
+        val state =
+            request {
+                val match = api.match(token, listOf(song.toTrack())).firstOrNull()
+                when (match?.status) {
+                    "matched" -> match.song?.let { SongState.Matched(it) } ?: SongState.NotInCatalog
+                    "ambiguous" -> SongState.Ambiguous(match.candidates)
+                    else -> SongState.NotInCatalog
+                }
+            } ?: return SongState.Unavailable
+        matchMutex.withLock { matches[song.id] = state }
+        return state
+    }
+
+    /** Remembers which of the offered catalogue songs [song] is. */
+    suspend fun choose(
+        song: SongItem,
+        candidate: PeekCompanionApi.Song,
+    ): SongState {
+        val token = Settings.shared.peekCompanionToken
+        val state =
+            request {
+                api.choose(token, song.id, candidate.songId).song?.let { SongState.Matched(it) } ?: SongState.NotInCatalog
+            } ?: return SongState.Unavailable
+        matchMutex.withLock { matches[song.id] = state }
+        return state
+    }
+
+    /** Saves [rating] (0 to 10 in half steps, null removes it) and returns the stored state, or null when it failed. */
+    suspend fun rate(
+        song: SongItem,
+        matched: PeekCompanionApi.Song,
+        rating: Double?,
+    ): SongState? {
+        val token = Settings.shared.peekCompanionToken
+        val saved = request { api.rate(token, matched.songId, rating) } ?: return null
+        val state = SongState.Matched(matched.copy(rating = saved.rating))
+        matchMutex.withLock { matches[song.id] = state }
+        return state
+    }
+
+    private suspend fun <T> request(block: suspend () -> T): T? =
+        try {
+            block()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: PeekCompanionApi.ApiException) {
+            if (error.status == 401) forget()
+            Logger.w("PeekCompanion", "Request failed (${error.status}): ${error.message}")
+            null
+        } catch (error: Exception) {
+            Logger.w("PeekCompanion", "Request failed: ${error.message}")
+            null
+        }
+
+    private suspend fun uploadHistory() {
+        val settings = Settings.shared
+        val dao = database().dao()
+        while (true) {
+            val token = settings.peekCompanionToken
+            if (token.isBlank() || _account.value?.sendsHistory != true) return
+            val events = dao.peekCompanionEventsAfter(settings.peekCompanionHistoryCursor, PeekCompanionApi.MAX_BATCH)
+            if (events.isEmpty()) return
+            val listens = events.mapNotNull { it.toListen() }
+            if (listens.isNotEmpty()) {
+                try {
+                    api.sendListens(token, listens)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: PeekCompanionApi.ApiException) {
+                    if (error.status == 401) forget()
+                    Logger.w("PeekCompanion", "History upload failed (${error.status}): ${error.message}")
+                    // A batch the server rejects as invalid would block every later play, so it is skipped
+                    if (error.status != 400) return
+                } catch (error: Exception) {
+                    Logger.w("PeekCompanion", "History upload failed: ${error.message}")
+                    return
+                }
+            }
+            // Plays that were too short or have no certain match are dropped on purpose; resending would not change that
+            settings.peekCompanionHistoryCursor = events.last().event.id
+            if (events.size < PeekCompanionApi.MAX_BATCH) return
+        }
+    }
+
+    private fun database(): MusicDatabase = KoinPlatform.getKoin().get()
+
+    private fun SongItem.toTrack() =
+        PeekCompanionApi.Track(
+            videoId = id,
+            title = title,
+            artists = artists.map { it.name }.filter { it.isNotBlank() },
+            album = album?.name,
+            durationMs = duration?.takeIf { it > 0 }?.times(1000),
+        )
+
+    private fun EventWithSong.toListen(): PeekCompanionApi.Listen? {
+        val song = songs.lastOrNull() ?: return null
+        if (!YOUTUBE_VIDEO_ID.matches(song.song.id)) return null
+        val artists = song.artists.map { it.name }.filter { it.isNotBlank() }
+        if (artists.isEmpty() || song.song.title.isBlank()) return null
+        return PeekCompanionApi.Listen(
+            videoId = song.song.id,
+            title = song.song.title,
+            artists = artists,
+            album = song.song.albumName,
+            durationMs = song.song.duration.takeIf { it > 0 }?.times(1000L),
+            listenedAt = event.timestamp.toInstant(TimeZone.UTC).toString(),
+            playedMs = event.playTime,
+        )
+    }
+
+    private val HISTORY_INTERVAL = 15.minutes
+
+    // Local files and uploads have other ids; Music Companion can only match YouTube Music tracks
+    private val YOUTUBE_VIDEO_ID = Regex("^[A-Za-z0-9_-]{11}$")
+}
