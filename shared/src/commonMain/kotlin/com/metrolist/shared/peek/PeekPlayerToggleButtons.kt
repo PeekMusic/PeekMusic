@@ -47,8 +47,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.canvas
@@ -62,6 +64,7 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.PeekCompanionRatingDialog
+import com.metrolist.shared.ui.menu.formatPeekRating
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -71,6 +74,8 @@ private data class PeekButton(
     val label: String,
     val checked: Boolean,
     val onClick: () -> Unit,
+    /** Shown in place of the icon, such as the song's rating. */
+    val text: String? = null,
 )
 
 /** Canvas toggle shown beside like unless hidden in the player style; Peek lives inside the unified lyrics menu. */
@@ -229,16 +234,20 @@ private fun companionRateButton(song: SongItem?): PeekButton? {
     val account by PeekCompanion.account.collectAsState()
     if (song == null || account?.canRate != true || !Settings.shared.peekShowRatingButton) return null
     val revision by PeekCompanion.revision.collectAsState()
-    val rated by produceState(false, song.id, revision) {
-        value = (PeekCompanion.songState(song) as? PeekCompanion.SongState.Matched)?.song?.rating?.let { it >= 0 } == true
+    val rating by produceState<Double?>(null, song.id, revision) {
+        // The previous song's rating must not linger while this one loads
+        value = null
+        value = (PeekCompanion.songState(song) as? PeekCompanion.SongState.Matched)?.song?.rating?.takeIf { it >= 0 }
     }
     var showDialog by remember(song.id) { mutableStateOf(false) }
     if (showDialog) PeekCompanionRatingDialog(song) { showDialog = false }
     return PeekButton(
-        if (rated) MetrolistIcons.Filled.Star else MetrolistIcons.Outlined.Star,
+        MetrolistIcons.Outlined.Star,
         stringResource(Res.string.peek_companion_rate),
-        rated,
-    ) { showDialog = true }
+        rating != null,
+        onClick = { showDialog = true },
+        text = rating?.let(::formatPeekRating),
+    )
 }
 
 @Composable
@@ -321,7 +330,7 @@ private fun PeekConnectedButtonGroup(
                                     },
                                 ).semantics { contentDescription = button.label },
                     ) {
-                        Icon(button.icon, contentDescription = null, modifier = Modifier.size(iconSize))
+                        PeekButtonContent(button, iconSize)
                     }
                 },
                 menuContent = { menuState ->
@@ -386,11 +395,29 @@ private fun PeekClassicRoundButton(
                     button.onClick()
                 },
     ) {
-        Icon(
-            button.icon,
-            contentDescription = null,
-            tint = if (button.checked) MaterialTheme.colorScheme.onPrimary else onButtonColor,
-            modifier = Modifier.size(22.dp).alpha(if (button.checked) 1f else 0.7f),
-        )
+        val tint = if (button.checked) MaterialTheme.colorScheme.onPrimary else onButtonColor
+        if (button.text != null) {
+            Text(button.text, color = tint, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+        } else {
+            Icon(
+                button.icon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(22.dp).alpha(if (button.checked) 1f else 0.7f),
+            )
+        }
+    }
+}
+
+/** The icon, or the button's text (a rating) sized to sit where the icon would. */
+@Composable
+private fun PeekButtonContent(
+    button: PeekButton,
+    iconSize: Dp,
+) {
+    if (button.text != null) {
+        Text(button.text, fontSize = (iconSize.value * 0.75f).sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+    } else {
+        Icon(button.icon, contentDescription = null, modifier = Modifier.size(iconSize))
     }
 }

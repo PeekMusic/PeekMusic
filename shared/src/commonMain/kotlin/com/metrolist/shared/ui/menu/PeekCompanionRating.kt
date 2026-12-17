@@ -556,4 +556,7 @@ private fun CandidateRow(
     )
 }
 
-private fun formatRating(rating: Double): String = if (rating % 1.0 == 0.0) rating.toInt().toString() else rating.toString()
+private fun formatRating(rating: Double): String = formatPeekRating(rating)
+
+/** A Music Companion rating as the website shows it: 7, 7.5. */
+fun formatPeekRating(rating: Double): String = if (rating % 1.0 == 0.0) rating.toInt().toString() else rating.toString()
