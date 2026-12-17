@@ -364,3 +364,20 @@ td:first-child { font-weight: 600; min-width: 11em; }
   .party.hero { padding-block: 24px 40px; }
   .party .hero-art { max-width: 180px; }
 }
+
+/* Screenshots */
+.screens { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(160px, calc((100% - 80px) / 5.5)); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.screens figure { margin: 0; scroll-snap-align: start; }
+.screens img, .companion-shots img { display: block; width: 100%; height: auto; border-radius: var(--r-xl); background: var(--surface-container); }
+.screens figcaption { margin-top: 10px; color: var(--on-surface-variant); font-size: 0.95rem; }
+
+/* Music Companion */
+.companion { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
+.companion .points { margin: 0 0 24px; padding-left: 1.2em; color: var(--on-surface-variant); font-size: 1.0625rem; }
+.companion .points li { margin-bottom: 10px; }
+.companion .points strong { color: var(--on-surface); }
+.companion-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 880px) {
+  .companion { grid-template-columns: 1fr; }
+  .companion-shots { max-width: 480px; }
+}
