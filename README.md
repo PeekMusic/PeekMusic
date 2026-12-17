@@ -50,7 +50,6 @@ come along, and a short onboarding shows what's new.
 <img src="assets/screenshots/rating.jpg" alt="Player with the Music Companion rating beside the like button" width="24%" />
 <img src="assets/screenshots/rating-dialog.jpg" alt="Rating a song from 0 to 10 for Music Companion" width="24%" />
 <img src="assets/screenshots/music-companion.jpg" alt="Music Companion connection settings" width="24%" />
-<img src="assets/screenshots/player.jpg" alt="Player with the lyrics Peek, romanized and translated" width="24%" />
 <img src="assets/screenshots/lyrics.jpg" alt="Lyrics with romanization and translation" width="24%" />
 <img src="assets/screenshots/canvas.jpg" alt="Canvas with the lyrics Peek" width="24%" />
 <img src="assets/screenshots/home.jpg" alt="Home screen" width="24%" />
