@@ -19,7 +19,7 @@ Update the privacy policy whenever the app starts or stops talking to a service,
 ## Deploy
 
 ```sh
-cd website && scp -r index.html style.css favicon.ico site.webmanifest fonts icons privacy party friend .well-known peekmusic:/var/www/peekmusic/
+cd website && scp -r index.html style.css favicon.ico site.webmanifest fonts icons screens privacy party friend .well-known peekmusic:/var/www/peekmusic/
 ```
 
 Caddy block in `/etc/caddy/Caddyfile`:
