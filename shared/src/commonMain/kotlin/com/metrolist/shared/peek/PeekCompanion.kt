@@ -72,6 +72,11 @@ object PeekCompanion {
             val candidates: List<PeekCompanionApi.Song>,
         ) : SongState
 
+        /** Not in the catalogue yet, but Music Companion's provider has these; picking one imports it. */
+        data class External(
+            val candidates: List<PeekCompanionApi.ExternalSong>,
+        ) : SongState
+
         data object NotInCatalog : SongState
 
         data object Unavailable : SongState
@@ -202,6 +207,7 @@ object PeekCompanion {
                 when (match?.status) {
                     "matched" -> match.song?.let { SongState.Matched(it) } ?: SongState.NotInCatalog
                     "ambiguous" -> SongState.Ambiguous(match.candidates)
+                    "external" -> SongState.External(match.external)
                     else -> SongState.NotInCatalog
                 }
             } ?: return SongState.Unavailable
@@ -218,6 +224,21 @@ object PeekCompanion {
         val state =
             request {
                 api.choose(token, song.id, candidate.songId).song?.let { SongState.Matched(it) } ?: SongState.NotInCatalog
+            } ?: return SongState.Unavailable
+        matchMutex.withLock { matches[song.id] = state }
+        _revision.value++
+        return state
+    }
+
+    /** Adds the picked provider track to the catalogue as [song]. */
+    suspend fun chooseExternal(
+        song: SongItem,
+        candidate: PeekCompanionApi.ExternalSong,
+    ): SongState {
+        val token = Settings.shared.peekCompanionToken
+        val state =
+            request {
+                api.chooseExternal(token, song.id, candidate).song?.let { SongState.Matched(it) } ?: SongState.NotInCatalog
             } ?: return SongState.Unavailable
         matchMutex.withLock { matches[song.id] = state }
         _revision.value++

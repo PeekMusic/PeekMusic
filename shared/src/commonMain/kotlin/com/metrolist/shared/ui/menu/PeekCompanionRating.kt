@@ -66,6 +66,7 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.peek_companion_choose
 import com.metrolist.shared.generated.resources.peek_companion_choose_description
+import com.metrolist.shared.generated.resources.peek_companion_choose_external_description
 import com.metrolist.shared.generated.resources.peek_companion_not_in_catalog
 import com.metrolist.shared.generated.resources.peek_companion_rate
 import com.metrolist.shared.generated.resources.peek_companion_rating_decrease
@@ -148,7 +149,7 @@ fun PeekCompanionRatingDialog(
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = {
-            if (current is PeekCompanion.SongState.Ambiguous) {
+            if (current is PeekCompanion.SongState.Ambiguous || current is PeekCompanion.SongState.External) {
                 Text(stringResource(Res.string.peek_companion_choose))
             } else {
                 SongHeader(song)
@@ -175,10 +176,27 @@ fun PeekCompanionRatingDialog(
                     is PeekCompanion.SongState.Ambiguous -> {
                         Text(stringResource(Res.string.peek_companion_choose_description), style = MaterialTheme.typography.bodyMedium)
                         current.candidates.forEach { candidate ->
-                            CandidateRow(candidate) {
+                            CandidateRow(candidate.title, candidate.artists, candidate.album, candidate.imageUrl) {
                                 state = PeekCompanion.SongState.Loading
                                 scope.launch {
                                     val chosen = PeekCompanion.choose(song, candidate)
+                                    state = chosen
+                                    draft = chosen.storedRating()
+                                }
+                            }
+                        }
+                    }
+
+                    is PeekCompanion.SongState.External -> {
+                        Text(
+                            stringResource(Res.string.peek_companion_choose_external_description),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        current.candidates.forEach { candidate ->
+                            CandidateRow(candidate.title, candidate.artists, candidate.album, candidate.imageUrl) {
+                                state = PeekCompanion.SongState.Loading
+                                scope.launch {
+                                    val chosen = PeekCompanion.chooseExternal(song, candidate)
                                     state = chosen
                                     draft = chosen.storedRating()
                                 }
@@ -512,16 +530,19 @@ private fun Color.contentColor(): Color = if (luminance() > 0.5f) Color.Black el
 
 @Composable
 private fun CandidateRow(
-    candidate: PeekCompanionApi.Song,
+    title: String,
+    artists: List<String>,
+    album: String?,
+    imageUrl: String?,
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(candidate.title) },
+        headlineContent = { Text(title) },
         supportingContent = {
-            Text(listOfNotNull(candidate.artists.joinToString().ifBlank { null }, candidate.album).joinToString(" · "))
+            Text(listOfNotNull(artists.joinToString().ifBlank { null }, album).joinToString(" · "))
         },
         leadingContent =
-            candidate.imageUrl?.let { url ->
+            imageUrl?.let { url ->
                 {
                     AsyncImage(
                         model = url,

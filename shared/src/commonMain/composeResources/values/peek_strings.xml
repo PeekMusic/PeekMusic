@@ -209,6 +209,7 @@
     <string name="peek_companion_rating_failed">The rating could not be saved.</string>
     <string name="peek_companion_choose">Which song is this?</string>
     <string name="peek_companion_choose_description">Music Companion found several matches. Your choice is remembered.</string>
+    <string name="peek_companion_choose_external_description">This song is not on Music Companion yet. Pick the right one and it is added to the catalogue.</string>
     <string name="peek_companion_not_in_catalog">This song is not in the Music Companion catalogue yet.</string>
     <string name="peek_companion_unavailable">Music Companion cannot be reached right now.</string>
     <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->

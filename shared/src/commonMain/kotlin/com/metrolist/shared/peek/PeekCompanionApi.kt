@@ -70,12 +70,25 @@ class PeekCompanionApi internal constructor(
         val rating: Double? = null,
     )
 
+    /** A track Music Companion found at its provider but has not imported yet. */
+    @Serializable
+    data class ExternalSong(
+        val provider: String,
+        val trackId: String,
+        val title: String,
+        val artists: List<String>,
+        val album: String? = null,
+        val imageUrl: String? = null,
+        val durationMs: Long? = null,
+    )
+
     @Serializable
     data class Match(
         val videoId: String,
         val status: String,
         val song: Song? = null,
         val candidates: List<Song> = emptyList(),
+        val external: List<ExternalSong> = emptyList(),
     )
 
     @Serializable
@@ -120,6 +133,11 @@ class PeekCompanionApi internal constructor(
         val songId: String,
     )
 
+    @Serializable private data class ExternalChoiceBody(
+        val provider: String,
+        val trackId: String,
+    )
+
     @Serializable private data class RatingBody(
         val rating: Double?,
     )
@@ -162,6 +180,19 @@ class PeekCompanionApi internal constructor(
             httpClient.put(url("/peek/match/${videoId.encodeURLPathPart()}")) {
                 auth(token)
                 json(ChoiceBody(songId))
+            }
+        }
+
+    /** Picks a provider track for [videoId]; Music Companion imports its release first. */
+    suspend fun chooseExternal(
+        token: String,
+        videoId: String,
+        candidate: ExternalSong,
+    ): Match =
+        call(Match.serializer()) {
+            httpClient.put(url("/peek/match/${videoId.encodeURLPathPart()}")) {
+                auth(token)
+                json(ExternalChoiceBody(candidate.provider, candidate.trackId))
             }
         }
 
