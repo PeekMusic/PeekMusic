@@ -731,8 +731,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) {
                     val type = PlayerType.valueOf(it)
                     settings.playerType = type
+                    // PeekMusic: Classic turns monochrome controls on only when they were off, and leaving Classic
+                    // turns them off again unless the user changed them meanwhile.
                     if (type == PlayerType.CLASSIC) {
-                        settings.monochromePlayerControls = true
+                        if (!settings.monochromePlayerControls) {
+                            settings.monochromePlayerControls = true
+                            settings.peekMonochromeByClassic = true
+                        }
+                    } else if (settings.peekMonochromeByClassic) {
+                        settings.monochromePlayerControls = false
+                        settings.peekMonochromeByClassic = false
                     }
                 }
                 // The desktop player has its own layout.
@@ -763,7 +771,10 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = stringResource(Res.string.monochrome_player_controls),
                     description = stringResource(Res.string.monochrome_player_controls_description),
                     checked = settings.monochromePlayerControls,
-                ) { settings.monochromePlayerControls = it }
+                ) {
+                    settings.monochromePlayerControls = it
+                    settings.peekMonochromeByClassic = false // PeekMusic: the user's own choice stays
+                }
                 if (host.platform == SettingsPlatform.DESKTOP) {
                     switch(
                         id = "cropAlbumArt",

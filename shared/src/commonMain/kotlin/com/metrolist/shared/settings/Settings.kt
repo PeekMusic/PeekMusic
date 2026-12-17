@@ -173,6 +173,7 @@ import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PeekFriendsCodeKey
 import com.metrolist.shared.constants.PeekFriendsOfflineKey
 import com.metrolist.shared.constants.PeekLyricsProviderMigratedKey
+import com.metrolist.shared.constants.PeekMonochromeByClassicKey
 import com.metrolist.shared.constants.PeekLyricsResetPendingKey
 import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
 import com.metrolist.shared.constants.PeekVideoMiniCornerKey
@@ -813,6 +814,9 @@ class Settings(
     var peekFriendsCache by preference("")
     var peekFriendsCode by preference(PeekFriendsCodeKey, "")
     var peekFriendsOffline by preference(PeekFriendsOfflineKey, false)
+
+    // PeekMusic: whether the Classic player turned monochrome controls on, so leaving Classic turns them off again
+    var peekMonochromeByClassic by preference(PeekMonochromeByClassicKey, false)
 
     // PeekMusic: remembered corner for the floating mobile 16:9 video card.
     var peekVideoMiniCorner by preference(PeekVideoMiniCornerKey, PeekVideoMiniCorner.BOTTOM_START.name)
