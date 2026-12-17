@@ -5,6 +5,7 @@ Static site served by Caddy on the PeekParty server (`peekserver`, 2.31.21.150) 
 - `index.html`: landing page
 - `privacy/index.html`: privacy policy (German and English). The app links to it through `PeekFork.PRIVACY_URL`.
 - `style.css`: shared Material 3 Expressive styles, colors derived from the app's indigo (#1F1E73), light and dark.
+- `screens/`: app screenshots for the landing page (540×1260 WebP, from the Android release build).
 - `icons/`, `favicon.ico`, `site.webmanifest`: the app icon on the indigo background.
 - `friend/index.html`: PeekParty friend link `https://listen.peekmusic.org/friend?c=CODE` (opens `peekmusic://friend/CODE`, the app asks to send a friend request).
 - `party/index.html`: PeekParty invite page for `https://listen.peekmusic.org/party?r=CODE` (and `/listen?code=CODE`). Shows the room code, opens `peekmusic://listen-together/CODE`, falls back to the download. English, German when the browser is German.
