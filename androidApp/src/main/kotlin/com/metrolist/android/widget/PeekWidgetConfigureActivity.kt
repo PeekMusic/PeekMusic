@@ -47,6 +47,12 @@ import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.lyrics_text_position_center
 import com.metrolist.shared.generated.resources.lyrics_text_position_left
 import com.metrolist.shared.generated.resources.peek_widget_alignment
+import com.metrolist.shared.generated.resources.peek_widget_colors
+import com.metrolist.shared.generated.resources.peek_widget_colors_cover
+import com.metrolist.shared.generated.resources.peek_widget_colors_custom
+import com.metrolist.shared.generated.resources.peek_widget_colors_system
+import com.metrolist.shared.generated.resources.peek_widget_custom_color
+import com.metrolist.shared.generated.resources.peek_widget_custom_color_description
 import com.metrolist.shared.generated.resources.peek_widget_opacity
 import com.metrolist.shared.generated.resources.peek_widget_opacity_value
 import com.metrolist.shared.generated.resources.peek_widget_player_setting_hint
@@ -57,6 +63,7 @@ import com.metrolist.shared.generated.resources.peek_widget_text_size
 import com.metrolist.shared.generated.resources.peek_widget_text_size_large
 import com.metrolist.shared.generated.resources.peek_widget_text_size_normal
 import com.metrolist.shared.generated.resources.small
+import com.metrolist.shared.ui.settings.ThemeSeedColorSetting
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -154,6 +161,25 @@ private fun PeekWidgetSettings(
                 selected = config.alignment,
                 onSelect = { onChange(config.copy(alignment = it)) },
             )
+            ChoiceSetting(
+                title = Res.string.peek_widget_colors,
+                options =
+                    listOf(
+                        PeekWidgetColorSource.COVER to Res.string.peek_widget_colors_cover,
+                        PeekWidgetColorSource.SYSTEM to Res.string.peek_widget_colors_system,
+                        PeekWidgetColorSource.CUSTOM to Res.string.peek_widget_colors_custom,
+                    ),
+                selected = config.colorSource,
+                onSelect = { onChange(config.copy(colorSource = it)) },
+            )
+            if (config.colorSource == PeekWidgetColorSource.CUSTOM) {
+                ThemeSeedColorSetting(
+                    title = stringResource(Res.string.peek_widget_custom_color),
+                    description = stringResource(Res.string.peek_widget_custom_color_description),
+                    selectedValue = config.customColor,
+                    onColorSelected = { onChange(config.copy(customColor = it)) },
+                )
+            }
             SwitchSetting(
                 title = Res.string.peek_widget_show_romanization,
                 checked = config.showRomanization,

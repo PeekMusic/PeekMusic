@@ -40,7 +40,6 @@ data class PeekWidgetResolved(
     val nextChangeLyricsPosMs: Long?,
 )
 
-private const val INTRO_LEAD_IN_MS = 500L
 private const val MIN_DELAY_MS = 80L
 private const val FALLBACK_PAST_BOUNDARY_DELAY_MS = 200L
 private const val MAX_DELAY_MS = 10_000L
@@ -74,23 +73,15 @@ fun resolvePeekWidgetSnapshot(
         }
             ?: return PeekWidgetResolved(null, null)
 
-    // Keep song title & artist visible through long intros until right before the first vocal line.
-    if (lyricsPosMs < firstVocal.time - INTRO_LEAD_IN_MS) {
-        return PeekWidgetResolved(
-            line = null,
-            nextChangeLyricsPosMs = firstVocal.time - INTRO_LEAD_IN_MS,
-        )
+    // Keep song title & artist visible through the intro until the first vocal line starts.
+    if (lyricsPosMs < firstVocal.time) {
+        return PeekWidgetResolved(line = null, nextChangeLyricsPosMs = firstVocal.time)
     }
 
-    val index = peekLineIndex(lyrics, lyricsPosMs)
+    // Unlike the player's Peek, which moves on once a line has been sung, the widget holds a line until the next one starts.
+    val index = lyrics.indexOfLast { it.time <= lyricsPosMs }.coerceAtLeast(0)
     val entry = lyrics[index]
-    val nextEntry = lyrics.getOrNull(index + 1)
-    val endMs = LyricsUtils.getLineEndTime(entry, nextEntry, LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS)
-    val nextChangeLyricsPosMs =
-        nextEntry?.let { upcoming ->
-            val boundary = minOf(endMs + 1L, upcoming.time)
-            if (boundary > lyricsPosMs) boundary else upcoming.time.takeIf { it > lyricsPosMs }
-        }
+    val nextChangeLyricsPosMs = lyrics.getOrNull(index + 1)?.time
 
     val mainEntry = splitAdlib(entry).first
     val rawMain = mainEntry.text.normalized()

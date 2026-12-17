@@ -50,6 +50,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import kotlin.math.roundToInt
 
@@ -65,6 +66,7 @@ private const val ARTWORK_SEED_SAMPLE_SIZE_PX = 128
 private const val IDLE_PLACEHOLDER_SIZE_PX = 120
 private const val IDLE_PLACEHOLDER_CORNER_PX = 32f
 private const val PEEK_WIDGET_OPEN_APP_REQUEST_CODE = 700
+private const val ARTWORK_SEED_TIMEOUT_MS = 10_000L
 
 private data class ActivePeekLyrics(
     val songId: String? = null,
@@ -120,6 +122,8 @@ class PeekWidgetManager(
     private var lyricsFetchJob: Job? = null
     private var cachedArtworkUri: String? = null
     private var cachedArtworkSeed: Color? = null
+    private var artworkSeedJob: Job? = null
+    private var artworkSeedJobUri: String? = null
     private var cachedIdlePlaceholder: Pair<Pair<Int, Int>, Bitmap>? = null
     private val lastRenderedKeys = mutableMapOf<Int, PeekWidgetRenderKey>()
 
@@ -161,10 +165,7 @@ class PeekWidgetManager(
             currentSong = song
             currentTitle = title
             currentArtist = artist
-            if (artworkUri != currentArtworkUri) {
-                currentArtworkUri = artworkUri
-                cachedArtworkSeed = null
-            }
+            currentArtworkUri = artworkUri
             lastPositionMs = positionMs
 
             if (song == null) {
@@ -233,7 +234,7 @@ class PeekWidgetManager(
         if (!refreshWidgetPresence()) return
         mutex.withLock {
             lastRenderedKeys.clear()
-            cachedArtworkSeed = null
+            cachedArtworkUri = null
             cachedIdlePlaceholder = null
             if (!MusicService.isRunning) {
                 lyricsFetchJob?.cancel()
@@ -336,18 +337,22 @@ class PeekWidgetManager(
                 null
             }
 
-        val schemes = resolveSchemesLocked(currentArtworkUri)
-        val themeKey =
-            PeekWidgetThemeKey(
-                lightSurface = widgetSurfaceRole(schemes.light).toArgb(),
-                lightPrimary = schemes.light.primary.toArgb(),
-                darkSurface = widgetSurfaceRole(schemes.dark).toArgb(),
-                darkPrimary = schemes.dark.primary.toArgb(),
-            )
+        val schemesBySource = mutableMapOf<Pair<PeekWidgetColorSource, Long>, Pair<WidgetColorSchemes, PeekWidgetThemeKey>>()
         idsToUpdate.forEach { widgetId ->
             val options = manager.getAppWidgetOptions(widgetId)
             val sizes = widgetSizes(options)
             val config = PeekWidgetConfigStore.get(widgetId)
+            val (schemes, themeKey) =
+                schemesBySource.getOrPut(config.colorSource to config.customColor) {
+                    val resolved = resolveSchemesLocked(config)
+                    resolved to
+                        PeekWidgetThemeKey(
+                            lightSurface = widgetSurfaceRole(resolved.light).toArgb(),
+                            lightPrimary = resolved.light.primary.toArgb(),
+                            darkSurface = widgetSurfaceRole(resolved.dark).toArgb(),
+                            darkPrimary = resolved.dark.primary.toArgb(),
+                        )
+                }
             val key =
                 PeekWidgetRenderKey(
                     sizes = sizes,
@@ -527,19 +532,49 @@ class PeekWidgetManager(
         views.setViewPadding(android.R.id.background, 0, verticalPx, 0, verticalPx)
     }
 
-    private suspend fun resolveSchemesLocked(artworkUri: String?): WidgetColorSchemes {
-        val config = WidgetThemeConfig.fromSettings()
-        val seed =
-            if (config.materialYouEnabled && config.dynamicTheme && artworkUri != null) {
-                if (artworkUri != cachedArtworkUri) {
-                    cachedArtworkUri = artworkUri
-                    cachedArtworkSeed = loadArtworkSeed(artworkUri)
+    private fun resolveSchemesLocked(widgetConfig: PeekWidgetConfig): WidgetColorSchemes {
+        // Light/dark follows the app; where the colors come from is chosen per widget.
+        val appConfig = WidgetThemeConfig.fromSettings()
+        val config =
+            when (widgetConfig.colorSource) {
+                PeekWidgetColorSource.COVER -> {
+                    appConfig.copy(materialYouEnabled = true, dynamicTheme = true)
                 }
-                cachedArtworkSeed
-            } else {
-                null
+
+                PeekWidgetColorSource.SYSTEM -> {
+                    appConfig.copy(materialYouEnabled = true, dynamicTheme = false)
+                }
+
+                PeekWidgetColorSource.CUSTOM -> {
+                    appConfig.copy(materialYouEnabled = false, dynamicTheme = false, selectedThemeColor = widgetConfig.customColor)
+                }
             }
+        val seed = if (widgetConfig.colorSource == PeekWidgetColorSource.COVER) artworkSeedLocked() else null
         return resolveWidgetColorSchemes(context, seed, config)
+    }
+
+    /**
+     * Returns the cover seed without waiting for it: rendering holds [mutex], so an artwork request that never finishes
+     * would block every later widget update until the process dies. The previous seed stays until the new one is loaded.
+     */
+    private fun artworkSeedLocked(): Color? {
+        val artworkUri = currentArtworkUri ?: return null
+        if (artworkUri == cachedArtworkUri) return cachedArtworkSeed
+        if (artworkSeedJobUri != artworkUri || artworkSeedJob?.isActive != true) {
+            artworkSeedJob?.cancel()
+            artworkSeedJobUri = artworkUri
+            artworkSeedJob =
+                scope.launch {
+                    val seed = withTimeoutOrNull(ARTWORK_SEED_TIMEOUT_MS) { loadArtworkSeed(artworkUri) }
+                    mutex.withLock {
+                        if (currentArtworkUri != artworkUri) return@withLock
+                        cachedArtworkUri = artworkUri
+                        cachedArtworkSeed = seed
+                        renderLocked(force = true)
+                    }
+                }
+        }
+        return cachedArtworkSeed
     }
 
     private suspend fun loadArtworkSeed(artworkUri: String): Color? =
