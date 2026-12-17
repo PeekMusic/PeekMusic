@@ -12,36 +12,36 @@
 
 </div>
 
-PeekMusic is a fork of [Metrolist](https://github.com/MetrolistGroup/Metrolist). The idea stays the same as in 1.x:
-**less noise, more convenience.** Things you touch every day, like the player and the lyrics, get extra care. Settings
-nobody needs stay out of the way.
+PeekMusic is a YouTube Music app built on [Metrolist](https://github.com/MetrolistGroup/Metrolist). It started with
+one small wish: see the lyrics without opening the lyrics. That turned into the Peek, a single lyric line right under
+the cover. Since then the goal has stayed the same: keep what you use every day close, and hide what you never touch.
 
 > [!WARNING]
 > Using a third-party client to access YouTube Music may violate YouTube's Terms of Service. You use PeekMusic at your
 > own risk. YouTube Music is region-restricted; outside supported regions you need a VPN or proxy.
 
-## Lyrics Peek and Music Companion
+## The two things you won't find elsewhere
 
-Two things set PeekMusic apart. The **Peek** keeps the line being sung right under the cover, translated and romanized
-if you like, so you can read along without opening the lyrics. And **[Music Companion](https://music-companion.org)**
-turns what you listen to into a music diary: rate songs from 0 to 10 right in the player, and see what you played on
-music-companion.org, where your ratings become rankings, statistics and shareable ranking images.
+The Peek shows the line that is being sung between the cover and the song title. If the song is in Korean or Japanese, for example,
+you get the romanized line and a translation under it. Most of the time you never need to open the full lyrics.
 
-## PeekMusic 2: built on Metrolist 14
+[Music Companion](https://music-companion.org) is a site for rating your music. Connect it once and a small button
+shows up next to the like button. Tap it and give the song a number from 0 to 10. If you want, PeekMusic also sends
+what you listen to, so you can go through your history later and rate whatever you skipped. On the site your ratings
+turn into rankings per artist, stats and ranking images to share.
 
-PeekMusic 2 is built on **Metrolist 14**, the Kotlin Multiplatform rewrite of Metrolist. One shared codebase runs on
-Android, iOS and desktop. That brings a new player, new settings, casting, statistics and many fixes, plus faster
-updates from upstream.
+## PeekMusic 2
 
-**Now on iPhone too.** Since 2.2, PeekMusic runs on Android, iOS, Windows and Linux, with the Peek, PeekParty friends
-and Canvas on every platform. On iPhone, music videos and YouTube Canvas play, with the sound from the video itself.
+Version 2 sits on Metrolist 14, the Kotlin Multiplatform rewrite. The same code now runs on Android, iPhone, Windows
+and Linux, and the Peek, PeekParty and Canvas work everywhere. On iPhone, music videos and YouTube Canvas play with the
+sound of the video itself.
 
-**A big thank you to the [Metrolist team](https://github.com/MetrolistGroup) and every contributor.** The rewrite is
-their work, and PeekMusic would not exist without it. If you like the app, consider
-[supporting Metrolist](https://github.com/MetrolistGroup/Metrolist#support-the-project).
+All of that rewrite is the work of the [Metrolist team](https://github.com/MetrolistGroup) and its contributors.
+PeekMusic would not exist without them. If you like the app, please
+[support Metrolist](https://github.com/MetrolistGroup/Metrolist#support-the-project) too.
 
-Upgrading from PeekMusic 1.x? Install 2.0 over your current app. Your account, library, playlists, likes and history
-come along, and a short onboarding shows what's new.
+Coming from PeekMusic 1.x? Just install 2.0 over it. Your account, library, playlists, likes and history stay, and a
+short onboarding shows what changed.
 
 ## Screenshots
 
@@ -75,52 +75,50 @@ come along, and a short onboarding shows what's new.
 - Last.fm, ListenBrainz and Discord Rich Presence (off by default)
 - Custom fonts
 
-Most of this comes from Metrolist 14. What PeekMusic adds on top is below.
+Most of that list comes from Metrolist. Here is what PeekMusic changes on top.
 
-## What PeekMusic does differently
+## What's different from Metrolist
 
-**Lyrics Peek.** The current lyric line sits between the cover and the song title, big enough to read along without
-opening the lyrics. It shows word-by-word karaoke, background vocals and a ring during instrumental breaks. In landscape
-it sits next to the controls, and on desktop it sits in the full player. Over a Canvas or a music video it sits in a dark
-pill so it stays readable, and in music video fullscreen it replaces the plain subtitles.
+**The Peek.** The current line sits under the cover, big enough to read from arm's length. Words light up as they are
+sung, background vocals show up too, and a ring fills during instrumental breaks. In landscape and on desktop it moves
+next to the controls. Over a Canvas or a music video it gets a dark pill behind it, and in video fullscreen it takes the
+place of the subtitles.
 
-**Music Companion.** Connect PeekMusic to your [Music Companion](https://music-companion.org) account under Settings ›
-Integrations › Music Companion: PeekMusic shows a short code, and you confirm it on music-companion.org. A rating button sits next to like in every
-player and shows your rating once you set one; tap it to rate from 0 to 10. Songs Music Companion does not know yet are
-matched or added to its catalogue when you rate them. If you allow it, PeekMusic also sends what you listen to, and
-music-companion.org shows it as a history where you can rate, fix or remove plays. Both permissions are asked for when
-you connect, and you can disconnect at any time.
+**Music Companion.** Go to Settings › Integrations › Music Companion. PeekMusic shows a short code, you confirm it on
+music-companion.org, done. From then on every player has the rating button, and it shows your rating once you have one.
+If Music Companion doesn't know a song yet, it gets matched or added when you rate it. Sending your listening history
+is a separate permission that you can leave off, and you can disconnect whenever you want.
 
-**Lyrics that load fast.** Metrolist asks the lyrics providers one after another. PeekMusic starts the next provider
-when the previous one is slow, so lyrics appear sooner without changing which source wins.
+**Faster lyrics.** Metrolist asks one lyrics provider after the other. PeekMusic already asks the next one while the
+slow one is still loading. The source that wins stays the same, the lyrics just show up sooner.
 
-**Translation without an API key.** Translations come from Google Translate, with no account or key needed. When the
-lyrics already ship with an official translation (for example from Apple Music), PeekMusic shows that one and names
-the source. Songs that mix languages get every line translated, not just the main language.
+**Translations without a key.** Translations come from Google Translate and need no account. If the lyrics come with an
+official translation, for example from Apple Music, you get that one instead, with the source named. Songs that switch
+languages get every line translated.
 
-**One lyrics button.** The lyrics button opens the lyrics menu on every player and platform: pick **Lyrics**, **Peek**
-or **Off** at the top, with translation, romanization, sources and timing below. The share button became a **Canvas**
-switch for the moving artwork, and sharing moved to the ⋮ menu.
+**One lyrics button.** It opens the same menu in every player. At the top you pick Lyrics, Peek or Off, below that
+translation, romanization, sources and timing. The old share button now turns the Canvas on and off. Sharing is in the
+⋮ menu.
 
-**Podcast subtitles.** Podcasts can show YouTube's subtitles as a Peek under the cover or as a pill in video
-fullscreen. Turn them on and pick the language from the lyrics button; they are off by default.
+**Podcast subtitles.** Podcasts can show YouTube's subtitles as a Peek, or as a pill in video fullscreen. They are off
+until you turn them on in the lyrics menu.
 
-**PeekParty.** Listen Together with friends. Add friends by code or link, see who is online, and invite them to your
-party with a notification they can accept or decline. PeekParty runs on its own server at `listen.peekmusic.org`.
+**PeekParty.** Listening together, with friends. Add someone by code or link, see who is online, and invite them to
+your party. They get a notification and can join or say no. It runs on our own server at `listen.peekmusic.org`.
 
-**Cleaner settings.** About 40 switches are hidden and set to sensible values, and the rest are regrouped into fewer
-pages. Defaults are chosen for comfort: floating bars, gradient player background, Peek on.
+**Fewer settings.** About 40 switches are gone from the settings and set to values that work. The rest sit on fewer
+pages. Out of the box you get floating bars, a gradient behind the player and the Peek turned on.
 
-**Onboarding with real settings.** The first start walks through language, look, player, lyrics, canvas and sound with
-live previews, so the app fits before the first song plays.
+**A real onboarding.** The first start goes through language, look, player, lyrics, Canvas and sound, with a preview
+for each, so the app already fits before the first song.
 
-**Songs cached ahead.** PeekMusic can download the next 1 to 10 songs in the queue in advance (Wi-Fi only by default),
-so skipping is instant and spotty connections don't stop the music.
+**Songs cached ahead.** PeekMusic can download the next 1 to 10 songs of the queue in advance, on Wi-Fi only unless you
+change it. Skipping is instant and a bad connection doesn't cut the music.
 
-**Small fixes.** Material You colors are correct on Samsung devices with preset palettes, and animated covers work on
-the very first start.
+**Small fixes.** Material You colors are right on Samsung phones with preset palettes, and animated covers work on the
+very first start.
 
-Everything else is Metrolist. Discord, Last.fm and ListenBrainz are still there and stay off until you turn them on.
+Discord, Last.fm and ListenBrainz are still there. They stay off until you turn them on.
 
 ## Download
 
@@ -133,7 +131,7 @@ All builds are on [GitHub Releases](https://github.com/PeekMusic/PeekMusic/relea
   the source `https://github.com/PeekMusic/PeekMusic/releases/latest/download/peekmusic-altstore.json`.
 
 The desktop and iOS builds are not signed, so Windows SmartScreen asks once before the first start. The app has a
-built-in updater. PeekMusic installs next to Metrolist; the two don't share data.
+built-in updater. PeekMusic installs next to Metrolist, and the two don't share data.
 
 ## Translations
 
