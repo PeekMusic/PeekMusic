@@ -290,6 +290,7 @@ fun PlayerTrackHeader(
                 groupHeight = 40.dp,
                 buttonWidth = 48.dp,
                 iconSize = 20.dp,
+                song = currentTrack, // PeekMusic: Music Companion rating beside like
             )
         }
     }

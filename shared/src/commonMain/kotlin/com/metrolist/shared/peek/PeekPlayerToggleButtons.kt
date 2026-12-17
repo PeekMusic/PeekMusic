@@ -31,7 +31,12 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -48,12 +53,15 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.canvas
 import com.metrolist.shared.generated.resources.more_options
+import com.metrolist.shared.generated.resources.peek_companion_rate
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.menu.PeekCompanionRatingDialog
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -88,8 +96,9 @@ internal fun PeekActionButtonGroup(
     iconSize: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val song by toggles.viewModel.currentSongItem.collectAsState()
     PeekConnectedButtonGroup(
-        buttons = peekButtons(toggles) + likeButton(isLiked, onLikeClick),
+        buttons = peekButtons(toggles) + listOfNotNull(companionRateButton(song)) + likeButton(isLiked, onLikeClick),
         groupHeight = groupHeight,
         buttonWidth = buttonWidth,
         iconSize = iconSize,
@@ -112,13 +121,15 @@ fun PeekCanvasLikeButtons(
     iconSize: Dp,
     onMoreClick: (() -> Unit)? = null,
     isMoreActive: Boolean = false,
+    song: SongItem? = null,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier.height(groupHeight), verticalAlignment = Alignment.CenterVertically) {
         PeekConnectedButtonGroup(
             buttons =
-                listOf(
+                listOfNotNull(
                     PeekButton(PeekIcons.Animation, stringResource(Res.string.canvas), canvasOn, onCanvasClick),
+                    companionRateButton(song),
                     likeButton(isLiked, onLikeClick),
                 ),
             groupHeight = groupHeight,
@@ -209,6 +220,24 @@ private fun PeekMoreButton(
     ) {
         Icon(MetrolistIcons.Default.MoreVert, contentDescription = null, modifier = Modifier.size(iconSize))
     }
+}
+
+/** Music Companion rating beside like, shown while a paired account may rate; filled once the song is rated. */
+@Composable
+private fun companionRateButton(song: SongItem?): PeekButton? {
+    val account by PeekCompanion.account.collectAsState()
+    if (song == null || account?.canRate != true) return null
+    val revision by PeekCompanion.revision.collectAsState()
+    val rated by produceState(false, song.id, revision) {
+        value = (PeekCompanion.songState(song) as? PeekCompanion.SongState.Matched)?.song?.rating?.let { it >= 0 } == true
+    }
+    var showDialog by remember(song.id) { mutableStateOf(false) }
+    if (showDialog) PeekCompanionRatingDialog(song) { showDialog = false }
+    return PeekButton(
+        if (rated) MetrolistIcons.Filled.Star else MetrolistIcons.Outlined.Star,
+        stringResource(Res.string.peek_companion_rate),
+        rated,
+    ) { showDialog = true }
 }
 
 @Composable
@@ -316,31 +345,50 @@ internal fun PeekClassicToggleButtons(
     buttonColor: Color,
     onButtonColor: Color,
 ) {
-    val haptics = rememberMetrolistHaptics()
+    val song by toggles.viewModel.currentSongItem.collectAsState()
+    val buttons = peekButtons(toggles) + listOfNotNull(companionRateButton(song))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        peekButtons(toggles).forEach { button ->
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier =
-                    Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(if (button.checked) buttonColor else buttonColor.copy(alpha = 0.35f))
-                        .semantics {
-                            contentDescription = button.label
-                            selected = button.checked
-                        }.clickable(role = Role.Button) {
-                            haptics.perform(HapticEvent.PRESS)
-                            button.onClick()
-                        },
-            ) {
-                Icon(
-                    button.icon,
-                    contentDescription = null,
-                    tint = onButtonColor,
-                    modifier = Modifier.size(22.dp).alpha(if (button.checked) 1f else 0.7f),
-                )
-            }
-        }
+        buttons.forEach { PeekClassicRoundButton(it, buttonColor, onButtonColor) }
+    }
+}
+
+/** Desktop Classic player: the Music Companion rating as a round button beside the header actions. */
+@Composable
+fun PeekCompanionClassicRateButton(
+    song: SongItem?,
+    buttonColor: Color,
+    onButtonColor: Color,
+) {
+    companionRateButton(song)?.let { PeekClassicRoundButton(it, buttonColor, onButtonColor) }
+}
+
+@Composable
+private fun PeekClassicRoundButton(
+    button: PeekButton,
+    buttonColor: Color,
+    onButtonColor: Color,
+) {
+    val haptics = rememberMetrolistHaptics()
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(if (button.checked) buttonColor else buttonColor.copy(alpha = 0.35f))
+                .semantics {
+                    contentDescription = button.label
+                    selected = button.checked
+                }.clickable(role = Role.Button) {
+                    haptics.perform(HapticEvent.PRESS)
+                    button.onClick()
+                },
+    ) {
+        Icon(
+            button.icon,
+            contentDescription = null,
+            tint = onButtonColor,
+            modifier = Modifier.size(22.dp).alpha(if (button.checked) 1f else 0.7f),
+        )
     }
 }

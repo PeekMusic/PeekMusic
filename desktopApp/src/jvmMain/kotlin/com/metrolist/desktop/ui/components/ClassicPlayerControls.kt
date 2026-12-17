@@ -1,9 +1,13 @@
 package com.metrolist.desktop.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.ListenTogetherState
@@ -34,6 +38,7 @@ import com.metrolist.shared.generated.resources.stopping_after_current_song
 import com.metrolist.shared.generated.resources.stopping_at_end_of_playlist
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.peek.PeekCompanionClassicRateButton
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.VintageClassicActionButtons
@@ -125,10 +130,18 @@ internal fun ClassicPlayerHeaderActions(
     dialogs: PlayerDialogState,
 ) {
     PlayerMoreMenu(playerMenu, dialogs) {
-        ClassicPlayerActionButtons(
-            onShareClick = { PlayerState.currentTrack?.let { AppState.shareLink(ShareUrls.song(it.id), it.title) } },
-            onShowPlayerMenu = { playerMenu.openAnchored() },
-        )
+        // PeekMusic: Music Companion rating beside share and the player menu
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            PeekCompanionClassicRateButton(
+                song = PlayerState.currentTrack,
+                buttonColor = MaterialTheme.colorScheme.secondaryContainer,
+                onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            ClassicPlayerActionButtons(
+                onShareClick = { PlayerState.currentTrack?.let { AppState.shareLink(ShareUrls.song(it.id), it.title) } },
+                onShowPlayerMenu = { playerMenu.openAnchored() },
+            )
+        }
     }
 }
 

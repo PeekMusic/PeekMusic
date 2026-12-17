@@ -88,6 +88,10 @@ object PeekCompanion {
     private val historyWake = Channel<Unit>(Channel.CONFLATED)
     private val matchMutex = Mutex()
     private val matches = mutableMapOf<String, SongState>()
+    private val _revision = MutableStateFlow(0)
+
+    /** Changes whenever a stored match or rating changes, so player buttons can read [songState] again. */
+    val revision: StateFlow<Int> = _revision.asStateFlow()
 
     private fun storedAccount(): Account? {
         val settings = Settings.shared
@@ -184,6 +188,7 @@ object PeekCompanion {
         settings.peekCompanionHistoryCursor = -1L
         matches.clear()
         _account.value = null
+        _revision.value++
     }
 
     /** The catalogue song for [song], asking Music Companion once per song and session. */
@@ -215,6 +220,7 @@ object PeekCompanion {
                 api.choose(token, song.id, candidate.songId).song?.let { SongState.Matched(it) } ?: SongState.NotInCatalog
             } ?: return SongState.Unavailable
         matchMutex.withLock { matches[song.id] = state }
+        _revision.value++
         return state
     }
 
@@ -228,6 +234,7 @@ object PeekCompanion {
         val saved = request { api.rate(token, matched.songId, rating) } ?: return null
         val state = SongState.Matched(matched.copy(rating = saved.rating))
         matchMutex.withLock { matches[song.id] = state }
+        _revision.value++
         return state
     }
 
