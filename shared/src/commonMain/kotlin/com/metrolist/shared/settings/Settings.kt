@@ -170,11 +170,11 @@ import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
 import com.metrolist.shared.constants.PauseOnMuteKey
-import com.metrolist.shared.constants.PeekFriendsCodeKey
 import com.metrolist.shared.constants.PeekCompanionHistoryCursorKey
 import com.metrolist.shared.constants.PeekCompanionScopesKey
 import com.metrolist.shared.constants.PeekCompanionTokenKey
 import com.metrolist.shared.constants.PeekCompanionUsernameKey
+import com.metrolist.shared.constants.PeekFriendsCodeKey
 import com.metrolist.shared.constants.PeekFriendsOfflineKey
 import com.metrolist.shared.constants.PeekLyricsProviderMigratedKey
 import com.metrolist.shared.constants.PeekMonochromeByClassicKey

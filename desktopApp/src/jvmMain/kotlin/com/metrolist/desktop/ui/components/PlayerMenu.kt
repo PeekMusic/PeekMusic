@@ -126,12 +126,14 @@ import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.LyricsProviderDialog
 import com.metrolist.shared.ui.menu.LyricsSearchDialog
 import com.metrolist.shared.ui.menu.MediaContextMenu
+import com.metrolist.shared.ui.menu.PeekCompanionRatingDialog
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
 import com.metrolist.shared.ui.menu.artistLinksText
 import com.metrolist.shared.ui.menu.artistNavigationMenuAction
 import com.metrolist.shared.ui.menu.blockArtistMenuAction
 import com.metrolist.shared.ui.menu.dislikeMenuAction
 import com.metrolist.shared.ui.menu.equalizerMenuAction
+import com.metrolist.shared.ui.menu.peekCompanionRateMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
@@ -644,6 +646,10 @@ fun PlayerMenuPanel(
             (isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST)
     var showTempoPitch by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
+    var showCompanionRating by remember { mutableStateOf(false) } // PeekMusic
+    currentTrack?.takeIf { showCompanionRating }?.let { track ->
+        PeekCompanionRatingDialog(track) { showCompanionRating = false }
+    }
     if (showEqualizer) {
         EqualizerDialog(
             onDismiss = { showEqualizer = false },
@@ -755,6 +761,8 @@ fun PlayerMenuPanel(
                     currentTrack?.artists?.firstOrNull { it.id != null }?.let { artist ->
                         blockArtistMenuAction(onDismiss, { PlayerState.blockArtist(artist) }, artist.displayName)
                     },
+                    // PeekMusic: Music Companion rating
+                    peekCompanionRateMenuAction(currentTrack) { showCompanionRating = true },
                     onShowDetailsDialog?.let { action ->
                         PlayerMenuAction(
                             MetrolistIcons.Outlined.Info,

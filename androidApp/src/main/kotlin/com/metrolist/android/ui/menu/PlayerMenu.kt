@@ -117,12 +117,14 @@ import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveMediaMenuHeader
+import com.metrolist.shared.ui.menu.PeekCompanionRatingDialog
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
 import com.metrolist.shared.ui.menu.artistLinksText
 import com.metrolist.shared.ui.menu.artistNavigationMenuAction
 import com.metrolist.shared.ui.menu.blockArtistMenuAction
 import com.metrolist.shared.ui.menu.dislikeMenuAction
 import com.metrolist.shared.ui.menu.equalizerMenuAction
+import com.metrolist.shared.ui.menu.peekCompanionRateMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
@@ -200,7 +202,10 @@ fun PlayerMenu(
     val menuSheetState = rememberModalSheetState()
     var showPlaybackSpeed by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
+    var showCompanionRating by remember { mutableStateOf(false) } // PeekMusic
     val playerSession = LocalPlayerSession.current
+    // PeekMusic: the playing song for Music Companion
+    val companionSong = playerSession?.currentSong?.collectAsState()?.value
     var showSleepTimer by remember { mutableStateOf(false) }
     if (playerSession != null) {
         PopupVisibility(visible = showSleepTimer) {
@@ -217,6 +222,10 @@ fun PlayerMenu(
                 onCancelTimer = playerSession::cancelSleepTimer,
             )
         }
+    }
+    // PeekMusic: Music Companion rating
+    if (showCompanionRating && companionSong != null) {
+        PeekCompanionRatingDialog(companionSong) { if (isTv) showCompanionRating = false else onDismiss() }
     }
     if (showEqualizer) {
         EqualizerDialog(
@@ -564,6 +573,16 @@ fun PlayerMenu(
                                                     },
                                                 description = artistName,
                                             )?.let(::add)
+                                            // PeekMusic: Music Companion rating
+                                            peekCompanionRateMenuAction(companionSong) {
+                                                if (isTv) {
+                                                    showCompanionRating = true
+                                                } else {
+                                                    coroutineScope.launch {
+                                                        if (menuSheetState.hide()) showCompanionRating = true
+                                                    }
+                                                }
+                                            }?.let(::add)
                                             // PeekMusic: song details moved here from the artist/album group.
                                             add(
                                                 PlayerMenuAction(

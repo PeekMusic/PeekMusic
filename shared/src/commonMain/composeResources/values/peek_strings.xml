@@ -176,4 +176,42 @@
     <string name="peek_widget_colors_custom">Custom</string>
     <string name="peek_widget_custom_color">Widget color</string>
     <string name="peek_widget_custom_color_description">Widget colors are built from this color</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Rate songs from the player and share your listening history</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Connect account</string>
+    <string name="peek_companion_connect_description">Link PeekMusic to your Music Companion account with a short code</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Connected as %1$s</string>
+    <string name="peek_companion_disconnect_description">Tap to disconnect this device</string>
+    <string name="peek_companion_disconnect">Disconnect</string>
+    <string name="peek_companion_disconnect_confirm">Disconnect PeekMusic from Music Companion? Your ratings and history stay in your account.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Permissions</string>
+    <string name="peek_companion_permission_ratings">See and change ratings</string>
+    <string name="peek_companion_permission_history">Send listening history</string>
+    <string name="peek_companion_permission_allowed">Allowed</string>
+    <string name="peek_companion_permission_not_allowed">Not allowed</string>
+    <string name="peek_companion_permissions_hint">To change permissions, disconnect and connect again</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Connect to Music Companion</string>
+    <string name="peek_companion_pair_instructions">Open Music Companion, sign in and confirm this code:</string>
+    <string name="peek_companion_pair_open">Open Music Companion</string>
+    <string name="peek_companion_pair_waiting">Waiting for confirmation…</string>
+    <string name="peek_companion_pair_denied">The connection was declined.</string>
+    <string name="peek_companion_pair_expired">The code has expired. Try again.</string>
+    <string name="peek_companion_pair_failed">Music Companion could not be reached. Try again later.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Rate on Music Companion</string>
+    <string name="peek_companion_rating_none">Not rated yet</string>
+    <!-- Translators: %1$s is a rating such as 7.5. -->
+    <string name="peek_companion_rating_value">%1$s / 10</string>
+    <string name="peek_companion_rating_remove">Remove rating</string>
+    <string name="peek_companion_rating_failed">The rating could not be saved.</string>
+    <string name="peek_companion_choose">Which song is this?</string>
+    <string name="peek_companion_choose_description">Music Companion found several matches. Your choice is remembered.</string>
+    <string name="peek_companion_not_in_catalog">This song is not in the Music Companion catalogue yet.</string>
+    <string name="peek_companion_unavailable">Music Companion cannot be reached right now.</string>
 </resources>

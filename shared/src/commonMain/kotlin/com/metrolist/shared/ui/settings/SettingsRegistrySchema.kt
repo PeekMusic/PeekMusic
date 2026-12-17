@@ -64,6 +64,7 @@ enum class SettingsPageId {
     DEVICE_CONNECT,
     LISTEN_TOGETHER,
     EQUALIZER,
+    MUSIC_COMPANION, // PeekMusic
 }
 
 enum class SettingsChangeEffect {

@@ -92,7 +92,13 @@ object PeekCompanion {
     private fun storedAccount(): Account? {
         val settings = Settings.shared
         if (settings.peekCompanionToken.isBlank()) return null
-        return Account(settings.peekCompanionUsername, settings.peekCompanionScopes.split(',').filter { it.isNotBlank() }.toSet())
+        return Account(
+            settings.peekCompanionUsername,
+            settings.peekCompanionScopes
+                .split(',')
+                .filter { it.isNotBlank() }
+                .toSet(),
+        )
     }
 
     /** Starts the background upload of plays; safe to call more than once. */
@@ -290,7 +296,10 @@ object PeekCompanion {
             title = song.song.title,
             artists = artists,
             album = song.song.albumName,
-            durationMs = song.song.duration.takeIf { it > 0 }?.times(1000L),
+            durationMs =
+                song.song.duration
+                    .takeIf { it > 0 }
+                    ?.times(1000L),
             listenedAt = event.timestamp.toInstant(TimeZone.UTC).toString(),
             playedMs = event.playTime,
         )
