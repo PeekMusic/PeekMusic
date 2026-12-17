@@ -229,22 +229,7 @@ private fun WidePlayerLayout(
         Layout(
             modifier = Modifier.fillMaxSize().padding(horizontal = horizontalPadding, vertical = 72.dp),
             content = {
-                FullscreenArtwork(currentTrack = currentTrack, modifier = Modifier.fillMaxSize()) {
-                    if (progress < 1f) {
-                        // PeekMusic: our Peek in the desktop full player, with an accent pill over artwork or Canvas.
-                        DesktopPeekLyricsLine(
-                            textColor = textColor,
-                            withBackground = true,
-                            onOpenCaptionsMenu = { dialogs.showLyricsMenu = true },
-                            modifier =
-                                Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .fillMaxWidth()
-                                    .padding(12.dp)
-                                    .graphicsLayer { alpha = (1f - progress * 2.5f).coerceIn(0f, 1f) },
-                        )
-                    }
-                }
+                FullscreenArtwork(currentTrack = currentTrack, modifier = Modifier.fillMaxSize())
                 Box(Modifier.widthIn(max = 640.dp).verticalScrollWithDrag(rememberScrollState())) {
                     WidePlayerControls(currentTrack, textColor, playerMenu, dialogs, toggleWindowFullscreen)
                 }
@@ -307,6 +292,21 @@ private fun WidePlayerControls(
     val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     Column(Modifier.fillMaxWidth()) {
+        // PeekMusic: our Peek above the title, as in the narrow full player; open lyrics replace it.
+        AnimatedVisibility(
+            visible = !UiState.showLyricsDrawer,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            val canvasInBackground =
+                PlayerState.animatedCoverIsCanvas && Settings.shared.peekDesktopCanvasFullPage && DesktopCanvasState.backgroundShowing
+            DesktopPeekLyricsLine(
+                textColor = textColor,
+                withBackground = canvasInBackground,
+                onOpenCaptionsMenu = { dialogs.showLyricsMenu = true },
+                modifier = Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 32.dp),
+            )
+        }
         PlayerTrackHeader(
             currentTrack = currentTrack,
             textColor = textColor,
