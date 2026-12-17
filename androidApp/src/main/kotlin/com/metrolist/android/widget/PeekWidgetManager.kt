@@ -11,6 +11,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.SizeF
 import android.util.TypedValue
 import android.view.Gravity
@@ -36,6 +37,7 @@ import com.metrolist.shared.peek.peekWidgetDelayToNextChangeMs
 import com.metrolist.shared.peek.resolvePeekWidgetSnapshot
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -67,6 +69,8 @@ private const val IDLE_PLACEHOLDER_SIZE_PX = 120
 private const val IDLE_PLACEHOLDER_CORNER_PX = 32f
 private const val PEEK_WIDGET_OPEN_APP_REQUEST_CODE = 700
 private const val ARTWORK_SEED_TIMEOUT_MS = 10_000L
+private const val LYRICS_RETRY_INTERVAL_MS = 30_000L
+private const val MAX_LYRICS_RETRIES = 3
 
 private data class ActivePeekLyrics(
     val songId: String? = null,
@@ -120,6 +124,8 @@ class PeekWidgetManager(
     private var lastPositionMs: Long = 0L
 
     private var lyricsFetchJob: Job? = null
+    private var emptyLyricsSinceMs: Long? = null
+    private var lyricsRetries = 0
     private var cachedArtworkUri: String? = null
     private var cachedArtworkSeed: Color? = null
     private var artworkSeedJob: Job? = null
@@ -177,6 +183,10 @@ class PeekWidgetManager(
             }
 
             if (song.id != activeLyrics.songId) {
+                lyricsRetries = 0
+                startLyricsLoadLocked(song, artist)
+            } else if (shouldRetryLyricsLocked()) {
+                lyricsRetries++
                 startLyricsLoadLocked(song, artist)
             }
             renderLocked()
@@ -279,12 +289,21 @@ class PeekWidgetManager(
         }
     }
 
+    /** A fetch that came back empty (offline after the screen was off, say) is retried on later playback updates. */
+    private fun shouldRetryLyricsLocked(): Boolean {
+        val since = emptyLyricsSinceMs ?: return false
+        return activeLyrics.lyrics.isEmpty() &&
+            lyricsRetries < MAX_LYRICS_RETRIES &&
+            SystemClock.elapsedRealtime() - since >= LYRICS_RETRY_INTERVAL_MS
+    }
+
     private fun startLyricsLoadLocked(
         song: SongItem,
         artistName: String,
     ) {
         lyricsFetchJob?.cancel()
         activeLyrics = ActivePeekLyrics(songId = song.id)
+        emptyLyricsSinceMs = null
         lyricsFetchJob =
             scope.launch {
                 val publish: suspend (List<LyricsEntry>, Int) -> Unit = { entries, offsetMs ->
@@ -296,7 +315,18 @@ class PeekWidgetManager(
                         }
                     }
                 }
-                lyricsLoader.load(song, artistName, publish)
+                try {
+                    lyricsLoader.load(song, artistName, publish)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Timber.w(error, "Failed to load lyrics for Peek widget (%s)", song.id)
+                }
+                mutex.withLock {
+                    if (activeLyrics.songId == song.id && activeLyrics.lyrics.isEmpty()) {
+                        emptyLyricsSinceMs = SystemClock.elapsedRealtime()
+                    }
+                }
                 // Lyrics reloaded or picked in the app land in the cache; follow them instead of keeping the first copy.
                 databaseDao
                     .lyrics(song.id)
