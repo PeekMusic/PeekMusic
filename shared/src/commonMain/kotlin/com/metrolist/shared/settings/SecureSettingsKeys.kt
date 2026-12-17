@@ -5,6 +5,7 @@ import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
+import com.metrolist.shared.constants.PeekCompanionTokenKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.TealAppPasswordKey
 
@@ -39,4 +40,5 @@ internal val secureSettingsKeys =
         "deviceConnectPairedDevices",
         "listenTogetherPairedRoomCode",
         "spotifySession",
+        PeekCompanionTokenKey,
     )

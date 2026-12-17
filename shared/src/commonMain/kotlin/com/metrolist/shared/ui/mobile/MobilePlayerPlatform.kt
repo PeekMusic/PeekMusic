@@ -54,8 +54,10 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.LyricsMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheet
+import com.metrolist.shared.ui.menu.PeekCompanionRatingDialog
 import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.listenTogetherMenuAction
+import com.metrolist.shared.ui.menu.peekCompanionRateMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songMediaMenuModel
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
@@ -178,6 +180,13 @@ internal class MobilePlayerPlatform(
         val menuSheetState = rememberModalSheetState()
         var showEqualizer by remember { mutableStateOf(false) }
         var showTempoPitch by remember { mutableStateOf(false) }
+        var showCompanionRating by remember { mutableStateOf(false) } // PeekMusic
+        if (showCompanionRating) {
+            PeekCompanionRatingDialog(song) {
+                showCompanionRating = false
+                onDismiss()
+            }
+        }
         if (showEqualizer) {
             EqualizerDialog(
                 onDismiss = onDismiss,
@@ -297,6 +306,12 @@ internal class MobilePlayerPlatform(
                     middleActions = extraActions,
                     additionalActions =
                         listOfNotNull(
+                            // PeekMusic: as on Android and desktop
+                            peekCompanionRateMenuAction(song) {
+                                scope.launch {
+                                    if (menuSheetState.hide()) showCompanionRating = true
+                                }
+                            },
                             equalizerMenuAction(
                                 onOpen = {
                                     scope.launch {

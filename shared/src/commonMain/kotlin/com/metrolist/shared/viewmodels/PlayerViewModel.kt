@@ -201,6 +201,9 @@ class PlayerViewModel(
 
     fun currentPositionMs(): Long = playerConnection.currentPositionMs()
 
+    // PeekMusic: the playing song for the Music Companion rating button
+    val currentSongItem: StateFlow<SongItem?> get() = playerConnection.currentSong
+
     fun currentTrackKey(): String? = playerConnection.currentQueueEntry()?.let { "${it.song.id}#${it.key}" }
 
     val currentPosition: StateFlow<Long> = playerConnection.currentPosition

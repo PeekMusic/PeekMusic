@@ -1,0 +1,256 @@
+package com.metrolist.shared.peek
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
+import io.ktor.http.encodeURLPathPart
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/** Music Companion's device API (`/api/v1/peek/...`); docs/api.md "PeekMusic (Phase 3)" in the Music Companion repository. */
+class PeekCompanionApi internal constructor(
+    private val httpClient: HttpClient,
+    private val baseUrl: String = PeekFork.MUSIC_COMPANION_API_URL,
+) {
+    @Serializable
+    data class PairingStart(
+        val deviceCode: String,
+        val userCode: String,
+        val verificationUrl: String,
+        val verificationUrlComplete: String,
+        val expiresIn: Int,
+        val interval: Int,
+    )
+
+    @Serializable
+    data class PairingPoll(
+        val status: String,
+        val token: String? = null,
+        val scopes: List<String> = emptyList(),
+    )
+
+    @Serializable
+    data class Me(
+        val username: String,
+        val scopes: List<String>,
+    )
+
+    @Serializable
+    data class Track(
+        val videoId: String,
+        val title: String,
+        val artists: List<String>,
+        val album: String? = null,
+        val durationMs: Long? = null,
+    )
+
+    @Serializable
+    data class Song(
+        val songId: String,
+        val title: String,
+        val artists: List<String>,
+        val album: String? = null,
+        val imageUrl: String? = null,
+        val durationMs: Long? = null,
+        val rating: Double? = null,
+    )
+
+    /** A track Music Companion found at its provider but has not imported yet. */
+    @Serializable
+    data class ExternalSong(
+        val provider: String,
+        val trackId: String,
+        val title: String,
+        val artists: List<String>,
+        val album: String? = null,
+        val imageUrl: String? = null,
+        val durationMs: Long? = null,
+    )
+
+    @Serializable
+    data class Match(
+        val videoId: String,
+        val status: String,
+        val song: Song? = null,
+        val candidates: List<Song> = emptyList(),
+        val external: List<ExternalSong> = emptyList(),
+    )
+
+    @Serializable
+    data class RatingState(
+        val songId: String,
+        val rating: Double? = null,
+    )
+
+    @Serializable
+    data class Listen(
+        val videoId: String,
+        val title: String,
+        val artists: List<String>,
+        val album: String? = null,
+        val durationMs: Long? = null,
+        val listenedAt: String,
+        val playedMs: Long,
+    )
+
+    @Serializable
+    data class ListensResult(
+        val recorded: Int,
+        val duplicates: Int,
+        val tooShort: Int,
+        val unmatched: List<Int>,
+    )
+
+    @Serializable private data class StartBody(
+        val deviceName: String,
+        val platform: String,
+    )
+
+    @Serializable private data class TokenBody(
+        val deviceCode: String,
+    )
+
+    @Serializable private data class MatchBody(
+        val tracks: List<Track>,
+    )
+
+    @Serializable private data class ChoiceBody(
+        val songId: String,
+    )
+
+    @Serializable private data class ExternalChoiceBody(
+        val provider: String,
+        val trackId: String,
+    )
+
+    @Serializable private data class RatingBody(
+        val rating: Double?,
+    )
+
+    @Serializable private data class ListensBody(
+        val listens: List<Listen>,
+    )
+
+    /** A non-success answer; [status] 401 means the pairing is gone (removed on the website or expired). */
+    class ApiException(
+        val status: Int,
+        message: String,
+    ) : Exception(message)
+
+    suspend fun startPairing(
+        deviceName: String,
+        platform: String,
+    ): PairingStart = call(PairingStart.serializer()) { post(url("/peek/pair/start"), StartBody(deviceName, platform)) }
+
+    suspend fun pollPairing(deviceCode: String): PairingPoll =
+        call(PairingPoll.serializer()) { post(url("/peek/pair/token"), TokenBody(deviceCode)) }
+
+    suspend fun me(token: String): Me = call(Me.serializer()) { httpClient.get(url("/peek/me")) { auth(token) } }
+
+    suspend fun unpair(token: String) {
+        call<Unit>(null) { httpClient.delete(url("/peek/me")) { auth(token) } }
+    }
+
+    suspend fun match(
+        token: String,
+        tracks: List<Track>,
+    ): List<Match> = call(ListSerializer(Match.serializer())) { post(url("/peek/match"), MatchBody(tracks), token) }
+
+    suspend fun choose(
+        token: String,
+        videoId: String,
+        songId: String,
+    ): Match =
+        call(Match.serializer()) {
+            httpClient.put(url("/peek/match/${videoId.encodeURLPathPart()}")) {
+                auth(token)
+                json(ChoiceBody(songId))
+            }
+        }
+
+    /** Picks a provider track for [videoId]; Music Companion imports its release first. */
+    suspend fun chooseExternal(
+        token: String,
+        videoId: String,
+        candidate: ExternalSong,
+    ): Match =
+        call(Match.serializer()) {
+            httpClient.put(url("/peek/match/${videoId.encodeURLPathPart()}")) {
+                auth(token)
+                json(ExternalChoiceBody(candidate.provider, candidate.trackId))
+            }
+        }
+
+    suspend fun rate(
+        token: String,
+        songId: String,
+        rating: Double?,
+    ): RatingState =
+        call(RatingState.serializer()) {
+            httpClient.put(url("/peek/ratings/${songId.encodeURLPathPart()}")) {
+                auth(token)
+                json(RatingBody(rating))
+            }
+        }
+
+    suspend fun sendListens(
+        token: String,
+        listens: List<Listen>,
+    ): ListensResult = call(ListensResult.serializer()) { post(url("/peek/listens"), ListensBody(listens), token) }
+
+    private fun url(path: String) = "$baseUrl/api/v1$path"
+
+    private fun HttpRequestBuilder.auth(token: String) = header(HttpHeaders.Authorization, "Bearer $token")
+
+    private inline fun <reified T> HttpRequestBuilder.json(body: T) {
+        contentType(ContentType.Application.Json)
+        setBody(json.encodeToString(body))
+    }
+
+    private suspend inline fun <reified T> post(
+        url: String,
+        body: T,
+        token: String? = null,
+    ): HttpResponse =
+        httpClient.post(url) {
+            token?.let { auth(it) }
+            json(body)
+        }
+
+    private suspend fun <T> call(
+        serializer: KSerializer<T>?,
+        request: suspend () -> HttpResponse,
+    ): T {
+        val response = request()
+        val text = response.bodyAsText()
+        val body = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
+        if (response.status.value !in 200..299 || body?.get("success")?.jsonPrimitive?.content != "true") {
+            val message = body?.get("error")?.jsonPrimitive?.content ?: "HTTP ${response.status.value}"
+            throw ApiException(response.status.value, message)
+        }
+        @Suppress("UNCHECKED_CAST")
+        return if (serializer == null) Unit as T else json.decodeFromJsonElement(serializer, body["data"] as JsonElement)
+    }
+
+    companion object {
+        const val SCOPE_RATINGS = "ratings"
+        const val SCOPE_HISTORY = "history"
+        const val MAX_BATCH = 50
+        private val json = Json { ignoreUnknownKeys = true }
+    }
+}

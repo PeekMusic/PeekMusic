@@ -708,6 +708,19 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     enabled = settings.musicVideoPlaybackEnabled,
                     description = stringResource(Res.string.settings_player_control_summary),
                 ) { settings.showPlayerVideoButton = it }
+                // PeekMusic: the optional buttons beside like
+                switch(
+                    id = "peekShowCanvasButton",
+                    title = stringResource(Res.string.peek_show_canvas_button),
+                    checked = settings.peekShowCanvasButton,
+                    description = stringResource(Res.string.settings_player_control_summary),
+                ) { settings.peekShowCanvasButton = it }
+                switch(
+                    id = "peekShowRatingButton",
+                    title = stringResource(Res.string.peek_show_rating_button),
+                    checked = settings.peekShowRatingButton,
+                    description = stringResource(Res.string.peek_show_rating_button_description),
+                ) { settings.peekShowRatingButton = it }
 
                 choice(
                     id = "playerThumbnailStyle",

@@ -184,6 +184,7 @@ fun SharedIntegrationsScreen(
     val discordError by DiscordRpcManager.lastError.collectAsState()
     var accountRevision by remember { mutableIntStateOf(0) }
     var loginProvider by remember { mutableStateOf<ScrobbleProvider?>(null) }
+    var pairingCompanion by remember { mutableStateOf(false) } // PeekMusic
 
     LaunchedEffect(currentUser, accessToken) {
         if (accessToken.isNullOrBlank()) return@LaunchedEffect
@@ -245,6 +246,7 @@ fun SharedIntegrationsScreen(
             currentUser = currentUser,
             discordError = discordError,
             onOpenLogin = { loginProvider = it },
+            onConnectCompanion = { pairingCompanion = true }, // PeekMusic
             onAccountsChanged = { accountRevision++ },
             onDisconnectScrobble = { provider ->
                 scope.launch {
@@ -253,6 +255,11 @@ fun SharedIntegrationsScreen(
                 }
             },
         )
+    }
+
+    // PeekMusic: Music Companion pairing code
+    if (pairingCompanion) {
+        PeekCompanionPairingDialog(platform = host.platform, onOpenUrl = host.onOpenUrl, onDismiss = { pairingCompanion = false })
     }
 
     PopupContent(loginProvider) { provider ->
@@ -277,6 +284,7 @@ private fun buildIntegrationsRegistry(
     currentUser: DiscordUser?,
     discordError: DiscordErrorInfo?,
     onOpenLogin: (ScrobbleProvider) -> Unit,
+    onConnectCompanion: () -> Unit, // PeekMusic
     onAccountsChanged: () -> Unit,
     onDisconnectScrobble: (ScrobbleProvider) -> Unit,
 ): SettingsUiRegistry {
@@ -777,6 +785,7 @@ private fun buildIntegrationsRegistry(
         }
     }
 
+    builder.peekCompanionPage(onConnectCompanion) // PeekMusic
     host.deviceConnect?.let { builder.deviceConnectPage(it) }
     if (host.listenTogetherManager != null || host.onOpenListenTogether != null) {
         builder.customPage(
@@ -827,6 +836,7 @@ private fun buildIntegrationsRegistry(
         *listOfNotNull(
             SettingsPageId.DISCORD,
             SettingsPageId.SCROBBLING,
+            SettingsPageId.MUSIC_COMPANION, // PeekMusic
             SettingsPageId.DEVICE_CONNECT.takeIf { host.deviceConnect != null },
             SettingsPageId.LISTEN_TOGETHER.takeIf { host.listenTogetherManager != null || host.onOpenListenTogether != null },
             SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsSettings != null },

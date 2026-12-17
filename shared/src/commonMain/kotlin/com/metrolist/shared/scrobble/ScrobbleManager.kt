@@ -14,6 +14,7 @@ import com.metrolist.shared.api.teal.TealFm
 import com.metrolist.shared.deviceconnect.DcScrobbleSession
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
+import com.metrolist.shared.peek.PeekCompanion
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.utils.Logger
@@ -87,6 +88,7 @@ class ScrobbleManager internal constructor(
 
     init {
         if (startRetryLoop) {
+            PeekCompanion.start() // PeekMusic: every platform creates this with playback, so the Music Companion upload starts with it
             var previousAccounts = currentAccounts() to currentAccounts(nowPlaying = true)
             scope.launch {
                 combine(

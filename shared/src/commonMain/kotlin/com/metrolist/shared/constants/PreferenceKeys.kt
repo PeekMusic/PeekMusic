@@ -84,6 +84,14 @@ val PeekPodcastCaptionsEnabledKey = "peekPodcastCaptionsEnabled"
 val PeekFriendsCodeKey = "peekFriendsCode"
 val PeekFriendsOfflineKey = "peekFriendsOffline"
 val PeekMonochromeByClassicKey = "peekMonochromeByClassic"
+
+// PeekMusic: pairing with Music Companion (device token, account, granted scopes, last uploaded history event)
+val PeekCompanionTokenKey = "peekCompanionToken"
+val PeekCompanionUsernameKey = "peekCompanionUsername"
+val PeekCompanionScopesKey = "peekCompanionScopes"
+val PeekCompanionHistoryCursorKey = "peekCompanionHistoryCursor"
+val PeekShowCanvasButtonKey = "peekShowCanvasButton"
+val PeekShowRatingButtonKey = "peekShowRatingButton"
 val PeekVideoMiniCornerKey = "peekVideoMiniCorner" // PeekMusic:
 val PeekWidgetConfigsKey = "peekWidgetConfigs" // PeekMusic: per-widget settings of the Peek home screen widget
 val PeekLyricsProviderMigratedKey = "peekLyricsProviderMigrated" // PeekMusic: one-time switch to PeekLyrics (2.3.1)

@@ -124,6 +124,17 @@ interface HistoryDao {
     @Query("SELECT COUNT(*) FROM event")
     fun eventCount(): Flow<Int>
 
+    // PeekMusic: plays this install recorded itself, oldest first, for the Music Companion upload
+    @Transaction
+    @Query("SELECT * FROM event WHERE id > :afterId AND source = 'LOCAL' AND playTimeKnown = 1 ORDER BY id LIMIT :limit")
+    suspend fun peekCompanionEventsAfter(
+        afterId: Long,
+        limit: Int,
+    ): List<EventWithSong>
+
+    @Query("SELECT COALESCE(MAX(id), 0) FROM event")
+    suspend fun peekCompanionLatestEventId(): Long
+
     @Transaction
     @Query("DELETE FROM search_history")
     suspend fun clearSearchHistory()
