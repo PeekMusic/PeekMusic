@@ -20,6 +20,13 @@ nobody needs stay out of the way.
 > Using a third-party client to access YouTube Music may violate YouTube's Terms of Service. You use PeekMusic at your
 > own risk. YouTube Music is region-restricted; outside supported regions you need a VPN or proxy.
 
+## Lyrics Peek and Music Companion
+
+Two things set PeekMusic apart. The **Peek** keeps the line being sung right under the cover, translated and romanized
+if you like, so you can read along without opening the lyrics. And **[Music Companion](https://music-companion.org)**
+turns what you listen to into a music diary: rate songs from 0 to 10 right in the player, and see what you played on
+music-companion.org, where your ratings become rankings, statistics and shareable ranking images.
+
 ## PeekMusic 2: built on Metrolist 14
 
 PeekMusic 2 is built on **Metrolist 14**, the Kotlin Multiplatform rewrite of Metrolist. One shared codebase runs on
@@ -40,10 +47,13 @@ come along, and a short onboarding shows what's new.
 
 <div align="center">
 
-<img src="assets/screenshots/player.jpg" alt="Player with canvas and the lyrics Peek, romanized and translated" width="24%" />
+<img src="assets/screenshots/rating.jpg" alt="Player with the Music Companion rating beside the like button" width="24%" />
+<img src="assets/screenshots/rating-dialog.jpg" alt="Rating a song from 0 to 10 for Music Companion" width="24%" />
+<img src="assets/screenshots/music-companion.jpg" alt="Music Companion connection settings" width="24%" />
+<img src="assets/screenshots/player.jpg" alt="Player with the lyrics Peek, romanized and translated" width="24%" />
 <img src="assets/screenshots/lyrics.jpg" alt="Lyrics with romanization and translation" width="24%" />
+<img src="assets/screenshots/canvas.jpg" alt="Canvas with the lyrics Peek" width="24%" />
 <img src="assets/screenshots/home.jpg" alt="Home screen" width="24%" />
-<img src="assets/screenshots/party.jpg" alt="PeekParty" width="24%" />
 
 </div>
 
@@ -56,6 +66,7 @@ come along, and a short onboarding shows what's new.
 - Lyrics from many sources with word-by-word sync, translation, romanization and a lyrics editor
 - Music videos and YouTube live streams
 - Canvas and animated covers from Apple Music, Spotify and YouTube Music
+- Music Companion: rate songs from the player and keep a listening history on music-companion.org
 - PeekParty: listen together with friends in real time
 - Casting to Google Cast, FCast, DLNA and Sonos
 - Playlist imports from Spotify, Apple Music, Deezer, Tidal and Amazon Music, and backups from other clients
@@ -73,6 +84,13 @@ Most of this comes from Metrolist 14. What PeekMusic adds on top is below.
 opening the lyrics. It shows word-by-word karaoke, background vocals and a ring during instrumental breaks. In landscape
 it sits next to the controls, and on desktop it sits in the full player. Over a Canvas or a music video it sits in a dark
 pill so it stays readable, and in music video fullscreen it replaces the plain subtitles.
+
+**Music Companion.** Connect PeekMusic to your [Music Companion](https://music-companion.org) account under Settings ›
+Integrations › Music Companion: PeekMusic shows a short code, and you confirm it on music-companion.org. A rating button sits next to like in every
+player and shows your rating once you set one; tap it to rate from 0 to 10. Songs Music Companion does not know yet are
+matched or added to its catalogue when you rate them. If you allow it, PeekMusic also sends what you listen to, and
+music-companion.org shows it as a history where you can rate, fix or remove plays. Both permissions are asked for when
+you connect, and you can disconnect at any time.
 
 **Lyrics that load fast.** Metrolist asks the lyrics providers one after another. PeekMusic starts the next provider
 when the previous one is slow, so lyrics appear sooner without changing which source wins.
