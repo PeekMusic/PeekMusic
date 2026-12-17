@@ -73,16 +73,16 @@ private data class PeekButton(
     val onClick: () -> Unit,
 )
 
-/** Canvas toggle shown beside like; Peek now lives inside the unified lyrics menu. */
+/** Canvas toggle shown beside like unless hidden in the player style; Peek lives inside the unified lyrics menu. */
 @Composable
 private fun peekButtons(toggles: PeekPlayerToggles): List<PeekButton> =
-    listOf(
+    listOfNotNull(
         PeekButton(
             PeekIcons.Animation,
             stringResource(Res.string.canvas),
             toggles.canvasOn,
             toggles::toggleCanvas,
-        ),
+        ).takeIf { Settings.shared.peekShowCanvasButton },
     )
 
 /** Modern and Vintage players: Peek and moving artwork, connected with the like button. */
@@ -128,7 +128,8 @@ fun PeekCanvasLikeButtons(
         PeekConnectedButtonGroup(
             buttons =
                 listOfNotNull(
-                    PeekButton(PeekIcons.Animation, stringResource(Res.string.canvas), canvasOn, onCanvasClick),
+                    PeekButton(PeekIcons.Animation, stringResource(Res.string.canvas), canvasOn, onCanvasClick)
+                        .takeIf { Settings.shared.peekShowCanvasButton },
                     companionRateButton(song),
                     likeButton(isLiked, onLikeClick),
                 ),
@@ -226,7 +227,7 @@ private fun PeekMoreButton(
 @Composable
 private fun companionRateButton(song: SongItem?): PeekButton? {
     val account by PeekCompanion.account.collectAsState()
-    if (song == null || account?.canRate != true) return null
+    if (song == null || account?.canRate != true || !Settings.shared.peekShowRatingButton) return null
     val revision by PeekCompanion.revision.collectAsState()
     val rated by produceState(false, song.id, revision) {
         value = (PeekCompanion.songState(song) as? PeekCompanion.SongState.Matched)?.song?.rating?.let { it >= 0 } == true
@@ -375,7 +376,8 @@ private fun PeekClassicRoundButton(
             Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(if (button.checked) buttonColor else buttonColor.copy(alpha = 0.35f))
+                // Checked buttons use the primary colours like the connected groups of the other players
+                .background(if (button.checked) MaterialTheme.colorScheme.primary else buttonColor.copy(alpha = 0.35f))
                 .semantics {
                     contentDescription = button.label
                     selected = button.checked
@@ -387,7 +389,7 @@ private fun PeekClassicRoundButton(
         Icon(
             button.icon,
             contentDescription = null,
-            tint = onButtonColor,
+            tint = if (button.checked) MaterialTheme.colorScheme.onPrimary else onButtonColor,
             modifier = Modifier.size(22.dp).alpha(if (button.checked) 1f else 0.7f),
         )
     }

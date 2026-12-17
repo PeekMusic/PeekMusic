@@ -205,13 +205,32 @@
     <string name="peek_companion_pair_failed">Music Companion could not be reached. Try again later.</string>
     <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
     <string name="peek_companion_rate">Rate on Music Companion</string>
-    <string name="peek_companion_rating_none">Not rated yet</string>
-    <!-- Translators: %1$s is a rating such as 7.5. -->
-    <string name="peek_companion_rating_value">%1$s / 10</string>
     <string name="peek_companion_rating_remove">Remove rating</string>
     <string name="peek_companion_rating_failed">The rating could not be saved.</string>
     <string name="peek_companion_choose">Which song is this?</string>
     <string name="peek_companion_choose_description">Music Companion found several matches. Your choice is remembered.</string>
     <string name="peek_companion_not_in_catalog">This song is not in the Music Companion catalogue yet.</string>
     <string name="peek_companion_unavailable">Music Companion cannot be reached right now.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Show Canvas button</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Show rating button</string>
+    <string name="peek_show_rating_button_description">Rate the playing song on Music Companion, beside like</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Intros/Outros, Instrumental, etc.</string>
+    <string name="peek_companion_rating_desc_1">Won't ever listen to it again</string>
+    <string name="peek_companion_rating_desc_2">Will skip almost every time</string>
+    <string name="peek_companion_rating_desc_3">Will most likely skip</string>
+    <string name="peek_companion_rating_desc_4">50/50 skip and listen</string>
+    <string name="peek_companion_rating_desc_5">Will usually listen</string>
+    <string name="peek_companion_rating_desc_6">Will listen when it comes on, won't search for it</string>
+    <string name="peek_companion_rating_desc_7">Comes into my playlist</string>
+    <string name="peek_companion_rating_desc_8">Will search for it a couple of times and listen when it comes on</string>
+    <string name="peek_companion_rating_desc_9">Will search for it frequently</string>
+    <string name="peek_companion_rating_desc_10">Will actively search for it a lot of times, favorite song for a while</string>
+    <string name="peek_companion_rating_zero_note">This song will be left out of ratings and song counts on Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Lower rating</string>
+    <string name="peek_companion_rating_increase">Raise rating</string>
 </resources>
