@@ -170,4 +170,10 @@
     <string name="peek_widget_show_translation">Show translation</string>
     <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
     <string name="peek_widget_player_setting_hint">Only when it is turned on for lyrics in the player</string>
+    <string name="peek_widget_colors">Colors</string>
+    <string name="peek_widget_colors_cover">Cover</string>
+    <string name="peek_widget_colors_system">System</string>
+    <string name="peek_widget_colors_custom">Custom</string>
+    <string name="peek_widget_custom_color">Widget color</string>
+    <string name="peek_widget_custom_color_description">Widget colors are built from this color</string>
 </resources>

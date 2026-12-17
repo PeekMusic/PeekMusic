@@ -478,8 +478,9 @@ internal fun SliderStylePreview(
     )
 }
 
+// PeekMusic: public so the Peek widget settings reuse it.
 @Composable
-internal fun ThemeSeedColorSetting(
+fun ThemeSeedColorSetting(
     title: String,
     description: String,
     selectedValue: Long,

@@ -161,4 +161,10 @@
     <string name="peek_widget_show_romanization">Romanisierung anzeigen</string>
     <string name="peek_widget_show_translation">Übersetzung anzeigen</string>
     <string name="peek_widget_player_setting_hint">Nur wenn sie für die Lyrics im Player an ist</string>
+    <string name="peek_widget_colors">Farben</string>
+    <string name="peek_widget_colors_cover">Cover</string>
+    <string name="peek_widget_colors_system">System</string>
+    <string name="peek_widget_colors_custom">Eigene</string>
+    <string name="peek_widget_custom_color">Widget-Farbe</string>
+    <string name="peek_widget_custom_color_description">Die Farben des Widgets werden aus dieser Farbe erzeugt</string>
 </resources>

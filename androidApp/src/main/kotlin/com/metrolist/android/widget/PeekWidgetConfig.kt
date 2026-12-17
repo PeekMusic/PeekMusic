@@ -22,6 +22,12 @@ internal enum class PeekWidgetAlignment {
     START,
 }
 
+internal enum class PeekWidgetColorSource {
+    COVER,
+    SYSTEM,
+    CUSTOM,
+}
+
 /** One placed Peek widget's own look; romanization and translation can only be hidden, the player decides if they exist. */
 @Serializable
 internal data class PeekWidgetConfig(
@@ -30,6 +36,9 @@ internal data class PeekWidgetConfig(
     val alignment: PeekWidgetAlignment = PeekWidgetAlignment.CENTER,
     val showRomanization: Boolean = true,
     val showTranslation: Boolean = true,
+    val colorSource: PeekWidgetColorSource = PeekWidgetColorSource.COVER,
+    /** Seed for [PeekWidgetColorSource.CUSTOM], stored like the app's own theme color. */
+    val customColor: Long = 0L,
 )
 
 /** Per-widget settings, stored as one JSON map keyed by appWidgetId so backups carry them along. */
