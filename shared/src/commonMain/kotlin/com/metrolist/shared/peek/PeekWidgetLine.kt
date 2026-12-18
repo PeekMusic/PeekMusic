@@ -8,6 +8,7 @@ package com.metrolist.shared.peek
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.lyrics.words.isSameLyricsText
 
 /** Player typography/language preferences mirrored by the Android Peek homescreen widget. */
 data class PeekWidgetTextOptions(
@@ -89,9 +90,11 @@ fun resolvePeekWidgetSnapshot(
         return PeekWidgetResolved(line = null, nextChangeLyricsPosMs = nextChangeLyricsPosMs)
     }
 
+    // Same comparison as the lyrics screen, so a romanization or translation that only repeats the line stays hidden.
+    val originalTexts = listOfNotNull(rawMain, entryWordsText(mainEntry))
     val roman =
         if (options.romanizationEnabled) {
-            entryRomanizedText(mainEntry)?.takeIf { !it.equals(rawMain, ignoreCase = true) }
+            entryRomanizedText(mainEntry)?.takeIf { candidate -> originalTexts.none { isSameLyricsText(candidate, it) } }
         } else {
             null
         }
@@ -109,8 +112,8 @@ fun resolvePeekWidgetSnapshot(
             ?.takeIf {
                 options.showTranslations &&
                     it.isNotEmpty() &&
-                    !it.equals(mainLine, ignoreCase = true) &&
-                    !it.equals(secondaryLine, ignoreCase = true)
+                    originalTexts.none { original -> isSameLyricsText(it, original) } &&
+                    !isSameLyricsText(it, roman)
             }
 
     return PeekWidgetResolved(
@@ -140,6 +143,14 @@ fun peekWidgetDelayToNextChangeMs(
     val speed = playbackSpeed.coerceIn(0.25f, 4f)
     return (deltaLyricsMs / speed).toLong().coerceIn(MIN_DELAY_MS, MAX_DELAY_MS)
 }
+
+private fun entryWordsText(entry: LyricsEntry): String? =
+    entry.words
+        ?.filter { !it.isBackground }
+        ?.takeIf { it.isNotEmpty() }
+        ?.joinToString("") { word -> word.text + if (word.hasTrailingSpace) " " else "" }
+        ?.normalized()
+        ?.takeIf { it.isNotEmpty() }
 
 private fun entryRomanizedText(entry: LyricsEntry): String? {
     val wordsText =
