@@ -2776,7 +2776,7 @@ object PlayerState {
         shuffleEnabled = retainShuffle
         if (retainShuffle) {
             queue.toggleShuffle(
-                preserveHistory = shuffleModeEnabled != true,
+                preserveHistory = false,
                 legacyShuffle = Settings.shared.useLegacyShuffle,
             )
         }
@@ -3256,9 +3256,8 @@ object PlayerState {
                     songs = songs,
                     index = startIndex ?: index,
                     finite = list != null,
-                    enabled = shuffleModeEnabled,
-                    preserveHistory =
-                        shuffleModeEnabled != true,
+                    enabled = shuffleModeEnabled ?: (Settings.shared.persistentShuffleAcrossQueues && shuffleEnabled),
+                    preserveHistory = false,
                 ),
                 expectedQueue = queue.snapshots.value,
             )
@@ -3530,7 +3529,7 @@ object PlayerState {
                     return isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                 }
 
-                val preparePaused = startPaused || resumePosition != null
+                fun preparePaused() = resumePosition != null || !playbackTransitions.playbackIntent(desiredPlayback.value)
                 val forcedClientId = forcedPlaybackClientId()
                 val localResource =
                     withContext(Dispatchers.IO) {
@@ -3560,7 +3559,7 @@ object PlayerState {
                     if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return@launch
                     val played =
                         withContext(Dispatchers.IO) {
-                            player.playPending(playableTrack, localResource, pendingTransitionId, preparePaused) {
+                            player.playPending(playableTrack, localResource, pendingTransitionId, preparePaused()) {
                                 isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                             }
                         }
@@ -3574,7 +3573,7 @@ object PlayerState {
                     if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return@launch
                     val played =
                         withContext(Dispatchers.IO) {
-                            player.playPending(playableTrack, cachedResource, pendingTransitionId, preparePaused) {
+                            player.playPending(playableTrack, cachedResource, pendingTransitionId, preparePaused()) {
                                 isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                             }
                         }
@@ -3604,7 +3603,7 @@ object PlayerState {
                         if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return@launch
                         val played =
                             withContext(Dispatchers.IO) {
-                                player.playPending(liveTrack, resource, pendingTransitionId, preparePaused) {
+                                player.playPending(liveTrack, resource, pendingTransitionId, preparePaused()) {
                                     isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                                 }
                             }
@@ -3646,10 +3645,14 @@ object PlayerState {
         startIndex: Int? = null,
         startPaused: Boolean = false,
         resumeCurrent: Boolean = false,
+        onSelection: (Long) -> Unit = {},
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
-        if (!shouldCommit()) return false
-        val generation = withContext(Dispatchers.Main) { beginPlaybackTransition(allowAutomaticCache = false) }
+        val generation =
+            withContext(Dispatchers.Main) {
+                if (!shouldCommit()) return@withContext null
+                beginPlaybackTransition(allowAutomaticCache = false).also(onSelection)
+            } ?: return false
 
         val loadContext = currentCoroutineContext()
 
@@ -4725,7 +4728,7 @@ object PlayerState {
             recommendationHistory.select(
                 firstPage = firstPage,
                 classic = classic,
-                filter = { songs -> songs.filter { it.id != seedId && !isSongBlocked(it) } },
+                filter = { songs -> songs.filter { it.id != seedId && !it.isUnavailable && !BlockedContent.isHiddenFromFeeds(it) } },
                 isCurrent = { isCurrentPlaybackTransition(generation) },
                 loadMore = { repository.continueRadioQueue(it) },
             ) ?: return null
@@ -4740,7 +4743,7 @@ object PlayerState {
         initialRecommendationsGeneration = null
         if (bootstrap == null) return false
         radio.acceptBootstrap(bootstrap)
-        val blocked = BlockedContent.snapshot()
+        val blocked = BlockedContent.feedSnapshot()
         val existing = queue.items.value.mapTo(mutableSetOf()) { it.id }
         val additions = bootstrap.page.songs.filter { !it.isUnavailable && !blocked.isBlocked(it) && existing.add(it.id) }
         if (additions.isEmpty()) return false
@@ -4951,6 +4954,20 @@ object PlayerState {
         }
     }
 
+    /** The playback intent that [togglePlay] flips. */
+    val wantsPlayback: Boolean
+        get() =
+            when {
+                deviceConnect.isActive -> syncSession.desiredPlaying
+
+                castManager.state.value.isConnected -> castPlayback.playbackIntent(castManager.state.value.isPlaying)
+
+                // A track still resolving has not reached the player, so the pending intent is the one to flip.
+                isPlaybackResolving -> desiredPlayback.value
+
+                else -> player.wantsPlayback
+            }
+
     fun play() = setPlaybackPlaying(true)
 
     fun pause() = setPlaybackPlaying(false)
@@ -4994,13 +5011,7 @@ object PlayerState {
     }
 
     internal fun togglePlayInternal() {
-        val playing =
-            if (castManager.state.value.isConnected) {
-                castManager.state.value.isPlaying
-            } else {
-                player.wantsPlayback
-            }
-        setPlaybackPlaying(!playing)
+        setPlaybackPlaying(!wantsPlayback)
     }
 
     private fun playInternal() {
@@ -5098,6 +5109,8 @@ object PlayerState {
         if (userAction) _explicitPlaybackGeneration.updateAndGet { it + 1 }
         val dur = playbackDuration.value
         val targetMs = if (dur > 0) positionMs.coerceIn(0, dur) else positionMs.coerceAtLeast(0)
+        // Publish only a seek this player will apply.
+        if (!castManager.state.value.isConnected && !player.releaseOutputHandoff()) return
         ListenTogetherState.listenTogetherManager.sendSeek(targetMs)
         seekToPositionInternal(targetMs)
     }
@@ -5108,6 +5121,8 @@ object PlayerState {
             scope.launch { seekCastTo(positionMs) }
             return
         }
+        // The current song may already have ended into the next one's output, which its pending EOF promotes.
+        if (!player.releaseOutputHandoff()) return
         cancelCrossfadeForManualAction()
         invalidatePersistedRestore()
         val dur = player.duration.value
@@ -5149,6 +5164,7 @@ object PlayerState {
             scope.launch { seekCastTo(targetMs) }
             return
         }
+        if (!player.releaseOutputHandoff()) return
         cancelCrossfadeForManualAction()
         invalidatePersistedRestore()
         val dur = player.duration.value

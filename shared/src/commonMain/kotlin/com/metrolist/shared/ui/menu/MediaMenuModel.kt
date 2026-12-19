@@ -22,7 +22,6 @@ import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.add_to_library
 import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.add_to_queue
-import com.metrolist.shared.generated.resources.add_to_queue_desc
 import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.block_artist
 import com.metrolist.shared.generated.resources.cancel
@@ -46,7 +45,6 @@ import com.metrolist.shared.generated.resources.percent_symbol
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.play_next
-import com.metrolist.shared.generated.resources.play_next_desc
 import com.metrolist.shared.generated.resources.play_oldest_first
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.remove_all_downloads
@@ -60,6 +58,8 @@ import com.metrolist.shared.generated.resources.select_songs
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.song_details
+import com.metrolist.shared.generated.resources.speed_dial_move_earlier
+import com.metrolist.shared.generated.resources.speed_dial_move_later
 import com.metrolist.shared.generated.resources.subscribe
 import com.metrolist.shared.generated.resources.subscribers
 import com.metrolist.shared.generated.resources.unblock
@@ -199,6 +199,7 @@ fun songMediaMenuModel(
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
+    pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onDownload: (() -> Unit)? = null,
     onBlockArtist: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
@@ -213,8 +214,7 @@ fun songMediaMenuModel(
     middleActions: List<PlayerMenuAction> = emptyList(),
     onShowDetails: (() -> Unit)? = null,
     isPlayerMenu: Boolean = false,
-    leadingPrimaryActions: List<PlayerMenuAction> = emptyList(),
-    trailingPrimaryActions: List<PlayerMenuAction> = emptyList(),
+    entryActions: List<PlayerMenuAction> = emptyList(),
     deleteUploadAction: PlayerMenuAction? = null,
     showLibraryAction: Boolean = !isGuest,
 ): MediaMenuModel {
@@ -266,16 +266,15 @@ fun songMediaMenuModel(
         )
 
     val primaryActions =
-        leadingPrimaryActions +
-            songPrimaryActions(
-                playbackEnabled = !song.isUnavailable,
-                onDismiss = onDismiss,
-                isGuest = isGuest,
-                onStartRadio = onStartRadio,
-                onAddToPlaylist = onAddToPlaylist,
-                onShare = onShare,
-                onAltShare = onAltShare,
-            ) + trailingPrimaryActions
+        songPrimaryActions(
+            playbackEnabled = !song.isUnavailable,
+            onDismiss = onDismiss,
+            isGuest = isGuest,
+            onStartRadio = onStartRadio,
+            onAddToPlaylist = onAddToPlaylist,
+            onShare = onShare,
+            onAltShare = onAltShare,
+        )
 
     val detailsAction =
         onShowDetails?.let {
@@ -296,22 +295,23 @@ fun songMediaMenuModel(
             queueActions(onDismiss, onPlayNext, onAddToQueue)
         }.map { it.copy(enabled = it.enabled && !song.isUnavailable) }
     val removal =
-        listOfNotNull(
-            onMoveUp?.let {
-                action(MetrolistIcons.Default.ChevronLeft, moveUpLabel, onDismiss, it)
-            },
-            onMoveDown?.let {
-                action(MetrolistIcons.Default.ChevronRight, moveDownLabel, onDismiss, it)
-            },
-            onRemove?.let {
-                action(
-                    MetrolistIcons.Outlined.Delete,
-                    removeLabel ?: removeFromPlaylistLabel,
-                    onDismiss,
-                    it,
-                )
-            },
-        )
+        entryActions +
+            listOfNotNull(
+                onMoveUp?.let {
+                    action(MetrolistIcons.Default.ChevronLeft, moveUpLabel, onDismiss, it)
+                },
+                onMoveDown?.let {
+                    action(MetrolistIcons.Default.ChevronRight, moveDownLabel, onDismiss, it)
+                },
+                onRemove?.let {
+                    action(
+                        MetrolistIcons.Outlined.Delete,
+                        removeLabel ?: removeFromPlaylistLabel,
+                        onDismiss,
+                        it,
+                    )
+                },
+            )
     val pin = pinAction(isPinned, onDismiss, onTogglePin)
     val hide = hideAction(onDismiss, onHideFromLibrary)
     val dislike = dislikeMenuAction(isDisliked, onDismiss, onDislike)
@@ -341,7 +341,7 @@ fun songMediaMenuModel(
                 removal = removal,
                 navigation = listOfNotNull(artistAction, albumAction),
                 library = listOfNotNull(download, libraryAction, dislike, blockArtist, detailsAction),
-                extras = listOfNotNull(pin, hide, deleteUploadAction) + additionalActions,
+                extras = listOfNotNull(pin, *pinMoveActions(onDismiss, pinMoves), hide, deleteUploadAction) + additionalActions,
             )
         } else {
             // PeekMusic: the player menu as on Android (see PeekPlayerMenu): artist and album, then download,
@@ -416,6 +416,7 @@ fun albumMediaMenuModel(
     onAddToQueue: (() -> Unit)? = null,
     onAddToPlaylist: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
+    pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onDownload: (() -> Unit)? = null,
     onBlockArtist: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
@@ -517,7 +518,7 @@ fun albumMediaMenuModel(
                 removal = emptyList(),
                 navigation = artistActions,
                 library = listOfNotNull(download),
-                extras = listOfNotNull(pin, hide, export, saveToAccount) + additionalActions,
+                extras = listOfNotNull(pin, *pinMoveActions(onDismiss, pinMoves), hide, export, saveToAccount) + additionalActions,
             ),
     )
 }
@@ -535,6 +536,7 @@ fun artistMediaMenuModel(
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
+    pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onBlock: (() -> Unit)? = null,
     onToggleSubscription: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
@@ -590,6 +592,7 @@ fun artistMediaMenuModel(
                 extras =
                     listOfNotNull(
                         pinAction(isPinned, onDismiss, onTogglePin),
+                        *pinMoveActions(onDismiss, pinMoves),
                         hideAction(onDismiss, { HiddenHomeItems.hide(artist) }, stringResource(Res.string.hide_from_home)),
                         hideAction(onDismiss, onHideFromLibrary),
                     ) + additionalActions,
@@ -614,6 +617,7 @@ fun playlistMediaMenuModel(
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
+    pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onDownload: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     hideFromLibraryLabel: String? = null,
@@ -647,6 +651,7 @@ fun playlistMediaMenuModel(
     val extras =
         listOfNotNull(
             pinAction(isPinned, onDismiss, onTogglePin.takeIf { showPinAction }),
+            *pinMoveActions(onDismiss, if (showPinAction) pinMoves else SpeedDialPinMoves()),
             hideAction(onDismiss, onHideFromLibrary, hideFromLibraryLabel ?: stringResource(Res.string.hide_from_library_local)),
             onExport?.let {
                 action(MetrolistIcons.Outlined.Share, exportPlaylistLabel, onDismiss, it)
@@ -740,6 +745,7 @@ fun podcastMediaMenuModel(
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
+    pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onToggleSaved: (() -> Unit)? = null,
     onDownload: (() -> Unit)? = null,
     onRemoveFromLibrary: (() -> Unit)? = null,
@@ -763,6 +769,7 @@ fun podcastMediaMenuModel(
         onPlayNext = onPlayNext,
         onAddToQueue = onAddToQueue,
         onTogglePin = onTogglePin,
+        pinMoves = pinMoves,
         onDownload = onDownload,
         onHideFromLibrary = onRemoveFromLibrary,
         downloadIsPodcast = true,
@@ -801,6 +808,7 @@ private fun collectionMediaMenuModel(
     onPlayNext: (() -> Unit)?,
     onAddToQueue: (() -> Unit)?,
     onTogglePin: (() -> Unit)?,
+    pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onDownload: (() -> Unit)?,
     onHideFromLibrary: (() -> Unit)?,
     hideFromLibraryLabel: String? = null,
@@ -843,6 +851,7 @@ private fun collectionMediaMenuModel(
                 queueActions(onDismiss, onPlayNext, onAddToQueue),
                 listOfNotNull(
                     pinAction(isPinned, onDismiss, onTogglePin),
+                    *pinMoveActions(onDismiss, pinMoves),
                     extraLibraryAction,
                     hideAction(onDismiss, onHideFromLibrary, hideFromLibraryLabel),
                     downloadAction(downloadState, downloadProgress, downloadIsPodcast, onDismiss, onDownload, removeDownloadLabel),
@@ -884,9 +893,7 @@ internal fun queueActions(
     onAddToQueue: (() -> Unit)?,
 ): List<PlayerMenuAction> {
     val playNextLabel = stringResource(Res.string.play_next)
-    val playNextDesc = stringResource(Res.string.play_next_desc)
     val addToQueueLabel = stringResource(Res.string.add_to_queue)
-    val addToQueueDesc = stringResource(Res.string.add_to_queue_desc)
 
     return listOfNotNull(
         onPlayNext?.let {
@@ -895,7 +902,6 @@ internal fun queueActions(
                 playNextLabel,
                 onDismiss,
                 it,
-                playNextDesc,
             )
         },
         onAddToQueue?.let {
@@ -904,7 +910,6 @@ internal fun queueActions(
                 addToQueueLabel,
                 onDismiss,
                 it,
-                addToQueueDesc,
             )
         },
     )
@@ -926,6 +931,19 @@ internal fun pinAction(
             it,
         )
     }
+}
+
+@Composable
+private fun pinMoveActions(
+    onDismiss: () -> Unit,
+    moves: SpeedDialPinMoves,
+): Array<PlayerMenuAction> {
+    val earlierLabel = stringResource(Res.string.speed_dial_move_earlier)
+    val laterLabel = stringResource(Res.string.speed_dial_move_later)
+    return listOfNotNull(
+        moves.earlier?.let { action(MetrolistIcons.AutoMirrored.Filled.ArrowBack, earlierLabel, onDismiss, it) },
+        moves.later?.let { action(MetrolistIcons.AutoMirrored.Filled.ArrowForward, laterLabel, onDismiss, it) },
+    ).toTypedArray()
 }
 
 @Composable

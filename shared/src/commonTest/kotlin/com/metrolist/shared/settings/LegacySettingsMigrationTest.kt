@@ -1,5 +1,6 @@
 package com.metrolist.shared.settings
 
+import com.metrolist.shared.constants.AutoDownloadPlaylistAdditionsKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
 import com.metrolist.shared.constants.KeepDownloadedPlaylistsJsonKey
@@ -99,11 +100,23 @@ class LegacySettingsMigrationTest {
         val settings = Settings(MapSettings())
         val source = """["PLsource"]"""
         val destination = """["PLlocal"]"""
+        val original = settings.exportBackupSettings()
         settings.keepDownloadedPlaylistsJson = source
-        assertFalse(settings.exportBackupSettings().entries.any { it.key == KeepDownloadedPlaylistsJsonKey })
+        settings.autoDownloadPlaylistAdditions = true
+        assertEquals(original, settings.exportBackupSettings())
+        settings.autoDownloadPlaylistAdditions = false
+        assertEquals(original, settings.exportBackupSettings())
 
-        val portable = PortableSettings(entries = listOf(PortableSetting(KeepDownloadedPlaylistsJsonKey, SettingType.STRING, source)))
-        val legacy = settings.portableSettingsFromLegacy(mapOf(KeepDownloadedPlaylistsJsonKey to source))
+        val portable =
+            PortableSettings(
+                entries =
+                    listOf(
+                        PortableSetting(KeepDownloadedPlaylistsJsonKey, SettingType.STRING, source),
+                        PortableSetting(AutoDownloadPlaylistAdditionsKey, SettingType.BOOLEAN, "true"),
+                    ),
+            )
+        val legacy =
+            settings.portableSettingsFromLegacy(mapOf(KeepDownloadedPlaylistsJsonKey to source, AutoDownloadPlaylistAdditionsKey to true))
         for (backup in listOf(portable, legacy)) {
             val restored = Settings(MapSettings())
             restored.importBackupSettings(backup)
@@ -111,7 +124,18 @@ class LegacySettingsMigrationTest {
             restored.keepDownloadedPlaylistsJson = destination
             restored.importBackupSettings(backup)
             assertEquals(destination, restored.keepDownloadedPlaylistsJson)
+            assertFalse(restored.autoDownloadPlaylistAdditions)
         }
+    }
+
+    @Test
+    fun changingAudioFocusLeavesPortableBackupsCompatibleWithOlderReaders() {
+        val settings = Settings(MapSettings())
+        val original = settings.exportBackupSettings()
+        settings.playAlongsideOtherApps = true
+        assertEquals(original, settings.exportBackupSettings())
+        settings.playAlongsideOtherApps = false
+        assertEquals(original, settings.exportBackupSettings())
     }
 
     @Test
@@ -678,7 +702,7 @@ class LegacySettingsMigrationTest {
         )
         assertTrue(backing.getBoolean("resumeOnBluetoothConnect", false))
         assertEquals("APPLE_MUSIC,YOUTUBE_MUSIC_VIDEO", backing.getString("canvasContentOrder", ""))
-        assertEquals(YouTubeCanvasMode.FULL_VIDEO.ordinal, backing.getInt("youtubeCanvasMode", -1))
+        assertFalse(backing.hasKey("youtubeCanvasMode"))
         assertEquals(MusicVideoQuality.P720.ordinal, backing.getInt("youtubeCanvasQuality", -1))
         assertEquals(AnimatedCoverResolution.HIGH_1080.ordinal, backing.getInt("appleMusicArtistVideoResolution", -1))
         assertEquals("{}", backing.getString("appleMusicArtistCacheJson", ""))

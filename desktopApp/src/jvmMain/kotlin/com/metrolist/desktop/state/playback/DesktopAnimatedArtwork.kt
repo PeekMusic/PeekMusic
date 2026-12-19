@@ -22,7 +22,6 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.YouTubeCanvasMode
 import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.extraction.models.toContentHints
@@ -72,7 +71,6 @@ internal class DesktopAnimatedArtwork(
                     Settings.shared.canvasContentOrder,
                     Settings.shared.canvasEnabledSources,
                     Settings.shared.musicVideoPlaybackEnabled,
-                    Settings.shared.youtubeCanvasMode,
                     Settings.shared.youtubeCanvasQuality,
                 )
             }.distinctUntilChanged().collectLatest {
@@ -241,16 +239,11 @@ private suspend fun desktopMusicVideoCanvas(song: SongItem): DesktopVideoCanvas?
             ).withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
     val resource = resolver.resolve(target.id, hints, AudioQuality.AUTO, sourceSong = target)
     val url = resource.videoUrl?.takeIf { resource.hasDirectVideo && it.startsWith("http") } ?: return null
-    // Short clips (Android's default) or the whole video, from the same YouTube canvas settings as Android. Without
-    // a duration in the stream there would be no clips and the video would just run from the start, so the song's
-    // length stands in for it.
+    // Short clips, as on Android. Without a duration in the stream there would be no clips and the video would just
+    // run from the start, so the song's length stands in for it.
     val clips =
-        youtubeCanvasPlaybackClips(Settings.shared.youtubeCanvasMode, resource).ifEmpty {
-            if (Settings.shared.youtubeCanvasMode == YouTubeCanvasMode.SHORT_CLIPS) {
-                youtubeCanvasClips(target.duration?.toLong()?.times(1_000L))
-            } else {
-                emptyList()
-            }
+        youtubeCanvasPlaybackClips(resource).ifEmpty {
+            youtubeCanvasClips(target.duration?.toLong()?.times(1_000L))
         }
     return DesktopVideoCanvas(url, resource.headers, clips, isCanvas = true)
 }

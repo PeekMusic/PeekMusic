@@ -44,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -331,6 +334,13 @@ fun DesktopPlayerConnectedButtonGroup(
                             val interactionSource = rememberPeekPressSource()
                             val startsSegment = index == 0
                             val endsSegment = index == lastVisibleIndex
+                            val focusRequester = remember { FocusRequester() }
+                            var focused by remember { mutableStateOf(false) }
+                            // Capture focus before the position change replaces the toggle's focus target.
+                            val restoreFocus = remember(endsSegment) { focused && action.enabled }
+                            if (restoreFocus) {
+                                LaunchedEffect(endsSegment) { focusRequester.requestFocus() }
+                            }
                             // PeekMusic: animateWidth belongs on the group item itself (this Box); the button inside was
                             // never widened, which is the "bounce" the like button has. propagateMinConstraints hands the
                             // group's wider width down to the button.
@@ -346,6 +356,8 @@ fun DesktopPlayerConnectedButtonGroup(
                                     contentPadding = PaddingValues(horizontal = if (action.text != null) 8.dp else 0.dp),
                                     modifier =
                                         Modifier
+                                            .focusRequester(focusRequester)
+                                            .onFocusChanged { focused = it.isFocused }
                                             .navigationPopupSource()
                                             .then(
                                                 if (action.text !=

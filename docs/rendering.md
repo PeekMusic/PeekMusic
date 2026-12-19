@@ -8,7 +8,7 @@ Player and collection artwork use square, centered crops. Full-player video thum
 
 Apple Music animated covers match versioned tracks against their full catalog titles before using the album artwork. Track and album qualifiers treat brackets and parentheses equally. Consecutive album notes beginning with `+` in trailing parentheses or brackets are ignored before matching names and detecting explicit or clean editions. Single and EP suffixes may differ across catalogs, while release labels such as Taylor's Version and Deluxe remain significant. A known album must match; only tracks without an album can fall back to a self-titled release. The updated matcher discards stored lookup results from the previous rules. Android also bypasses downloaded Apple Music covers stored before this matcher change.
 
-Spotify Canvas tries tracks from the requested album first, then other releases that pass the same title, artist and duration checks. This lets an EP or album track use a Canvas available on its single. Each Spotify track ID is queried at most once per lookup.
+Spotify Canvas searches in the selected content language because Spotify localizes artist names and search results. It tries tracks from the requested album first, then other releases that pass the same title, artist and duration checks. This lets an EP or album track use a Canvas available on its single. Each Spotify track ID is queried at most once per lookup.
 
 Desktop tries enabled Spotify Canvas and Apple Music providers in the configured source order and stops at the first result. A miss or provider failure starts the next lookup; cancellation stops the request. This avoids unused fallback requests on a preferred-provider hit, while misses wait for the preferred lookup before trying the fallback. Desktop asks Apple Music for the square result without resolving a separate tall variant. Existing complete Apple cache entries remain reusable; square-only results use separate cache keys so they cannot suppress tall artwork for other callers. Android keeps its existing lookup flow and square/tall resolution.
 
@@ -133,7 +133,7 @@ Generated palettes use MaterialKolor 6's upstream color engine, which corrects E
 
 Android publishes system dark mode to shared settings before palette resolution. Check Auto mode after a system theme change. Player action groups use Screen blending over non-solid dark backgrounds and SrcOver in light mode or over solid backgrounds. Filled player controls pair surface-variant containers with on-surface-variant icons, including over artwork in light mode.
 
-Static fullscreen artwork uses normal compositing for player controls so bright covers cannot wash out their containers and icons. Portrait title and artist colors follow the rendered artwork continuation under their measured bounds, including white and grayscale pixels. Their contrast uses every sampled area, and the text has no background fill. Sampled metadata stays opaque. The Classic favorite icon samples its own position and uses a local wash when neither foreground works across it. Samples apply only to their displayed artwork URL; missing artwork restores the normal foreground.
+Static fullscreen artwork uses normal compositing for player controls so bright covers cannot wash out their containers and icons. In portrait, the title, artist and seek bar timers stay white on every cover, while the seek bar and buttons keep the player palette. The artwork bleed draws a scrim in the cover's darkened shadow tone instead: it fades in above the measured title, deepens toward the bottom edge, and a lighter one sits under the status bar and top buttons.
 
 Android status-bar icons follow the full player's foreground contrast while the player is visible. Collapsing the player or pausing the activity releases its override, so the app theme and artist header control the icons again.
 
@@ -145,7 +145,7 @@ Car lights take the primary, secondary and tertiary roles of the scheme the app 
 
 On iOS, wide windows can show artwork beside the controls. Portrait windows keep the single-column layout for canvas playback, the active lyric line and full lyrics. In landscape the lyrics get the wider pane, with the playback and queue controls grouped alongside them.
 
-The landscape TV player keeps artwork backgrounds visible through a dark scrim behind its controls. Solid backgrounds keep their surface and content color pair. Both color changes animate with the theme motion scheme.
+The landscape TV player uses Liquid's own shading behind the controls. Fullscreen covers and other artwork backgrounds keep the TV scrim. Solid backgrounds keep their surface and content color pair. Both color changes animate with the theme motion scheme.
 
 The full-screen artwork style also applies to audio tracks in immersive landscape mode. Immersive mode hides system bars without changing the selected artwork style. Playing music videos retain their inline surface and fullscreen controls.
 
@@ -156,3 +156,9 @@ Current-song rows use a pill container, scalloped artwork and matching content c
 Light-theme Liquid backgrounds use a white wash with dark controls. Fullscreen video backdrops retain light controls. Lyrics use the same foreground polarity for blending and contrast scrims; additive blending applies only to light text.
 
 The landscape fullscreen contrast wash covers only the controls half in phone landscape, so the artwork keeps its brightness. Tablet layouts and an open queue stack the controls over the artwork, so the wash fades in over the artwork too. Canvas backdrops in phone landscape use the same horizontal wash with the Vintage and Classic players. On Android phones the Modern player instead fills the screen with the canvas, uses the portrait top and bottom gradient, and places the title, a compact transport, the seek bar, the connected buttons and the overflow along the bottom edge. Fullscreen lyrics there keep the cover beside the lyrics, with the title, compact transport, exit and overflow buttons on it. During playback, the canvas seek bar, like, share and connected buttons and the cover exit and overflow buttons fade out after 15 seconds without a touch or key press, or after the longer system accessibility timeout. The countdown waits while a finger is down and stays off during touch exploration. Any touch brings the controls back.
+
+## Foldables
+
+`currentWindowPosture()` in `ui/navigation/WindowPosture.kt` is the fold posture for shared layouts. Android reads it from Jetpack WindowManager. On iOS, `IosDisplayRegionsHost` reports active iPhone Duo fold regions from `UIView.reservedRegions(kind: .division)`, so a half-open book posture splits `AdaptivePanes` at the hinge and tabletop uses the bottom bar, as on Android.
+
+When iOS lays bars out vertically and the status bar sits in one top corner, as on the iPhone Duo inner display in landscape, UIKit still insets the whole top edge. `IosDisplayRegionsHost` replaces that top inset with a column under the status bar through the root controller's `additionalSafeAreaInsets`, so content keeps the full height beside it. It changes nothing while the status bar is hidden, spans the top edge or sits away from the side edges.

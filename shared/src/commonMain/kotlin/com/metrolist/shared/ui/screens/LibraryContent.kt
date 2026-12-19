@@ -101,6 +101,7 @@ import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.you
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
+import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PlaylistSongSort
@@ -112,6 +113,7 @@ import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.model.filterForLibrarySearch
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isSystemPlaylist
+import com.metrolist.shared.model.librarySearchKey
 import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -132,6 +134,7 @@ import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -141,7 +144,7 @@ import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.albumPlayOverlay
-import com.metrolist.shared.ui.components.isHiddenByAiLabel
+import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
@@ -288,7 +291,7 @@ fun LibraryContent(
     albumItems: List<AlbumItem>? = null,
     downloadedItems: List<SongItem> = emptyList(),
     downloadedAlbums: List<AlbumItem> = emptyList(),
-    downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
+    downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -305,7 +308,7 @@ fun LibraryContent(
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
     val likedSongs by SongLikeState.likedSongsFlow.collectAsStateWithLifecycle()
-    val contentItems =
+    val storedContentItems =
         when (effectiveFilter) {
             LibraryFilter.ALBUMS -> {
                 albumItems ?: items
@@ -330,6 +333,19 @@ fun LibraryContent(
 
             else -> {
                 items
+            }
+        }
+    val weeklyTitle = stringResource(BuiltinPlaylist.WEEKLY.title)
+    val monthlyTitle = stringResource(BuiltinPlaylist.MONTHLY.title)
+    val contentItems =
+        remember(storedContentItems, weeklyTitle, monthlyTitle) {
+            storedContentItems.map { item ->
+                when {
+                    item !is PlaylistItem -> item
+                    item.id == BuiltinPlaylist.WEEKLY.id -> item.copy(title = weeklyTitle)
+                    item.id == BuiltinPlaylist.MONTHLY.id -> item.copy(title = monthlyTitle)
+                    else -> item
+                }
             }
         }
     val searchMatches = contentMatchedSongs.takeIf { effectiveFilter == null || effectiveFilter == LibraryFilter.TRACKS }.orEmpty()
@@ -390,7 +406,7 @@ fun LibraryContent(
             searchMatches,
             artistAliases,
             playbackValues,
-            downloadedAlbumSongIds,
+            downloadedCollectionSongIds,
         ) {
             LibraryPresentationInput(
                 contentItems,
@@ -404,7 +420,7 @@ fun LibraryContent(
                 searchMatches,
                 artistAliases,
                 playbackValues.orEmpty(),
-                downloadedAlbumSongIds,
+                downloadedCollectionSongIds,
             )
         }
     val preparedItems =
@@ -1147,7 +1163,6 @@ private fun LibraryItem(
     isCurrent: Boolean,
     isPlaying: Boolean,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val artworkOverlay: (@Composable BoxScope.() -> Unit)? =
         if (item is SongItem) {
             null
@@ -1193,6 +1208,12 @@ private fun LibraryItem(
         }
     val isDownloaded = (item as? PlaylistItem)?.isDownloaded == true || (item as? AlbumItem)?.isDownloaded == true
     val artistId = (item as? ArtistItem)?.id
+    val subtitleBadge: (@Composable () -> Unit)? =
+        if (item is SongItem && item.isAiLabeled()) {
+            { AiBadge(Modifier.padding(end = 4.dp)) }
+        } else {
+            null
+        }
     val localArtwork =
         (item as? PlaylistItem)
             ?.takeIf { it.isLocal && it.customThumbnail.isNullOrBlank() }
@@ -1214,6 +1235,7 @@ private fun LibraryItem(
                 artworkAspectRatio = item.thumbnailAspectRatio,
                 isCurrent = isCurrent,
                 isPlaying = isPlaying,
+                subtitleBadge = subtitleBadge,
             )
             if (isDownloaded) DownloadedCollectionIcon(Modifier.align(Alignment.TopEnd).padding(8.dp))
             reorderHandle?.invoke(Modifier.align(Alignment.TopStart))
@@ -1242,6 +1264,7 @@ private fun LibraryItem(
                     artworkAspectRatio = item.thumbnailAspectRatio,
                     isCurrent = isCurrent,
                     isPlaying = isPlaying,
+                    subtitleBadge = subtitleBadge,
                 )
             }
             if (isDownloaded) DownloadedCollectionIcon(Modifier.padding(horizontal = 8.dp))
@@ -1434,7 +1457,7 @@ internal fun prepareLibraryItems(
     query: String,
     contentMatchedSongs: List<SongItem>,
     artistAliases: Map<String, String> = emptyMap(),
-    downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
+    downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
     playbackValues: Map<String, Long> = emptyMap(),
 ): List<YTItem> {
     val visibleItems =
@@ -1450,8 +1473,13 @@ internal fun prepareLibraryItems(
     val groupedMatches =
         if (filter == LibraryFilter.DOWNLOADED) {
             val albumIds = matches.filterIsInstance<AlbumItem>().mapTo(mutableSetOf(), AlbumItem::id)
-            val albumSongIds = albumIds.flatMapTo(mutableSetOf()) { downloadedAlbumSongIds[it].orEmpty() }
-            matches.filterNot { it is SongItem && (it.album?.id in albumIds || it.id in albumSongIds) }
+            val groupedSongIds = mutableSetOf<String>()
+            matches.forEach { item ->
+                if (item is AlbumItem || item is PlaylistItem) {
+                    groupedSongIds.addAll(downloadedCollectionSongIds[item.librarySearchKey()].orEmpty())
+                }
+            }
+            matches.filterNot { it is SongItem && (it.album?.id in albumIds || it.id in groupedSongIds) }
         } else {
             matches
         }
