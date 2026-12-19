@@ -67,6 +67,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
@@ -216,7 +217,7 @@ fun MiniplayerWindow() {
     DesktopWindow(
         onCloseRequest = { PlayerState.showMiniplayer = false },
         title = miniplayerTitle,
-        resizable = false,
+        resizable = canResize,
         visible = true,
         undecorated = !OsUtil.isWindows,
         transparent = transparentWindow,
@@ -242,8 +243,25 @@ fun MiniplayerWindow() {
                             it
                         }
                     } ?: windowSize
+                val requestedWindowSize = remember { mutableStateOf<DpSize?>(null) }
                 LaunchedEffect(size, scaleX, scaleY) {
-                    windowState.size = DpSize(size.width * scaleX, size.height * scaleY)
+                    val requested = DpSize(size.width * scaleX, size.height * scaleY)
+                    requestedWindowSize.value = requested
+                    windowState.size = requested
+                }
+                if (canResize) {
+                    // A resize done by the compositor (window border, Super-drag) becomes the preferred size.
+                    LaunchedEffect(scaleX, scaleY) {
+                        snapshotFlow { windowState.size }.collect { actual ->
+                            val requested = requestedWindowSize.value ?: return@collect
+                            val widthChanged = abs(actual.width.value - requested.width.value) > 1f
+                            val heightChanged = abs(actual.height.value - requested.height.value) > 1f
+                            if (widthChanged || heightChanged) {
+                                preferredSize = DpSize(actual.width / scaleX, actual.height / scaleY)
+                                if (showLyricsOnPlayer && heightChanged) manuallyResizedWithLyrics = true
+                            }
+                        }
+                    }
                 }
                 WindowVisibility(this@DesktopWindow, windowState) {
                     val composeFrameScope = asComposeFrameWindowScope()
