@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.peek.PeekLyricsLine
 import com.metrolist.shared.settings.Settings
@@ -21,6 +22,7 @@ import com.metrolist.shared.settings.Settings
 /**
  * PeekMusic's Peek in the desktop full player, in place of upstream's ActiveLyricsLine: the same line as on Android
  * (adlibs, gap ring, loading and missing states), hidden while the lyrics panel shows the full text. A tap opens the panel.
+ * In the miniplayer it stays visible and a tap brings the main window back with the panel open.
  */
 @Composable
 internal fun DesktopPeekLyricsLine(
@@ -28,6 +30,7 @@ internal fun DesktopPeekLyricsLine(
     modifier: Modifier = Modifier,
     withBackground: Boolean = false,
     onOpenCaptionsMenu: (() -> Unit)? = null,
+    inMiniplayer: Boolean = false,
 ) {
     val currentTrack = PlayerState.currentTrack
     val isPodcast = currentTrack?.isPodcast == true
@@ -36,7 +39,10 @@ internal fun DesktopPeekLyricsLine(
         if (showPeek && currentTrack != null) LyricsState.fetchLyrics(currentTrack)
     }
     val castState by PlayerState.castManager.state.collectAsState()
-    val openPanel = { if (!UiState.showLyricsDrawer) LyricsState.toggleLyricsDrawer() }
+    val openPanel = {
+        if (inMiniplayer) ComposeTrayManager.showWindow()
+        if (!UiState.showLyricsDrawer) LyricsState.toggleLyricsDrawer()
+    }
     val onTap = if (isPodcast) ({ onOpenCaptionsMenu?.invoke() ?: Unit }) else openPanel
     val isMatchingTrack = currentTrack?.id != null && currentTrack.id == LyricsState.currentLyricsSongId
     PeekLyricsLine(
@@ -57,7 +63,7 @@ internal fun DesktopPeekLyricsLine(
         onReload = { currentTrack?.let { LyricsState.fetchLyrics(it, skipCache = true) } },
         onSearchLyrics = onTap,
         modifier = modifier,
-        matchesPlayback = (isPodcast || !UiState.showLyricsDrawer) && !UiState.videoFullscreenObscuresPlayer,
+        matchesPlayback = inMiniplayer || ((isPodcast || !UiState.showLyricsDrawer) && !UiState.videoFullscreenObscuresPlayer),
         withBackground = withBackground,
         isPodcast = isPodcast,
     )
