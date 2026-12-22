@@ -319,6 +319,17 @@ object PeekCompanion {
         if (tracks.isNotEmpty()) request { api.reportVideos(Settings.shared.peekCompanionToken, tracks) }
     }
 
+    /** Songs that were not found, each with its closest search hits. */
+    internal suspend fun reportMissingVideos(songs: Map<String, List<SongItem>>) {
+        val missing =
+            songs.map { (songId, hits) ->
+                PeekCompanionApi.MissingVideo(songId, hits.filter { YOUTUBE_VIDEO_ID.matches(it.id) }.map { it.toTrack() })
+            }
+        missing.chunked(PeekCompanionApi.MAX_BATCH).forEach { batch ->
+            request { api.reportMissingVideos(Settings.shared.peekCompanionToken, batch) } ?: return
+        }
+    }
+
     private suspend fun <T> request(block: suspend () -> T): T? =
         try {
             block()

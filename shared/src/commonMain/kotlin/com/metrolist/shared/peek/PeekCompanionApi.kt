@@ -107,6 +107,13 @@ class PeekCompanionApi internal constructor(
         val videoId: String? = null,
     )
 
+    /** A rated song without a video; [candidates] are the closest search hits for the admin to pick from. */
+    @Serializable
+    data class MissingVideo(
+        val songId: String,
+        val candidates: List<Track>,
+    )
+
     @Serializable
     data class RatingState(
         val songId: String,
@@ -143,6 +150,10 @@ class PeekCompanionApi internal constructor(
 
     @Serializable private data class MatchBody(
         val tracks: List<Track>,
+    )
+
+    @Serializable private data class MissingBody(
+        val songs: List<MissingVideo>,
     )
 
     @Serializable private data class ChoiceBody(
@@ -236,6 +247,14 @@ class PeekCompanionApi internal constructor(
         tracks: List<Track>,
     ) {
         call<Unit>(null) { post(url("/peek/videos"), MatchBody(tracks), token) }
+    }
+
+    /** Hands rated songs that were not found to the Music Companion admin, who picks the video for everyone. */
+    suspend fun reportMissingVideos(
+        token: String,
+        songs: List<MissingVideo>,
+    ) {
+        call<Unit>(null) { post(url("/peek/videos/missing"), MissingBody(songs), token) }
     }
 
     suspend fun sendListens(

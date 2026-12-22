@@ -28,6 +28,7 @@ import com.metrolist.shared.generated.resources.peek_rating_playlist_unrated_des
 import com.metrolist.shared.generated.resources.peek_rating_playlist_weekly
 import com.metrolist.shared.generated.resources.peek_rating_playlist_weekly_description
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlistimport.ImportSourceType
@@ -35,10 +36,8 @@ import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -50,7 +49,10 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** A playlist with fewer songs is not worth its place in the library, so it is not created or removed again. */
 internal const val PEEK_RATING_PLAYLIST_MIN_SONGS = 10
@@ -104,13 +106,15 @@ internal class PeekRatingPlaylists(
 ) {
     private val importer by lazy { PlaylistImportManager(database, GlobalYouTubeRepository.instance) }
 
+    private var searchPausedUntil = Instant.DISTANT_PAST
+
     // Kept here too, because the database keeps matches only for songs of a playlist that exists
     private val matches = mutableMapOf<String, String>()
 
     private val wanted: Boolean
         get() = Settings.shared.peekRatingPlaylistsEnabled && companion.account.value?.canRate == true
 
-    /** Rebuilds the playlists; false when Music Companion or YouTube could not be reached and a retry makes sense. */
+    /** Rebuilds the playlists; false when another run should follow soon. */
     suspend fun refresh(): Boolean {
         if (!wanted) {
             delete()
@@ -129,42 +133,77 @@ internal class PeekRatingPlaylists(
                 .mapTo(mutableSetOf()) { it.id }
         matches.values.retainAll(storedSongs)
         val misses = storedMisses(week)
-        val failed = mutableSetOf<String>()
-        var budget = MAX_LOOKUPS_PER_RUN
+        val order = lookupOrder(rated, misses, week)
+        val local =
+            database
+                .dao()
+                .getSongsByIds(order.mapNotNull { it.videoId })
+                .mapTo(mutableSetOf()) { it.id }
+        order.forEach { song -> song.videoId?.takeIf { it in local && song.songId !in matches }?.let { matches[song.songId] = it } }
         write(rated, misses, week)
         val complete = writeUnrated(rated)
-        while (wanted) {
-            val batch =
-                lookupOrder(rated, misses, week)
-                    .filter { it.songId !in matches && it.songId !in failed && it.songId.missKey() !in misses }
-                    .take(minOf(LOOKUP_BATCH, budget))
-            if (batch.isEmpty()) return complete
-            budget -= batch.size
+
+        val open = order.filter { it.songId !in matches && it.missKey() !in misses }
+        val batch = (
+            open.filter { it.videoId != null }.take(MAX_KNOWN_PER_RUN) +
+                open.filter { it.videoId == null }.take(MAX_SEARCHES_PER_RUN)
+        )
+        if (batch.isEmpty() || Clock.System.now() < searchPausedUntil) return complete
+        val blocked = !lookUpAll(order.filter { it in batch }, rated, misses, week)
+        if (!wanted) {
+            delete()
+            return true
+        }
+        if (blocked) return complete
+        val rest = open.any { it.songId !in matches && it.missKey() !in misses }
+        // Rating a song starts a run too, which must not cut the pause between two portions short
+        if (rest) searchPausedUntil = Clock.System.now() + PORTION_PAUSE
+        return complete && !rest
+    }
+
+    /**
+     * Looks up one song after the other. YouTube blocks a connection that searches too much, for the user's own
+     * searches too, so the first failure ends the run and pauses further lookups; false in that case.
+     */
+    private suspend fun lookUpAll(
+        songs: List<PeekCompanionApi.RatedSong>,
+        rated: List<PeekCompanionApi.RatedSong>,
+        misses: MutableSet<String>,
+        week: Long,
+    ): Boolean {
+        for (group in songs.chunked(WRITE_EVERY)) {
             val found = mutableListOf<Pair<PeekCompanionApi.RatedSong, SongItem>>()
+            val missing = mutableMapOf<String, List<SongItem>>()
             var reachable = true
-            for (group in batch.chunked(LOOKUP_CONCURRENCY)) {
-                val results = coroutineScope { group.map { song -> async { song to lookUp(song) } }.awaitAll() }
-                results.forEach { (song, result) ->
-                    val item = result.getOrNull()
-                    when {
-                        result.isFailure -> failed += song.songId
-                        item == null -> misses += song.songId.missKey()
-                        else -> found += song to item
+            for (song in group) {
+                if (!wanted || !PlaybackNetworkStateStore.current.connected) return true
+                delay(LOOKUP_PAUSE)
+                val result = lookUp(song)
+                val item = result.getOrNull()
+                if (result.isFailure) {
+                    if (PlaybackNetworkStateStore.current.connected) searchPausedUntil = Clock.System.now() + SEARCH_BACKOFF
+                    reachable = false
+                    break
+                }
+                if (item != null) {
+                    found += song to item
+                } else {
+                    misses += song.missKey()
+                    if (song.videoId == null) {
+                        delay(LOOKUP_PAUSE)
+                        missing[song.songId] = searchHits(song)
                     }
                 }
-                reachable = results.any { it.second.isSuccess }
-                if (!reachable) break
             }
             storeMisses(week, misses)
             store(found.map { it.second })
             found.forEach { (song, item) -> matches[song.songId] = item.id }
-            if (!wanted) break
+            if (!wanted) return true
             write(rated, misses, week)
             companion.reportVideos(found.filter { it.first.videoId == null }.map { it.second })
+            if (missing.isNotEmpty()) companion.reportMissingVideos(missing)
             if (!reachable) return false
-            delay(LOOKUP_PAUSE)
         }
-        delete()
         return true
     }
 
@@ -192,8 +231,23 @@ internal class PeekRatingPlaylists(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            Logger.w("PeekRatingPlaylists", "Looking up a rated song failed: ${error.message}")
+            Logger.w("PeekRatingPlaylists", "Looking up a rated song failed: ${error.cause?.message ?: error.message}")
             Result.failure(error)
+        }
+
+    /** What YouTube Music offers for a song none of whose hits was a certain match. */
+    private suspend fun searchHits(song: PeekCompanionApi.RatedSong): List<SongItem> =
+        try {
+            GlobalYouTubeRepository.instance
+                .searchFiltered("${song.artists.joinToString(" ")} ${song.title}", SearchFilter.SONG, allowOfflineFallback = false)
+                .items
+                .filterIsInstance<SongItem>()
+                .take(MAX_CANDIDATES)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Logger.w("PeekRatingPlaylists", "Searching candidates failed: ${error.message}")
+            emptyList()
         }
 
     private fun PeekCompanionApi.RatedSong.toImportTrack() =
@@ -350,12 +404,15 @@ internal class PeekRatingPlaylists(
         const val MAX_UNRATED_CHECKS = 100
         val FRESH_FOR = 30.days
         val FORGOTTEN_AFTER = 90.days
-        const val LOOKUP_BATCH = 40
-        const val LOOKUP_CONCURRENCY = 4
-        val LOOKUP_PAUSE = 5.seconds
+        const val MAX_CANDIDATES = 5
+        const val WRITE_EVERY = 10
 
-        // A large collection fills over several runs instead of sending thousands of searches at once
-        const val MAX_LOOKUPS_PER_RUN = 240
+        // A large collection fills over many small runs instead of sending hundreds of searches at once
+        const val MAX_SEARCHES_PER_RUN = 20
+        const val MAX_KNOWN_PER_RUN = 60
+        val LOOKUP_PAUSE = 4.seconds
+        val PORTION_PAUSE = 25.minutes
+        val SEARCH_BACKOFF = 6.hours
 
         /** Weeks start on Monday, in the user's time zone. */
         fun currentWeek(): Long {
@@ -367,7 +424,8 @@ internal class PeekRatingPlaylists(
             return (today.toEpochDays() + 3) / 7
         }
 
-        fun String.missKey() = substringBefore('-')
+        /** Includes the video, so a song whose video an admin picked is tried again at once. */
+        fun PeekCompanionApi.RatedSong.missKey() = songId.substringBefore('-') + videoId.orEmpty()
 
         fun weeklySongs(
             rated: List<PeekCompanionApi.RatedSong>,
@@ -377,7 +435,7 @@ internal class PeekRatingPlaylists(
             if (rated.size < WEEKLY_MIN_POOL) {
                 emptyList()
             } else {
-                weeklyOrder(rated, week).filter { it.songId.missKey() !in misses }.take(WEEKLY_SONGS)
+                weeklyOrder(rated, week).filter { it.missKey() !in misses }.take(WEEKLY_SONGS)
             }
 
         fun freshSongs(rated: List<PeekCompanionApi.RatedSong>): List<PeekCompanionApi.RatedSong> {
