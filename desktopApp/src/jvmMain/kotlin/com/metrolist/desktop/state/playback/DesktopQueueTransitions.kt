@@ -193,6 +193,9 @@ internal class DesktopQueueTransitions(
         targetKey = target.key
         targetSongId = target.song.id
         val videoId = player.currentPlaybackResource.value?.videoId ?: player.currentSong.value?.id
+        // PeekMusic: no crossfade in a PeekParty; guests would hear the old song while the host already plays the next.
+        val inPeekParty = ListenTogetherState.listenTogetherManager.isInRoom.value
+        val crossfades = !gapless && Settings.shared.crossfadeEnabled && !inPeekParty && fadeDurationMs > 0L
         preloadInstanceId = instanceId
         preloadJob =
             scope.launch {
@@ -209,6 +212,7 @@ internal class DesktopQueueTransitions(
                             startPaused = true,
                             shouldCommit = { context.isActive },
                             song = next,
+                            continuous = !crossfades,
                         )
                     } ?: return@launch
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) {
@@ -218,10 +222,10 @@ internal class DesktopQueueTransitions(
                 preloadSong = next
                 preloadResource = resource
                 preloadToken = token
-                // PeekMusic: no crossfade in a PeekParty; guests would hear the old song while the host already plays the next.
-                val inPeekParty = ListenTogetherState.listenTogetherManager.isInRoom.value
-                if (!gapless && Settings.shared.crossfadeEnabled && !inPeekParty && fadeDurationMs > 0L) {
+                if (crossfades) {
                     crossfadeJob = launch { crossfade(next, resource, token, fadeDurationMs) }
+                } else {
+                    player.allowContinuousTransition(token)
                 }
             }
     }

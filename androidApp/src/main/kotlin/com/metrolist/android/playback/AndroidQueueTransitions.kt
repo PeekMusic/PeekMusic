@@ -5,7 +5,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.Player
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
-import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.model.SongItem
@@ -17,6 +16,7 @@ import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
 import com.metrolist.shared.playback.PlaybackCrossfadeController
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
 import com.metrolist.shared.playback.SleepTimerController
+import com.metrolist.shared.playback.audioQualityOf
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
 import com.metrolist.shared.playback.playbackCrossfadeGains
@@ -358,6 +358,7 @@ internal class AndroidQueueTransitions(
             player.songQueue.value
                 .getOrNull(player.currentMediaItemIndex.value + 1)
                 ?.takeIf { it.id == trigger.nextVideoId } ?: return
+        if (SoundProof.matches(nextSong)) return
         val sourceSong = SongMetadataState.apply(nextSong)
         val wantNextVideo =
             shouldRequestQueueVideo(
@@ -376,7 +377,7 @@ internal class AndroidQueueTransitions(
             scope.launch {
                 if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) return@launch
                 val cachedAudio =
-                    if (!wantNextVideo && nextSong.canSwitchToAudioTrack) {
+                    if (!wantNextVideo && sourceSong.canSwitchToAudioTrack) {
                         audioCacheManager.getCachedPlaybackResource(sourceSong)
                     } else {
                         null
@@ -394,7 +395,7 @@ internal class AndroidQueueTransitions(
                                 remotePlaybackActive = AndroidDeviceConnect.manager.remote.isActive,
                                 guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
                             ),
-                        isCounterpartAllowed = { !BlockedContent.isBlocked(it) },
+                        isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
                         resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
                     )
                 var playbackSong = selection.song
@@ -482,12 +483,7 @@ internal class AndroidQueueTransitions(
                 maxCount = PLAYBACK_FORWARD_PRE_CACHE_COUNT,
             )
         if (upcoming.isEmpty()) return
-        val quality =
-            try {
-                AudioQuality.valueOf(audioQualitySetting)
-            } catch (_: IllegalArgumentException) {
-                AudioQuality.AUTO
-            }
+        val quality = audioQualityOf(audioQualitySetting)
         val preloadedQueueSongId = nextTrackPreloadToken?.queueSongId
         val preloadedAudioQuality = nextTrackPreloadAudioQuality
         preCacheJob =
@@ -669,8 +665,7 @@ internal class AndroidQueueTransitions(
                                 it.progress(player.nextPlaybackPositionMs, playing = true, clockSpeed = player.playbackSpeed.value),
                             )
                     }
-                    val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
-                    player.setCrossfadeVolumes(outgoingGain * 100f, incomingGain * 100f)
+                    player.setCrossfadeProgress(progress, endPositionMs - startPositionMs)
                     crossfadeController.update(
                         progress = progress,
                         positionMs = player.nextPlaybackPositionMs,
@@ -697,7 +692,6 @@ internal class AndroidQueueTransitions(
                 } else {
                     crossfadeController.cancel()
                     advanceAfterAbort = crossfadeCompletionGuard.takeConsumedCompletion()
-                    player.setCrossfadeVolumes(100f, 0f)
                     cancelNextTrackPreload(resetAttempt = false)
                     if (!advanceAfterAbort && expectedInstanceId == player.currentPlaybackInstanceId) player.skipToNext()
                 }
@@ -723,9 +717,6 @@ internal class AndroidQueueTransitions(
         crossfadeSkip = null
         crossfadeController.cancel()
         crossfadeCompletionGuard.clear()
-        if (isCrossfading) {
-            player.setCrossfadeVolumes(100f, 0f)
-        }
         player.cancelNext()
         isCrossfading = false
     }
@@ -872,6 +863,7 @@ internal class AndroidQueueTransitions(
 
     private fun isPreloadedPlaybackModeCurrent(): Boolean {
         val sourceSong = nextTrackPreloadSourceSong ?: return false
+        if (SoundProof.matches(sourceSong) || nextTrackPreloadSong?.let { SoundProof.matches(it) } == true) return false
         val attempt = nextTrackPreloadAttempt ?: return false
         return isQueuePlaybackModeCurrent(
             song = sourceSong,

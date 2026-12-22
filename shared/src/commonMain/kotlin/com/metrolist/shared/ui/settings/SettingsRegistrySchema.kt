@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.utils.isCrashReportingAvailable
 
 enum class SettingsPlatform {
     ANDROID,
@@ -62,6 +63,7 @@ enum class SettingsPageId {
     DISCORD,
     SCROBBLING,
     DEVICE_CONNECT,
+    REMOTE_API,
     LISTEN_TOGETHER,
     EQUALIZER,
     MUSIC_COMPANION, // PeekMusic
@@ -73,6 +75,7 @@ enum class SettingsChangeEffect {
     SENTRY,
     AUTO_DOWNLOAD_ON_LIKE,
     AUTO_DOWNLOAD_SAVED_COLLECTIONS,
+    AUTO_DOWNLOAD_PLAYLIST_ADDITIONS,
     RESTART,
     PLAYBACK_SPEED,
     PLAYBACK_PITCH,
@@ -118,8 +121,11 @@ data class SharedSettingsHost(
     val onSettingChanged: (SettingsChangeEffect, Boolean?) -> Unit = { _, _ -> },
     val onFloatSettingChanged: (SettingsChangeEffect, Float) -> Unit = { _, _ -> },
     val hostChoices: Map<SettingsHostChoice, List<SettingsChoice>> = emptyMap(),
+    val hostChoiceLabels: Map<SettingsHostChoice, String> = emptyMap(),
     val onHostChoiceSelected: (SettingsHostChoice, String) -> Unit = { _, _ -> },
     val onAppIconClick: (() -> Unit)? = null,
+    val onEditSidebar: (() -> Unit)? = null,
+    val editSidebarEnabled: Boolean = true,
     val onSeedColorSelected: (Long) -> Unit = {},
     val lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
     val playbackSpeedEnabled: Boolean = true,
@@ -131,6 +137,7 @@ data class SharedSettingsHost(
     val fontPrimaryActions: List<SettingsHostAction> = emptyList(),
     val fontDownloadActions: List<SettingsHostAction> = emptyList(),
     val privacyDiagnosticActions: List<SettingsHostAction> = emptyList(),
+    val crashReportingAvailable: Boolean = isCrashReportingAvailable(),
     val onClearSearchHistory: (() -> Unit)? = null,
     val onSwitchYouTubeChannel: (() -> Unit)? = null,
     val customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit> = emptyMap(),

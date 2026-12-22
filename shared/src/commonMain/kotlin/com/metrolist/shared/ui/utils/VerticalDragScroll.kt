@@ -2,6 +2,7 @@ package com.metrolist.shared.ui.utils
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
@@ -25,14 +26,23 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.utils.isDesktop
 
+@Composable
 private fun Modifier.verticalMouseDragScroll(
     state: ScrollableState,
     enabled: Boolean,
     flingBehavior: FlingBehavior,
     reverseDirection: Boolean = false,
+    onScroll: ((Float) -> Unit)? = null,
 ): Modifier =
     if (isDesktop && enabled) {
-        mouseDragScroll(state, horizontal = false, flingBehavior = flingBehavior, reverseDirection = reverseDirection)
+        (if (reverseDirection) this else smoothWheelScroll(state, Orientation.Vertical))
+            .mouseDragScroll(
+                state,
+                horizontal = false,
+                flingBehavior = flingBehavior,
+                reverseDirection = reverseDirection,
+                onScroll = onScroll,
+            )
     } else {
         this
     }
@@ -58,11 +68,12 @@ fun DragScrollableColumn(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     userScrollEnabled: Boolean = true,
     cacheWindow: LazyLayoutCacheWindow = LazyListDefaults.cacheWindow(state),
+    onUserScroll: ((Float) -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
     LazyColumn(
-        modifier = modifier.verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+        modifier = modifier.verticalMouseDragScroll(state, userScrollEnabled, flingBehavior, onScroll = onUserScroll),
         state = state,
         flingBehavior = flingBehavior,
         contentPadding = contentPadding,

@@ -26,6 +26,7 @@ struct MetrolistApp: App {
         IosCastNetwork.shared.register(provider: IosCastNetworkHost())
         configureAppAudioSession()
         IosNowPlayingAnimatedArtworkBridge.shared.register(provider: IosNowPlayingAnimatedArtworkHost())
+        IosDisplayRegions.shared.register(provider: IosDisplayRegionHost())
         IosWidgets.shared.register(reloader: WidgetTimelineReloader())
         if #available(iOS 17.0, *) {
             PlaybackControlIntent.handler = { IosNowPlayingWidget.shared.handle(command: $0) }
@@ -267,13 +268,6 @@ private func startSentryReporting() {
         options.attachScreenshot = false
         options.attachViewHierarchy = false
         options.releaseName = IosSentryKt.iosSentryRelease()
-        options.initialScope = { scope in
-            let revision = IosSentryKt.iosSentrySourceRevision()
-            if !revision.isEmpty {
-                scope.setTag(value: revision, key: "source_revision")
-            }
-            return scope
-        }
         options.beforeBreadcrumb = { breadcrumb in
             redactBreadcrumb(breadcrumb)
             return breadcrumb
@@ -323,6 +317,28 @@ struct ComposeView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+/// Reads the iPhone Duo fold and bar placement for the shared layout, which is built against an older iOS SDK.
+private final class IosDisplayRegionHost: NSObject, IosDisplayRegionProvider {
+    func activeFoldFrames(view: UIView) -> [IosDisplayRect] {
+        guard #available(iOS 27.1, *) else { return [] }
+        return MainActor.assumeIsolated {
+            view.reservedRegions(kind: .division).map { region in
+                IosDisplayRect(
+                    x: Double(region.frame.minX),
+                    y: Double(region.frame.minY),
+                    width: Double(region.frame.width),
+                    height: Double(region.frame.height)
+                )
+            }
+        }
+    }
+
+    func usesVerticalBars(view: UIView) -> Bool {
+        guard #available(iOS 27.1, *) else { return false }
+        return MainActor.assumeIsolated { view.traitCollection.verticalBarEdge != .unspecified }
+    }
 }
 
 private final class IosNowPlayingAnimatedArtworkHost: NSObject, IosNowPlayingAnimatedArtworkProvider {

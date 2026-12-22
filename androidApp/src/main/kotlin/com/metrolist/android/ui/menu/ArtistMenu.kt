@@ -44,6 +44,7 @@ fun ArtistMenu(
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
             onTogglePin = pin.toggle,
+            pinMoves = pin.moves,
             onBlock = {
                 if (isBlocked) {
                     BlockedContent.unblockArtist(artist.id)

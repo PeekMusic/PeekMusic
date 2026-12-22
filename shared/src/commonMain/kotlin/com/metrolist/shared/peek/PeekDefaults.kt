@@ -81,7 +81,6 @@ object PeekDefaults {
      */
     fun pinHidden(settings: Settings = Settings.shared) {
         with(settings) {
-            pin(uiEnhancements, true) { uiEnhancements = it }
             pin(slimNavBar, false) { slimNavBar = it }
             pin(forceBottomNavBar, true) { forceBottomNavBar = it }
             pin(swipeThumbnail, true) { swipeThumbnail = it }

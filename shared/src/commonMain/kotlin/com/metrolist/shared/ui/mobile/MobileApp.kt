@@ -204,6 +204,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.state.rememberArtistSubscription
 import com.metrolist.shared.state.toggleArtistSubscription
@@ -265,12 +266,14 @@ import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.collectWhilePlayerActive
+import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
+import com.metrolist.shared.ui.screens.searchPlaylistPlayer
 import com.metrolist.shared.ui.screens.searchScreenText
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.DeviceConnectSettingsHost
@@ -293,6 +296,7 @@ import com.metrolist.shared.ui.settings.applyIosAppLanguage
 import com.metrolist.shared.ui.settings.rememberIosAppIconActions
 import com.metrolist.shared.ui.settings.rememberIosFontActions
 import com.metrolist.shared.ui.settings.rememberIosLogExportAction
+import com.metrolist.shared.ui.settings.settingsHomeSections
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
@@ -327,6 +331,7 @@ import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
@@ -340,6 +345,9 @@ private data class MobileMenuSelection(
     // PeekMusic: the songs of the album or playlist whose menu is open, so the menu can act on all of them.
     val collectionSongs: List<SongItem>? = null,
 )
+
+/** Pages the lyrics menu opens; a new one replaces the last instead of stacking on it. */
+private val playerLyricsSettingsPages = setOf(SettingsPageId.LYRICS, SettingsPageId.LYRICS_AI_SETUP)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -660,11 +668,11 @@ fun MobileApp(
         containers.pendingPopup = null
         val currentLyricsSettingsEntry =
             routeStack.lastOrNull()?.takeIf { entry ->
-                (entry.route as? MobileRoute.Settings)?.initialPage == SettingsPageId.LYRICS
+                (entry.route as? MobileRoute.Settings)?.initialPage in playerLyricsSettingsPages
             }
         if (
             route is MobileRoute.Settings &&
-            route.initialPage == SettingsPageId.LYRICS &&
+            route.initialPage in playerLyricsSettingsPages &&
             currentLyricsSettingsEntry != null
         ) {
             currentLyricsSettingsEntry.route = route
@@ -1148,6 +1156,11 @@ fun MobileApp(
                             MobileRoute.Home -> {
                                 val text = homeContentText()
                                 var isRefreshing by remember { mutableStateOf(false) }
+                                val resourceEnvironment by rememberUpdatedState(rememberResourceEnvironment())
+                                LifecycleStartEffect(homeViewModel) {
+                                    homeViewModel.retryFailedLoad()
+                                    onStopOrDispose { }
+                                }
                                 val showFloatingActions = remember { mutableStateOf(true) }
                                 val fabNestedScrollConnection =
                                     remember {
@@ -1190,7 +1203,16 @@ fun MobileApp(
                                             isRefreshing = isRefreshing,
                                             onRefresh = {
                                                 isRefreshing = true
-                                                homeViewModel.refresh { isRefreshing = false }
+                                                homeViewModel.refresh {
+                                                    isRefreshing = false
+                                                    homeViewModel.errorOverContent?.let { error ->
+                                                        scope.launch {
+                                                            snackbarHostState.showSnackbar(
+                                                                error.requestErrorMessage(Res.string.home_load_failed, resourceEnvironment),
+                                                            )
+                                                        }
+                                                    }
+                                                }
                                             },
                                             state = pullToRefreshState,
                                             indicator = {
@@ -1235,7 +1257,7 @@ fun MobileApp(
                                                 onLoadMore = homeViewModel::loadMoreSections,
                                                 modifier = Modifier.fillMaxSize(),
                                                 header = { _ ->
-                                                    if (homeState.error != null) {
+                                                    if (homeState.showLoadError) {
                                                         item(key = "home_error") {
                                                             Column(
                                                                 Modifier.fillMaxWidth().padding(24.dp),
@@ -1374,6 +1396,7 @@ fun MobileApp(
                                     onRemoveHistoryItem = searchViewModel::removeSearchHistoryItem,
                                     onRemoveRecentItem = searchViewModel::removeRecentPlayedSearchSong,
                                     onClearRecentItems = searchViewModel::clearRecentPlayedSearchSongs,
+                                    onPlaylistPlay = searchPlaylistPlayer(scope, snackbarHostState),
                                     currentSongId = playerState.currentSong?.id,
                                     isPlaying = playerState.isPlaying,
                                     onAlbumPlay = ::playAlbum,
@@ -1525,6 +1548,8 @@ fun MobileApp(
                                 SharedSettingsScreen(
                                     SharedSettingsHost(
                                         platform = SettingsPlatform.IOS,
+                                        homeSections = settingsHomeSections(homeState),
+                                        onHomeSectionVisibilityChanged = Settings.shared::toggleHomeSectionVisibility,
                                         bottomContentPadding = playerContentPadding,
                                         lyricsPreview = { modifier -> PlayerLyricsSettingsPreview(playerViewModel, modifier) },
                                         initialPage = route.initialPage,
@@ -1651,6 +1676,10 @@ fun MobileApp(
                                                     appLanguageChoices,
                                                 SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsLanguageChoices,
                                             ),
+                                        hostChoiceLabels =
+                                            appIcons.selectedIconLabel
+                                                ?.let { mapOf(SettingsHostChoice.APP_ICON to it) }
+                                                .orEmpty(),
                                         onHostChoiceSelected = { choice, selected ->
                                             when (choice) {
                                                 SettingsHostChoice.APP_ICON -> {
@@ -2268,8 +2297,9 @@ fun MobileApp(
                                 val miniPlayerActive = !sheetState.isExpanded && lifecycleState == Lifecycle.State.RESUMED
                                 val positionMs = playerSession.currentPosition.collectWhilePlayerActive(miniPlayerActive)
                                 val song = playbackState.currentSong
+                                val displayedSong = SongMetadataState.displayed(song)
                                 val isLiked = SongLikeState.isLikedAsState(song.id)
-                                val artist = song.artists.firstOrNull { !it.id.isNullOrBlank() }
+                                val artist = displayedSong.artists.firstOrNull { !it.id.isNullOrBlank() }
                                 val artistId = artist?.id
                                 val isArtistSubscribed = rememberArtistSubscription(database, artistId)
                                 val subscribedMessage = stringResource(Res.string.subscribed_to_artist, artist?.displayName.orEmpty())
@@ -2282,7 +2312,7 @@ fun MobileApp(
                                 ) {
                                     MiniPlayer(
                                         isActive = miniPlayerActive,
-                                        song = song,
+                                        song = displayedSong,
                                         isPlaying = playbackState.isPlaying,
                                         isLoading = playbackState.isLoading,
                                         positionMs = { positionMs.value },
@@ -2299,7 +2329,8 @@ fun MobileApp(
                                                         database,
                                                         GlobalYouTubeRepository.instance,
                                                         artistId,
-                                                        artist.displayName,
+                                                        displayedSong.canonicalArtists?.firstOrNull { it.id == artistId }?.name
+                                                            ?: artist.name,
                                                         onSubscriptionChanged = { subscribed ->
                                                             if (subscribed) onSwipeFeedback(subscribedMessage)
                                                         },
@@ -2332,11 +2363,11 @@ fun MobileApp(
                                 bottomSheetState = sheetState,
                                 useTwoPanesOnLargePortrait = true,
                                 onClose = { setPlayerVisible(false) },
-                                onOpenLyricsSettings = {
+                                onOpenLyricsSettings = { page ->
                                     lyricsSettingsOpenId += 1
                                     open(
                                         MobileRoute.Settings(
-                                            initialPage = SettingsPageId.LYRICS,
+                                            initialPage = page,
                                             launchId = lyricsSettingsOpenId,
                                         ),
                                     )

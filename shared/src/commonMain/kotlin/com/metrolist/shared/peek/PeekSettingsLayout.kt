@@ -50,7 +50,6 @@ internal object PeekSettingsLayout {
         setOf(
             // Appearance and navigation
             "appIcon",
-            "uiEnhancements",
             "slimNavigation",
             "forceBottomNavBar",
             "swipeThumbnail",

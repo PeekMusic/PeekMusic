@@ -208,9 +208,7 @@ internal fun DesktopLyricsContent(
                     val currentSongId = PlayerState.currentTrack?.id
                     LaunchedEffect(
                         currentSongId,
-                        Settings.shared.lyricsProviderOrder,
-                        Settings.shared.lyricsEnabledProviders,
-                        Settings.shared.lyricsYoutubeCaptionsEnabled,
+                        Settings.shared.lyricsFetchProviders,
                     ) {
                         if (currentSongId != null) {
                             PlayerState.currentTrack?.let { track ->
@@ -220,7 +218,7 @@ internal fun DesktopLyricsContent(
                                     }
                                 val isCurrentProviderDisabled =
                                     currentProvider in LyricsProvider.userConfigurable &&
-                                        currentProvider !in LyricsState.lyricsEnabledProviders
+                                        currentProvider !in Settings.shared.enabledLyricsProviders
                                 LyricsState.fetchLyrics(track, skipCache = isCurrentProviderDisabled)
                             }
                         }
