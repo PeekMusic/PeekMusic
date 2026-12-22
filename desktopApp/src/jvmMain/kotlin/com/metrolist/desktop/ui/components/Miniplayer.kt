@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -35,7 +34,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.window.WindowDraggableArea
@@ -57,9 +55,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -68,7 +64,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -100,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import com.materialkolor.ktx.isLight
+import com.metrolist.desktop.peek.DesktopPeekLyricsLine
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
@@ -118,7 +114,6 @@ import com.metrolist.desktop.window.WindowsMiniPlayerWindowFrame
 import com.metrolist.desktop.window.asComposeFrameWindowScope
 import com.metrolist.desktop.window.hyprlandCommandSocket
 import com.metrolist.desktop.window.pinHyprlandMiniplayer
-import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cd_playback_position
 import com.metrolist.shared.generated.resources.close_miniplayer
@@ -140,18 +135,13 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtistSubtitle
 import com.metrolist.shared.ui.components.MetadataLink
-import com.metrolist.shared.ui.components.lyrics.contextLyricsText
-import com.metrolist.shared.ui.components.lyrics.rememberLyricsLineSyncState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
-import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Cursor
@@ -159,7 +149,7 @@ import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 private val miniplayerDefaultSize = DpSize(420.dp, 160.dp)
-private val miniplayerLyricsHeight = 240.dp
+private val miniplayerLyricsHeight = 264.dp
 
 @Composable
 fun MiniplayerWindow() {
@@ -546,12 +536,10 @@ private fun StandardMiniplayer(
                 }
 
                 if (showLyrics && !OsUtil.isLinux) {
-                    Box(
+                    MiniplayerPeek(
+                        onBoundsChanged = onLyricBoundsChanged,
                         modifier = Modifier.fillMaxWidth().weight(1f),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ActiveLyricsLine(inMiniplayer = true)
-                    }
+                    )
                 }
 
                 if (showProgress) {
@@ -566,7 +554,7 @@ private fun StandardMiniplayer(
                 }
 
                 if (showLyrics && OsUtil.isLinux) {
-                    MiniplayerLyrics(
+                    MiniplayerPeek(
                         onBoundsChanged = onLyricBoundsChanged,
                         modifier = Modifier.fillMaxWidth().weight(1f),
                     )
@@ -606,94 +594,25 @@ private fun StandardMiniplayer(
     }
 }
 
+// PeekMusic: our Peek in the miniplayer, in place of upstream's lyrics lines.
 @Composable
-private fun MiniplayerLyrics(
+private fun MiniplayerPeek(
     onBoundsChanged: (Rect?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val trackId = PlayerState.currentTrack?.id
-    val lyrics = LyricsState.currentLyricsEntries.takeIf { trackId != null && trackId == LyricsState.currentLyricsSongId }.orEmpty()
-    if (lyrics.isEmpty()) return
-    val hasTiming = remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
     val currentOnBoundsChanged by rememberUpdatedState(onBoundsChanged)
     DisposableEffect(Unit) {
         onDispose { currentOnBoundsChanged(null) }
     }
-    BoxWithConstraints(
+    Box(
         modifier = modifier.onGloballyPositioned { currentOnBoundsChanged(it.boundsInWindow()) },
         contentAlignment = Alignment.Center,
     ) {
-        val castFlags =
-            remember {
-                PlayerState.castManager.state
-                    .map { it.isConnected to it.isBuffering }
-                    .distinctUntilChanged()
-            }
-        val castState = PlayerState.castManager.state.value
-        val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
-        val playbackSpeed by PlayerState.player.playbackSpeed.collectAsState()
-        val lineSync =
-            rememberLyricsLineSyncState(
-                lyrics = lyrics,
-                currentPositionFlow = PlayerState.playbackPosition,
-                positionReader = PlayerState::currentMediaPositionMs,
-                playbackSpeed = playbackSpeed,
-                isPlaying = PlayerState.isPlaying,
-                songId = trackId,
-                timingOffsetMs = LyricsState.currentLyricsOffsetMs,
-                isCasting = castStatus.first,
-                isBuffering = castStatus.second,
-            )
-        val lines = lineSync.lines
-        val activeIndex by remember(lineSync) {
-            derivedStateOf(structuralEqualityPolicy()) { lineSync.activeLineIndices.lastOrNull() ?: -1 }
-        }
-        if (hasTiming && maxHeight < 72.dp) {
-            val compactIndex by remember(lineSync) {
-                derivedStateOf(structuralEqualityPolicy()) {
-                    if (lineSync.gapRange != null) -1 else lineSync.displayedLineIndex
-                }
-            }
-            lines.getOrNull(compactIndex)?.let { line ->
-                Text(
-                    text = contextLyricsText(line),
-                    modifier = Modifier.fillMaxWidth(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        } else {
-            key(trackId) {
-                val listState = rememberLazyListState()
-                val autoScroll = Settings.shared.lyricsAutoScroll
-                LaunchedEffect(lines, activeIndex, autoScroll) {
-                    if (autoScroll && activeIndex >= 0 && !listState.isScrollInProgress) {
-                        listState.scrollToItem(activeIndex, -listState.layoutInfo.viewportSize.height / 3)
-                    }
-                }
-                DragScrollableColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    state = listState,
-                    contentPadding = PaddingValues(vertical = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    items(lines.size) { index ->
-                        val active = index == activeIndex
-                        Text(
-                            text = contextLyricsText(lines[index]),
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = LyricsUtils.textAlignment(Settings.shared.lyricsTextPosition),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                        )
-                    }
-                }
-            }
-        }
+        DesktopPeekLyricsLine(
+            textColor = MaterialTheme.colorScheme.onSurface,
+            inMiniplayer = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        )
     }
 }
 
