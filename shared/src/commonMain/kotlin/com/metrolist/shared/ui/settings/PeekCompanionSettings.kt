@@ -47,8 +47,11 @@ import com.metrolist.shared.generated.resources.peek_companion_permission_rating
 import com.metrolist.shared.generated.resources.peek_companion_permissions
 import com.metrolist.shared.generated.resources.peek_companion_permissions_hint
 import com.metrolist.shared.generated.resources.peek_companion_title
+import com.metrolist.shared.generated.resources.peek_rating_playlists
+import com.metrolist.shared.generated.resources.peek_rating_playlists_description
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.peek.PeekCompanion
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 
@@ -96,6 +99,19 @@ internal fun SettingsUiRegistryBuilder.peekCompanionPage(onConnect: () -> Unit) 
             }
         }
         if (connected != null) {
+            if (connected.canRate) {
+                group("peekCompanionPlaylists", "") {
+                    switch(
+                        id = "peekRatingPlaylists",
+                        title = stringResource(Res.string.peek_rating_playlists),
+                        description = stringResource(Res.string.peek_rating_playlists_description),
+                        checked = Settings.shared.peekRatingPlaylistsEnabled,
+                    ) {
+                        Settings.shared.peekRatingPlaylistsEnabled = it
+                        PeekCompanion.refreshRatingPlaylists()
+                    }
+                }
+            }
             val allowed = stringResource(Res.string.peek_companion_permission_allowed)
             val notAllowed = stringResource(Res.string.peek_companion_permission_not_allowed)
             group("peekCompanionPermissions", stringResource(Res.string.peek_companion_permissions)) {

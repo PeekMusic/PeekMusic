@@ -35,6 +35,7 @@ import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.network.isHttpTransportException
+import com.metrolist.shared.peek.PEEK_RATING_PLAYLIST_IDS
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
@@ -1069,7 +1070,7 @@ class LibraryViewModel(
                                 PlaylistEntity.DOWNLOADED_PLAYLIST_ID,
                                 PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID,
                                 PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID,
-                            ),
+                            ) + PEEK_RATING_PLAYLIST_IDS, // PeekMusic
                         ).first()
                         .map { it.toLibrarySongItem() }
                 val likes = SongLikeState.likedSongsFlow.value

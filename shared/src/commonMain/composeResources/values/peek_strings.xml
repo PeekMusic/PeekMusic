@@ -195,6 +195,20 @@
     <string name="peek_companion_permission_allowed">Allowed</string>
     <string name="peek_companion_permission_not_allowed">Not allowed</string>
     <string name="peek_companion_permissions_hint">To change permissions, disconnect and connect again</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Playlists from your ratings</string>
+    <string name="peek_rating_playlists_description">Keeps three playlists in your library: your tens, everything from 7 up and a new mix every week. Songs are looked up on YouTube Music in the background.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">From your ratings</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Perfect Tens</string>
+    <string name="peek_rating_playlist_tens_description">Every song you gave a 10 on Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10, after the English saying for an album without weak songs. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">All Killer, No Filler</string>
+    <string name="peek_rating_playlist_favorites_description">Every song you rated 7 or higher on Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Fresh Fifty</string>
+    <string name="peek_rating_playlist_weekly_description">50 random picks from your 500 best rated songs, new every Monday</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Connect to Music Companion</string>
     <string name="peek_companion_pair_instructions">Open Music Companion, sign in and confirm this code:</string>

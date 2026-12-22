@@ -56,6 +56,7 @@ import com.metrolist.shared.generated.resources.n_track
 import com.metrolist.shared.generated.resources.new_label
 import com.metrolist.shared.generated.resources.new_releases
 import com.metrolist.shared.generated.resources.other_versions
+import com.metrolist.shared.generated.resources.peek_home_rating_playlists
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playlist
 import com.metrolist.shared.generated.resources.playlist_lock
@@ -144,6 +145,7 @@ fun homeContentText() =
         albumCharts = stringResource(Res.string.albums),
         editorialPlaylists = stringResource(Res.string.filter_featured_playlists),
         recapPlaylists = stringResource(Res.string.recap),
+        ratingPlaylists = stringResource(Res.string.peek_home_rating_playlists),
         shuffle = stringResource(Res.string.shuffle),
         playAll = stringResource(Res.string.play),
         keepListening = stringResource(Res.string.keep_listening),

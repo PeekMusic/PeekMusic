@@ -46,6 +46,7 @@ import com.metrolist.shared.model.isQuickPicksSection
 import com.metrolist.shared.model.mergeAndDeduplicateHomeSections
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.model.withoutRegionalCharts
+import com.metrolist.shared.peek.peekRatingPlaylistItems
 import com.metrolist.shared.settings.AiSlopBlocklist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenHomeItems
@@ -80,6 +81,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -271,9 +273,11 @@ class HomeViewModel(
                 .map { it.toSet() }
                 .distinctUntilChanged(),
             snapshotFlow { Settings.shared.hiddenHomeItemsJson }.map { HomeContentFilter(HiddenHomeItems.all()) },
-        ) { state, savedAlbumIds, homeFilter ->
+            database.peekRatingPlaylistItems().onStart { emit(emptyList()) }, // PeekMusic
+        ) { state, savedAlbumIds, homeFilter, ratingPlaylists ->
             state
                 .copy(
+                    ratingPlaylists = ratingPlaylists,
                     sections = state.sections.withLibraryMusicAlbumsOnly(savedAlbumIds),
                     chipFeeds =
                         state.chipFeeds.map {
@@ -2262,6 +2266,8 @@ class HomeViewModel(
         val moodsAndGenres: List<Genre> = emptyList(),
         val recentlyPlayed: List<SongItem> = emptyList(),
         val recapPlaylists: List<PlaylistItem> = emptyList(),
+        // PeekMusic: playlists built from Music Companion ratings, read from the database and never cached
+        @Transient val ratingPlaylists: List<PlaylistItem> = emptyList(),
         val podcasts: List<PodcastItem> = emptyList(),
         val similarRecommendations: List<SimilarRecommendation> = emptyList(),
         val userPlaylists: List<UserPlaylist> = emptyList(),
@@ -2838,6 +2844,7 @@ internal fun HomeViewModel.HomeUiState.withoutHiddenHomeItems(filter: HomeConten
         recentlyPlayed = filter.filterItems(recentlyPlayed),
         communityPlaylist = filter.filterItems(communityPlaylist),
         recapPlaylists = filter.filterItems(recapPlaylists),
+        ratingPlaylists = filter.filterItems(ratingPlaylists),
         podcasts = filter.filterItems(podcasts),
         similarRecommendations =
             similarRecommendations.mapNotNull { recommendation ->

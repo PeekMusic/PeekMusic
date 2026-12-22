@@ -91,6 +91,18 @@ class PeekCompanionApi internal constructor(
         val external: List<ExternalSong> = emptyList(),
     )
 
+    /** A song the user rated; [videoId] is a YouTube video known to be it. */
+    @Serializable
+    data class RatedSong(
+        val songId: String,
+        val title: String,
+        val artists: List<String>,
+        val album: String? = null,
+        val durationMs: Long? = null,
+        val rating: Double,
+        val videoId: String? = null,
+    )
+
     @Serializable
     data class RatingState(
         val songId: String,
@@ -207,6 +219,20 @@ class PeekCompanionApi internal constructor(
                 json(RatingBody(rating))
             }
         }
+
+    /** The songs rated at least [min], best and most recently rated first. */
+    suspend fun ratedSongs(
+        token: String,
+        min: Double,
+    ): List<RatedSong> = call(ListSerializer(RatedSong.serializer())) { httpClient.get(url("/peek/ratings?min=$min")) { auth(token) } }
+
+    /** Tells Music Companion which videos were found for rated songs, so other devices need not search for them. */
+    suspend fun reportVideos(
+        token: String,
+        tracks: List<Track>,
+    ) {
+        call<Unit>(null) { post(url("/peek/videos"), MatchBody(tracks), token) }
+    }
 
     suspend fun sendListens(
         token: String,

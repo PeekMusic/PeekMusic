@@ -9,6 +9,7 @@ import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.loadAndCachePlaylistPage
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.peek.PeekRatingPlaylist
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
@@ -49,7 +50,12 @@ typealias PlaylistDownloadBatch = suspend (PlaylistSubscription, List<SongItem>)
 fun trackedDownloadPlaylistId(id: String): String? =
     when (val normalized = id.removePrefix("VL")) {
         "auto:liked", PlaylistEntity.LIKED_PLAYLIST_ID, "LM" -> "LM"
+
         PlaylistEntity.DOWNLOADED_PLAYLIST_ID, PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID, PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID -> null
+
+        PeekRatingPlaylist.WEEKLY.playlistId -> null
+
+        // PeekMusic: following it would pile up 50 downloads every week
         else -> normalized.takeIf { it.startsWith("PL") || it.startsWith("LP") }
     }
 

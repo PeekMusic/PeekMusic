@@ -189,6 +189,8 @@ import com.metrolist.shared.constants.PeekLyricsResetPendingKey
 import com.metrolist.shared.constants.PeekMonochromeByClassicKey
 import com.metrolist.shared.constants.PeekNewsSeenKey
 import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
+import com.metrolist.shared.constants.PeekRatingPlaylistMissesKey
+import com.metrolist.shared.constants.PeekRatingPlaylistsEnabledKey
 import com.metrolist.shared.constants.PeekShowCanvasButtonKey
 import com.metrolist.shared.constants.PeekShowRatingButtonKey
 import com.metrolist.shared.constants.PeekVideoMiniCornerKey
@@ -554,6 +556,8 @@ class Settings(
     var peekCompanionUsername by preference(PeekCompanionUsernameKey, "")
     var peekCompanionScopes by preference(PeekCompanionScopesKey, "")
     var peekCompanionHistoryCursor by preference(PeekCompanionHistoryCursorKey, -1L)
+    var peekRatingPlaylistsEnabled by preference(PeekRatingPlaylistsEnabledKey, true)
+    var peekRatingPlaylistMisses by preference(PeekRatingPlaylistMissesKey, "")
 
     fun hasStoredValue(key: String): Boolean = settings.hasKey(key)
 
@@ -1701,6 +1705,7 @@ class Settings(
                 setOf(
                     "lastFmSessionExpired",
                     PeekCompanionHistoryCursorKey,
+                    PeekRatingPlaylistMissesKey,
                     PeekActiveCountEnabledKey,
                     PeekActiveCountAskedKey,
                     PeekActiveCountDayKey,

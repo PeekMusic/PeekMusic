@@ -106,6 +106,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.UserPlaylist
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.peek.isPeekRatingPlaylistId
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.LibraryViewType
@@ -372,7 +373,8 @@ fun LibraryScreen(
                                     onDelete =
                                         {
                                             deleteConfirmation.open(item)
-                                        }.takeUnless { isHistoryPlaylist },
+                                            // PeekMusic: playlists from ratings come back on their own, so they can be hidden but not deleted
+                                        }.takeUnless { isHistoryPlaylist || isPeekRatingPlaylistId(item.id) },
                                     onDismiss = contextMenu::dismiss,
                                 )
                             }
