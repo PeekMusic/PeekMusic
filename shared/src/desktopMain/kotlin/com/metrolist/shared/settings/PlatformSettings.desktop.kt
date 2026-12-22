@@ -10,6 +10,7 @@ import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
+import com.metrolist.shared.constants.RemoteApiClientsKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.TealAppPasswordKey
 import com.metrolist.shared.utils.LogBridge
@@ -17,6 +18,7 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
+import com.metrolist.shared.utils.moveReplacing
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
@@ -28,16 +30,15 @@ import java.io.File
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.AccessDeniedException
-import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermission
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.Properties
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
@@ -92,6 +93,7 @@ private val secretKeys =
         "discordRefreshToken",
         "listenTogetherDesktopSession",
         "deviceConnectPairedDevices",
+        RemoteApiClientsKey,
         "listenTogetherPairedRoomCode",
         "listenTogetherAutoJoinPairedRoom",
     )
@@ -167,7 +169,7 @@ internal actual fun defaultMultiplatformSettings(): MultiplatformSettings {
         secretStore = secretStore,
     ).also { settings ->
         desktopSettings = settings
-        Runtime.getRuntime().addShutdownHook(Thread({ settings.flush() }, "DesktopSettingsFlush"))
+        Runtime.getRuntime().addShutdownHook(Thread(settings::flushOnShutdown, "DesktopSettingsFlush"))
     }
 }
 
@@ -517,10 +519,23 @@ internal class DesktopFileSettings(
                 try {
                     persistPending()
                 } catch (e: Exception) {
-                    captureDesktopSettingsFailure(e)
-                    System.err.println("Failed to persist desktop settings (${e::class.simpleName})")
+                    reportWriteFailure(e)
                 }
             }, 250, TimeUnit.MILLISECONDS)
+    }
+
+    fun flushOnShutdown() {
+        try {
+            flush()
+        } catch (error: ExecutionException) {
+            val cause = error.cause as? IOException ?: throw error
+            reportWriteFailure(cause)
+        }
+    }
+
+    private fun reportWriteFailure(error: Exception) {
+        captureDesktopSettingsFailure(error)
+        System.err.println("Failed to persist desktop settings (${error::class.simpleName})")
     }
 
     override fun flush() {
@@ -1486,17 +1501,6 @@ private fun atomicWrite(
         restrictToOwner(if (Files.exists(staged)) staged.toFile() else file, false)
     } finally {
         Files.deleteIfExists(temp)
-    }
-}
-
-private fun moveReplacing(
-    source: Path,
-    target: Path,
-) {
-    try {
-        Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-    } catch (_: AtomicMoveNotSupportedException) {
-        Files.move(source, target, StandardCopyOption.REPLACE_EXISTING)
     }
 }
 

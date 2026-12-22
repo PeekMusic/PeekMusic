@@ -6,6 +6,9 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -47,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +92,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -104,10 +109,14 @@ import com.metrolist.shared.generated.resources.link_copied_to_clipboard
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.next
+import com.metrolist.shared.generated.resources.podcast_skip_next_episode
+import com.metrolist.shared.generated.resources.podcast_skip_previous_episode
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.peek.rememberPeekPressSource
+import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -342,6 +351,10 @@ fun PlayerPrimaryControls(
     previousText: String = stringResource(Res.string.previous),
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
+    onLongSkipPrevious: (() -> Unit)? = null,
+    onLongSkipNext: (() -> Unit)? = null,
+    iconSize: Dp = if (buttonHeight < 52.dp) 20.dp else 24.dp,
+    labelStyle: TextStyle = if (buttonHeight < 52.dp) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge,
 ) {
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = rememberPeekPressSource() // PeekMusic: holds the press so the expressive morph shows on a mouse click too
@@ -417,7 +430,7 @@ fun PlayerPrimaryControls(
             targetValue =
                 when {
                     isPlayPausePressed -> 8.dp
-                    useRoundedRect -> 16.dp
+                    useRoundedRect && Settings.shared.playerType == PlayerType.MODERN -> 16.dp
                     isCompact -> if (isPlaying) 14.dp else 28.dp
                     else -> if (isPlaying) 20.dp else 48.dp
                 },
@@ -425,7 +438,6 @@ fun PlayerPrimaryControls(
             label = "playPauseCorner",
         )
     val playShape = remember(playCorner) { AnimatedCornerShape(playCorner) }
-    val iconSize = if (isCompact) 20.dp else 24.dp
     val loadingText = stringResource(Res.string.loading)
 
     val gap = if (isCompact) 6.dp else 8.dp
@@ -454,7 +466,8 @@ fun PlayerPrimaryControls(
                         .height(effectiveSideButtonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
-                        .playerControlBlend(),
+                        .playerControlBlend()
+                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
             }
@@ -498,7 +511,7 @@ fun PlayerPrimaryControls(
                 if (isLoading && showLoadingIndicator) {
                     LoadingIndicator(
                         modifier =
-                            Modifier.size(if (isCompact) 20.dp else 28.dp).semantics {
+                            Modifier.size(if (isCompact) iconSize else iconSize + 4.dp).semantics {
                                 contentDescription = loadingText
                             },
                         color = LocalContentColor.current,
@@ -509,6 +522,8 @@ fun PlayerPrimaryControls(
                         playText = playText,
                         pauseText = pauseText,
                         isCompact = isCompact,
+                        iconSize = iconSize,
+                        labelStyle = labelStyle,
                         restingWidth = restingPlayWidth,
                     )
                 } else {
@@ -546,7 +561,8 @@ fun PlayerPrimaryControls(
                         .height(effectiveSideButtonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
-                        .playerControlBlend(),
+                        .playerControlBlend()
+                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
             }
@@ -601,6 +617,8 @@ private fun PlayPauseLabel(
     playText: String,
     pauseText: String,
     isCompact: Boolean,
+    iconSize: Dp,
+    labelStyle: TextStyle,
     restingWidth: Int,
 ) {
     val target = if (isPlaying && playText != pauseText) 1f else 0f
@@ -612,11 +630,11 @@ private fun PlayPauseLabel(
         } else {
             TextAutoSize.StepBased(
                 minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                maxFontSize = labelStyle.fontSize,
             )
         }
     val style =
-        (if (isCompact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge).copy(
+        labelStyle.copy(
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
             fontWeight = FontWeight.SemiBold,
         )
@@ -644,7 +662,7 @@ private fun PlayPauseLabel(
             Icon(
                 if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                 contentDescription = null,
-                modifier = Modifier.size(if (isCompact) 20.dp else 28.dp),
+                modifier = Modifier.size(if (isCompact) iconSize else iconSize + 4.dp),
             )
             for (label in listOf(playText, pauseText)) {
                 Text(
@@ -684,6 +702,46 @@ private class AnimatedCornerShape(
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline = RoundedCornerShape(radius.value).createOutline(size, layoutDirection, density)
+}
+
+@Composable
+internal fun Modifier.episodeLongPress(
+    enabled: Boolean,
+    forward: Boolean,
+    action: (() -> Unit)?,
+): Modifier {
+    if (!enabled || action == null) return this
+    val active = LocalPlayerSession.current?.podcastSeekActive ?: return this
+    val seekActive = active.collectAsState()
+    val currentAction by rememberUpdatedState(action)
+    val label = stringResource(if (forward) Res.string.podcast_skip_next_episode else Res.string.podcast_skip_previous_episode)
+    val withSemantics =
+        if (seekActive.value) {
+            semantics {
+                onLongClick(label) {
+                    currentAction()
+                    true
+                }
+            }
+        } else {
+            this
+        }
+    // Stays attached when the skip lands on music, so the release can't also click the button.
+    return withSemantics.pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(pass = PointerEventPass.Initial)
+            if (!seekActive.value) return@awaitEachGesture
+            // Release and cancellation both finish the block. Only a timeout starts an episode skip.
+            val finished =
+                withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                    true
+                }
+            if (finished != null) return@awaitEachGesture
+            currentAction()
+            waitForUpOrCancellation(pass = PointerEventPass.Initial)?.consume()
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

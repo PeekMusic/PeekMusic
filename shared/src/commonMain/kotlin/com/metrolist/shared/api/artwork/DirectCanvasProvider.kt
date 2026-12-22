@@ -116,7 +116,7 @@ class DirectCanvasProvider(
             }
             val result =
                 coroutineScope {
-                    val spotify = async { attempt { spotify(title, artist, primaryArtist, album, duration, login) } }
+                    val spotify = async { attempt { spotify(title, artist, primaryArtist, album, duration, login, lang) } }
                     val apple =
                         async {
                             if (includeAppleMusic) {
@@ -150,6 +150,7 @@ class DirectCanvasProvider(
         album: String?,
         duration: Long?,
         login: String,
+        language: String,
     ): String? {
         // Spotify returns no canvas to anonymous sessions. Signed-in import sessions ask Spotify first; everyone else
         // finds the track anonymously and reads its canvas from public canvas indexes.
@@ -159,8 +160,14 @@ class DirectCanvasProvider(
                 ?.let { runCatching { json.decodeFromString<SpotifySession>(it) }.getOrNull() }
                 ?.takeIf { it.hasLoginCookie }
         return SpotifyClient
-            .create(SpotifyConfig(engine = http.engine, logLevel = LogLevel.NONE, allowAnonymous = stored == null))
-            .use { client ->
+            .create(
+                SpotifyConfig(
+                    engine = http.engine,
+                    logLevel = LogLevel.NONE,
+                    allowAnonymous = stored == null,
+                    acceptLanguage = language,
+                ),
+            ).use { client ->
                 client.attachSession(stored ?: anonymousSpotifySession)
                 try {
                     spotifyCanvas(client, title, artist, primaryArtist, album, duration)

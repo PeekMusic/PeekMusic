@@ -21,17 +21,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -42,8 +39,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -58,28 +61,19 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_romanization_below_lyrics
-import com.metrolist.shared.generated.resources.ai_translation
-import com.metrolist.shared.generated.resources.automatic_mode
-import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.details
-import com.metrolist.shared.generated.resources.display_gaps_between_sections
 import com.metrolist.shared.generated.resources.edit
-import com.metrolist.shared.generated.resources.edit_lyrics
-import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.generated.resources.exit_fullscreen
-import com.metrolist.shared.generated.resources.follow_agent_positioning_hints
 import com.metrolist.shared.generated.resources.fullscreen
 import com.metrolist.shared.generated.resources.hide_lyrics
 import com.metrolist.shared.generated.resources.hide_queue
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.lyrics_offset
-import com.metrolist.shared.generated.resources.lyrics_respect_agent_positioning
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original_description
 import com.metrolist.shared.generated.resources.lyrics_show_translations
-import com.metrolist.shared.generated.resources.manual_translate_this_track
 import com.metrolist.shared.generated.resources.no_provider_results_found
 import com.metrolist.shared.generated.resources.no_track_playing
 import com.metrolist.shared.generated.resources.peek_podcast_captions
@@ -88,10 +82,8 @@ import com.metrolist.shared.generated.resources.peek_podcast_captions_unavailabl
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.romanize_track
-import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.select_to_cancel
-import com.metrolist.shared.generated.resources.show_interval_indicator
 import com.metrolist.shared.generated.resources.show_lyrics
 import com.metrolist.shared.generated.resources.show_queue
 import com.metrolist.shared.generated.resources.sleep_label
@@ -254,7 +246,7 @@ fun LyricsActionsMenuCard(
             }
             Column {
                 LyricsToggleRow(
-                    icon = MetrolistIcons.Filled.ClosedCaption,
+                    icon = { LyricsRowIcon(MetrolistIcons.Filled.ClosedCaption, colorScheme) },
                     title = stringResource(Res.string.peek_podcast_captions),
                     checked = captionsEnabled,
                     colorScheme = colorScheme,
@@ -429,7 +421,7 @@ fun LyricsActionsMenuCard(
             }
 
             LyricsToggleRow(
-                icon = MetrolistIcons.Outlined.Translate,
+                icon = { LyricsRowIcon(MetrolistIcons.Outlined.Translate, colorScheme) },
                 title = stringResource(Res.string.lyrics_show_translations),
                 subtitle =
                     if (hasTranslations) {
@@ -455,7 +447,7 @@ fun LyricsActionsMenuCard(
                     Settings.shared.lyricsRomanizationEnabled
                 }
             LyricsToggleRow(
-                icon = MetrolistIcons.Outlined.Translate,
+                icon = { LyricsRowIcon(MetrolistIcons.Outlined.Abc, colorScheme) },
                 title =
                     stringResource(
                         if (romanizeAsMain) {
@@ -516,8 +508,10 @@ private fun LyricsActionRow(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
+    subtitleColor: Color = Color.Unspecified,
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Row(
@@ -525,17 +519,13 @@ private fun LyricsActionRow(
             modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onClick)
+                .clickable(enabled = enabled, onClick = onClick)
+                .alpha(if (enabled) 1f else 0.38f)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = colorScheme.primary,
-            modifier = Modifier.size(20.dp),
-        )
+        LyricsRowIcon(icon, colorScheme)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -549,7 +539,7 @@ private fun LyricsActionRow(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant,
+                    color = subtitleColor.takeOrElse { colorScheme.onSurfaceVariant },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.playbackMarquee(),
@@ -560,38 +550,38 @@ private fun LyricsActionRow(
 }
 
 @Composable
-private fun LyricsToggleRow(
+private fun LyricsRowIcon(
     icon: ImageVector,
+    colorScheme: ColorScheme,
+) = Icon(icon, contentDescription = null, tint = colorScheme.primary, modifier = Modifier.size(20.dp))
+
+@Composable
+private fun LyricsToggleRow(
+    icon: @Composable () -> Unit,
     title: String,
     subtitle: String? = null,
+    subtitleColor: Color = Color.Unspecified,
     checked: Boolean,
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    val contentAlpha = if (enabled) 1f else 0.5f
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .clickable(enabled = enabled) { onCheckedChange(!checked) }
+                .clickable { onCheckedChange(!checked) }
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = colorScheme.primary.copy(alpha = contentAlpha),
-            modifier = Modifier.size(20.dp),
-        )
+        icon()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurface.copy(alpha = contentAlpha),
+                color = colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.playbackMarquee(),
@@ -601,15 +591,15 @@ private fun LyricsToggleRow(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
+                    color = subtitleColor.takeOrElse { colorScheme.onSurfaceVariant },
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
         }
         ExpressiveSwitch(
             checked = checked,
-            enabled = enabled,
             onCheckedChange = onCheckedChange,
         )
     }

@@ -70,6 +70,7 @@ fun PlaylistMenu(
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
             onTogglePin = pin.toggle,
+            pinMoves = pin.moves,
             onDownload = download.invoke.takeIf { showDownload },
             onHideFromLibrary = onHideFromLibrary,
             hideFromLibraryLabel = hideFromLibraryLabel,

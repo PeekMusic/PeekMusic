@@ -96,6 +96,7 @@ import com.metrolist.shared.state.closestContentCountry
 import com.metrolist.shared.state.contentCountryCodes
 import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.storage.ResizableImageDiskCache
+import com.metrolist.shared.ui.IosDisplayRegionsHost
 import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.listentogether.listenTogetherPresentationMessages
 import com.metrolist.shared.ui.mobile.IosLoginScreen
@@ -106,6 +107,7 @@ import com.metrolist.shared.ui.mobile.rememberVoiceOverEnabled
 import com.metrolist.shared.ui.onboarding.IosOnboarding
 import com.metrolist.shared.ui.settings.BackupRestorePage
 import com.metrolist.shared.ui.settings.BackupRestoreStatus
+import com.metrolist.shared.ui.settings.IosAppearanceProvider
 import com.metrolist.shared.ui.settings.IosNativeFiles
 import com.metrolist.shared.ui.settings.IosPlaylistImportSettings
 import com.metrolist.shared.ui.settings.IosStorageSettingsPage
@@ -186,7 +188,12 @@ fun handleOpenUrl(url: String) {
 
 @Composable
 fun MetrolistIOSApp() {
-    IosDensityProvider { MetrolistIOSContent() }
+    IosDisplayRegionsHost {
+        IosDensityProvider {
+            // The app resolves strings before MobileApp installs its theme.
+            IosAppearanceProvider { MetrolistIOSContent() }
+        }
+    }
 }
 
 @OptIn(ExperimentalForeignApi::class)

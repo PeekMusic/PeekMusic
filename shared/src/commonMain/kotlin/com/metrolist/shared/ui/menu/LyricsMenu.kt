@@ -12,18 +12,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,14 +33,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.ai_translation_for_track
-import com.metrolist.shared.generated.resources.ai_translation_new_desc
-import com.metrolist.shared.generated.resources.ai_translation_new_title
-import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.edit
-import com.metrolist.shared.generated.resources.edit_lyrics
 import com.metrolist.shared.generated.resources.lyrics_offset
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanize_title
@@ -54,7 +45,6 @@ import com.metrolist.shared.generated.resources.offset_ms
 import com.metrolist.shared.generated.resources.open_lyrics_settings
 import com.metrolist.shared.generated.resources.peek_title
 import com.metrolist.shared.generated.resources.refetch
-import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.sources
 import com.metrolist.shared.model.LyricsProviderResult
 import com.metrolist.shared.model.SongItem
@@ -75,6 +65,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.lyrics.LyricsEditorScreen
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.viewmodels.LyricsUiState
@@ -92,13 +83,12 @@ fun LyricsMenu(
     onSelectProvider: (LyricsProviderResult) -> Unit,
     onShowLyricsOffset: () -> Unit,
     onLyricsChanged: () -> Unit,
-    onManualAiTranslationChange: ((Boolean) -> Unit)? = null,
+    onTranslate: (enabled: Boolean, retranslate: Boolean) -> Unit,
+    onOpenLyricsSettings: (SettingsPageId) -> Unit,
     onWebSearch: ((String) -> Boolean)? = null,
-    onNewAiTranslation: (() -> Unit)? = null,
     onCopied: (() -> Unit)? = null,
     selectedView: PeekLyricsView? = null,
     onSelectView: ((PeekLyricsView) -> Unit)? = null,
-    onOpenLyricsSettings: () -> Unit = {},
 ) {
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
@@ -137,7 +127,7 @@ fun LyricsMenu(
         if (enabled) {
             Settings.shared.lyricsAiTranslationEnabled = true
             // Nothing translated yet, e.g. after a failure: translate now.
-            if (!hasTranslations) onManualAiTranslationChange?.invoke(true)
+            if (!hasTranslations) onTranslate(true, false)
         }
     }
 
@@ -336,7 +326,7 @@ fun LyricsMenu(
                             },
                             icon = {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.Translate,
+                                    imageVector = MetrolistIcons.Outlined.Abc,
                                     contentDescription = null,
                                 )
                             },
@@ -391,7 +381,7 @@ fun LyricsMenu(
                             },
                             onClick = {
                                 onDismiss()
-                                onOpenLyricsSettings()
+                                onOpenLyricsSettings(SettingsPageId.LYRICS)
                             },
                         ),
                     ),
