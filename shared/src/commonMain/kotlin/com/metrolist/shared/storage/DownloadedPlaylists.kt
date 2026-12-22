@@ -53,9 +53,9 @@ fun trackedDownloadPlaylistId(id: String): String? =
 
         PlaylistEntity.DOWNLOADED_PLAYLIST_ID, PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID, PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID -> null
 
-        PeekRatingPlaylist.WEEKLY.playlistId -> null
+        // PeekMusic: following them would pile up downloads, their songs change every week
+        PeekRatingPlaylist.WEEKLY.playlistId, PeekRatingPlaylist.FORGOTTEN.playlistId -> null
 
-        // PeekMusic: following it would pile up 50 downloads every week
         else -> normalized.takeIf { it.startsWith("PL") || it.startsWith("LP") }
     }
 

@@ -50,6 +50,7 @@ import com.metrolist.shared.generated.resources.peek_companion_title
 import com.metrolist.shared.generated.resources.peek_rating_playlists
 import com.metrolist.shared.generated.resources.peek_rating_playlists_description
 import com.metrolist.shared.generated.resources.retry
+import com.metrolist.shared.peek.PEEK_RATING_PLAYLIST_MIN_SONGS
 import com.metrolist.shared.peek.PeekCompanion
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -104,7 +105,7 @@ internal fun SettingsUiRegistryBuilder.peekCompanionPage(onConnect: () -> Unit) 
                     switch(
                         id = "peekRatingPlaylists",
                         title = stringResource(Res.string.peek_rating_playlists),
-                        description = stringResource(Res.string.peek_rating_playlists_description),
+                        description = stringResource(Res.string.peek_rating_playlists_description, PEEK_RATING_PLAYLIST_MIN_SONGS),
                         checked = Settings.shared.peekRatingPlaylistsEnabled,
                     ) {
                         Settings.shared.peekRatingPlaylistsEnabled = it

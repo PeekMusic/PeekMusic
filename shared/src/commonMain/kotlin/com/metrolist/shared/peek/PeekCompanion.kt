@@ -294,6 +294,26 @@ object PeekCompanion {
     internal suspend fun ratedSongs(min: Double): List<PeekCompanionApi.RatedSong>? =
         request { api.ratedSongs(Settings.shared.peekCompanionToken, min) }
 
+    /**
+     * The [songs] that can be rated on Music Companion but are not rated or hidden there. A song with several
+     * possible matches counts as unrated only when none of them is. Null when Music Companion could not be asked.
+     */
+    internal suspend fun unratedAmong(songs: List<SongItem>): List<SongItem>? {
+        val tracks = songs.filter { YOUTUBE_VIDEO_ID.matches(it.id) }.map { it.toTrack() }.filter { it.artists.isNotEmpty() }
+        val answers =
+            tracks.chunked(PeekCompanionApi.MAX_BATCH).flatMap { batch ->
+                request { api.match(Settings.shared.peekCompanionToken, batch) } ?: return null
+            }
+        val unrated =
+            answers
+                .filter { match ->
+                    val known = listOfNotNull(match.song) + match.candidates
+                    (known.isNotEmpty() || match.external.isNotEmpty()) && known.none { it.rating != null || it.hidden }
+                }.distinctBy { it.song?.songId ?: it.videoId }
+                .mapTo(mutableSetOf()) { it.videoId }
+        return songs.filter { it.id in unrated }
+    }
+
     internal suspend fun reportVideos(songs: List<SongItem>) {
         val tracks = songs.filter { YOUTUBE_VIDEO_ID.matches(it.id) }.map { it.toTrack() }.filter { it.artists.isNotEmpty() }
         if (tracks.isNotEmpty()) request { api.reportVideos(Settings.shared.peekCompanionToken, tracks) }

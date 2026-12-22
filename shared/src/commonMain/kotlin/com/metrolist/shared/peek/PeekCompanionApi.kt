@@ -21,6 +21,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.time.Instant
 
 /** Music Companion's device API (`/api/v1/peek/...`); docs/api.md "PeekMusic (Phase 3)" in the Music Companion repository. */
 class PeekCompanionApi internal constructor(
@@ -68,6 +69,7 @@ class PeekCompanionApi internal constructor(
         val imageUrl: String? = null,
         val durationMs: Long? = null,
         val rating: Double? = null,
+        val hidden: Boolean = false,
     )
 
     /** A track Music Companion found at its provider but has not imported yet. */
@@ -100,6 +102,8 @@ class PeekCompanionApi internal constructor(
         val album: String? = null,
         val durationMs: Long? = null,
         val rating: Double,
+        val ratedAt: Instant? = null,
+        val lastListenedAt: Instant? = null,
         val videoId: String? = null,
     )
 
