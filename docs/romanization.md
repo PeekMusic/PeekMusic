@@ -34,6 +34,8 @@ Automatic translation awaits core preparation before checking each main/backgrou
 
 This is statistical classification, so short interjections, names and short phrases in a shared script can be missed or misclassified. It does not reproduce an AI model's semantic judgment. The library README reports held-out accuracy and unknown rates; those sentence scores are not a lyric benchmark. Manual translation remains available for uncertain lyrics.
 
+PeekMusic: before a line counts as foreign, `PeekTargetLanguageLines` checks it against `composeResources/files/peek-words/<language>.txt`. A line made only of listed words and sung sounds is treated as the target language, because one misread "Yeah, yeah" would otherwise request a translation of the whole song. Any unknown word leaves the detector's result in place. Only English has a list so far; it holds words used in at least three English songs of the Unison lyrics corpus, without words over ten times more common in another language. Other target languages only get the sung sounds.
+
 Completed cached translations survive detector-policy changes when source, target, translation mode and provider configuration match. Old generated romanization and negative decisions are invalidated for 0.2.0. User lyrics and their translations remain intact. Negative decisions carry the new local-detection policy and cannot suppress forced translation.
 
 ## Verification
