@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.coerceAtLeast
@@ -384,6 +386,9 @@ private fun Modifier.openAlbumOnClick(currentTrack: SongItem?): Modifier =
 /** Icon size of the like, share and menu buttons as a share of their height, the same as in [DesktopPlayerConnectedButtonGroup]. */
 private const val BUTTON_ICON_RATIO = 0.6f
 
+/** PeekMusic: size of the Peek beside the cover at a 1600 x 900 dp player, relative to its usual size. */
+private const val PEEK_SIDE_BY_SIDE_SCALE = 1.4f
+
 /** Grows with the player, but only until the nine buttons of the bottom row still fit [controlsWidth]. */
 private fun sideBySideButtonHeight(
     scale: Float,
@@ -648,12 +653,17 @@ fun PlayerCoreContent(
                     PlayerState.animatedCoverIsCanvas && Settings.shared.peekDesktopCanvasFullPage && DesktopCanvasState.backgroundShowing
                 // PeekMusic: our Peek in the desktop full player, with an accent pill over a Canvas backdrop.
                 // Room above the line for the tilted adlib call-outs, so they stay off the cover.
-                DesktopPeekLyricsLine(
-                    textColor = textColor,
-                    withBackground = canvasInBackground,
-                    onOpenCaptionsMenu = { dialogs.showLyricsMenu = true },
-                    modifier = Modifier.fillMaxWidth().padding(top = 28.dp),
-                )
+                // Its density grows with the large controls beside the cover, so text, adlibs and gap ring keep their proportions.
+                val density = LocalDensity.current
+                val peekScale = if (sideBySide) (sideScale * PEEK_SIDE_BY_SIDE_SCALE).coerceIn(1f, 2f) else 1f
+                CompositionLocalProvider(LocalDensity provides Density(density.density * peekScale, density.fontScale)) {
+                    DesktopPeekLyricsLine(
+                        textColor = textColor,
+                        withBackground = canvasInBackground,
+                        onOpenCaptionsMenu = { dialogs.showLyricsMenu = true },
+                        modifier = Modifier.fillMaxWidth().padding(top = 28.dp),
+                    )
+                }
 
                 Spacer(
                     Modifier.height(
