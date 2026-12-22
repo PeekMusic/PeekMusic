@@ -1,8 +1,7 @@
 name: Update AI models
 
 on:
-  schedule:
-    - cron: '0 4 1 * *'
+  # PeekMusic: manual only; upstream's monthly schedule would use paid Blacksmith runners and commit to main.
   workflow_dispatch:
 
 permissions:
@@ -16,7 +15,7 @@ jobs:
   update:
     name: Check the translation models
     if: github.ref == 'refs/heads/main'
-    runs-on: ${{ github.event_name == 'schedule' && 'blacksmith-2vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-2vcpu-ubuntu-2604' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
