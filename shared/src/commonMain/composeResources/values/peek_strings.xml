@@ -234,6 +234,13 @@
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Lower rating</string>
     <string name="peek_companion_rating_increase">Raise rating</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">New in PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion is our website for rating songs and keeping track of your music. Connect it to rate songs right in the player.</string>
+    <string name="peek_companion_intro_ratings">Rate the playing song and see the ratings you already made.</string>
+    <string name="peek_companion_intro_history">If you allow it, your listening history is kept there too.</string>
+    <string name="peek_companion_intro_later">You need a Music Companion account. You can also connect later in Settings under Integrations.</string>
     <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
     <string name="peek_active_count_title">Count this device?</string>
     <string name="peek_active_count_message">PeekMusic would like to know how many devices use it. If you agree, the app tells our server once a day that it was opened, with its platform and version. It sends no ID and nothing about you or your music. You can change this anytime in Settings under Privacy.</string>

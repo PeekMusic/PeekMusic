@@ -56,6 +56,8 @@ import com.metrolist.shared.generated.resources.skip
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.peek.PeekOnboarding
 import com.metrolist.shared.peek.PeekOnboardingFeature
+import com.metrolist.shared.peek.PeekOnboardingPairing
+import com.metrolist.shared.peek.peekClosingPageContent
 import com.metrolist.shared.peek.peekDescription
 import com.metrolist.shared.peek.peekIcon
 import com.metrolist.shared.peek.peekLogoPainter
@@ -96,11 +98,13 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
                 add(OnboardingPage.WELCOME)
                 if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 addAll(PeekOnboarding.featurePages)
+                addAll(PeekOnboarding.closingPages)
                 add(OnboardingPage.FINISH)
             }
         }
     var pageIndex by rememberSaveable { mutableStateOf(0) }
     var sendCrashReports by rememberSaveable { mutableStateOf(false) }
+    var connecting by rememberSaveable { mutableStateOf(false) }
     var isWorking by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -179,8 +183,18 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
                 // Skip jumps past the whole tour, like Android.
                 onSecondary = {
                     error = null
-                    pageIndex = pages.lastIndex
+                    pageIndex = pages.indexOf(PeekOnboarding.closingPages.first())
                 },
+                onBack = back,
+            )
+        }
+        if (page in PeekOnboarding.closingPages) {
+            return peekClosingPageContent(
+                page = page,
+                step = index + 1,
+                stepCount = pages.size,
+                onConnect = { connecting = true },
+                onNext = ::nextPage,
                 onBack = back,
             )
         }
@@ -251,6 +265,7 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
                 if (targetPage in PeekOnboarding.featurePages) {
                     PeekOnboardingFeature(targetPage, host, showNewBadges = false)
                 }
+                PeekOnboardingPairing(targetPage, SettingsPlatform.DESKTOP, connecting, onClose = { connecting = false })
                 if (targetPage == OnboardingPage.FINISH) {
                     FinishActions(
                         onLogin = { onComplete(sendCrashReports, true) },

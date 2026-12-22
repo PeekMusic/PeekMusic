@@ -269,7 +269,7 @@ import com.metrolist.shared.ui.player.collectWhilePlayerActive
 import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
-import com.metrolist.shared.ui.screens.PeekActiveCountPrompt
+import com.metrolist.shared.ui.screens.PeekNewsPrompt
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.homeContentText
@@ -2140,7 +2140,7 @@ fun MobileApp(
             }
 
             SupportPrompt()
-            PeekActiveCountPrompt(SettingsPlatform.IOS)
+            PeekNewsPrompt(SettingsPlatform.IOS)
 
             PopupVisibility(visible = showContinuePlaybackPrompt) {
                 AlertDialog(

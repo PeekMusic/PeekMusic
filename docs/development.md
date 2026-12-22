@@ -132,7 +132,11 @@ Auris, BitChard, ChordPlay, Dial, Laya, ReChord, Sonara, TuneTable and Zenith al
 
 Builds whose version contains `+` build metadata, including nightlies, never initialize Sentry and keep the saved consent for later stable builds. Android and desktop share event scrubbing and playback error capture in `jvmSharedMain`; Android debug builds use no-op adapters. Every platform passes reports and breadcrumbs through `redactDiagnosticText` and `redactDiagnosticUrl`. Route new diagnostics through them, and never log cookies, tokens, account names or response bodies.
 
-PeekMusic: `PeekActiveCount` counts active devices. `PeekActiveCountPrompt` asks once, and only after consent does the app send its platform and version to PeekLyrics (`POST /v2/active`), at most once per UTC day. It never sends an ID; the server keeps daily totals only. Debug builds and builds without PeekLyrics neither ask nor send. Update `website/privacy/index.html` before changing what is sent.
+PeekMusic: `PeekActiveCount` counts active devices. Onboarding or `PeekNewsPrompt` asks once, and only after consent does the app send its platform and version to PeekLyrics (`POST /v2/active`), at most once per UTC day. It never sends an ID; the server keeps daily totals only. Debug builds and builds without PeekLyrics neither ask nor send. Update `website/privacy/index.html` before changing what is sent.
+
+## One-time introductions
+
+PeekMusic: `PeekNewsPrompt` introduces a new feature once after an update. `peekNewsSeen` stores the number of the last introduction a device has seen; onboarding sets it, so new users never get old ones. To introduce something else, raise `PeekNews.LATEST` and replace the content of the step. Remove an introduction after two or three releases, together with strings used nowhere else, but keep `peekNewsSeen` and never lower `LATEST`. Consent questions such as the device count are not introductions and stay as long as the feature does.
 
 ## Troubleshooting
 

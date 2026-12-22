@@ -49,6 +49,8 @@ import com.metrolist.shared.generated.resources.skip
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.peek.PeekOnboarding
 import com.metrolist.shared.peek.PeekOnboardingFeature
+import com.metrolist.shared.peek.PeekOnboardingPairing
+import com.metrolist.shared.peek.peekClosingPageContent
 import com.metrolist.shared.peek.peekDescription
 import com.metrolist.shared.peek.peekIcon
 import com.metrolist.shared.peek.peekLogoPainter
@@ -84,11 +86,13 @@ internal fun IosOnboarding(
                 add(OnboardingPage.WELCOME)
                 if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 addAll(PeekOnboarding.featurePages)
+                addAll(PeekOnboarding.closingPages)
                 add(OnboardingPage.FINISH)
             }
         }
     var pageIndex by rememberSaveable { mutableIntStateOf(0) }
     var consent by rememberSaveable { mutableStateOf(false) }
+    var connecting by rememberSaveable { mutableStateOf(false) }
     // Changing the app language needs the strings to load again.
     var languageRevision by remember { mutableIntStateOf(0) }
 
@@ -121,7 +125,17 @@ internal fun IosOnboarding(
                     backLabel = stringResource(Res.string.back),
                     onPrimary = ::nextPage,
                     // Skip jumps past the whole tour, like Android.
-                    onSecondary = { pageIndex = pages.lastIndex },
+                    onSecondary = { pageIndex = pages.indexOf(PeekOnboarding.closingPages.first()) },
+                    onBack = back,
+                )
+            }
+            if (page in PeekOnboarding.closingPages) {
+                return peekClosingPageContent(
+                    page = page,
+                    step = index + 1,
+                    stepCount = pages.size,
+                    onConnect = { connecting = true },
+                    onNext = ::nextPage,
                     onBack = back,
                 )
             }
@@ -198,6 +212,7 @@ internal fun IosOnboarding(
                     if (targetPage in PeekOnboarding.featurePages) {
                         PeekOnboardingFeature(targetPage, host, showNewBadges = false)
                     }
+                    PeekOnboardingPairing(targetPage, SettingsPlatform.IOS, connecting, onClose = { connecting = false })
                     if (targetPage == OnboardingPage.FINISH) {
                         FinishActions(
                             onLogin = { onComplete(consent, true, false) },

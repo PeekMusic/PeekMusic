@@ -260,7 +260,7 @@ import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.playback.LocalPlaybackController
-import com.metrolist.shared.ui.screens.PeekActiveCountPrompt
+import com.metrolist.shared.ui.screens.PeekNewsPrompt
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
@@ -404,7 +404,7 @@ private fun DesktopWindowScope.AppContent(
         val lastFmBrowser = remember { LastFmArtistBrowser().also { LastFM.renderedPageLoader = it::load } }
         UpdateArtworkTheme()
         SupportPrompt()
-        PeekActiveCountPrompt(SettingsPlatform.DESKTOP)
+        PeekNewsPrompt(SettingsPlatform.DESKTOP)
         val matugenEnabled = Settings.shared.matugenTheme
         LaunchedEffect(matugenEnabled) {
             if (matugenEnabled) MatugenColors.watch()

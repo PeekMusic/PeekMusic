@@ -101,6 +101,7 @@ val PeekShowRatingButtonKey = "peekShowRatingButton"
 val PeekActiveCountEnabledKey = "peekActiveCountEnabled"
 val PeekActiveCountAskedKey = "peekActiveCountAsked"
 val PeekActiveCountDayKey = "peekActiveCountDay"
+val PeekNewsSeenKey = "peekNewsSeen" // PeekMusic: number of the last one-time introduction seen
 val PeekVideoMiniCornerKey = "peekVideoMiniCorner" // PeekMusic:
 val PeekWidgetConfigsKey = "peekWidgetConfigs" // PeekMusic: per-widget settings of the Peek home screen widget
 val PeekLyricsProviderMigratedKey = "peekLyricsProviderMigrated" // PeekMusic: one-time switch to PeekLyrics (2.3.1)

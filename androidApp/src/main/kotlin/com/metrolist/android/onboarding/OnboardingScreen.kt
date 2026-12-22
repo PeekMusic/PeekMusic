@@ -59,6 +59,8 @@ import com.metrolist.shared.generated.resources.skip
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.peek.PeekOnboarding
 import com.metrolist.shared.peek.PeekOnboardingFeature
+import com.metrolist.shared.peek.PeekOnboardingPairing
+import com.metrolist.shared.peek.peekClosingPageContent
 import com.metrolist.shared.peek.peekDescription
 import com.metrolist.shared.peek.peekIcon
 import com.metrolist.shared.peek.peekTitle
@@ -97,11 +99,13 @@ internal fun OnboardingScreen(
                 if (isAndroidCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.NOTIFICATIONS)
                 addAll(PeekOnboarding.featurePages)
+                addAll(PeekOnboarding.closingPages)
                 add(OnboardingPage.FINISH)
             }
         }
     var currentPageName by rememberSaveable { mutableStateOf(OnboardingPage.WELCOME.name) }
     var sendCrashReports by rememberSaveable { mutableStateOf(false) }
+    var connecting by rememberSaveable { mutableStateOf(false) }
     var startingFresh by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -176,14 +180,25 @@ internal fun OnboardingScreen(
                 error = pageError,
                 backLabel = stringResource(Res.string.back),
                 onPrimary = { nextPage() },
+                // Skip jumps past the whole tour.
                 onSecondary = {
                     error = null
-                    currentPageName = OnboardingPage.NOTIFICATIONS.name
+                    currentPageName = PeekOnboarding.closingPages.first().name
                 },
                 onBack = {
                     error = null
                     currentPageName = pages[index - 1].name
                 },
+            )
+        }
+        if (page in PeekOnboarding.closingPages) {
+            return peekClosingPageContent(
+                page = page,
+                step = index + 1,
+                stepCount = pages.size,
+                onConnect = { connecting = true },
+                onNext = ::nextPage,
+                onBack = { currentPageName = pages[index - 1].name },
             )
         }
         return OnboardingPageContent(
@@ -411,6 +426,10 @@ internal fun OnboardingScreen(
                         playerPreviewTheme = { content -> PeekSampleArtworkTheme(peekArtworkColors, content) },
                         artworkPreview = { PeekCanvasPreview() },
                     )
+                    return@OnboardingContent
+                }
+                if (targetPage in PeekOnboarding.closingPages) {
+                    PeekOnboardingPairing(targetPage, SettingsPlatform.ANDROID, connecting, onClose = { connecting = false })
                     return@OnboardingContent
                 }
                 OnboardingPreferences(

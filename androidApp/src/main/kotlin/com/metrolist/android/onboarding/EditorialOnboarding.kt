@@ -103,7 +103,7 @@ internal fun OnboardingContent(
         },
         featureContent = { page ->
             if (page == OnboardingPage.LANGUAGE_LYRICS || page == OnboardingPage.PLAYBACK ||
-                page in PeekOnboarding.featurePages
+                page in PeekOnboarding.featurePages || page in PeekOnboarding.closingPages
             ) {
                 preferences(page)
             }
