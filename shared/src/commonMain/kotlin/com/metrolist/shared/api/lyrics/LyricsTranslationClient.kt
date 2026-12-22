@@ -9,6 +9,7 @@ import com.metrolist.shared.api.lyrics.romanizer.LyricsRomanizer
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.peek.PeekFork
+import com.metrolist.shared.peek.PeekTargetLanguageLines
 import com.metrolist.shared.peek.PeekTranslationBackfill
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -223,10 +224,15 @@ class LyricsTranslationClient(
             try {
                 check(LyricsRomanizer.prepareLanguageDetector()) { "Glyphmind language detection data is unavailable" }
                 val decisions = mutableMapOf<String, Boolean>()
+                // PeekMusic: short lines are often misread as another language.
+                val targetWords = PeekTargetLanguageLines.words(targetLanguage)
                 Result.success(
                     lines.map { line ->
                         currentCoroutineContext().ensureActive()
-                        decisions.getOrPut(line) { LanguageDetector.hasForeignPassage(line, targetLanguage) }
+                        decisions.getOrPut(line) {
+                            LanguageDetector.hasForeignPassage(line, targetLanguage) &&
+                                !PeekTargetLanguageLines.isTargetLanguage(line, targetWords)
+                        }
                     },
                 )
             } catch (error: CancellationException) {
