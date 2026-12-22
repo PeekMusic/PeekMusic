@@ -175,6 +175,9 @@ import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
 import com.metrolist.shared.constants.PauseOnMuteKey
+import com.metrolist.shared.constants.PeekActiveCountAskedKey
+import com.metrolist.shared.constants.PeekActiveCountDayKey
+import com.metrolist.shared.constants.PeekActiveCountEnabledKey
 import com.metrolist.shared.constants.PeekCompanionHistoryCursorKey
 import com.metrolist.shared.constants.PeekCompanionScopesKey
 import com.metrolist.shared.constants.PeekCompanionTokenKey
@@ -951,6 +954,11 @@ class Settings(
     // PeekMusic: optional player buttons beside like
     var peekShowCanvasButton by preference(PeekShowCanvasButtonKey, true)
     var peekShowRatingButton by preference(PeekShowRatingButtonKey, true)
+
+    // PeekMusic: anonymous daily device count, off until the user agrees
+    var peekActiveCountEnabled by preference(PeekActiveCountEnabledKey, false)
+    var peekActiveCountAsked by preference(PeekActiveCountAskedKey, false)
+    var peekActiveCountDay by preference(PeekActiveCountDayKey, -1L)
 
     // PeekMusic: remembered corner for the floating mobile 16:9 video card.
     var peekVideoMiniCorner by preference(PeekVideoMiniCornerKey, PeekVideoMiniCorner.BOTTOM_START.name)

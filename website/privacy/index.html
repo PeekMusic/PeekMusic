@@ -29,13 +29,13 @@
 <main class="wrap">
   <div class="doc-head">
     <h1>Privacy</h1>
-    <p class="meta">PeekMusic (Android, Desktop, iOS) · Last updated: December 17, 2026</p>
+    <p class="meta">PeekMusic (Android, Desktop, iOS) · Last updated: December 22, 2026</p>
     <nav class="seg" aria-label="Language / Sprache"><a href="#en" lang="en">English</a><a href="#de" lang="de">Deutsch</a></nav>
   </div>
   <div class="doc">
     <section id="en">
     <div class="summary">
-      <p><strong>In short:</strong> PeekMusic has no account of its own, no ads, no tracking and sends no crash reports. Your library, history and settings stay on your device. To load music, lyrics and artwork the app talks to the services listed below. Only PeekLyrics (lyrics and shared translations), PeekParty (listening together) and, if you connect it, Music Companion (ratings and listening history) use servers of our own.</p>
+      <p><strong>In short:</strong> PeekMusic has no account of its own, no ads, builds no user profiles and sends no crash reports. Your library, history and settings stay on your device. To load music, lyrics and artwork the app talks to the services listed below. Only PeekLyrics (lyrics and shared translations), PeekParty (listening together) and, if you connect it, Music Companion (ratings and listening history) use servers of our own. If you agree, the app also tells our server once a day that it was opened, without any ID, so we know how many devices use PeekMusic.</p>
     </div>
 
     <h2>Controller</h2>
@@ -45,7 +45,7 @@
     <p>Library, playlists, likes, listening and search history, downloads, settings and your sign-ins (YouTube and, if you use them, Spotify, Last.fm, ListenBrainz, Discord) are stored only on your device. You create backups yourself and decide where they go. Your PeekParty friend list (names and friend codes) is also kept on the device so it shows while you are offline. Uninstalling the app removes this data.</p>
 
     <h2>Services the app talks to directly</h2>
-    <p>Each of these services sees your IP address and the content of the request, and its own privacy policy applies. PeekMusic does not send data to us, except for PeekLyrics, PeekParty and Music Companion.</p>
+    <p>Each of these services sees your IP address and the content of the request, and its own privacy policy applies. PeekMusic does not send data to us, except for PeekLyrics, PeekParty, Music Companion and, if you agree, the count of active devices.</p>
     <div class="table-wrap">
     <table>
       <tr><th>Service</th><th>Purpose</th><th>What is sent</th></tr>
@@ -95,6 +95,16 @@
     <p>You can disconnect at any time in the same place in the app; PeekMusic then deletes the access key and asks Music Companion to revoke it. You can also remove the device on the Music Companion website. Music Companion also ends a connection that has not been used for six months. Your ratings and listening history stay in your Music Companion account, where Music Companion's privacy policy applies to them.</p>
     <p>The legal basis is Art. 6(1)(b) GDPR (you connect and use the feature).</p>
 
+    <h2>Counting active devices (only if you agree)</h2>
+    <p>The app asks once whether your device may be counted. Nothing is sent before you agree. If you do, the app reports to our server <code>lyrics.peekmusic.org</code> (hosted by Hetzner in Germany, encrypted with TLS) at most once a day that it was opened.</p>
+    <ul>
+      <li><strong>What is sent:</strong> the platform (Android, desktop, iOS) and the version of PeekMusic. No name, no account, no device ID and nothing about your music.</li>
+      <li><strong>What is stored:</strong> only daily totals per platform and version, for example “December 22: 40 Android devices with 2.5.0”. The totals cannot be traced back to a device. They are kept without a time limit.</li>
+      <li><strong>IP address:</strong> as with every request, the server sees it. It is kept in memory only for per-minute rate limiting and is never stored with the count.</li>
+      <li><strong>On your device:</strong> the app remembers your answer and the last day it was counted, so it does not report twice.</li>
+    </ul>
+    <p>The legal basis is your consent, Art. 6(1)(a) GDPR and Section 25(1) TDDDG. You can withdraw it at any time in the app under Settings, Privacy, “Count active devices”; the app then sends nothing more. Everything else in PeekMusic works the same without it.</p>
+
     <h2>This website</h2>
     <p>peekmusic.org sets no cookies and loads nothing from other servers; the font is hosted here too. The web server does not log requests, only the IP address when a connection fails (deleted after 14 days). If you pick light or dark mode at the top, your browser remembers it locally (localStorage); it never leaves your device.</p>
 
@@ -107,9 +117,9 @@
     <div class="divider"></div>
     <section id="de" lang="de">
     <h1 class="doc-title">Datenschutz</h1>
-    <p class="meta">PeekMusic (Android, Desktop, iOS) · Stand: 17. Dezember 2026</p>
+    <p class="meta">PeekMusic (Android, Desktop, iOS) · Stand: 22. Dezember 2026</p>
     <div class="summary">
-      <p><strong>Kurz gesagt:</strong> PeekMusic hat kein eigenes Konto, keine Werbung, kein Tracking und schickt keine Absturzberichte. Deine Bibliothek, dein Verlauf und deine Einstellungen bleiben auf deinem Gerät. Um Musik, Lyrics und Cover zu laden, spricht die App mit den unten genannten Diensten. Nur für PeekLyrics (Lyrics und geteilte Übersetzungen), PeekParty (gemeinsames Hören) und, wenn du es verbindest, Music Companion (Bewertungen und Hörverlauf) gibt es eigene Server.</p>
+      <p><strong>Kurz gesagt:</strong> PeekMusic hat kein eigenes Konto, keine Werbung, erstellt keine Nutzerprofile und schickt keine Absturzberichte. Deine Bibliothek, dein Verlauf und deine Einstellungen bleiben auf deinem Gerät. Um Musik, Lyrics und Cover zu laden, spricht die App mit den unten genannten Diensten. Nur für PeekLyrics (Lyrics und geteilte Übersetzungen), PeekParty (gemeinsames Hören) und, wenn du es verbindest, Music Companion (Bewertungen und Hörverlauf) gibt es eigene Server. Wenn du zustimmst, meldet die App unserem Server außerdem einmal am Tag ohne jede Kennung, dass sie geöffnet wurde, damit wir wissen, wie viele Geräte PeekMusic nutzen.</p>
     </div>
 
     <h2>Verantwortlich</h2>
@@ -119,7 +129,7 @@
     <p>Bibliothek, Playlists, Likes, Hör- und Suchverlauf, Downloads, Einstellungen und deine Anmeldungen (YouTube, und falls du sie nutzt Spotify, Last.fm, ListenBrainz, Discord) speichert PeekMusic nur lokal. Backups erstellst du selbst und legst fest, wo sie landen. Deine PeekParty-Freundesliste (Namen und Freundescodes) liegt zusätzlich auf dem Gerät, damit sie auch offline angezeigt wird. Wenn du die App deinstallierst, sind diese Daten weg.</p>
 
     <h2>Dienste, mit denen die App direkt spricht</h2>
-    <p>Bei jeder dieser Anfragen sieht der jeweilige Dienst deine IP-Adresse und den Inhalt der Anfrage. Es gelten die Datenschutzbestimmungen des Dienstes. PeekMusic gibt keine Daten an uns weiter, außer bei PeekLyrics, PeekParty und Music Companion.</p>
+    <p>Bei jeder dieser Anfragen sieht der jeweilige Dienst deine IP-Adresse und den Inhalt der Anfrage. Es gelten die Datenschutzbestimmungen des Dienstes. PeekMusic gibt keine Daten an uns weiter, außer bei PeekLyrics, PeekParty, Music Companion und, wenn du zustimmst, der Zählung aktiver Geräte.</p>
     <div class="table-wrap">
     <table>
       <tr><th>Dienst</th><th>Wofür</th><th>Was übertragen wird</th></tr>
@@ -168,6 +178,16 @@
     </ul>
     <p>Du kannst die Verbindung jederzeit an derselben Stelle in der App trennen; PeekMusic löscht dann den Zugangsschlüssel und lässt ihn bei Music Companion sperren. Du kannst das Gerät auch auf der Website von Music Companion entfernen. Eine Verbindung, die sechs Monate nicht genutzt wurde, beendet Music Companion von selbst. Deine Bewertungen und dein Hörverlauf bleiben in deinem Music-Companion-Konto; dort gilt die Datenschutzerklärung von Music Companion.</p>
     <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (du verbindest und nutzt die Funktion).</p>
+
+    <h2>Zählung aktiver Geräte (nur wenn du zustimmst)</h2>
+    <p>Die App fragt einmal, ob dein Gerät mitgezählt werden darf. Bevor du zustimmst, wird nichts gesendet. Danach meldet sie unserem Server <code>lyrics.peekmusic.org</code> (gehostet bei Hetzner in Deutschland, verschlüsselt über TLS) höchstens einmal am Tag, dass sie geöffnet wurde.</p>
+    <ul>
+      <li><strong>Was gesendet wird:</strong> die Plattform (Android, Desktop, iOS) und die Version von PeekMusic. Kein Name, kein Konto, keine Geräte-ID und nichts über deine Musik.</li>
+      <li><strong>Was gespeichert wird:</strong> nur Tagessummen pro Plattform und Version, zum Beispiel „22. Dezember: 40 Android-Geräte mit 2.5.0“. Die Summen lassen sich keinem Gerät zuordnen. Sie werden unbefristet aufbewahrt.</li>
+      <li><strong>IP-Adresse:</strong> Wie bei jeder Anfrage sieht der Server sie. Sie wird nur im Arbeitsspeicher für das Minuten-Rate-Limit gehalten und nie zusammen mit der Zählung gespeichert.</li>
+      <li><strong>Auf deinem Gerät:</strong> Die App merkt sich deine Antwort und den letzten gezählten Tag, damit sie sich nicht doppelt meldet.</li>
+    </ul>
+    <p>Rechtsgrundlage ist deine Einwilligung, Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG. Du kannst sie jederzeit in der App unter Einstellungen, Privatsphäre, beim Schalter für die Zählung aktiver Geräte widerrufen; danach sendet die App nichts mehr. Alles andere in PeekMusic funktioniert ohne die Zählung genauso.</p>
 
     <h2>Diese Website</h2>
     <p>peekmusic.org setzt keine Cookies und lädt nichts von fremden Servern, auch die Schrift liegt hier. Der Webserver speichert keine Zugriffe, nur bei Verbindungsfehlern die IP-Adresse (nach 14 Tagen gelöscht). Wählst du oben hell oder dunkel, merkt sich dein Browser das lokal (localStorage); diese Angabe verlässt dein Gerät nicht.</p>
