@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.peek.PeekActiveCount
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenHomeItems
 import com.metrolist.shared.settings.HiddenLibraryItemKey
@@ -141,6 +142,18 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             }
         }
         group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
+            // PeekMusic: anonymous daily device count
+            if (PeekActiveCount.isAvailable) {
+                switch(
+                    id = "peekActiveCount",
+                    title = stringResource(Res.string.peek_active_count_setting),
+                    description = stringResource(Res.string.peek_active_count_setting_description),
+                    checked = settings.peekActiveCountEnabled,
+                ) {
+                    settings.peekActiveCountEnabled = it
+                    settings.peekActiveCountAsked = true
+                }
+            }
             if (host.crashReportingAvailable) {
                 switch(
                     id = "sentry",

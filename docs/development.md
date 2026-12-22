@@ -132,6 +132,8 @@ Auris, BitChard, ChordPlay, Dial, Laya, ReChord, Sonara, TuneTable and Zenith al
 
 Builds whose version contains `+` build metadata, including nightlies, never initialize Sentry and keep the saved consent for later stable builds. Android and desktop share event scrubbing and playback error capture in `jvmSharedMain`; Android debug builds use no-op adapters. Every platform passes reports and breadcrumbs through `redactDiagnosticText` and `redactDiagnosticUrl`. Route new diagnostics through them, and never log cookies, tokens, account names or response bodies.
 
+PeekMusic: `PeekActiveCount` counts active devices. `PeekActiveCountPrompt` asks once, and only after consent does the app send its platform and version to PeekLyrics (`POST /v2/active`), at most once per UTC day. It never sends an ID; the server keeps daily totals only. Debug builds and builds without PeekLyrics neither ask nor send. Update `website/privacy/index.html` before changing what is sent.
+
 ## Troubleshooting
 
 - For missing desktop resources, check the source directory and filename case.
