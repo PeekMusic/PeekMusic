@@ -147,7 +147,7 @@ import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 private val miniplayerDefaultSize = DpSize(420.dp, 160.dp)
-private val miniplayerLyricsHeight = 240.dp
+private val miniplayerLyricsHeight = 264.dp
 
 @Composable
 fun MiniplayerWindow() {
