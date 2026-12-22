@@ -181,8 +181,9 @@ fun MiniplayerWindow() {
             showLyricsOnPlayer -> DpSize(miniplayerDefaultSize.width, miniplayerLyricsHeight)
             else -> miniplayerDefaultSize
         }
-    // Keep the native window fixed so tiling window managers still open it as a floating window.
     val canResize = OsUtil.isLinux && !isFocusMode
+    // Tiling window managers float a fixed-size window but tile a resizable one, so it only becomes resizable once open.
+    var opened by remember { mutableStateOf(false) }
     var preferredSize by remember { mutableStateOf<DpSize?>(null) }
     var manuallyResizedWithLyrics by remember(showLyricsOnPlayer) { mutableStateOf(false) }
     var lyricBounds by remember { mutableStateOf<Rect?>(null) }
@@ -217,7 +218,7 @@ fun MiniplayerWindow() {
     DesktopWindow(
         onCloseRequest = { PlayerState.showMiniplayer = false },
         title = miniplayerTitle,
-        resizable = canResize,
+        resizable = canResize && opened,
         visible = true,
         undecorated = !OsUtil.isWindows,
         transparent = transparentWindow,
@@ -248,6 +249,10 @@ fun MiniplayerWindow() {
                     val requested = DpSize(size.width * scaleX, size.height * scaleY)
                     requestedWindowSize.value = requested
                     windowState.size = requested
+                }
+                LaunchedEffect(Unit) {
+                    delay(300.milliseconds)
+                    opened = true
                 }
                 if (canResize) {
                     // A resize done by the compositor (window border, Super-drag) becomes the preferred size.
