@@ -9,7 +9,6 @@ package com.metrolist.shared.ui.player
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -73,7 +72,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.close
@@ -100,7 +98,6 @@ import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
@@ -201,7 +198,7 @@ fun FullscreenPlayerContent(
                                     .fillMaxWidth()
                                     .aspectRatio(
                                         16 / 9f,
-                                    ).clip(RoundedCornerShape(uiEnhanced(16.dp, 24.dp)))
+                                    ).clip(RoundedCornerShape(24.dp))
                             } else {
                                 Modifier.fillMaxSize()
                             },
@@ -210,7 +207,7 @@ fun FullscreenPlayerContent(
                 if (showVideoSurface) {
                     LocalPlayerPlatform.current.MusicVideoSurface(
                         modifier = videoModifier,
-                        cornerRadius = if (isSplitScreen) uiEnhanced(16.dp, 24.dp) else 0.dp,
+                        cornerRadius = if (isSplitScreen) 24.dp else 0.dp,
                         fillContainer = false,
                         showControls = false,
                         onFullscreenClick = null,
@@ -223,8 +220,8 @@ fun FullscreenPlayerContent(
                             Modifier
                                 .fillMaxWidth(if (isSplitScreen) 1f else 0.8f)
                                 .aspectRatio(1f)
-                                .clip(RoundedCornerShape(uiEnhanced(16.dp, 28.dp)))
-                                .shadow(24.dp, RoundedCornerShape(uiEnhanced(16.dp, 28.dp))),
+                                .clip(RoundedCornerShape(28.dp))
+                                .shadow(24.dp, RoundedCornerShape(28.dp)),
                         contentScale = ContentScale.Crop,
                     )
                 }

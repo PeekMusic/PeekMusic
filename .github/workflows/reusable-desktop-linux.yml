@@ -38,6 +38,11 @@ on:
         required: false
         default: '["x64", "arm64"]'
         type: string
+      appimage-update-information:
+        description: AppImage update information, with {0} replaced by the architecture; empty embeds none
+        required: false
+        default: ''
+        type: string
     secrets:
       GRADLE_ENCRYPTION_KEY:
         required: false
@@ -109,7 +114,7 @@ jobs:
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
           # PeekMusic: lets AppImage updaters find the newest release's .zsync for this architecture.
-          APPIMAGE_UPDATE_INFORMATION: gh-releases-zsync|PeekMusic|PeekMusic|latest|peekmusic-desktop-linux-${{ matrix.arch }}-*.AppImage.zsync
+          METROLIST_APPIMAGE_UPDATE_INFORMATION: gh-releases-zsync|PeekMusic|PeekMusic|latest|peekmusic-desktop-linux-${{ matrix.arch }}-*.AppImage.zsync
         run: ./scripts/build_appimage.sh -Pmetrolist.verifyPackaging=${{ inputs.run-verification }}
 
       - name: Upload desktop Sentry source context

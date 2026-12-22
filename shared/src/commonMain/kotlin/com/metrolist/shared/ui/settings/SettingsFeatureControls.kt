@@ -37,7 +37,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.byValue
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -49,13 +48,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -92,6 +89,7 @@ import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.menu.lyricsProviderName
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.ui.theme.themeColorScheme
 import org.jetbrains.compose.resources.stringResource
@@ -192,11 +190,8 @@ private fun canvasContentSourceLabel(source: CanvasContentSource): String =
 internal fun LyricsProviderOrderSetting() {
     val settings = Settings.shared
     val haptics = rememberMetrolistHaptics()
-    val providerOrder =
-        LyricsProvider
-            .parseUserOrderFromStoredCsv(settings.lyricsProviderOrder)
-            .filter { it != LyricsProvider.LYPRIO || PeekFork.LYPRIO_AVAILABLE }
-    val enabledProviders = LyricsProvider.parseEnabledFromStoredCsv(settings.lyricsEnabledProviders)
+    val providerOrder = settings.orderedLyricsProviders.filter { it != LyricsProvider.LYPRIO || PeekFork.LYPRIO_AVAILABLE }
+    val enabledProviders = settings.enabledLyricsProviders
 
     fun move(
         from: Int,
@@ -225,7 +220,7 @@ internal fun LyricsProviderOrderSetting() {
             modifier = Modifier.fillMaxWidth(),
         ) { index, provider, _ ->
             key(provider) {
-                val label = lyricsProviderLabel(provider)
+                val label = lyricsProviderName(provider)
                 ReorderableItem {
                     Column(Modifier.background(MaterialTheme.colorScheme.settingsRowContainerColor())) {
                         Row(
@@ -250,15 +245,7 @@ internal fun LyricsProviderOrderSetting() {
                             ExpressiveSwitch(
                                 checked = provider in enabledProviders,
                                 modifier = Modifier.semantics { contentDescription = label },
-                                onCheckedChange = { enabled ->
-                                    val updated = if (enabled) enabledProviders + provider else enabledProviders - provider
-                                    settings.lyricsEnabledProviders =
-                                        if (updated.isEmpty()) {
-                                            "NONE"
-                                        } else {
-                                            providerOrder.filter { it in updated }.joinToString(",") { it.name }
-                                        }
-                                },
+                                onCheckedChange = { settings.setLyricsProviderEnabled(provider, it) },
                             )
                         }
                         if (index < providerOrder.lastIndex) {
@@ -268,35 +255,8 @@ internal fun LyricsProviderOrderSetting() {
                 }
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        val captionsLabel = stringResource(Res.string.lyrics_youtube_captions)
-        Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(captionsLabel, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-            ExpressiveSwitch(
-                checked = settings.lyricsYoutubeCaptionsEnabled,
-                modifier = Modifier.semantics { contentDescription = captionsLabel },
-                onCheckedChange = { settings.lyricsYoutubeCaptionsEnabled = it },
-            )
-        }
     }
 }
-
-@Composable
-private fun lyricsProviderLabel(provider: LyricsProvider): String =
-    when (provider) {
-        LyricsProvider.LYPRIO -> stringResource(Res.string.peek_brand_peeklyrics)
-        LyricsProvider.BETTERLYRICS -> stringResource(Res.string.brand_better_lyrics)
-        LyricsProvider.LRCRED -> stringResource(Res.string.brand_lrcred)
-        LyricsProvider.UNISON -> stringResource(Res.string.brand_unison)
-        LyricsProvider.LIMUSIC -> stringResource(Res.string.brand_limusic)
-        LyricsProvider.LRCLIB -> stringResource(Res.string.brand_lrclib)
-        LyricsProvider.KUGOU -> stringResource(Res.string.brand_kugou)
-        LyricsProvider.PAXSENIX -> stringResource(Res.string.brand_paxsenix)
-        else -> provider.name
-    }
 
 @Composable
 private fun lyricsProviderDescription(provider: LyricsProvider): String =
@@ -310,6 +270,9 @@ private fun lyricsProviderDescription(provider: LyricsProvider): String =
             LyricsProvider.LRCLIB -> Res.string.lyrics_provider_lrclib_description
             LyricsProvider.KUGOU -> Res.string.lyrics_provider_kugou_description
             LyricsProvider.PAXSENIX -> Res.string.lyrics_provider_paxsenix_description
+            LyricsProvider.YOUTUBESUBTITLE -> Res.string.lyrics_provider_youtube_captions_description
+            LyricsProvider.YOUTUBE -> Res.string.lyrics_provider_youtube_music_description
+            LyricsProvider.SIMPMUSIC -> Res.string.lyrics_provider_simpmusic_description
             else -> Res.string.lyrics_provider_unknown_description
         },
     )

@@ -30,7 +30,7 @@ data class LyricsProviderGroup(
 
 class LyricsProviderSearch(
     private val scope: CoroutineScope,
-    providerOrder: String,
+    providerOrder: List<LyricsProvider>,
     // PeekMusic: when PeekLyrics is configured, query it plus device-only sources first and fall back only on error.
     private val preferLyprio: Boolean = false,
     private val fetch: suspend (LyricsProvider) -> List<LyricsProviderResult>,
@@ -39,13 +39,12 @@ class LyricsProviderSearch(
     private var cancelled = false
     private val jobs = mutableMapOf<LyricsProvider, Job>()
     private val directFallbackProviders: List<LyricsProvider> =
-        LyricsProvider.parseUserOrderFromStoredCsv(providerOrder).filter { it != LyricsProvider.LYPRIO }
+        providerOrder.filter { it != LyricsProvider.LYPRIO && it !in youtubeProviders }
     private val initialProviders: List<LyricsProvider> =
         if (preferLyprio) {
-            listOf(LyricsProvider.USER, LyricsProvider.LYPRIO) + LyricsProvider.afterUserLyricsFallbacks
+            listOf(LyricsProvider.USER, LyricsProvider.LYPRIO) + providerOrder.filter { it in youtubeProviders }
         } else {
-            listOf(LyricsProvider.USER) + LyricsProvider.parseUserOrderFromStoredCsv(providerOrder) +
-                LyricsProvider.afterUserLyricsFallbacks
+            listOf(LyricsProvider.USER) + providerOrder
         }
     private val _groups =
         MutableStateFlow(
@@ -184,3 +183,6 @@ internal fun lyricsResultPreview(lines: List<LyricsEntry>): String {
         }
     }
 }
+
+// PeekMusic: PeekLyrics cannot ask these for the user, so they are searched beside it.
+private val youtubeProviders = setOf(LyricsProvider.YOUTUBESUBTITLE, LyricsProvider.YOUTUBE)

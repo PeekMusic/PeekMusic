@@ -28,6 +28,8 @@ Notification requests decode at 512 px but fetch the canonical source when they 
 
 Android session artwork also respects a ROM's positive `android:integer/config_maxBitmapSizePx`, capped by Media3's normal bitmap limit. Media3 scales decoded artwork before caching or publishing metadata, avoiding ROM scalers that recycle a bitmap shared by multiple metadata fields. ROMs without that integer retain Media3's normal limit.
 
+Android has no `ColorSpace` for some embedded ICC profiles, and System UI crashes when it scales a bitmap decoded from such a cover. System UI reads the artwork URI before the session bitmap, so both paths are covered: `MediaArtworkProvider` re-encodes those covers as sRGB PNG files, and the session bitmap loader decodes every cover to sRGB. Android 7 has no `ColorSpace` and is unaffected.
+
 Dimension-based recovery requires positive image dimensions. Prefetch requests keep cached bytes without attempting that recovery. Cache lookups preserve explicit precision and bitmap limits, including iOS now-playing artwork at 600 px.
 
 Android, desktop and iOS use the same artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
@@ -135,7 +137,7 @@ Android publishes system dark mode to shared settings before palette resolution.
 
 Static fullscreen artwork uses normal compositing for player controls so bright covers cannot wash out their containers and icons. In portrait, the title, artist and seek bar timers stay white on every cover, while the seek bar and buttons keep the player palette. The artwork bleed draws a scrim in the cover's darkened shadow tone instead: it fades in above the measured title, deepens toward the bottom edge, and a lighter one sits under the status bar and top buttons.
 
-Android status-bar icons follow the full player's foreground contrast while the player is visible. Collapsing the player or pausing the activity releases its override, so the app theme and artist header control the icons again.
+Android status bar icons follow the full player's foreground contrast while the player is visible. When a sheet such as Details opens over the player, the status bar keeps that contrast and the navigation bar follows the sheet theme. Collapsing the player or pausing the activity releases its override, so the app theme and artist header control the icons again.
 
 Artwork palettes request a fixed source and decode at 128 px with a separate memory-cache key. Google artwork uses 256 px sources; YouTube video thumbnails use the bar-free `mqdefault` source. Palette requests do not reuse larger display thumbnails, so artwork load order and URL size variants cannot change the sampled colors. Animated covers do not supply palette frames.
 

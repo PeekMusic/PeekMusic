@@ -23,6 +23,7 @@ tasks.register("createAppImageLocal") {
     val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/PeekMusic")
     val appDir = file("${layout.buildDirectory.get()}/appimage/PeekMusic.AppDir")
     val outFile = rootProject.file("dist/PeekMusic.AppImage")
+    val updateInformation = providers.environmentVariable("METROLIST_APPIMAGE_UPDATE_INFORMATION").orNull
 
     doFirst {
         toolsDir.mkdirs()
@@ -62,7 +63,6 @@ Terminal=false
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;x-scheme-handler/peekmusic;
             """.trimIndent(),
         )
-
         val appRunFile = file("${appDir.absolutePath}/AppRun")
         rootProject.file("scripts/linux-appimage-apprun.sh").copyTo(appRunFile, overwrite = true)
         appRunFile.setExecutable(true, false)
@@ -86,26 +86,29 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;x-scheme-han
     }
 
     doLast {
-        // PeekMusic: release builds embed where to find updates, so AppImage updaters (Gear Lever, AppImageUpdate) need no setup.
-        val updateInformation = System.getenv("APPIMAGE_UPDATE_INFORMATION")?.takeIf(String::isNotBlank)
-        val command =
-            listOf(
-                appImageTool.absolutePath,
-                "--appimage-extract-and-run",
-                "--comp",
-                "zstd",
-                "--mksquashfs-opt",
-                "-b",
-                "--mksquashfs-opt",
-                "1048576",
-                "--mksquashfs-opt",
-                "-Xcompression-level",
-                "--mksquashfs-opt",
-                "19",
-            ) +
-                updateInformation?.let { listOf("--updateinformation", it) }.orEmpty() +
-                listOf(appDir.absolutePath, outFile.absolutePath)
-        val processBuilder = ProcessBuilder(command)
+        val updateArguments =
+            updateInformation?.takeIf { it.isNotBlank() }?.let { listOf("--updateinformation", it) }.orEmpty()
+        val processBuilder =
+            ProcessBuilder(
+                listOf(
+                    appImageTool.absolutePath,
+                    "--appimage-extract-and-run",
+                    // PeekMusic: we ship no AppStream metainfo; upstream's describes Metrolist.
+                    "--no-appstream",
+                    "--comp",
+                    "zstd",
+                    "--mksquashfs-opt",
+                    "-b",
+                    "--mksquashfs-opt",
+                    "1048576",
+                    "--mksquashfs-opt",
+                    "-Xcompression-level",
+                    "--mksquashfs-opt",
+                    "19",
+                ) + updateArguments + listOf(appDir.absolutePath, outFile.absolutePath),
+            )
+        // appimagetool writes its zsync to the working directory.
+        processBuilder.directory(outFile.parentFile)
         processBuilder.environment().remove("SOURCE_DATE_EPOCH")
         val process = processBuilder.inheritIO().start()
 
@@ -113,6 +116,8 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;x-scheme-han
         if (exitCode != 0) {
             throw GradleException("appimagetool failed with exit code $exitCode")
         }
+        // The zsync names the unpublished file; releases regenerate it for the published name.
+        File("${outFile.absolutePath}.zsync").delete()
 
         outFile.setExecutable(true, false)
     }
@@ -211,8 +216,17 @@ fi
 # Prevent AWT from reparenting (needed for some tiling WMs)
 export _JAVA_AWT_WM_NONREPARENTING="${_JAVA_AWT_WM_NONREPARENTING:-1}"
 
+# Under X11, GTK serves tray/theme helpers and software WebViews; skip GTK GLX/LLVM initialization.
+if [ "${GDK_BACKEND:-}" = "x11" ] && {
+    [ "$has_wayland" = "0" ] ||
+        [ "${METROLIST_USE_WAYLAND:-}" = "0" ] ||
+        [ "${METROLIST_USE_WAKEFIELD:-}" = "0" ]
+}; then
+    export GDK_GL="${GDK_GL:-disable}"
+fi
+
 # Limit glibc malloc arenas to reduce memory fragmentation
-export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-4}"
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 # Return large freed native buffers to the OS rather than retaining them in malloc arenas.
 export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 
@@ -321,6 +335,7 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
         printf '%s\n' 'PeekMusic Wayland failed, retrying with XWayland' >&2
         export METROLIST_WAYLAND_FALLBACK="${METROLIST_USE_WAYLAND-}"
         export METROLIST_USE_WAYLAND=0 GDK_BACKEND=x11
+        export GDK_GL="${GDK_GL:-disable}"
         unset METROLIST_WAYLAND_SUPERVISOR_PID METROLIST_WAYLAND_ATTEMPT_FILE
         rm -f -- "$attempt_file"
         trap - EXIT TERM INT HUP

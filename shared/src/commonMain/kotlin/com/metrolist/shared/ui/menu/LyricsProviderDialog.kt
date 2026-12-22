@@ -47,6 +47,7 @@ import com.metrolist.shared.generated.resources.brand_limusic
 import com.metrolist.shared.generated.resources.brand_lrclib
 import com.metrolist.shared.generated.resources.brand_lrcred
 import com.metrolist.shared.generated.resources.brand_paxsenix
+import com.metrolist.shared.generated.resources.brand_simpmusic
 import com.metrolist.shared.generated.resources.brand_unison
 import com.metrolist.shared.generated.resources.choose_lyrics
 import com.metrolist.shared.generated.resources.close
@@ -302,15 +303,15 @@ private fun groupTitle(group: LyricsProviderGroup): String {
             known != LyricsProvider.SIMPMUSIC &&
             known != LyricsProvider.USER
         ) {
-            return providerName(known)
+            return lyricsProviderName(known)
         }
         return subprovider
     }
-    return providerName(group.provider)
+    return lyricsProviderName(group.provider)
 }
 
 @Composable
-private fun providerName(provider: LyricsProvider): String =
+internal fun lyricsProviderName(provider: LyricsProvider): String =
     stringResource(
         when (provider) {
             LyricsProvider.USER -> Res.string.lyrics_provider_user
@@ -324,7 +325,8 @@ private fun providerName(provider: LyricsProvider): String =
             LyricsProvider.PAXSENIX -> Res.string.brand_paxsenix
             LyricsProvider.YOUTUBESUBTITLE -> Res.string.lyrics_youtube_captions
             LyricsProvider.YOUTUBE -> Res.string.youtube_music
-            LyricsProvider.AUTO, LyricsProvider.SIMPMUSIC -> error("Provider is not in the manual source list: $provider")
+            LyricsProvider.SIMPMUSIC -> Res.string.brand_simpmusic
+            LyricsProvider.AUTO -> error("Provider is not in the manual source list: $provider")
         },
     )
 

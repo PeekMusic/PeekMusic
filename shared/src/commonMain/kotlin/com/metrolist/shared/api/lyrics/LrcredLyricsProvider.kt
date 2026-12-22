@@ -6,11 +6,11 @@
 package com.metrolist.shared.api.lyrics
 
 import com.metrolist.shared.peek.PeekFork
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.prepareGet
-import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -44,7 +44,6 @@ private const val LRCRED_BASE_URL = "https://lrc.red/api/v1"
 private const val MAX_LYRICS_RESPONSE_BYTES = 1024 * 1024
 
 private val NON_ALPHANUMERIC_OR_SPACE = Regex("""[^\p{L}\p{N}\s]""")
-private val MULTIPLE_SPACES = Regex("""\s+""")
 private val BRACKETED_FEAT =
     Regex("""[\(\[](?:feat\.?|ft\.?|with|prod\.?|bonus track|remaster(?:ed)?)[^\)\]]*[\)\]]""", RegexOption.IGNORE_CASE)
 private val TRAILING_FEAT =
@@ -189,7 +188,7 @@ class LrcredLyricsProvider(
             return str
                 .lowercase()
                 .replace(NON_ALPHANUMERIC_OR_SPACE, " ")
-                .replace(MULTIPLE_SPACES, " ")
+                .replace(WHITESPACE_REGEX, " ")
                 .trim()
         }
 

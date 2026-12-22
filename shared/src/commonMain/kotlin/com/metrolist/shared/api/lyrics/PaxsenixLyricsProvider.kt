@@ -9,6 +9,7 @@ import com.metrolist.shared.model.AgentType
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
 import com.metrolist.shared.peek.PeekFork
 import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.expectSuccess
@@ -21,6 +22,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.math.abs
+
+private val wordTimestampRegex = Regex("""<(\d{1,2}:\d{2}[.:]\d{2,3})>""")
+private val timestampMarkerRegex = Regex("""<\d{1,2}:\d{2}[.:]\d{2,3}>""")
+private val wordMarkerRegex = Regex("""<[^:|<>]+:[0-9.]+:[0-9.]+>""")
 
 private const val MAX_MATCH_INPUT_CHARS = 1_024
 private const val MAX_LYRICS_RESPONSE_BYTES = 1024 * 1024
@@ -252,7 +257,7 @@ class PaxsenixLyricsProvider(
         text = text.replace(bracketRegex, " ")
         text = text.replace(featuredRegex, " ")
         text = text.replace(nonAlphanumericRegex, " ")
-        return text.trim().replace(whitespaceRegex, " ")
+        return text.trim().replace(WHITESPACE_REGEX, " ")
     }
 
     private fun splitArtistTokens(artist: String): List<String> =
@@ -379,7 +384,6 @@ class PaxsenixLyricsProvider(
         val bracketRegex = Regex("""\(.*?\)|\[.*?]|【.*?】""")
         val featuredRegex = Regex("""\bfeat\.?.*$|\bft\.?.*$""")
         val nonAlphanumericRegex = Regex("""[^a-z0-9]+""")
-        val whitespaceRegex = Regex("""\s+""")
         val artistSplitRegex = Regex("""(?i),|&|\+|/|\bx\b|\bvs\.?\b|\band\b|\bfeat\.?\b|\bft\.?\b|\bfeaturing\b|\bwith\b""")
         const val APPLE_MUSIC_API_BASE = "https://amp-api.music.apple.com/v1/catalog"
         const val APPLE_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:95.0) Gecko/20100101 Firefox/95.0"
@@ -676,7 +680,7 @@ private fun parsePaxsenixWords(
     content: String,
     nextStartMs: Long?,
 ): List<MlxWord> {
-    val timestampMatches = Regex("""<(\d{1,2}:\d{2}[.:]\d{2,3})>""").findAll(content).toList()
+    val timestampMatches = wordTimestampRegex.findAll(content).toList()
     if (timestampMatches.isNotEmpty()) {
         return timestampMatches.mapIndexedNotNull { index, match ->
             val start = MlxParser.tsToMs(match.groupValues[1])
@@ -709,5 +713,5 @@ private fun parsePaxsenixWords(
 
 private fun stripWordMarkers(content: String): String =
     content
-        .replace(Regex("""<\d{1,2}:\d{2}[.:]\d{2,3}>"""), "")
-        .replace(Regex("""<[^:|<>]+:[0-9.]+:[0-9.]+>"""), "")
+        .replace(timestampMarkerRegex, "")
+        .replace(wordMarkerRegex, "")
