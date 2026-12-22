@@ -44,6 +44,10 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.app_name
+import com.metrolist.shared.generated.resources.peek_active_count_message
+import com.metrolist.shared.generated.resources.peek_active_count_title
+import com.metrolist.shared.generated.resources.peek_companion_intro
+import com.metrolist.shared.generated.resources.peek_companion_title
 import com.metrolist.shared.generated.resources.peek_onboarding_artwork_description
 import com.metrolist.shared.generated.resources.peek_onboarding_artwork_title
 import com.metrolist.shared.generated.resources.peek_onboarding_content_description
@@ -100,6 +104,13 @@ object PeekOnboarding {
             OnboardingPage.PEEK_ARTWORK,
             OnboardingPage.PEEK_SOUND,
             OnboardingPage.PEEK_CONTENT,
+        )
+
+    /** Questions after the tour, just before the last page. Skipping the tour still leads here. */
+    val closingPages =
+        listOfNotNull(
+            OnboardingPage.PEEK_COMPANION,
+            OnboardingPage.PEEK_ACTIVE_COUNT.takeIf { PeekActiveCount.isAvailable },
         )
 
     fun items(page: OnboardingPage): List<PeekOnboardingItem> =
@@ -180,6 +191,8 @@ private fun OnboardingPage.peekTitleRes(): StringResource? =
         OnboardingPage.PEEK_ARTWORK -> Res.string.peek_onboarding_artwork_title
         OnboardingPage.PEEK_SOUND -> Res.string.peek_onboarding_sound_title
         OnboardingPage.PEEK_CONTENT -> Res.string.peek_onboarding_content_title
+        OnboardingPage.PEEK_COMPANION -> Res.string.peek_companion_title
+        OnboardingPage.PEEK_ACTIVE_COUNT -> Res.string.peek_active_count_title
         else -> null
     }
 
@@ -192,6 +205,8 @@ private fun OnboardingPage.peekDescriptionRes(): StringResource? =
         OnboardingPage.PEEK_ARTWORK -> Res.string.peek_onboarding_artwork_description
         OnboardingPage.PEEK_SOUND -> Res.string.peek_onboarding_sound_description
         OnboardingPage.PEEK_CONTENT -> Res.string.peek_onboarding_content_description
+        OnboardingPage.PEEK_COMPANION -> Res.string.peek_companion_intro
+        OnboardingPage.PEEK_ACTIVE_COUNT -> Res.string.peek_active_count_message
         else -> null
     }
 
@@ -209,6 +224,8 @@ fun OnboardingPage.peekIcon(): ImageVector =
         OnboardingPage.PEEK_LYRICS -> MetrolistIcons.Outlined.Lyrics
         OnboardingPage.PEEK_ARTWORK -> PeekIcons.Animation
         OnboardingPage.PEEK_SOUND -> MetrolistIcons.Outlined.Headphones
+        OnboardingPage.PEEK_COMPANION -> MetrolistIcons.Outlined.Star
+        OnboardingPage.PEEK_ACTIVE_COUNT -> MetrolistIcons.Outlined.Security
         else -> MetrolistIcons.Outlined.Block
     }
 

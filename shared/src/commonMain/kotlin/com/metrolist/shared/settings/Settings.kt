@@ -187,6 +187,7 @@ import com.metrolist.shared.constants.PeekFriendsOfflineKey
 import com.metrolist.shared.constants.PeekLyricsProviderMigratedKey
 import com.metrolist.shared.constants.PeekLyricsResetPendingKey
 import com.metrolist.shared.constants.PeekMonochromeByClassicKey
+import com.metrolist.shared.constants.PeekNewsSeenKey
 import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
 import com.metrolist.shared.constants.PeekShowCanvasButtonKey
 import com.metrolist.shared.constants.PeekShowRatingButtonKey
@@ -959,6 +960,7 @@ class Settings(
     var peekActiveCountEnabled by preference(PeekActiveCountEnabledKey, false)
     var peekActiveCountAsked by preference(PeekActiveCountAskedKey, false)
     var peekActiveCountDay by preference(PeekActiveCountDayKey, -1L)
+    var peekNewsSeen by preference(PeekNewsSeenKey, 0)
 
     // PeekMusic: remembered corner for the floating mobile 16:9 video card.
     var peekVideoMiniCorner by preference(PeekVideoMiniCornerKey, PeekVideoMiniCorner.BOTTOM_START.name)
@@ -1699,6 +1701,10 @@ class Settings(
                 setOf(
                     "lastFmSessionExpired",
                     PeekCompanionHistoryCursorKey,
+                    PeekActiveCountEnabledKey,
+                    PeekActiveCountAskedKey,
+                    PeekActiveCountDayKey,
+                    PeekNewsSeenKey,
                     SkipSoundProofArtistsKey,
                     "aiSlopBlocklistCache",
                     "aiSlopBlocklistUpdatedAt",

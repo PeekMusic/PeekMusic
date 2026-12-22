@@ -87,6 +87,9 @@ import com.metrolist.shared.generated.resources.onboarding_sentry_opt_in
 import com.metrolist.shared.generated.resources.onboarding_sentry_private
 import com.metrolist.shared.generated.resources.onboarding_step_of
 import com.metrolist.shared.generated.resources.pause
+import com.metrolist.shared.generated.resources.peek_companion_intro_history
+import com.metrolist.shared.generated.resources.peek_companion_intro_later
+import com.metrolist.shared.generated.resources.peek_companion_intro_ratings
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.peek.PeekFork
 import com.metrolist.shared.ui.components.GroupedListItem
@@ -115,6 +118,8 @@ enum class OnboardingPage {
     PEEK_ARTWORK,
     PEEK_SOUND,
     PEEK_CONTENT,
+    PEEK_COMPANION,
+    PEEK_ACTIVE_COUNT,
 }
 
 data class OnboardingPageContent(
@@ -287,6 +292,15 @@ private fun OnboardingPageLayout(
                                             )
                                         }
 
+                                        // PeekMusic:
+                                        OnboardingPage.PEEK_COMPANION -> {
+                                            listOf(
+                                                MetrolistIcons.Outlined.Star to stringResource(Res.string.peek_companion_intro_ratings),
+                                                MetrolistIcons.Outlined.History to stringResource(Res.string.peek_companion_intro_history),
+                                                MetrolistIcons.Outlined.Info to stringResource(Res.string.peek_companion_intro_later),
+                                            )
+                                        }
+
                                         else -> {
                                             emptyList()
                                         }
@@ -307,7 +321,9 @@ private fun OnboardingPageLayout(
                                         }
                                     }
                                 }
-                                if (pageContent.page == OnboardingPage.CRASH_REPORTS || pageWelcome) {
+                                if (pageContent.page == OnboardingPage.CRASH_REPORTS || pageWelcome ||
+                                    pageContent.page == OnboardingPage.PEEK_ACTIVE_COUNT
+                                ) {
                                     Spacer(Modifier.height(16.dp))
                                     PrivacyLink()
                                 }

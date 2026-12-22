@@ -39,6 +39,11 @@ internal object PeekActiveCount {
     /** Debug builds stay out of the count, and so do builds without PeekLyrics. */
     val isAvailable: Boolean get() = PeekFork.LYPRIO_AVAILABLE && !BuildConfig.DEBUG
 
+    fun answer(allowed: Boolean) {
+        Settings.shared.peekActiveCountEnabled = allowed
+        Settings.shared.peekActiveCountAsked = true
+    }
+
     suspend fun report(platform: String) {
         val endpoint = lyprioEndpointOrNull(BuildConfig.LYPRIO_BASE_URL, BuildConfig.LYPRIO_HMAC_KEY, allowInsecureHttp = false) ?: return
         report(platform, endpoint, httpClient, Settings.shared)
