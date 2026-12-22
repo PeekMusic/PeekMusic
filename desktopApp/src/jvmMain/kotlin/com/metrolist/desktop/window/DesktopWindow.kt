@@ -2,6 +2,7 @@ package com.metrolist.desktop.window
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.remember
@@ -10,7 +11,11 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.window.DialogState
 import androidx.compose.ui.window.DialogWindow
@@ -21,6 +26,8 @@ import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.utils.OsUtil
 import dev.nucleusframework.window.tao.DecoratedDialog
@@ -160,6 +167,7 @@ internal fun DesktopWindow(
     val taoAppScope = LocalTaoApplicationScope.current
     if (taoAppScope != null) {
         val compositionLocalContext = currentCompositionLocalContext
+        val backInput = remember { DirectNavigationEventInput() }
         taoAppScope.DecoratedWindow(
             onCloseRequest = onCloseRequest,
             state = state,
@@ -172,9 +180,20 @@ internal fun DesktopWindow(
             // Only Tao's custom frame requests client-side decorations from KWin.
             undecorated = frameStyle == WindowFrameStyle.Borderless,
             transparent = transparent,
+            // Compose's own windows turn Escape into a back event for menus, dialogs and back handlers. Tao's don't.
+            onKeyEvent = { event ->
+                val isBack = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+                if (isBack) backInput.backCompleted()
+                isBack
+            },
             compositionLocalContext = compositionLocalContext,
             systemDecorations = frameStyle == WindowFrameStyle.System,
         ) {
+            val backDispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
+            DisposableEffect(backDispatcher, backInput) {
+                backDispatcher?.addInput(backInput)
+                onDispose { backDispatcher?.removeInput(backInput) }
+            }
             val tao = window
             val scope =
                 remember(tao) {
