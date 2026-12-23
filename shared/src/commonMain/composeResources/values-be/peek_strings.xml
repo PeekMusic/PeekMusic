@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Толькі кліпы</string>
     <string name="peek_video_filter_none">Без відэа</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Арыгінальны пераклад</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">ШІ-пераклад PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Аўтаматычны пераклад</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Ваша бібліятэка PeekMusic 1.x тут</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Падзяліцца спасылкай</string>
     <string name="peek_friends_link_title">Дадаць сябра?</string>
     <string name="peek_friends_link_text">Адправіць запыт у сябры: %1$s?</string>
+    <string name="peek_friends_appear_offline">Паказваць, што я не ў сетцы</string>
+    <string name="peek_friends_appear_offline_desc">Сябры бачаць, што вы не ў сетцы, і не могуць вас запрасіць. Вы па-ранейшаму можаце ствараць пакоі або далучацца па кодзе.</string>
+    <string name="peek_friends_invite_offline">Для сяброў вы не ў сетцы</string>
     <string name="peek_precache_upcoming">Папярэдняе кэшаванне</string>
     <string name="peek_precache_upcoming_desc">Падчас прайгравання загружае наступныя песні ў чарзе, каб музыка грала і пры слабым злучэнні</string>
     <string name="peek_precache_upcoming_off">Выкл.</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Паказвае анімаваныя вокладкі альбомаў з Apple Music, калі яны ёсць. Выкарыстоўвае больш памяці і даных.</string>
     <string name="peek_listen_together_ios_user">Карыстальнік iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">На iPhone гэта працуе толькі тады, калі YouTube прапануе версію відэа ў H.264. У многіх відэа яе няма, таму часта гэта не паказваецца. Да 720p.</string>
+    <string name="peek_podcast_captions">Субцітры</string>
+    <string name="peek_podcast_captions_language">Мова</string>
+    <string name="peek_podcast_captions_unavailable">Субцітры недаступныя</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Уласны сэрвіс тэкстаў PeekMusic: апытвае адразу шмат крыніц і выбірае найлепшую версію</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Паказваць плаваючую картку з відэа 16:9, калі плэер згорнуты</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Адкрыць плэер</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Паказвае бягучы радок тэксту песні на галоўным экране</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Віджэт Peek</string>
+    <string name="peek_widget_opacity">Непразрыстасць фону</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Памер тэксту</string>
+    <string name="peek_widget_text_size_normal">Звычайны</string>
+    <string name="peek_widget_text_size_large">Вялікі</string>
+    <string name="peek_widget_alignment">Выраўноўванне</string>
+    <string name="peek_widget_show_romanization">Паказваць раманізацыю</string>
+    <string name="peek_widget_show_translation">Паказваць пераклад</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Толькі калі гэта ўключана для тэкстаў у плэеры</string>
+    <string name="peek_widget_colors">Колеры</string>
+    <string name="peek_widget_colors_cover">Вокладка</string>
+    <string name="peek_widget_colors_system">Сістэмныя</string>
+    <string name="peek_widget_colors_custom">Свае</string>
+    <string name="peek_widget_custom_color">Колер віджэта</string>
+    <string name="peek_widget_custom_color_description">Колеры віджэта падбіраюцца на аснове гэтага колеру</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Ацэньвайце песні ў плэеры і дзяліцеся гісторыяй праслухоўвання</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Падключыць уліковы запіс</string>
+    <string name="peek_companion_connect_description">Звяжыце PeekMusic з уліковым запісам Music Companion з дапамогай кароткага кода</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Падключана як %1$s</string>
+    <string name="peek_companion_disconnect_description">Націсніце, каб адключыць гэту прыладу</string>
+    <string name="peek_companion_disconnect">Адключыць</string>
+    <string name="peek_companion_disconnect_confirm">Адключыць PeekMusic ад Music Companion? Вашы ацэнкі і гісторыя застануцца ва ўліковым запісе.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Дазволы</string>
+    <string name="peek_companion_permission_ratings">Прагляд і змяненне ацэнак</string>
+    <string name="peek_companion_permission_history">Адпраўка гісторыі праслухоўвання</string>
+    <string name="peek_companion_permission_allowed">Дазволена</string>
+    <string name="peek_companion_permission_not_allowed">Не дазволена</string>
+    <string name="peek_companion_permissions_hint">Каб змяніць дазволы, адключыце прыладу і падключыце яе зноў</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Плэйлісты паводле вашых ацэнак</string>
+    <string name="peek_rating_playlists_description">Дадае ў бібліятэку плэйлісты: напрыклад, песні з ацэнкай 10, новы мікс кожны тыдзень і любімыя песні, якія вы даўно не слухалі. Кожны плэйліст з'яўляецца, калі песень у ім не менш за %1$d. Пошук песень у YouTube Music ідзе ў фонавым рэжыме.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Паводле вашых ацэнак</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Цвёрдая дзясятка</string>
+    <string name="peek_rating_playlist_tens_description">Усе песні, якім вы паставілі 10 у Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Толькі добрае</string>
+    <string name="peek_rating_playlist_favorites_description">Усе песні, якім вы паставілі 7 або вышэй у Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Свежыя паўсотні</string>
+    <string name="peek_rating_playlist_weekly_description">50 выпадковых песень з 500 з вашымі найлепшымі ацэнкамі, новыя кожны панядзелак</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Забытыя пярліны</string>
+    <string name="peek_rating_playlist_forgotten_description">Песні з вашай ацэнкай 8 або вышэй, якія вы не слухалі тры месяцы</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Новае каханне</string>
+    <string name="peek_rating_playlist_fresh_description">Песні, якім вы паставілі 8 або вышэй за апошнія 30 дзён</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Яшчэ без ацэнкі</string>
+    <string name="peek_rating_playlist_unrated_description">Песні, якія вы часта слухаеце, але яшчэ не ацанілі ў Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Падключэнне да Music Companion</string>
+    <string name="peek_companion_pair_instructions">Адкрыйце Music Companion, увайдзіце і пацвердзіце гэты код:</string>
+    <string name="peek_companion_pair_open">Адкрыць Music Companion</string>
+    <string name="peek_companion_pair_waiting">Чаканне пацвярджэння…</string>
+    <string name="peek_companion_pair_denied">Падключэнне адхілена.</string>
+    <string name="peek_companion_pair_expired">Тэрмін дзеяння кода скончыўся. Паспрабуйце яшчэ раз.</string>
+    <string name="peek_companion_pair_failed">Не ўдалося звязацца з Music Companion. Паспрабуйце пазней.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Ацаніць у Music Companion</string>
+    <string name="peek_companion_rating_remove">Выдаліць ацэнку</string>
+    <string name="peek_companion_rating_failed">Не ўдалося захаваць ацэнку.</string>
+    <string name="peek_companion_choose">Якая гэта песня?</string>
+    <string name="peek_companion_choose_description">Music Companion знайшоў некалькі супадзенняў. Ваш выбар будзе захаваны.</string>
+    <string name="peek_companion_choose_external_description">Гэтай песні яшчэ няма ў Music Companion. Выберыце правільны варыянт, і ён будзе дададзены ў каталог.</string>
+    <string name="peek_companion_not_in_catalog">Гэтай песні яшчэ няма ў каталогу Music Companion.</string>
+    <string name="peek_companion_unavailable">Music Companion зараз недаступны.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Паказваць кнопку Canvas</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Паказваць кнопку ацэнкі</string>
+    <string name="peek_show_rating_button_description">Ацэньвайце бягучую песню ў Music Companion кнопкай побач з «Упадабаць»</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Інтра/аўтра, інструментал і г. д.</string>
+    <string name="peek_companion_rating_desc_1">Больш ніколі не буду слухаць</string>
+    <string name="peek_companion_rating_desc_2">Амаль заўсёды буду прапускаць</string>
+    <string name="peek_companion_rating_desc_3">Хутчэй за ўсё, прапушчу</string>
+    <string name="peek_companion_rating_desc_4">50/50: прапушчу або паслухаю</string>
+    <string name="peek_companion_rating_desc_5">Звычайна буду слухаць</string>
+    <string name="peek_companion_rating_desc_6">Паслухаю, калі трапіцца, але шукаць не буду</string>
+    <string name="peek_companion_rating_desc_7">Дадам у свой плэйліст</string>
+    <string name="peek_companion_rating_desc_8">Пару разоў пашукаю і паслухаю, калі трапіцца</string>
+    <string name="peek_companion_rating_desc_9">Буду часта шукаць</string>
+    <string name="peek_companion_rating_desc_10">Буду спецыяльна ўключаць вельмі часта, любімая песня на нейкі час</string>
+    <string name="peek_companion_rating_zero_note">Гэта песня не будзе ўлічвацца ў ацэнках і колькасці песень у Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Знізіць ацэнку</string>
+    <string name="peek_companion_rating_increase">Павысіць ацэнку</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Новае ў PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion — гэта наш сайт, дзе можна ацэньваць песні і весці ўлік сваёй музыкі. Падключыце яго, каб ставіць ацэнкі проста ў плэеры.</string>
+    <string name="peek_companion_intro_ratings">Ацэньвайце бягучую песню і праглядайце ўжо пастаўленыя ацэнкі.</string>
+    <string name="peek_companion_intro_history">Калі вы дазволіце, там будзе захоўвацца і ваша гісторыя праслухоўвання.</string>
+    <string name="peek_companion_intro_later">Патрэбны ўліковы запіс Music Companion. Падключыцца можна і пазней у Наладах у раздзеле «Інтэграцыі».</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Улічваць гэту прыладу?</string>
+    <string name="peek_active_count_message">PeekMusic хацеў бы ведаць, на колькіх прыладах ім карыстаюцца. Калі вы згодныя, праграма будзе раз на дзень паведамляць нашаму серверу, што яе адкрывалі, а таксама платформу і версію. Яна не адпраўляе ні ідэнтыфікатара, ні якіх-небудзь даных пра вас ці вашу музыку. Гэта можна змяніць у любы момант у Наладах у раздзеле «Прыватнасць».</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Не, дзякуй</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Улічваць актыўныя прылады</string>
+    <string name="peek_active_count_setting_description">Раз на дзень паведамляе нашаму серверу, што праграму адкрывалі, а таксама платформу і версію. Без ідэнтыфікатара і даных пра вас ці вашу музыку</string>
 </resources>

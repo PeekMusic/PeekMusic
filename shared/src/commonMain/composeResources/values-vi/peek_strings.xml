@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Chỉ video ca nhạc</string>
     <string name="peek_video_filter_none">Không có video</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Bản dịch gốc</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">Bản dịch AI của PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Bản dịch tự động</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Thư viện PeekMusic 1.x của bạn đã ở đây</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Chia sẻ liên kết</string>
     <string name="peek_friends_link_title">Thêm bạn?</string>
     <string name="peek_friends_link_text">Gửi lời mời kết bạn tới %1$s?</string>
+    <string name="peek_friends_appear_offline">Hiển thị ngoại tuyến</string>
+    <string name="peek_friends_appear_offline_desc">Bạn bè thấy bạn đang ngoại tuyến và không thể mời bạn. Bạn vẫn có thể mở phòng hoặc tham gia bằng mã.</string>
+    <string name="peek_friends_invite_offline">Bạn đang đặt trạng thái ngoại tuyến</string>
     <string name="peek_precache_upcoming">Lưu trước</string>
     <string name="peek_precache_upcoming_desc">Tải các bài tiếp theo trong hàng đợi khi đang phát, để nhạc vẫn chạy khi mạng yếu</string>
     <string name="peek_precache_upcoming_off">Tắt</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Hiển thị ảnh bìa album động từ Apple Music khi có. Dùng nhiều bộ nhớ và dữ liệu hơn.</string>
     <string name="peek_listen_together_ios_user">Người dùng iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Trên iPhone, tính năng này chỉ hoạt động khi YouTube cung cấp bản H.264 của video. Nhiều video không có, nên thường không hiển thị. Tối đa 720p.</string>
+    <string name="peek_podcast_captions">Phụ đề</string>
+    <string name="peek_podcast_captions_language">Ngôn ngữ</string>
+    <string name="peek_podcast_captions_unavailable">Không có phụ đề</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Dịch vụ lời bài hát riêng của PeekMusic: hỏi nhiều nguồn cùng lúc và giữ lại phiên bản tốt nhất</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Hiện thẻ video nổi 16:9 khi trình phát được thu gọn</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Mở trình phát</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Hiển thị dòng lời bài hát hiện tại trên màn hình chính</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Tiện ích Peek</string>
+    <string name="peek_widget_opacity">Độ mờ đục của nền</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Cỡ chữ</string>
+    <string name="peek_widget_text_size_normal">Bình thường</string>
+    <string name="peek_widget_text_size_large">Lớn</string>
+    <string name="peek_widget_alignment">Căn chỉnh</string>
+    <string name="peek_widget_show_romanization">Hiện Latinh hóa</string>
+    <string name="peek_widget_show_translation">Hiện bản dịch</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Chỉ khi đã bật cho lời bài hát trong trình phát</string>
+    <string name="peek_widget_colors">Màu sắc</string>
+    <string name="peek_widget_colors_cover">Ảnh bìa</string>
+    <string name="peek_widget_colors_system">Hệ thống</string>
+    <string name="peek_widget_colors_custom">Tùy chỉnh</string>
+    <string name="peek_widget_custom_color">Màu tiện ích</string>
+    <string name="peek_widget_custom_color_description">Các màu của tiện ích được tạo từ màu này</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Chấm điểm bài hát từ trình phát và chia sẻ lịch sử nghe của bạn</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Kết nối tài khoản</string>
+    <string name="peek_companion_connect_description">Liên kết PeekMusic với tài khoản Music Companion của bạn bằng một mã ngắn</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Đã kết nối với tên %1$s</string>
+    <string name="peek_companion_disconnect_description">Nhấn để ngắt kết nối thiết bị này</string>
+    <string name="peek_companion_disconnect">Ngắt kết nối</string>
+    <string name="peek_companion_disconnect_confirm">Ngắt kết nối PeekMusic khỏi Music Companion? Điểm đánh giá và lịch sử vẫn được giữ trong tài khoản của bạn.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Quyền</string>
+    <string name="peek_companion_permission_ratings">Xem và thay đổi điểm đánh giá</string>
+    <string name="peek_companion_permission_history">Gửi lịch sử nghe</string>
+    <string name="peek_companion_permission_allowed">Được phép</string>
+    <string name="peek_companion_permission_not_allowed">Không được phép</string>
+    <string name="peek_companion_permissions_hint">Để thay đổi quyền, hãy ngắt kết nối rồi kết nối lại</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Danh sách phát từ điểm bạn chấm</string>
+    <string name="peek_rating_playlists_description">Giữ sẵn các danh sách phát trong thư viện của bạn, chẳng hạn như những bài điểm 10, một bản phối mới mỗi tuần và những bài yêu thích đã lâu bạn chưa nghe. Mỗi danh sách sẽ xuất hiện khi có ít nhất %1$d bài hát. Bài hát được tìm trên YouTube Music trong nền.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Từ điểm bạn chấm</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Điểm 10 tuyệt đối</string>
+    <string name="peek_rating_playlist_tens_description">Mọi bài hát bạn chấm 10 điểm trên Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Toàn bài hay</string>
+    <string name="peek_rating_playlist_favorites_description">Mọi bài hát bạn chấm từ 7 điểm trở lên trên Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">50 bài mới mỗi tuần</string>
+    <string name="peek_rating_playlist_weekly_description">50 bài ngẫu nhiên từ 500 bài hát bạn chấm điểm cao nhất, làm mới vào thứ Hai hằng tuần</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Bài hay bị lãng quên</string>
+    <string name="peek_rating_playlist_forgotten_description">Những bài hát bạn chấm từ 8 điểm trở lên nhưng đã 3 tháng chưa nghe</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Mới mê gần đây</string>
+    <string name="peek_rating_playlist_fresh_description">Những bài hát bạn chấm từ 8 điểm trở lên trong 30 ngày qua</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Vẫn chưa chấm điểm</string>
+    <string name="peek_rating_playlist_unrated_description">Những bài hát bạn nghe thường xuyên nhưng chưa chấm điểm trên Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Kết nối với Music Companion</string>
+    <string name="peek_companion_pair_instructions">Mở Music Companion, đăng nhập và xác nhận mã này:</string>
+    <string name="peek_companion_pair_open">Mở Music Companion</string>
+    <string name="peek_companion_pair_waiting">Đang chờ xác nhận…</string>
+    <string name="peek_companion_pair_denied">Kết nối đã bị từ chối.</string>
+    <string name="peek_companion_pair_expired">Mã đã hết hạn. Hãy thử lại.</string>
+    <string name="peek_companion_pair_failed">Không thể kết nối tới Music Companion. Hãy thử lại sau.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Chấm điểm trên Music Companion</string>
+    <string name="peek_companion_rating_remove">Xóa điểm đánh giá</string>
+    <string name="peek_companion_rating_failed">Không thể lưu điểm đánh giá.</string>
+    <string name="peek_companion_choose">Đây là bài hát nào?</string>
+    <string name="peek_companion_choose_description">Music Companion tìm thấy nhiều kết quả phù hợp. Lựa chọn của bạn sẽ được ghi nhớ.</string>
+    <string name="peek_companion_choose_external_description">Bài hát này chưa có trên Music Companion. Hãy chọn đúng bài để thêm vào danh mục.</string>
+    <string name="peek_companion_not_in_catalog">Bài hát này chưa có trong danh mục của Music Companion.</string>
+    <string name="peek_companion_unavailable">Hiện không thể kết nối tới Music Companion.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Hiện nút Canvas</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Hiện nút chấm điểm</string>
+    <string name="peek_show_rating_button_description">Chấm điểm bài đang phát trên Music Companion, ngay cạnh nút Thích</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Đoạn mở đầu/kết thúc, nhạc không lời, v.v.</string>
+    <string name="peek_companion_rating_desc_1">Sẽ không bao giờ nghe lại</string>
+    <string name="peek_companion_rating_desc_2">Gần như lần nào cũng bỏ qua</string>
+    <string name="peek_companion_rating_desc_3">Nhiều khả năng sẽ bỏ qua</string>
+    <string name="peek_companion_rating_desc_4">Nửa bỏ qua, nửa nghe</string>
+    <string name="peek_companion_rating_desc_5">Thường sẽ nghe</string>
+    <string name="peek_companion_rating_desc_6">Sẽ nghe khi tình cờ phát đến, nhưng không tự tìm</string>
+    <string name="peek_companion_rating_desc_7">Sẽ vào danh sách phát của tôi</string>
+    <string name="peek_companion_rating_desc_8">Sẽ tự tìm nghe vài lần và nghe khi tình cờ phát đến</string>
+    <string name="peek_companion_rating_desc_9">Sẽ thường xuyên tìm nghe</string>
+    <string name="peek_companion_rating_desc_10">Sẽ chủ động tìm nghe rất nhiều lần, bài hát yêu thích trong một thời gian</string>
+    <string name="peek_companion_rating_zero_note">Bài hát này sẽ không được tính vào điểm đánh giá và số lượng bài hát trên Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Giảm điểm</string>
+    <string name="peek_companion_rating_increase">Tăng điểm</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Mới trong PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion là trang web của chúng tôi để chấm điểm bài hát và theo dõi âm nhạc của bạn. Hãy kết nối để chấm điểm bài hát ngay trong trình phát.</string>
+    <string name="peek_companion_intro_ratings">Chấm điểm bài đang phát và xem những điểm bạn đã chấm.</string>
+    <string name="peek_companion_intro_history">Nếu bạn cho phép, lịch sử nghe của bạn cũng được lưu ở đó.</string>
+    <string name="peek_companion_intro_later">Bạn cần có tài khoản Music Companion. Bạn cũng có thể kết nối sau trong Cài đặt, mục Tích hợp.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Tính cả thiết bị này?</string>
+    <string name="peek_active_count_message">PeekMusic muốn biết có bao nhiêu thiết bị đang sử dụng ứng dụng. Nếu bạn đồng ý, mỗi ngày một lần ứng dụng sẽ báo cho máy chủ của chúng tôi rằng nó đã được mở, kèm theo nền tảng và phiên bản. Ứng dụng không gửi ID hay bất cứ thông tin nào về bạn hoặc âm nhạc của bạn. Bạn có thể thay đổi lựa chọn này bất cứ lúc nào trong Cài đặt, mục Quyền riêng tư.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Không, cảm ơn</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Đếm thiết bị đang hoạt động</string>
+    <string name="peek_active_count_setting_description">Mỗi ngày một lần báo cho máy chủ của chúng tôi rằng ứng dụng đã được mở, kèm theo nền tảng và phiên bản. Không có ID, không có thông tin nào về bạn hoặc âm nhạc của bạn</string>
 </resources>

@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Doar videoclipuri muzicale</string>
     <string name="peek_video_filter_none">Fără videoclipuri</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Traducere originală</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">Traducere AI PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Traducere automată</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Biblioteca ta din PeekMusic 1.x e aici</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Distribuie linkul</string>
     <string name="peek_friends_link_title">Adaugi prieten?</string>
     <string name="peek_friends_link_text">Trimiți o cerere de prietenie către %1$s?</string>
+    <string name="peek_friends_appear_offline">Apari offline</string>
+    <string name="peek_friends_appear_offline_desc">Prietenii te văd offline și nu te pot invita. Poți în continuare să creezi camere sau să intri cu un cod.</string>
+    <string name="peek_friends_invite_offline">Ai ales să apari offline</string>
     <string name="peek_precache_upcoming">Memorare în avans</string>
     <string name="peek_precache_upcoming_desc">Descarcă următoarele melodii din coadă în timpul redării, ca muzica să continue și cu o conexiune slabă</string>
     <string name="peek_precache_upcoming_off">Dezactivat</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Afișează coperte animate din Apple Music când sunt disponibile. Folosește mai mult spațiu și mai multe date.</string>
     <string name="peek_listen_together_ios_user">Utilizator iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Pe iPhone funcționează doar dacă YouTube oferă o versiune H.264 a videoclipului. Multe videoclipuri nu o au, așa că adesea rămâne dezactivat. Până la 720p.</string>
+    <string name="peek_podcast_captions">Subtitrări</string>
+    <string name="peek_podcast_captions_language">Limbă</string>
+    <string name="peek_podcast_captions_unavailable">Nu există subtitrări disponibile</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Serviciul de versuri propriu al PeekMusic: caută în multe surse deodată și păstrează cea mai bună versiune</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Afișează un card video flotant în format 16:9 cât timp playerul este restrâns</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Deschide playerul</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Afișează versul curent pe ecranul de pornire</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Widget Peek</string>
+    <string name="peek_widget_opacity">Opacitatea fundalului</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d%</string>
+    <string name="peek_widget_text_size">Dimensiunea textului</string>
+    <string name="peek_widget_text_size_normal">Normal</string>
+    <string name="peek_widget_text_size_large">Mare</string>
+    <string name="peek_widget_alignment">Aliniere</string>
+    <string name="peek_widget_show_romanization">Afișează romanizarea</string>
+    <string name="peek_widget_show_translation">Afișează traducerea</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Doar când este activată pentru versurile din player</string>
+    <string name="peek_widget_colors">Culori</string>
+    <string name="peek_widget_colors_cover">Copertă</string>
+    <string name="peek_widget_colors_system">Sistem</string>
+    <string name="peek_widget_colors_custom">Personalizate</string>
+    <string name="peek_widget_custom_color">Culoarea widgetului</string>
+    <string name="peek_widget_custom_color_description">Culorile widgetului sunt create pornind de la această culoare</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Dă note melodiilor din player și trimite-ți istoricul de ascultare</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Conectează contul</string>
+    <string name="peek_companion_connect_description">Asociază PeekMusic cu contul tău Music Companion printr-un cod scurt</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Conectat ca %1$s</string>
+    <string name="peek_companion_disconnect_description">Atinge pentru a deconecta acest dispozitiv</string>
+    <string name="peek_companion_disconnect">Deconectează</string>
+    <string name="peek_companion_disconnect_confirm">Deconectezi PeekMusic de la Music Companion? Notele și istoricul rămân în contul tău.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Permisiuni</string>
+    <string name="peek_companion_permission_ratings">Vede și modifică notele</string>
+    <string name="peek_companion_permission_history">Trimite istoricul de ascultare</string>
+    <string name="peek_companion_permission_allowed">Permis</string>
+    <string name="peek_companion_permission_not_allowed">Nepermis</string>
+    <string name="peek_companion_permissions_hint">Pentru a schimba permisiunile, deconectează și conectează din nou</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Playlisturi din notele tale</string>
+    <string name="peek_rating_playlists_description">Păstrează în biblioteca ta playlisturi precum melodiile de nota 10, un mix nou în fiecare săptămână și preferate pe care nu le-ai mai ascultat de ceva vreme. Fiecare apare când numărul de melodii ajunge la %1$d. Melodiile sunt căutate pe YouTube Music în fundal.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Din notele tale</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">De nota 10</string>
+    <string name="peek_rating_playlist_tens_description">Toate melodiile cărora le-ai dat nota 10 pe Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Numai melodii bune</string>
+    <string name="peek_rating_playlist_favorites_description">Toate melodiile cărora le-ai dat cel puțin nota 7 pe Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Cele 50 ale săptămânii</string>
+    <string name="peek_rating_playlist_weekly_description">50 de melodii la întâmplare din cele 500 cu cele mai mari note, altele în fiecare luni</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Comori uitate</string>
+    <string name="peek_rating_playlist_forgotten_description">Melodii cărora le-ai dat cel puțin nota 8 și pe care nu le-ai ascultat de trei luni</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Proaspăt îndrăgite</string>
+    <string name="peek_rating_playlist_fresh_description">Melodii cărora le-ai dat cel puțin nota 8 în ultimele 30 de zile</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Încă fără notă</string>
+    <string name="peek_rating_playlist_unrated_description">Melodii pe care le asculți des, dar cărora nu le-ai dat încă o notă pe Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Conectare la Music Companion</string>
+    <string name="peek_companion_pair_instructions">Deschide Music Companion, conectează-te și confirmă acest cod:</string>
+    <string name="peek_companion_pair_open">Deschide Music Companion</string>
+    <string name="peek_companion_pair_waiting">Se așteaptă confirmarea…</string>
+    <string name="peek_companion_pair_denied">Conectarea a fost refuzată.</string>
+    <string name="peek_companion_pair_expired">Codul a expirat. Încearcă din nou.</string>
+    <string name="peek_companion_pair_failed">Music Companion nu a putut fi contactat. Încearcă din nou mai târziu.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Dă o notă pe Music Companion</string>
+    <string name="peek_companion_rating_remove">Elimină nota</string>
+    <string name="peek_companion_rating_failed">Nota nu a putut fi salvată.</string>
+    <string name="peek_companion_choose">Ce melodie este aceasta?</string>
+    <string name="peek_companion_choose_description">Music Companion a găsit mai multe potriviri. Alegerea ta va fi reținută.</string>
+    <string name="peek_companion_choose_external_description">Această melodie nu este încă pe Music Companion. Alege-o pe cea corectă și va fi adăugată în catalog.</string>
+    <string name="peek_companion_not_in_catalog">Această melodie nu este încă în catalogul Music Companion.</string>
+    <string name="peek_companion_unavailable">Music Companion nu poate fi contactat momentan.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Afișează butonul Canvas</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Afișează butonul de notare</string>
+    <string name="peek_show_rating_button_description">Dă o notă pe Music Companion melodiei redate, lângă Apreciază</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Intro/outro, instrumentale etc.</string>
+    <string name="peek_companion_rating_desc_1">Nu o voi mai asculta niciodată</string>
+    <string name="peek_companion_rating_desc_2">O voi sări aproape de fiecare dată</string>
+    <string name="peek_companion_rating_desc_3">Cel mai probabil o voi sări</string>
+    <string name="peek_companion_rating_desc_4">50/50 între a o sări și a o asculta</string>
+    <string name="peek_companion_rating_desc_5">De obicei o voi asculta</string>
+    <string name="peek_companion_rating_desc_6">O voi asculta când se nimerește, dar nu o voi căuta</string>
+    <string name="peek_companion_rating_desc_7">Intră în playlistul meu</string>
+    <string name="peek_companion_rating_desc_8">O voi căuta de câteva ori și o voi asculta când se nimerește</string>
+    <string name="peek_companion_rating_desc_9">O voi căuta frecvent</string>
+    <string name="peek_companion_rating_desc_10">O voi căuta de foarte multe ori, melodia preferată pentru o vreme</string>
+    <string name="peek_companion_rating_zero_note">Această melodie nu va fi inclusă în note și în numărul de melodii de pe Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Scade nota</string>
+    <string name="peek_companion_rating_increase">Crește nota</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Noutăți în PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion este site-ul nostru unde dai note melodiilor și ții evidența muzicii tale. Conectează-l pentru a da note direct în player.</string>
+    <string name="peek_companion_intro_ratings">Dă o notă melodiei redate și vezi notele pe care le-ai dat deja.</string>
+    <string name="peek_companion_intro_history">Dacă permiți, și istoricul tău de ascultare este păstrat acolo.</string>
+    <string name="peek_companion_intro_later">Ai nevoie de un cont Music Companion. Îl poți conecta și mai târziu în Setări, la Integrări.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Incluzi acest dispozitiv în numărătoare?</string>
+    <string name="peek_active_count_message">PeekMusic ar vrea să știe câte dispozitive îl folosesc. Dacă ești de acord, aplicația anunță serverul nostru o dată pe zi că a fost deschisă, împreună cu platforma și versiunea. Nu trimite niciun identificator și nimic despre tine sau muzica ta. Poți schimba asta oricând în Setări, la Confidențialitate.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Nu, mulțumesc</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Numără dispozitivele active</string>
+    <string name="peek_active_count_setting_description">Anunță serverul nostru o dată pe zi că aplicația a fost deschisă, cu platforma și versiunea. Niciun identificator, nimic despre tine sau muzica ta</string>
 </resources>

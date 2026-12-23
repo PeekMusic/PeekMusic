@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">सिर्फ़ म्यूज़िक वीडियो</string>
     <string name="peek_video_filter_none">कोई वीडियो नहीं</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">मूल अनुवाद</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics का AI अनुवाद</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">अपने-आप किया गया अनुवाद</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">आपकी PeekMusic 1.x लाइब्रेरी यहाँ है</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">लिंक शेयर करें</string>
     <string name="peek_friends_link_title">दोस्त जोड़ें?</string>
     <string name="peek_friends_link_text">%1$s को फ़्रेंड रिक्वेस्ट भेजें?</string>
+    <string name="peek_friends_appear_offline">ऑफ़लाइन दिखें</string>
+    <string name="peek_friends_appear_offline_desc">दोस्तों को आप ऑफ़लाइन दिखते हैं और वे आपको न्योता नहीं भेज सकते। आप फिर भी रूम बना सकते हैं या कोड से जुड़ सकते हैं।</string>
+    <string name="peek_friends_invite_offline">आपने खुद को ऑफ़लाइन रखा है</string>
     <string name="peek_precache_upcoming">पहले से कैश करें</string>
     <string name="peek_precache_upcoming_desc">चलते समय कतार के अगले गाने डाउनलोड करता है, ताकि कमज़ोर कनेक्शन पर भी संगीत चलता रहे</string>
     <string name="peek_precache_upcoming_off">बंद</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">उपलब्ध होने पर Apple Music से एनिमेटेड एल्बम कवर दिखाता है। ज़्यादा स्टोरेज और डेटा लगता है।</string>
     <string name="peek_listen_together_ios_user">iPhone यूज़र</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone पर यह तभी काम करता है जब YouTube वीडियो का H.264 वर्ज़न देता है। कई वीडियो में यह नहीं होता, इसलिए यह अक्सर नहीं दिखता। 720p तक।</string>
+    <string name="peek_podcast_captions">सबटाइटल</string>
+    <string name="peek_podcast_captions_language">भाषा</string>
+    <string name="peek_podcast_captions_unavailable">कोई सबटाइटल उपलब्ध नहीं</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic की अपनी लिरिक्स सेवा: एक साथ कई स्रोतों में खोजती है और सबसे अच्छा वर्ज़न रखती है</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">प्लेयर छोटा होने पर 16:9 का फ़्लोटिंग वीडियो कार्ड दिखाएँ</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">प्लेयर खोलें</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">आपकी होम स्क्रीन पर बोल की मौजूदा लाइन दिखाता है</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek विजेट</string>
+    <string name="peek_widget_opacity">बैकग्राउंड की अपारदर्शिता</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d%</string>
+    <string name="peek_widget_text_size">टेक्स्ट का साइज़</string>
+    <string name="peek_widget_text_size_normal">सामान्य</string>
+    <string name="peek_widget_text_size_large">बड़ा</string>
+    <string name="peek_widget_alignment">अलाइनमेंट</string>
+    <string name="peek_widget_show_romanization">रोमन लिपि में दिखाएँ</string>
+    <string name="peek_widget_show_translation">अनुवाद दिखाएँ</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">सिर्फ़ तब, जब यह प्लेयर में बोल के लिए चालू हो</string>
+    <string name="peek_widget_colors">रंग</string>
+    <string name="peek_widget_colors_cover">कवर</string>
+    <string name="peek_widget_colors_system">सिस्टम</string>
+    <string name="peek_widget_colors_custom">कस्टम</string>
+    <string name="peek_widget_custom_color">विजेट का रंग</string>
+    <string name="peek_widget_custom_color_description">विजेट के रंग इसी रंग से बनते हैं</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">प्लेयर से गानों को रेटिंग दें और अपना सुनने का इतिहास शेयर करें</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">खाता कनेक्ट करें</string>
+    <string name="peek_companion_connect_description">एक छोटे कोड से PeekMusic को अपने Music Companion खाते से जोड़ें</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">%1$s के रूप में कनेक्ट है</string>
+    <string name="peek_companion_disconnect_description">इस डिवाइस को डिसकनेक्ट करने के लिए टैप करें</string>
+    <string name="peek_companion_disconnect">डिसकनेक्ट करें</string>
+    <string name="peek_companion_disconnect_confirm">PeekMusic को Music Companion से डिसकनेक्ट करें? आपकी रेटिंग और इतिहास आपके खाते में बने रहेंगे।</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">अनुमतियाँ</string>
+    <string name="peek_companion_permission_ratings">रेटिंग देखना और बदलना</string>
+    <string name="peek_companion_permission_history">सुनने का इतिहास भेजना</string>
+    <string name="peek_companion_permission_allowed">अनुमति है</string>
+    <string name="peek_companion_permission_not_allowed">अनुमति नहीं है</string>
+    <string name="peek_companion_permissions_hint">अनुमतियाँ बदलने के लिए डिसकनेक्ट करके फिर से कनेक्ट करें</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">आपकी रेटिंग से बनी प्लेलिस्ट</string>
+    <string name="peek_rating_playlists_description">आपकी लाइब्रेरी में प्लेलिस्ट बनाए रखता है, जैसे 10 रेटिंग वाले गाने, हर हफ़्ते एक नया मिक्स और वे पसंदीदा गाने जो आपने कुछ समय से नहीं सुने। हर प्लेलिस्ट तब दिखती है जब उसमें गानों की संख्या कम से कम %1$d हो। गाने बैकग्राउंड में YouTube Music पर खोजे जाते हैं।</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">आपकी रेटिंग से</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">पूरे 10 में 10</string>
+    <string name="peek_rating_playlist_tens_description">हर वह गाना जिसे आपने Music Companion पर 10 रेटिंग दी</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">बढ़िया गाने</string>
+    <string name="peek_rating_playlist_favorites_description">हर वह गाना जिसे आपने Music Companion पर 7 या उससे ज़्यादा रेटिंग दी</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">हफ़्ते के ताज़ा 50</string>
+    <string name="peek_rating_playlist_weekly_description">आपके सबसे ज़्यादा रेटिंग वाले 500 गानों में से कोई भी 50, हर सोमवार नए</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">भूले-बिसरे नगीने</string>
+    <string name="peek_rating_playlist_forgotten_description">वे गाने जिन्हें आपने 8 या उससे ज़्यादा रेटिंग दी और तीन महीने से नहीं सुना</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">नए दिलअज़ीज़</string>
+    <string name="peek_rating_playlist_fresh_description">वे गाने जिन्हें आपने पिछले 30 दिनों में 8 या उससे ज़्यादा रेटिंग दी</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">रेटिंग अभी बाकी</string>
+    <string name="peek_rating_playlist_unrated_description">वे गाने जिन्हें आप बार-बार सुनते हैं, पर Music Companion पर अभी रेटिंग नहीं दी</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Music Companion से कनेक्ट करें</string>
+    <string name="peek_companion_pair_instructions">Music Companion खोलें, साइन इन करें और इस कोड की पुष्टि करें:</string>
+    <string name="peek_companion_pair_open">Music Companion खोलें</string>
+    <string name="peek_companion_pair_waiting">पुष्टि का इंतज़ार है…</string>
+    <string name="peek_companion_pair_denied">कनेक्शन अस्वीकार कर दिया गया।</string>
+    <string name="peek_companion_pair_expired">कोड की समय-सीमा खत्म हो गई है। फिर कोशिश करें।</string>
+    <string name="peek_companion_pair_failed">Music Companion से संपर्क नहीं हो सका। बाद में फिर कोशिश करें।</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Music Companion पर रेटिंग दें</string>
+    <string name="peek_companion_rating_remove">रेटिंग हटाएँ</string>
+    <string name="peek_companion_rating_failed">रेटिंग सेव नहीं हो सकी।</string>
+    <string name="peek_companion_choose">यह कौन-सा गाना है?</string>
+    <string name="peek_companion_choose_description">Music Companion को कई मिलते-जुलते गाने मिले। आपकी पसंद याद रखी जाएगी।</string>
+    <string name="peek_companion_choose_external_description">यह गाना अभी Music Companion पर नहीं है। सही गाना चुनें और वह कैटलॉग में जोड़ दिया जाएगा।</string>
+    <string name="peek_companion_not_in_catalog">यह गाना अभी Music Companion के कैटलॉग में नहीं है।</string>
+    <string name="peek_companion_unavailable">अभी Music Companion से संपर्क नहीं हो पा रहा है।</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Canvas बटन दिखाएँ</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">रेटिंग बटन दिखाएँ</string>
+    <string name="peek_show_rating_button_description">चल रहे गाने को Music Companion पर रेटिंग दें, पसंद बटन के बगल में</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">इंट्रो/आउट्रो, इंस्ट्रुमेंटल वगैरह</string>
+    <string name="peek_companion_rating_desc_1">दोबारा कभी नहीं सुनना</string>
+    <string name="peek_companion_rating_desc_2">लगभग हर बार स्किप</string>
+    <string name="peek_companion_rating_desc_3">ज़्यादातर स्किप</string>
+    <string name="peek_companion_rating_desc_4">50/50 कभी स्किप, कभी सुनना</string>
+    <string name="peek_companion_rating_desc_5">आम तौर पर सुनना</string>
+    <string name="peek_companion_rating_desc_6">बज जाए तो सुनना, पर खुद नहीं खोजना</string>
+    <string name="peek_companion_rating_desc_7">मेरी प्लेलिस्ट में शामिल</string>
+    <string name="peek_companion_rating_desc_8">कुछ बार खुद खोजना और बज जाए तो सुनना</string>
+    <string name="peek_companion_rating_desc_9">अक्सर खुद खोजना</string>
+    <string name="peek_companion_rating_desc_10">बार-बार खुद खोजना, कुछ समय तक सबसे पसंदीदा गाना</string>
+    <string name="peek_companion_rating_zero_note">यह गाना Music Companion पर रेटिंग और गानों की गिनती में शामिल नहीं होगा</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">रेटिंग घटाएँ</string>
+    <string name="peek_companion_rating_increase">रेटिंग बढ़ाएँ</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">PeekMusic में नया</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion गानों को रेटिंग देने और अपने संगीत का हिसाब रखने के लिए हमारी वेबसाइट है। इसे कनेक्ट करें और सीधे प्लेयर में गानों को रेटिंग दें।</string>
+    <string name="peek_companion_intro_ratings">चल रहे गाने को रेटिंग दें और अपनी पहले दी गई रेटिंग देखें।</string>
+    <string name="peek_companion_intro_history">अगर आप अनुमति दें, तो आपका सुनने का इतिहास भी वहाँ रखा जाता है।</string>
+    <string name="peek_companion_intro_later">आपको एक Music Companion खाता चाहिए। आप बाद में भी सेटिंग्स में इंटीग्रेशन्स के तहत कनेक्ट कर सकते हैं।</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">इस डिवाइस को गिनें?</string>
+    <string name="peek_active_count_message">PeekMusic जानना चाहता है कि कितने डिवाइस इसे इस्तेमाल करते हैं। अगर आप सहमत हैं, तो ऐप दिन में एक बार हमारे सर्वर को बताता है कि उसे खोला गया, साथ में प्लैटफ़ॉर्म और वर्ज़न। यह कोई ID नहीं भेजता और न ही आपके या आपके संगीत के बारे में कुछ। आप इसे कभी भी सेटिंग्स में गोपनीयता के तहत बदल सकते हैं।</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">नहीं, धन्यवाद</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">सक्रिय डिवाइस गिनें</string>
+    <string name="peek_active_count_setting_description">दिन में एक बार हमारे सर्वर को बताता है कि ऐप खोला गया, साथ में प्लैटफ़ॉर्म और वर्ज़न। कोई ID नहीं, आपके या आपके संगीत के बारे में कुछ नहीं</string>
 </resources>

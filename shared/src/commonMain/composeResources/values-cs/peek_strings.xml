@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Jen hudební videa</string>
     <string name="peek_video_filter_none">Žádná videa</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Původní překlad</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">AI překlad PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automatický překlad</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Vaše knihovna z PeekMusic 1.x je tady</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Sdílet odkaz</string>
     <string name="peek_friends_link_title">Přidat přítele?</string>
     <string name="peek_friends_link_text">Poslat žádost o přátelství: %1$s?</string>
+    <string name="peek_friends_appear_offline">Zobrazovat se jako offline</string>
+    <string name="peek_friends_appear_offline_desc">Přátelé vás uvidí jako offline a nemohou vás pozvat. Stále můžete vytvářet místnosti nebo se připojit pomocí kódu.</string>
+    <string name="peek_friends_invite_offline">Máte nastavený stav offline</string>
     <string name="peek_precache_upcoming">Předběžné ukládání</string>
     <string name="peek_precache_upcoming_desc">Stahuje další skladby ve frontě během přehrávání, aby hudba hrála i při slabém připojení</string>
     <string name="peek_precache_upcoming_off">Vyp.</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Zobrazuje pohyblivé obaly alb z Apple Music, pokud jsou k dispozici. Spotřebuje více úložiště a dat.</string>
     <string name="peek_listen_together_ios_user">Uživatel iPhonu</string>
     <string name="peek_youtube_canvas_ios_hint">Na iPhonu to funguje jen tehdy, když YouTube nabízí verzi videa v H.264. Mnoho videí ji nemá, takže to často zůstane vypnuté. Až 720p.</string>
+    <string name="peek_podcast_captions">Titulky</string>
+    <string name="peek_podcast_captions_language">Jazyk</string>
+    <string name="peek_podcast_captions_unavailable">Titulky nejsou k dispozici</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Vlastní služba PeekMusic pro texty: prohledá mnoho zdrojů najednou a ponechá nejlepší verzi</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Zobrazovat plovoucí kartu s videem 16:9, když je přehrávač sbalený</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Otevřít přehrávač</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Zobrazuje aktuální řádek textu na domovské obrazovce</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Widget Peek</string>
+    <string name="peek_widget_opacity">Krytí pozadí</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Velikost textu</string>
+    <string name="peek_widget_text_size_normal">Normální</string>
+    <string name="peek_widget_text_size_large">Velká</string>
+    <string name="peek_widget_alignment">Zarovnání</string>
+    <string name="peek_widget_show_romanization">Zobrazit přepis do latinky</string>
+    <string name="peek_widget_show_translation">Zobrazit překlad</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Jen když je tato možnost zapnutá pro texty v přehrávači</string>
+    <string name="peek_widget_colors">Barvy</string>
+    <string name="peek_widget_colors_cover">Obal</string>
+    <string name="peek_widget_colors_system">Systémové</string>
+    <string name="peek_widget_colors_custom">Vlastní</string>
+    <string name="peek_widget_custom_color">Barva widgetu</string>
+    <string name="peek_widget_custom_color_description">Barvy widgetu se odvozují od této barvy</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Hodnoťte skladby v přehrávači a sdílejte svou historii přehrávání</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Propojit účet</string>
+    <string name="peek_companion_connect_description">Propojte PeekMusic se svým účtem Music Companion pomocí krátkého kódu</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Propojeno jako %1$s</string>
+    <string name="peek_companion_disconnect_description">Klepnutím odpojíte toto zařízení</string>
+    <string name="peek_companion_disconnect">Odpojit</string>
+    <string name="peek_companion_disconnect_confirm">Odpojit PeekMusic od Music Companion? Vaše hodnocení a historie zůstanou ve vašem účtu.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Oprávnění</string>
+    <string name="peek_companion_permission_ratings">Zobrazení a změna hodnocení</string>
+    <string name="peek_companion_permission_history">Odesílání historie přehrávání</string>
+    <string name="peek_companion_permission_allowed">Povoleno</string>
+    <string name="peek_companion_permission_not_allowed">Nepovoleno</string>
+    <string name="peek_companion_permissions_hint">Chcete-li změnit oprávnění, odpojte účet a znovu ho propojte</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Playlisty z vašich hodnocení</string>
+    <string name="peek_rating_playlists_description">Udržuje ve vaší knihovně playlisty, například vaše desítky, každý týden nový mix a oblíbené skladby, které jste dlouho nehráli. Každý se objeví, jakmile počet skladeb dosáhne alespoň %1$d. Skladby se vyhledávají na YouTube Music na pozadí.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Z vašich hodnocení</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Samé desítky</string>
+    <string name="peek_rating_playlist_tens_description">Všechny skladby, kterým jste na Music Companion dali 10</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Dobrá muzika</string>
+    <string name="peek_rating_playlist_favorites_description">Všechny skladby, které jste na Music Companion ohodnotili 7 nebo výše</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Čerstvá padesátka</string>
+    <string name="peek_rating_playlist_weekly_description">50 náhodných skladeb z vašich 500 nejlépe hodnocených, každé pondělí nové</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Zapomenuté perly</string>
+    <string name="peek_rating_playlist_forgotten_description">Skladby, které jste ohodnotili 8 nebo výše a tři měsíce jste je nehráli</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Nové srdcovky</string>
+    <string name="peek_rating_playlist_fresh_description">Skladby, které jste za posledních 30 dní ohodnotili 8 nebo výše</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Čekají na hodnocení</string>
+    <string name="peek_rating_playlist_unrated_description">Skladby, které si často pouštíte, ale na Music Companion jste je ještě neohodnotili</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Propojit s Music Companion</string>
+    <string name="peek_companion_pair_instructions">Otevřete Music Companion, přihlaste se a potvrďte tento kód:</string>
+    <string name="peek_companion_pair_open">Otevřít Music Companion</string>
+    <string name="peek_companion_pair_waiting">Čeká se na potvrzení…</string>
+    <string name="peek_companion_pair_denied">Propojení bylo odmítnuto.</string>
+    <string name="peek_companion_pair_expired">Platnost kódu vypršela. Zkuste to znovu.</string>
+    <string name="peek_companion_pair_failed">K Music Companion se nepodařilo připojit. Zkuste to později.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Ohodnotit v Music Companion</string>
+    <string name="peek_companion_rating_remove">Odebrat hodnocení</string>
+    <string name="peek_companion_rating_failed">Hodnocení se nepodařilo uložit.</string>
+    <string name="peek_companion_choose">Která skladba to je?</string>
+    <string name="peek_companion_choose_description">Music Companion našel několik shod. Vaše volba se uloží.</string>
+    <string name="peek_companion_choose_external_description">Tato skladba na Music Companion ještě není. Vyberte tu správnou a přidá se do katalogu.</string>
+    <string name="peek_companion_not_in_catalog">Tato skladba ještě není v katalogu Music Companion.</string>
+    <string name="peek_companion_unavailable">Music Companion teď není dostupný.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Zobrazit tlačítko Canvas</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Zobrazit tlačítko hodnocení</string>
+    <string name="peek_show_rating_button_description">Hodnoťte přehrávanou skladbu na Music Companion, vedle tlačítka To se mi líbí</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Intra/outra, instrumentální skladby atd.</string>
+    <string name="peek_companion_rating_desc_1">Už si ji nikdy nepustím</string>
+    <string name="peek_companion_rating_desc_2">Téměř vždy ji přeskočím</string>
+    <string name="peek_companion_rating_desc_3">Nejspíš ji přeskočím</string>
+    <string name="peek_companion_rating_desc_4">50/50, přeskočím, nebo poslechnu</string>
+    <string name="peek_companion_rating_desc_5">Většinou si ji poslechnu</string>
+    <string name="peek_companion_rating_desc_6">Poslechnu si ji, když zrovna hraje, ale hledat ji nebudu</string>
+    <string name="peek_companion_rating_desc_7">Přidám si ji do playlistu</string>
+    <string name="peek_companion_rating_desc_8">Párkrát si ji vyhledám a poslechnu si ji, když zrovna hraje</string>
+    <string name="peek_companion_rating_desc_9">Budu ji často vyhledávat</string>
+    <string name="peek_companion_rating_desc_10">Budu ji cíleně vyhledávat pořád dokola, na čas moje nejoblíbenější skladba</string>
+    <string name="peek_companion_rating_zero_note">Tato skladba se na Music Companion nezapočítá do hodnocení ani do počtu skladeb</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Snížit hodnocení</string>
+    <string name="peek_companion_rating_increase">Zvýšit hodnocení</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Novinky v PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion je náš web pro hodnocení skladeb a přehled o vaší hudbě. Propojte ho a hodnoťte skladby přímo v přehrávači.</string>
+    <string name="peek_companion_intro_ratings">Ohodnoťte přehrávanou skladbu a prohlédněte si hodnocení, která jste už udělili.</string>
+    <string name="peek_companion_intro_history">Pokud to povolíte, bude se tam ukládat i vaše historie přehrávání.</string>
+    <string name="peek_companion_intro_later">Potřebujete účet Music Companion. Propojit ho můžete i později v Nastavení v části Integrace.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Započítat toto zařízení?</string>
+    <string name="peek_active_count_message">PeekMusic by rád věděl, na kolika zařízeních se používá. Pokud souhlasíte, aplikace jednou denně oznámí našemu serveru, že byla otevřena, spolu s platformou a verzí. Neodesílá žádný identifikátor ani nic o vás či vaší hudbě. Kdykoli to můžete změnit v Nastavení v části Soukromí.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Ne, děkuji</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Počítat aktivní zařízení</string>
+    <string name="peek_active_count_setting_description">Jednou denně oznámí našemu serveru, že byla aplikace otevřena, spolu s platformou a verzí. Žádný identifikátor, nic o vás ani vaší hudbě</string>
 </resources>

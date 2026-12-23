@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Tik muzikiniai vaizdo įrašai</string>
     <string name="peek_video_filter_none">Be vaizdo įrašų</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Originalus vertimas</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics DI vertimas</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automatinis vertimas</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Jūsų PeekMusic 1.x biblioteka čia</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Bendrinti nuorodą</string>
     <string name="peek_friends_link_title">Pridėti draugą?</string>
     <string name="peek_friends_link_text">Siųsti draugystės kvietimą: %1$s?</string>
+    <string name="peek_friends_appear_offline">Rodyti mane kaip neprisijungusį</string>
+    <string name="peek_friends_appear_offline_desc">Draugai mato jus kaip neprisijungusį ir negali jūsų pakviesti. Vis tiek galite kurti kambarius arba prisijungti su kodu.</string>
+    <string name="peek_friends_invite_offline">Nustatyta, kad esate neprisijungęs</string>
     <string name="peek_precache_upcoming">Išankstinis talpinimas</string>
     <string name="peek_precache_upcoming_desc">Grojant atsisiunčia kitas eilės dainas, kad muzika grotų ir esant silpnam ryšiui</string>
     <string name="peek_precache_upcoming_off">Išjungta</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Rodo judančius albumų viršelius iš Apple Music, kai jų yra. Naudoja daugiau saugyklos ir duomenų.</string>
     <string name="peek_listen_together_ios_user">iPhone naudotojas</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone tai veikia tik tada, kai YouTube siūlo H.264 vaizdo įrašo versiją. Daugelis vaizdo įrašų jos neturi, todėl dažnai lieka išjungta. Iki 720p.</string>
+    <string name="peek_podcast_captions">Subtitrai</string>
+    <string name="peek_podcast_captions_language">Kalba</string>
+    <string name="peek_podcast_captions_unavailable">Subtitrų nėra</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Nuosava PeekMusic dainų žodžių paslauga: vienu metu tikrina daug šaltinių ir palieka geriausią versiją</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Rodyti slankiąją 16:9 vaizdo įrašo kortelę, kai grotuvas suskleistas</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Atidaryti grotuvą</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Rodo dabartinę dainos žodžių eilutę pagrindiniame ekrane</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek valdiklis</string>
+    <string name="peek_widget_opacity">Fono nepermatomumas</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Teksto dydis</string>
+    <string name="peek_widget_text_size_normal">Įprastas</string>
+    <string name="peek_widget_text_size_large">Didelis</string>
+    <string name="peek_widget_alignment">Lygiavimas</string>
+    <string name="peek_widget_show_romanization">Rodyti lotynišką transkripciją</string>
+    <string name="peek_widget_show_translation">Rodyti vertimą</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Tik kai tai įjungta dainų žodžiams grotuve</string>
+    <string name="peek_widget_colors">Spalvos</string>
+    <string name="peek_widget_colors_cover">Viršelio</string>
+    <string name="peek_widget_colors_system">Sistemos</string>
+    <string name="peek_widget_colors_custom">Pasirinktinės</string>
+    <string name="peek_widget_custom_color">Valdiklio spalva</string>
+    <string name="peek_widget_custom_color_description">Valdiklio spalvos sudaromos pagal šią spalvą</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Vertinkite dainas grotuve ir bendrinkite savo klausymo istoriją</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Susieti paskyrą</string>
+    <string name="peek_companion_connect_description">Susiekite PeekMusic su savo Music Companion paskyra naudodami trumpą kodą</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Susieta kaip %1$s</string>
+    <string name="peek_companion_disconnect_description">Palieskite, kad atsietumėte šį įrenginį</string>
+    <string name="peek_companion_disconnect">Atsieti</string>
+    <string name="peek_companion_disconnect_confirm">Atsieti PeekMusic nuo Music Companion? Jūsų įvertinimai ir istorija liks jūsų paskyroje.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Leidimai</string>
+    <string name="peek_companion_permission_ratings">Matyti ir keisti įvertinimus</string>
+    <string name="peek_companion_permission_history">Siųsti klausymo istoriją</string>
+    <string name="peek_companion_permission_allowed">Leidžiama</string>
+    <string name="peek_companion_permission_not_allowed">Neleidžiama</string>
+    <string name="peek_companion_permissions_hint">Norėdami pakeisti leidimus, atsiekite ir susiekite iš naujo</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Grojaraščiai pagal jūsų įvertinimus</string>
+    <string name="peek_rating_playlists_description">Palaiko grojaraščius jūsų bibliotekoje, pavyzdžiui, jūsų dešimtukus, kas savaitę naują rinkinį ir mėgstamas dainas, kurių seniai neklausėte. Kiekvienas atsiranda, kai dainų skaičius pasiekia bent %1$d. Dainų ieškoma YouTube Music fone.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Pagal jūsų įvertinimus</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Tikri dešimtukai</string>
+    <string name="peek_rating_playlist_tens_description">Visos dainos, kurias Music Companion svetainėje įvertinote 10</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Geros dainos</string>
+    <string name="peek_rating_playlist_favorites_description">Visos dainos, kurias Music Companion svetainėje įvertinote 7 ar daugiau</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">50 šviežių dainų</string>
+    <string name="peek_rating_playlist_weekly_description">50 atsitiktinių dainų iš 500 geriausiai jūsų įvertintų, kas pirmadienį vis naujos</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Pamiršti perlai</string>
+    <string name="peek_rating_playlist_forgotten_description">Dainos, kurias įvertinote 8 ar daugiau ir kurių neklausėte tris mėnesius</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Nauji favoritai</string>
+    <string name="peek_rating_playlist_fresh_description">Dainos, kurias per pastarąsias 30 dienų įvertinote 8 ar daugiau</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Laukia įvertinimo</string>
+    <string name="peek_rating_playlist_unrated_description">Dainos, kurių dažnai klausotės, bet Music Companion svetainėje dar neįvertinote</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Susieti su Music Companion</string>
+    <string name="peek_companion_pair_instructions">Atidarykite Music Companion, prisijunkite ir patvirtinkite šį kodą:</string>
+    <string name="peek_companion_pair_open">Atidaryti Music Companion</string>
+    <string name="peek_companion_pair_waiting">Laukiama patvirtinimo…</string>
+    <string name="peek_companion_pair_denied">Susiejimas atmestas.</string>
+    <string name="peek_companion_pair_expired">Kodo galiojimas baigėsi. Bandykite dar kartą.</string>
+    <string name="peek_companion_pair_failed">Nepavyko pasiekti Music Companion. Bandykite vėliau.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Įvertinti Music Companion svetainėje</string>
+    <string name="peek_companion_rating_remove">Pašalinti įvertinimą</string>
+    <string name="peek_companion_rating_failed">Nepavyko išsaugoti įvertinimo.</string>
+    <string name="peek_companion_choose">Kuri tai daina?</string>
+    <string name="peek_companion_choose_description">Music Companion rado kelis atitikmenis. Jūsų pasirinkimas bus įsimintas.</string>
+    <string name="peek_companion_choose_external_description">Šios dainos Music Companion dar nėra. Pasirinkite tinkamą ir ji bus pridėta prie katalogo.</string>
+    <string name="peek_companion_not_in_catalog">Šios dainos Music Companion kataloge dar nėra.</string>
+    <string name="peek_companion_unavailable">Music Companion šiuo metu nepasiekiama.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Rodyti Canvas mygtuką</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Rodyti vertinimo mygtuką</string>
+    <string name="peek_show_rating_button_description">Vertinkite grojamą dainą Music Companion svetainėje, šalia mygtuko „Patinka“</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Įžangos/pabaigos, instrumentiniai kūriniai ir pan.</string>
+    <string name="peek_companion_rating_desc_1">Daugiau niekada neklausysiu</string>
+    <string name="peek_companion_rating_desc_2">Beveik visada praleisiu</string>
+    <string name="peek_companion_rating_desc_3">Greičiausiai praleisiu</string>
+    <string name="peek_companion_rating_desc_4">50/50: praleisiu arba klausysiu</string>
+    <string name="peek_companion_rating_desc_5">Dažniausiai klausysiu</string>
+    <string name="peek_companion_rating_desc_6">Klausysiu, kai pasitaikys, bet neieškosiu</string>
+    <string name="peek_companion_rating_desc_7">Keliauja į mano grojaraštį</string>
+    <string name="peek_companion_rating_desc_8">Kelis kartus susirasiu ir klausysiu, kai pasitaikys</string>
+    <string name="peek_companion_rating_desc_9">Dažnai ieškosiu</string>
+    <string name="peek_companion_rating_desc_10">Labai dažnai specialiai ieškosiu, kurį laiką mėgstamiausia daina</string>
+    <string name="peek_companion_rating_zero_note">Ši daina nebus įtraukta į Music Companion įvertinimus ir dainų skaičių</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Sumažinti įvertinimą</string>
+    <string name="peek_companion_rating_increase">Padidinti įvertinimą</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">PeekMusic naujienos</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion yra mūsų svetainė dainoms vertinti ir savo muzikai sekti. Susiekite ją ir vertinkite dainas tiesiai grotuve.</string>
+    <string name="peek_companion_intro_ratings">Įvertinkite grojamą dainą ir peržiūrėkite savo ankstesnius įvertinimus.</string>
+    <string name="peek_companion_intro_history">Jei leisite, ten bus saugoma ir jūsų klausymo istorija.</string>
+    <string name="peek_companion_intro_later">Jums reikia Music Companion paskyros. Susieti galite ir vėliau Nustatymuose, skiltyje „Integracijos“.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Įskaičiuoti šį įrenginį?</string>
+    <string name="peek_active_count_message">PeekMusic norėtų žinoti, kiek įrenginių ją naudoja. Jei sutiksite, programa kartą per dieną praneš mūsų serveriui, kad buvo atidaryta, ir nurodys platformą bei versiją. Ji nesiunčia jokio identifikatoriaus ir nieko apie jus ar jūsų muziką. Tai galite bet kada pakeisti Nustatymuose, skiltyje „Privatumas“.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Ne, ačiū</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Skaičiuoti aktyvius įrenginius</string>
+    <string name="peek_active_count_setting_description">Kartą per dieną praneša mūsų serveriui, kad programa buvo atidaryta, ir nurodo platformą bei versiją. Jokio identifikatoriaus, nieko apie jus ar jūsų muziką</string>
 </resources>

@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Video muzik sahaja</string>
     <string name="peek_video_filter_none">Tiada video</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Terjemahan asal</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">Terjemahan AI PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Terjemahan automatik</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Pustaka PeekMusic 1.x anda ada di sini</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Kongsi pautan</string>
     <string name="peek_friends_link_title">Tambah rakan?</string>
     <string name="peek_friends_link_text">Hantar permintaan rakan kepada %1$s?</string>
+    <string name="peek_friends_appear_offline">Kelihatan luar talian</string>
+    <string name="peek_friends_appear_offline_desc">Rakan melihat anda sebagai luar talian dan tidak boleh menjemput anda. Anda masih boleh membuka bilik atau menyertai dengan kod.</string>
+    <string name="peek_friends_invite_offline">Status anda ditetapkan kepada luar talian</string>
     <string name="peek_precache_upcoming">Cache awal</string>
     <string name="peek_precache_upcoming_desc">Memuat turun lagu seterusnya dalam baris gilir semasa main, supaya muzik terus berjalan dengan sambungan lemah</string>
     <string name="peek_precache_upcoming_off">Mati</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Memaparkan kulit album animasi daripada Apple Music jika tersedia. Menggunakan lebih banyak storan dan data.</string>
     <string name="peek_listen_together_ios_user">Pengguna iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Pada iPhone ini hanya berfungsi apabila YouTube menyediakan versi H.264 video. Banyak video tidak memilikinya, jadi ia sering tidak muncul. Sehingga 720p.</string>
+    <string name="peek_podcast_captions">Sari kata</string>
+    <string name="peek_podcast_captions_language">Bahasa</string>
+    <string name="peek_podcast_captions_unavailable">Tiada sari kata tersedia</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Perkhidmatan lirik PeekMusic sendiri: bertanya kepada banyak sumber serentak dan menyimpan versi terbaik</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Paparkan kad video terapung 16:9 semasa pemain dikecilkan</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Buka pemain</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Memaparkan baris lirik semasa pada skrin utama anda</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Widget Peek</string>
+    <string name="peek_widget_opacity">Kelegapan latar belakang</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Saiz teks</string>
+    <string name="peek_widget_text_size_normal">Biasa</string>
+    <string name="peek_widget_text_size_large">Besar</string>
+    <string name="peek_widget_alignment">Penjajaran</string>
+    <string name="peek_widget_show_romanization">Paparkan perumian</string>
+    <string name="peek_widget_show_translation">Paparkan terjemahan</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Hanya apabila dihidupkan untuk lirik dalam pemain</string>
+    <string name="peek_widget_colors">Warna</string>
+    <string name="peek_widget_colors_cover">Kulit album</string>
+    <string name="peek_widget_colors_system">Sistem</string>
+    <string name="peek_widget_colors_custom">Tersuai</string>
+    <string name="peek_widget_custom_color">Warna widget</string>
+    <string name="peek_widget_custom_color_description">Warna-warna widget dibina daripada warna ini</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Nilai lagu daripada pemain dan kongsi sejarah pendengaran anda</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Sambungkan akaun</string>
+    <string name="peek_companion_connect_description">Pautkan PeekMusic kepada akaun Music Companion anda dengan kod ringkas</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Disambungkan sebagai %1$s</string>
+    <string name="peek_companion_disconnect_description">Ketik untuk memutuskan sambungan peranti ini</string>
+    <string name="peek_companion_disconnect">Putuskan sambungan</string>
+    <string name="peek_companion_disconnect_confirm">Putuskan sambungan PeekMusic daripada Music Companion? Penilaian dan sejarah anda kekal dalam akaun anda.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Kebenaran</string>
+    <string name="peek_companion_permission_ratings">Lihat dan ubah penilaian</string>
+    <string name="peek_companion_permission_history">Hantar sejarah pendengaran</string>
+    <string name="peek_companion_permission_allowed">Dibenarkan</string>
+    <string name="peek_companion_permission_not_allowed">Tidak dibenarkan</string>
+    <string name="peek_companion_permissions_hint">Untuk mengubah kebenaran, putuskan sambungan dan sambungkan semula</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Senarai main daripada penilaian anda</string>
+    <string name="peek_rating_playlists_description">Menyimpan senarai main dalam pustaka anda, seperti lagu yang anda beri 10, campuran baharu setiap minggu dan lagu kegemaran yang sudah lama tidak anda mainkan. Setiap senarai main muncul apabila mempunyai sekurang-kurangnya %1$d lagu. Lagu dicari di YouTube Music di latar belakang.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Daripada penilaian anda</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Sepuluh Sempurna</string>
+    <string name="peek_rating_playlist_tens_description">Setiap lagu yang anda beri 10 di Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Yang Terbaik Sahaja</string>
+    <string name="peek_rating_playlist_favorites_description">Setiap lagu yang anda nilai 7 atau lebih tinggi di Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">50 Lagu Minggu Ini</string>
+    <string name="peek_rating_playlist_weekly_description">50 pilihan rawak daripada 500 lagu dengan penilaian tertinggi anda, baharu setiap Isnin</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Permata Terlupa</string>
+    <string name="peek_rating_playlist_forgotten_description">Lagu yang anda nilai 8 atau lebih tinggi dan tidak dimainkan selama 3 bulan</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Baru Jatuh Hati</string>
+    <string name="peek_rating_playlist_fresh_description">Lagu yang anda nilai 8 atau lebih tinggi dalam 30 hari terakhir</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Belum Dinilai</string>
+    <string name="peek_rating_playlist_unrated_description">Lagu yang kerap anda mainkan tetapi belum anda nilai di Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Sambung ke Music Companion</string>
+    <string name="peek_companion_pair_instructions">Buka Music Companion, log masuk dan sahkan kod ini:</string>
+    <string name="peek_companion_pair_open">Buka Music Companion</string>
+    <string name="peek_companion_pair_waiting">Menunggu pengesahan…</string>
+    <string name="peek_companion_pair_denied">Sambungan telah ditolak.</string>
+    <string name="peek_companion_pair_expired">Kod telah tamat tempoh. Cuba lagi.</string>
+    <string name="peek_companion_pair_failed">Music Companion tidak dapat dihubungi. Cuba lagi nanti.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Nilai di Music Companion</string>
+    <string name="peek_companion_rating_remove">Buang penilaian</string>
+    <string name="peek_companion_rating_failed">Penilaian tidak dapat disimpan.</string>
+    <string name="peek_companion_choose">Lagu yang manakah ini?</string>
+    <string name="peek_companion_choose_description">Music Companion menemui beberapa padanan. Pilihan anda akan diingati.</string>
+    <string name="peek_companion_choose_external_description">Lagu ini belum ada di Music Companion. Pilih yang betul dan lagu itu akan ditambahkan pada katalog.</string>
+    <string name="peek_companion_not_in_catalog">Lagu ini belum ada dalam katalog Music Companion.</string>
+    <string name="peek_companion_unavailable">Music Companion tidak dapat dihubungi sekarang.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Paparkan butang Canvas</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Paparkan butang penilaian</string>
+    <string name="peek_show_rating_button_description">Nilai lagu yang sedang dimainkan di Music Companion, di sebelah butang suka</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Intro/Outro, Instrumental, dll.</string>
+    <string name="peek_companion_rating_desc_1">Tidak akan mendengarnya lagi</string>
+    <string name="peek_companion_rating_desc_2">Akan dilangkau hampir setiap kali</string>
+    <string name="peek_companion_rating_desc_3">Kemungkinan besar akan dilangkau</string>
+    <string name="peek_companion_rating_desc_4">50/50 antara langkau dan dengar</string>
+    <string name="peek_companion_rating_desc_5">Biasanya akan didengar</string>
+    <string name="peek_companion_rating_desc_6">Akan didengar apabila kebetulan dimainkan, tetapi tidak akan dicari</string>
+    <string name="peek_companion_rating_desc_7">Masuk ke dalam senarai main saya</string>
+    <string name="peek_companion_rating_desc_8">Akan dicari beberapa kali dan didengar apabila kebetulan dimainkan</string>
+    <string name="peek_companion_rating_desc_9">Akan kerap dicari</string>
+    <string name="peek_companion_rating_desc_10">Akan sengaja dicari berkali-kali, lagu kegemaran untuk seketika</string>
+    <string name="peek_companion_rating_zero_note">Lagu ini tidak akan dikira dalam penilaian dan jumlah lagu di Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Turunkan penilaian</string>
+    <string name="peek_companion_rating_increase">Naikkan penilaian</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Baharu dalam PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion ialah laman web kami untuk menilai lagu dan menjejaki muzik anda. Sambungkannya untuk menilai lagu terus dalam pemain.</string>
+    <string name="peek_companion_intro_ratings">Nilai lagu yang sedang dimainkan dan lihat penilaian yang telah anda buat.</string>
+    <string name="peek_companion_intro_history">Jika anda membenarkannya, sejarah pendengaran anda turut disimpan di sana.</string>
+    <string name="peek_companion_intro_later">Anda memerlukan akaun Music Companion. Anda juga boleh menyambung kemudian dalam Tetapan di bawah Integrasi.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Kira peranti ini?</string>
+    <string name="peek_active_count_message">PeekMusic ingin mengetahui bilangan peranti yang menggunakannya. Jika anda bersetuju, aplikasi memberitahu pelayan kami sekali sehari bahawa ia telah dibuka, berserta platform dan versinya. Ia tidak menghantar ID atau apa-apa tentang anda atau muzik anda. Anda boleh mengubahnya pada bila-bila masa dalam Tetapan di bawah Privasi.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Tidak, terima kasih</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Kira peranti aktif</string>
+    <string name="peek_active_count_setting_description">Memberitahu pelayan kami sekali sehari bahawa aplikasi telah dibuka, berserta platform dan versi. Tiada ID, tiada apa-apa tentang anda atau muzik anda</string>
 </resources>

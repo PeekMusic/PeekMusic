@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">ミュージックビデオのみ</string>
     <string name="peek_video_filter_none">動画なし</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">オリジナルの翻訳</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics の AI 翻訳</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">自動翻訳</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">PeekMusic 1.x のライブラリが見つかりました</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">リンクを共有</string>
     <string name="peek_friends_link_title">フレンドに追加しますか？</string>
     <string name="peek_friends_link_text">%1$s にフレンドリクエストを送信しますか？</string>
+    <string name="peek_friends_appear_offline">オフライン表示にする</string>
+    <string name="peek_friends_appear_offline_desc">フレンドにはオフラインと表示され、あなたを招待できなくなります。ルームを開いたり、コードで参加したりすることは引き続きできます。</string>
+    <string name="peek_friends_invite_offline">オフライン表示に設定されています</string>
     <string name="peek_precache_upcoming">先読みキャッシュ</string>
     <string name="peek_precache_upcoming_desc">再生中にキューの次の曲をダウンロードし、回線が弱くても再生が途切れないようにします</string>
     <string name="peek_precache_upcoming_off">オフ</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">利用可能な場合、Apple Music の動くアルバムジャケットを表示します。ストレージとデータの使用量が増えます。</string>
     <string name="peek_listen_together_ios_user">iPhone ユーザー</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone では、YouTube が動画の H.264 版を提供している場合のみ動作します。多くの動画にはないため、オフのままになることがよくあります。最大 720p。</string>
+    <string name="peek_podcast_captions">字幕</string>
+    <string name="peek_podcast_captions_language">言語</string>
+    <string name="peek_podcast_captions_unavailable">利用できる字幕はありません</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic 独自の歌詞サービス。多数のソースに同時に問い合わせ、最適なバージョンを保存します</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">プレーヤーを最小化している間、16:9 の動画カードをフローティング表示します</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">プレーヤーを開く</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">現在の歌詞の行をホーム画面に表示します</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek ウィジェット</string>
+    <string name="peek_widget_opacity">背景の不透明度</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">文字サイズ</string>
+    <string name="peek_widget_text_size_normal">標準</string>
+    <string name="peek_widget_text_size_large">大</string>
+    <string name="peek_widget_alignment">配置</string>
+    <string name="peek_widget_show_romanization">ローマ字を表示</string>
+    <string name="peek_widget_show_translation">翻訳を表示</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">プレーヤーの歌詞でオンになっている場合のみ</string>
+    <string name="peek_widget_colors">色</string>
+    <string name="peek_widget_colors_cover">ジャケット</string>
+    <string name="peek_widget_colors_system">システム</string>
+    <string name="peek_widget_colors_custom">カスタム</string>
+    <string name="peek_widget_custom_color">ウィジェットの色</string>
+    <string name="peek_widget_custom_color_description">この色をもとにウィジェットの配色が作られます</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">プレーヤーから曲を評価し、再生履歴を共有します</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">アカウントを連携</string>
+    <string name="peek_companion_connect_description">短いコードで PeekMusic を Music Companion アカウントに連携します</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">%1$s として連携中</string>
+    <string name="peek_companion_disconnect_description">タップしてこのデバイスの連携を解除</string>
+    <string name="peek_companion_disconnect">連携を解除</string>
+    <string name="peek_companion_disconnect_confirm">PeekMusic と Music Companion の連携を解除しますか？評価と履歴はアカウントに残ります。</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">権限</string>
+    <string name="peek_companion_permission_ratings">評価の表示と変更</string>
+    <string name="peek_companion_permission_history">再生履歴の送信</string>
+    <string name="peek_companion_permission_allowed">許可</string>
+    <string name="peek_companion_permission_not_allowed">許可しない</string>
+    <string name="peek_companion_permissions_hint">権限を変更するには、連携を解除してからもう一度連携してください</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">評価から作るプレイリスト</string>
+    <string name="peek_rating_playlists_description">10 点を付けた曲、毎週新しくなるミックス、しばらく再生していないお気に入りなどのプレイリストをライブラリに用意します。各プレイリストは %1$d 曲以上になると表示されます。曲はバックグラウンドで YouTube Music から検索されます。</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">あなたの評価から</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">文句なしの 10 点</string>
+    <string name="peek_rating_playlist_tens_description">Music Companion で 10 点を付けたすべての曲</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">いい曲ぞろい</string>
+    <string name="peek_rating_playlist_favorites_description">Music Companion で 7 点以上を付けたすべての曲</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">今週の 50 曲</string>
+    <string name="peek_rating_playlist_weekly_description">評価の高い 500 曲からランダムに選んだ 50 曲、毎週月曜日に更新</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">忘れられた名曲</string>
+    <string name="peek_rating_playlist_forgotten_description">8 点以上を付けたものの、3 か月間再生していない曲</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">最近のお気に入り</string>
+    <string name="peek_rating_playlist_fresh_description">過去 30 日間に 8 点以上を付けた曲</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">まだ評価していない曲</string>
+    <string name="peek_rating_playlist_unrated_description">よく再生しているのに、Music Companion でまだ評価していない曲</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Music Companion と連携</string>
+    <string name="peek_companion_pair_instructions">Music Companion を開いてログインし、このコードを確認してください：</string>
+    <string name="peek_companion_pair_open">Music Companion を開く</string>
+    <string name="peek_companion_pair_waiting">確認を待っています…</string>
+    <string name="peek_companion_pair_denied">連携が拒否されました。</string>
+    <string name="peek_companion_pair_expired">コードの有効期限が切れました。もう一度お試しください。</string>
+    <string name="peek_companion_pair_failed">Music Companion に接続できませんでした。しばらくしてからもう一度お試しください。</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Music Companion で評価</string>
+    <string name="peek_companion_rating_remove">評価を削除</string>
+    <string name="peek_companion_rating_failed">評価を保存できませんでした。</string>
+    <string name="peek_companion_choose">この曲はどれですか？</string>
+    <string name="peek_companion_choose_description">Music Companion で複数の候補が見つかりました。選択内容は次回のために保存されます。</string>
+    <string name="peek_companion_choose_external_description">この曲はまだ Music Companion にありません。正しい曲を選ぶと、カタログに追加されます。</string>
+    <string name="peek_companion_not_in_catalog">この曲はまだ Music Companion のカタログにありません。</string>
+    <string name="peek_companion_unavailable">現在 Music Companion に接続できません。</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Canvas ボタンを表示</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">評価ボタンを表示</string>
+    <string name="peek_show_rating_button_description">高評価ボタンの横から、再生中の曲を Music Companion で評価します</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">イントロ／アウトロ、インストゥルメンタルなど</string>
+    <string name="peek_companion_rating_desc_1">もう二度と聴かない</string>
+    <string name="peek_companion_rating_desc_2">ほぼ毎回スキップする</string>
+    <string name="peek_companion_rating_desc_3">たいていスキップする</string>
+    <string name="peek_companion_rating_desc_4">スキップするか聴くかは半々</string>
+    <string name="peek_companion_rating_desc_5">たいてい聴く</string>
+    <string name="peek_companion_rating_desc_6">流れてきたら聴くが、自分からは探さない</string>
+    <string name="peek_companion_rating_desc_7">プレイリストに入れる</string>
+    <string name="peek_companion_rating_desc_8">何度か自分で探して聴き、流れてきたときも聴く</string>
+    <string name="peek_companion_rating_desc_9">頻繁に自分で探して聴く</string>
+    <string name="peek_companion_rating_desc_10">何度も自分から探して聴く、しばらくの間お気に入りの曲</string>
+    <string name="peek_companion_rating_zero_note">この曲は Music Companion の評価と曲数の集計から除外されます</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">評価を下げる</string>
+    <string name="peek_companion_rating_increase">評価を上げる</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">PeekMusic の新機能</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion は、曲を評価したり、自分の音楽を記録したりできる私たちのウェブサイトです。連携すると、プレーヤーで直接曲を評価できます。</string>
+    <string name="peek_companion_intro_ratings">再生中の曲を評価したり、これまでに付けた評価を確認したりできます。</string>
+    <string name="peek_companion_intro_history">許可すると、再生履歴もそこに保存されます。</string>
+    <string name="peek_companion_intro_later">Music Companion のアカウントが必要です。あとから「設定」の「連携」で連携することもできます。</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">このデバイスを集計に含めますか？</string>
+    <string name="peek_active_count_message">PeekMusic は、何台のデバイスで使われているかを把握したいと考えています。同意すると、アプリが開かれたことを、プラットフォームとバージョンとともに 1 日 1 回サーバーに通知します。ID や、あなた自身や音楽に関する情報は一切送信しません。この設定は「設定」の「プライバシー」でいつでも変更できます。</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">いいえ</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">アクティブなデバイスを集計</string>
+    <string name="peek_active_count_setting_description">アプリが開かれたことを、プラットフォームとバージョンとともに 1 日 1 回サーバーに通知します。ID や、あなた自身や音楽に関する情報は送信しません</string>
 </resources>
