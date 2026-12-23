@@ -9,6 +9,7 @@ import androidx.compose.ui.layout.ContentScale
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.peek.isPeekRatingPlaylistId
 import com.metrolist.shared.ui.components.images.AsyncImage
 import org.jetbrains.compose.resources.painterResource
 
@@ -17,6 +18,11 @@ fun PlaylistCoverImage(
     playlist: PlaylistItem,
     modifier: Modifier = Modifier,
 ) {
+    // PeekMusic: the same four covers on Home as in the library
+    if (isPeekRatingPlaylistId(playlist.id) && playlist.artworkThumbnails.size == 4) {
+        LocalPlaylistArtwork(playlist.artworkThumbnails, modifier)
+        return
+    }
     PlaylistCoverImage(
         url = libraryArtwork(playlist.id, playlist.thumbnail, playlist.customThumbnail),
         modifier = modifier,

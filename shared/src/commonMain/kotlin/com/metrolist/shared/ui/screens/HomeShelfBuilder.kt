@@ -48,6 +48,8 @@ internal fun speedDialHiddenItemIds(
             .forEach { (_, _, items) -> items.mapTo(this, ::canonicalHomeItemId) }
     }
 
+private const val RATING_PLAYLISTS_POSITION = 3
+
 object HomeShelfBuilder {
     private const val MIN_KEEP_LISTENING_ITEMS = 5
 
@@ -376,6 +378,20 @@ object HomeShelfBuilder {
                 }
             }
 
+            // PeekMusic: wanted on Home although the playlists are local, their songs come from Music Companion
+            if (state.selectedChip == null && isVisible("rating_playlists", text.ratingPlaylists)) {
+                if (state.ratingPlaylists.isNotEmpty() && seenShelfTitles.add(text.ratingPlaylists.trim().lowercase())) {
+                    add(
+                        HomeShelf(
+                            key = "rating_playlists",
+                            title = text.ratingPlaylists,
+                            items = state.ratingPlaylists,
+                            style = HomeShelfStyle.CAROUSEL,
+                        ),
+                    )
+                }
+            }
+
             if (isVisible("podcasts", text.podcastsForYou)) {
                 val uniquePodcasts =
                     state.podcasts
@@ -514,6 +530,7 @@ object HomeShelfBuilder {
             rank to enriched
         }.sortedBy { it.first }
             .map { it.second }
+            .withRatingPlaylistsNearTop()
             .filterRenderable(pageWidth)
             .filter { isVisible(it.visibilityKey, it.title, it.legacyVisibilityKey) } +
             state.chipFeeds.flatMapIndexed { feedIndex, feed ->
@@ -551,6 +568,13 @@ object HomeShelfBuilder {
                     }
             }
     }
+}
+
+// PeekMusic: YouTube does not know this shelf, so it would rank last
+private fun List<HomeShelf>.withRatingPlaylistsNearTop(): List<HomeShelf> {
+    val (ratings, others) = partition { it.key == "rating_playlists" }
+    val position = RATING_PLAYLISTS_POSITION.coerceAtMost(others.size)
+    return others.take(position) + ratings + others.drop(position)
 }
 
 internal fun List<HomeShelf>.filterRenderable(pageWidth: Dp): List<HomeShelf> =

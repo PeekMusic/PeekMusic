@@ -26,6 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import org.koin.mp.KoinPlatform
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -91,6 +92,8 @@ object PeekCompanion {
     private var pairingJob: Job? = null
     private var historyJob: Job? = null
     private val historyWake = Channel<Unit>(Channel.CONFLATED)
+    private var playlistsJob: Job? = null
+    private val playlistsWake = Channel<Unit>(Channel.CONFLATED)
     private val matchMutex = Mutex()
     private val matches = mutableMapOf<String, SongState>()
     private val _revision = MutableStateFlow(0)
@@ -110,7 +113,7 @@ object PeekCompanion {
         )
     }
 
-    /** Starts the background upload of plays; safe to call more than once. */
+    /** Starts the background upload of plays and the rating playlists; safe to call more than once. */
     fun start() {
         if (historyJob?.isActive == true) return
         historyJob =
@@ -121,6 +124,28 @@ object PeekCompanion {
                     withTimeoutOrNull(HISTORY_INTERVAL) { historyWake.receive() }
                 }
             }
+        playlistsJob =
+            scope.launch {
+                delay(30.seconds)
+                val playlists = PeekRatingPlaylists(database(), this@PeekCompanion)
+                while (isActive) {
+                    val complete =
+                        try {
+                            playlists.refresh()
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            Logger.w("PeekCompanion", "Rating playlists failed: ${error.message}")
+                            false
+                        }
+                    withTimeoutOrNull(if (complete) PLAYLISTS_INTERVAL else PLAYLISTS_RETRY) { playlistsWake.receive() }
+                }
+            }
+    }
+
+    /** Rebuilds or removes the rating playlists soon, after their setting changed. */
+    fun refreshRatingPlaylists() {
+        playlistsWake.trySend(Unit)
     }
 
     fun startPairing(platform: String) {
@@ -172,6 +197,7 @@ object PeekCompanion {
         _account.value = storedAccount()
         _pairing.value = Pairing.Idle
         historyWake.trySend(Unit)
+        playlistsWake.trySend(Unit)
     }
 
     /** Unpairs this device here and, when reachable, on Music Companion. */
@@ -194,6 +220,7 @@ object PeekCompanion {
         matches.clear()
         _account.value = null
         _revision.value++
+        playlistsWake.trySend(Unit)
     }
 
     /** The catalogue song for [song], asking Music Companion once per song and session. */
@@ -256,7 +283,51 @@ object PeekCompanion {
         val state = SongState.Matched(matched.copy(rating = saved.rating))
         matchMutex.withLock { matches[song.id] = state }
         _revision.value++
+        // Several songs are often rated in a row; the playlists follow once
+        scope.launch {
+            delay(RATING_SETTLE)
+            playlistsWake.trySend(Unit)
+        }
         return state
+    }
+
+    internal suspend fun ratedSongs(min: Double): List<PeekCompanionApi.RatedSong>? =
+        request { api.ratedSongs(Settings.shared.peekCompanionToken, min) }
+
+    /**
+     * The [songs] that can be rated on Music Companion but are not rated or hidden there. A song with several
+     * possible matches counts as unrated only when none of them is. Null when Music Companion could not be asked.
+     */
+    internal suspend fun unratedAmong(songs: List<SongItem>): List<SongItem>? {
+        val tracks = songs.filter { YOUTUBE_VIDEO_ID.matches(it.id) }.map { it.toTrack() }.filter { it.artists.isNotEmpty() }
+        val answers =
+            tracks.chunked(PeekCompanionApi.MAX_BATCH).flatMap { batch ->
+                request { api.match(Settings.shared.peekCompanionToken, batch) } ?: return null
+            }
+        val unrated =
+            answers
+                .filter { match ->
+                    val known = listOfNotNull(match.song) + match.candidates
+                    (known.isNotEmpty() || match.external.isNotEmpty()) && known.none { it.rating != null || it.hidden }
+                }.distinctBy { it.song?.songId ?: it.videoId }
+                .mapTo(mutableSetOf()) { it.videoId }
+        return songs.filter { it.id in unrated }
+    }
+
+    internal suspend fun reportVideos(songs: List<SongItem>) {
+        val tracks = songs.filter { YOUTUBE_VIDEO_ID.matches(it.id) }.map { it.toTrack() }.filter { it.artists.isNotEmpty() }
+        if (tracks.isNotEmpty()) request { api.reportVideos(Settings.shared.peekCompanionToken, tracks) }
+    }
+
+    /** Songs that were not found, each with its closest search hits. */
+    internal suspend fun reportMissingVideos(songs: Map<String, List<SongItem>>) {
+        val missing =
+            songs.map { (songId, hits) ->
+                PeekCompanionApi.MissingVideo(songId, hits.filter { YOUTUBE_VIDEO_ID.matches(it.id) }.map { it.toTrack() })
+            }
+        missing.chunked(PeekCompanionApi.MAX_BATCH).forEach { batch ->
+            request { api.reportMissingVideos(Settings.shared.peekCompanionToken, batch) } ?: return
+        }
     }
 
     private suspend fun <T> request(block: suspend () -> T): T? =
@@ -334,6 +405,9 @@ object PeekCompanion {
     }
 
     private val HISTORY_INTERVAL = 15.minutes
+    private val PLAYLISTS_INTERVAL = 6.hours
+    private val PLAYLISTS_RETRY = 30.minutes
+    private val RATING_SETTLE = 30.seconds
 
     // Local files and uploads have other ids; Music Companion can only match YouTube Music tracks
     private val YOUTUBE_VIDEO_ID = Regex("^[A-Za-z0-9_-]{11}$")

@@ -184,6 +184,7 @@ data class HomeContentText(
     val albumCharts: String,
     val editorialPlaylists: String,
     val recapPlaylists: String,
+    val ratingPlaylists: String,
     val shuffle: String,
     val playAll: String,
     val keepListening: String,

@@ -129,6 +129,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.peek.isPeekRatingPlaylistId
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
@@ -737,7 +738,8 @@ fun LibraryScreen(
                                 playlistToRename = playlist
                             }
                         },
-                    onDelete = { deleteConfirmation.open(item) }.takeUnless { isHistoryPlaylist },
+                    // PeekMusic: playlists from ratings come back on their own, so they can be hidden but not deleted
+                    onDelete = { deleteConfirmation.open(item) }.takeUnless { isHistoryPlaylist || isPeekRatingPlaylistId(item.id) },
                     onHideFromLibrary = hideFromLibrary.takeUnless { isHistoryPlaylist },
                     onExport = { exportItem = item },
                     loadSongs = { loadSongs(item) },

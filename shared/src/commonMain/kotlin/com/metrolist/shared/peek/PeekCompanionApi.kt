@@ -21,6 +21,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.time.Instant
 
 /** Music Companion's device API (`/api/v1/peek/...`); docs/api.md "PeekMusic (Phase 3)" in the Music Companion repository. */
 class PeekCompanionApi internal constructor(
@@ -68,6 +69,7 @@ class PeekCompanionApi internal constructor(
         val imageUrl: String? = null,
         val durationMs: Long? = null,
         val rating: Double? = null,
+        val hidden: Boolean = false,
     )
 
     /** A track Music Companion found at its provider but has not imported yet. */
@@ -89,6 +91,27 @@ class PeekCompanionApi internal constructor(
         val song: Song? = null,
         val candidates: List<Song> = emptyList(),
         val external: List<ExternalSong> = emptyList(),
+    )
+
+    /** A song the user rated; [videoId] is a YouTube video known to be it. */
+    @Serializable
+    data class RatedSong(
+        val songId: String,
+        val title: String,
+        val artists: List<String>,
+        val album: String? = null,
+        val durationMs: Long? = null,
+        val rating: Double,
+        val ratedAt: Instant? = null,
+        val lastListenedAt: Instant? = null,
+        val videoId: String? = null,
+    )
+
+    /** A rated song without a video; [candidates] are the closest search hits for the admin to pick from. */
+    @Serializable
+    data class MissingVideo(
+        val songId: String,
+        val candidates: List<Track>,
     )
 
     @Serializable
@@ -127,6 +150,10 @@ class PeekCompanionApi internal constructor(
 
     @Serializable private data class MatchBody(
         val tracks: List<Track>,
+    )
+
+    @Serializable private data class MissingBody(
+        val songs: List<MissingVideo>,
     )
 
     @Serializable private data class ChoiceBody(
@@ -207,6 +234,28 @@ class PeekCompanionApi internal constructor(
                 json(RatingBody(rating))
             }
         }
+
+    /** The songs rated at least [min], best and most recently rated first. */
+    suspend fun ratedSongs(
+        token: String,
+        min: Double,
+    ): List<RatedSong> = call(ListSerializer(RatedSong.serializer())) { httpClient.get(url("/peek/ratings?min=$min")) { auth(token) } }
+
+    /** Tells Music Companion which videos were found for rated songs, so other devices need not search for them. */
+    suspend fun reportVideos(
+        token: String,
+        tracks: List<Track>,
+    ) {
+        call<Unit>(null) { post(url("/peek/videos"), MatchBody(tracks), token) }
+    }
+
+    /** Hands rated songs that were not found to the Music Companion admin, who picks the video for everyone. */
+    suspend fun reportMissingVideos(
+        token: String,
+        songs: List<MissingVideo>,
+    ) {
+        call<Unit>(null) { post(url("/peek/videos/missing"), MissingBody(songs), token) }
+    }
 
     suspend fun sendListens(
         token: String,

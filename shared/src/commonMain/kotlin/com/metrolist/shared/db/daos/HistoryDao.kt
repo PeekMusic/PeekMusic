@@ -132,6 +132,18 @@ interface HistoryDao {
     @Query("SELECT COALESCE(MAX(id), 0) FROM event")
     suspend fun peekCompanionLatestEventId(): Long
 
+    // PeekMusic: songs heard since then, for the playlist of forgotten favourites
+    @Query("SELECT DISTINCT songId FROM event WHERE timestamp >= :sinceMs")
+    suspend fun peekSongIdsPlayedSince(sinceMs: Long): List<String>
+
+    // PeekMusic: often played songs, most played first, for the playlist of unrated songs
+    @Query(
+        "SELECT e.songId FROM event e JOIN song s ON s.id = e.songId " +
+            "WHERE s.isLocal = 0 AND s.isEpisode = 0 AND s.isUploaded = 0 AND (e.playTimeKnown = 0 OR e.playTime >= 30000) " +
+            "GROUP BY e.songId HAVING COUNT(*) >= :minPlays ORDER BY COUNT(*) DESC, MAX(e.timestamp) DESC",
+    )
+    suspend fun peekOftenPlayedSongIds(minPlays: Int): List<String>
+
     @Transaction
     @Query("DELETE FROM search_history")
     suspend fun clearSearchHistory()
