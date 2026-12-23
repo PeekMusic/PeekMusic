@@ -233,7 +233,7 @@ fun AlbumContent(
         var twoPane by remember { mutableStateOf<Boolean?>(null) }
         val hingeSplit = rememberHingeSplitState()
         CollectionHeaderNavigation(
-            if (isSearchOpen) toggleSearch else onBackClick,
+            onBackClick?.let { if (isSearchOpen) toggleSearch else it },
             onMoreOptions,
             title = {
                 Box(Modifier.fillMaxWidth()) {
@@ -299,6 +299,13 @@ fun AlbumContent(
                     }
 
                 if (isWide) {
+                    // Songs load in above the placeholder that opens this list, and the list would stay on the placeholder.
+                    val hasSongs = songs.isNotEmpty()
+                    var hadSongs by remember { mutableStateOf(hasSongs) }
+                    SideEffect {
+                        if (hasSongs && !hadSongs && listState.firstVisibleItemIndex == 0) listState.requestScrollToItem(0)
+                        hadSongs = hasSongs
+                    }
                     Box(
                         modifier =
                             Modifier
