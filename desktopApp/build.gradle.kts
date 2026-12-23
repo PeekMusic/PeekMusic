@@ -133,7 +133,8 @@ val desktopMemoryJvmArgs =
         "-XX:TieredStopAtLevel=1",
         "-XX:CICompilerCount=1",
         "-XX:InitialCodeCacheSize=2m",
-        "-XX:ReservedCodeCacheSize=12m",
+        // PeekMusic: with upstream's 12m the cache runs nearly full, and every few compiled methods trigger a full GC
+        "-XX:ReservedCodeCacheSize=32m",
         "-XX:TrimNativeHeapInterval=5000",
         "-XX:+UseCompactObjectHeaders",
         "-Djdk.nio.maxCachedBufferSize=65536",
