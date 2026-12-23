@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Alleen muziekvideo's</string>
     <string name="peek_video_filter_none">Geen video's</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Originele vertaling</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">AI-vertaling van PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automatische vertaling</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Je PeekMusic 1.x-bibliotheek is er</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Link delen</string>
     <string name="peek_friends_link_title">Vriend toevoegen?</string>
     <string name="peek_friends_link_text">Vriendschapsverzoek sturen naar %1$s?</string>
+    <string name="peek_friends_appear_offline">Offline weergeven</string>
+    <string name="peek_friends_appear_offline_desc">Vrienden zien je als offline en kunnen je niet uitnodigen. Je kunt nog steeds kamers openen of met een code deelnemen.</string>
+    <string name="peek_friends_invite_offline">Je wordt als offline weergegeven</string>
     <string name="peek_precache_upcoming">Vooraf cachen</string>
     <string name="peek_precache_upcoming_desc">Download de volgende nummers in de wachtrij terwijl muziek speelt, zodat het afspelen doorgaat bij een zwakke verbinding</string>
     <string name="peek_precache_upcoming_off">Uit</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Toon bewegende albumhoezen van Apple Music wanneer beschikbaar. Gebruikt meer opslag en data.</string>
     <string name="peek_listen_together_ios_user">iPhone-gebruiker</string>
     <string name="peek_youtube_canvas_ios_hint">Op iPhone werkt dit alleen als YouTube een H.264-versie van de video aanbiedt. Veel video's hebben die niet, dus het blijft vaak uit. Tot 720p.</string>
+    <string name="peek_podcast_captions">Ondertiteling</string>
+    <string name="peek_podcast_captions_language">Taal</string>
+    <string name="peek_podcast_captions_unavailable">Geen ondertiteling beschikbaar</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">De eigen songtekstdienst van PeekMusic: raadpleegt veel bronnen tegelijk en houdt de beste versie</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Toon een zwevende videokaart in 16:9 terwijl de speler is ingeklapt</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Speler openen</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Toont de huidige songtekstregel op je startscherm</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek-widget</string>
+    <string name="peek_widget_opacity">Dekking van achtergrond</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d%</string>
+    <string name="peek_widget_text_size">Tekstgrootte</string>
+    <string name="peek_widget_text_size_normal">Normaal</string>
+    <string name="peek_widget_text_size_large">Groot</string>
+    <string name="peek_widget_alignment">Uitlijning</string>
+    <string name="peek_widget_show_romanization">Romanisering tonen</string>
+    <string name="peek_widget_show_translation">Vertaling tonen</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Alleen als dit voor songteksten in de speler is ingeschakeld</string>
+    <string name="peek_widget_colors">Kleuren</string>
+    <string name="peek_widget_colors_cover">Hoes</string>
+    <string name="peek_widget_colors_system">Systeem</string>
+    <string name="peek_widget_colors_custom">Aangepast</string>
+    <string name="peek_widget_custom_color">Widgetkleur</string>
+    <string name="peek_widget_custom_color_description">De widgetkleuren worden van deze kleur afgeleid</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Beoordeel nummers vanuit de speler en deel je luistergeschiedenis</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Account koppelen</string>
+    <string name="peek_companion_connect_description">Koppel PeekMusic met een korte code aan je Music Companion-account</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Verbonden als %1$s</string>
+    <string name="peek_companion_disconnect_description">Tik om dit apparaat te ontkoppelen</string>
+    <string name="peek_companion_disconnect">Ontkoppelen</string>
+    <string name="peek_companion_disconnect_confirm">PeekMusic ontkoppelen van Music Companion? Je beoordelingen en geschiedenis blijven in je account staan.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Machtigingen</string>
+    <string name="peek_companion_permission_ratings">Beoordelingen bekijken en wijzigen</string>
+    <string name="peek_companion_permission_history">Luistergeschiedenis verzenden</string>
+    <string name="peek_companion_permission_allowed">Toegestaan</string>
+    <string name="peek_companion_permission_not_allowed">Niet toegestaan</string>
+    <string name="peek_companion_permissions_hint">Ontkoppel en koppel opnieuw om machtigingen te wijzigen</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Playlists op basis van je beoordelingen</string>
+    <string name="peek_rating_playlists_description">Houdt playlists bij in je bibliotheek, zoals je tienen, elke week een nieuwe mix en favorieten die je al een tijd niet hebt afgespeeld. Elke playlist verschijnt vanaf %1$d nummers. Nummers worden op de achtergrond opgezocht op YouTube Music.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Op basis van je beoordelingen</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Dikke tienen</string>
+    <string name="peek_rating_playlist_tens_description">Elk nummer dat je op Music Companion een 10 hebt gegeven</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Het betere werk</string>
+    <string name="peek_rating_playlist_favorites_description">Elk nummer dat je op Music Companion met een 7 of hoger hebt beoordeeld</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Verse vijftig</string>
+    <string name="peek_rating_playlist_weekly_description">50 willekeurige nummers uit je 500 best beoordeelde, elke maandag nieuw</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Vergeten pareltjes</string>
+    <string name="peek_rating_playlist_forgotten_description">Nummers die je met een 8 of hoger hebt beoordeeld en al drie maanden niet hebt afgespeeld</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Nieuwe lievelingen</string>
+    <string name="peek_rating_playlist_fresh_description">Nummers die je in de afgelopen 30 dagen met een 8 of hoger hebt beoordeeld</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Nog geen cijfer</string>
+    <string name="peek_rating_playlist_unrated_description">Nummers die je vaak afspeelt, maar nog niet hebt beoordeeld op Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Koppelen met Music Companion</string>
+    <string name="peek_companion_pair_instructions">Open Music Companion, log in en bevestig deze code:</string>
+    <string name="peek_companion_pair_open">Music Companion openen</string>
+    <string name="peek_companion_pair_waiting">Wachten op bevestiging…</string>
+    <string name="peek_companion_pair_denied">De koppeling is geweigerd.</string>
+    <string name="peek_companion_pair_expired">De code is verlopen. Probeer het opnieuw.</string>
+    <string name="peek_companion_pair_failed">Music Companion kon niet worden bereikt. Probeer het later opnieuw.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Beoordelen op Music Companion</string>
+    <string name="peek_companion_rating_remove">Beoordeling verwijderen</string>
+    <string name="peek_companion_rating_failed">De beoordeling kon niet worden opgeslagen.</string>
+    <string name="peek_companion_choose">Welk nummer is dit?</string>
+    <string name="peek_companion_choose_description">Music Companion heeft meerdere overeenkomsten gevonden. Je keuze wordt onthouden.</string>
+    <string name="peek_companion_choose_external_description">Dit nummer staat nog niet op Music Companion. Kies het juiste nummer en het wordt aan de catalogus toegevoegd.</string>
+    <string name="peek_companion_not_in_catalog">Dit nummer staat nog niet in de catalogus van Music Companion.</string>
+    <string name="peek_companion_unavailable">Music Companion is op dit moment niet bereikbaar.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Canvas-knop tonen</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Beoordelingsknop tonen</string>
+    <string name="peek_show_rating_button_description">Beoordeel het huidige nummer op Music Companion, naast de like-knop</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Intro's/outro's, instrumentaal, enz.</string>
+    <string name="peek_companion_rating_desc_1">Luister ik nooit meer naar</string>
+    <string name="peek_companion_rating_desc_2">Sla ik bijna altijd over</string>
+    <string name="peek_companion_rating_desc_3">Sla ik waarschijnlijk over</string>
+    <string name="peek_companion_rating_desc_4">50/50 overslaan of luisteren</string>
+    <string name="peek_companion_rating_desc_5">Luister ik meestal wel naar</string>
+    <string name="peek_companion_rating_desc_6">Luister ik naar als het langskomt, maar zoek ik niet op</string>
+    <string name="peek_companion_rating_desc_7">Komt in mijn playlist</string>
+    <string name="peek_companion_rating_desc_8">Zoek ik een paar keer op en luister ik naar als het langskomt</string>
+    <string name="peek_companion_rating_desc_9">Zoek ik regelmatig op</string>
+    <string name="peek_companion_rating_desc_10">Zoek ik heel vaak bewust op, een tijdlang mijn favoriete nummer</string>
+    <string name="peek_companion_rating_zero_note">Dit nummer telt op Music Companion niet mee in beoordelingen en aantallen nummers</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Beoordeling verlagen</string>
+    <string name="peek_companion_rating_increase">Beoordeling verhogen</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Nieuw in PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion is onze website om nummers te beoordelen en je muziek bij te houden. Koppel het om nummers direct in de speler te beoordelen.</string>
+    <string name="peek_companion_intro_ratings">Beoordeel het huidige nummer en bekijk de beoordelingen die je al hebt gegeven.</string>
+    <string name="peek_companion_intro_history">Als je dat toestaat, wordt je luistergeschiedenis daar ook bewaard.</string>
+    <string name="peek_companion_intro_later">Je hebt een Music Companion-account nodig. Je kunt ook later koppelen in Instellingen onder Integraties.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Dit apparaat meetellen?</string>
+    <string name="peek_active_count_message">PeekMusic wil graag weten op hoeveel apparaten het wordt gebruikt. Als je akkoord gaat, meldt de app één keer per dag aan onze server dat deze is geopend, met het platform en de versie. Er wordt geen ID verzonden en niets over jou of je muziek. Je kunt dit altijd wijzigen in Instellingen onder Privacy.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Nee, bedankt</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Actieve apparaten tellen</string>
+    <string name="peek_active_count_setting_description">Meldt één keer per dag aan onze server dat de app is geopend, met platform en versie. Geen ID, niets over jou of je muziek</string>
 </resources>

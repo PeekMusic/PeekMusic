@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Tikai mūzikas video</string>
     <string name="peek_video_filter_none">Bez video</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Oriģinālais tulkojums</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics MI tulkojums</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automātiskais tulkojums</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Tava PeekMusic 1.x bibliotēka ir šeit</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Kopīgot saiti</string>
     <string name="peek_friends_link_title">Vai pievienot draugu?</string>
     <string name="peek_friends_link_text">Vai nosūtīt draudzības pieprasījumu: %1$s?</string>
+    <string name="peek_friends_appear_offline">Rādīt mani bezsaistē</string>
+    <string name="peek_friends_appear_offline_desc">Draugi tevi redz bezsaistē un nevar tevi uzaicināt. Tu joprojām vari veidot telpas vai pievienoties ar kodu.</string>
+    <string name="peek_friends_invite_offline">Tavs statuss ir iestatīts uz bezsaisti</string>
     <string name="peek_precache_upcoming">Iepriekšēja kešošana</string>
     <string name="peek_precache_upcoming_desc">Atskaņošanas laikā lejupielādē nākamās dziesmas rindā, lai mūzika turpinātos arī ar vāju savienojumu</string>
     <string name="peek_precache_upcoming_off">Izslēgts</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Rāda kustīgus albumu vāciņus no Apple Music, ja tie ir pieejami. Izmanto vairāk krātuves un datu.</string>
     <string name="peek_listen_together_ios_user">iPhone lietotājs</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone ierīcē tas darbojas tikai tad, ja YouTube piedāvā video H.264 versiju. Daudziem video tās nav, tāpēc tas bieži paliek izslēgts. Līdz 720p.</string>
+    <string name="peek_podcast_captions">Subtitri</string>
+    <string name="peek_podcast_captions_language">Valoda</string>
+    <string name="peek_podcast_captions_unavailable">Subtitri nav pieejami</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic paša dziesmu tekstu pakalpojums: vienlaikus pārbauda daudzus avotus un patur labāko versiju</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Rādīt peldošu 16:9 video kartīti, kad atskaņotājs ir sakļauts</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Atvērt atskaņotāju</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Rāda pašreizējo dziesmas teksta rindu sākuma ekrānā</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek logrīks</string>
+    <string name="peek_widget_opacity">Fona necaurredzamība</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d%</string>
+    <string name="peek_widget_text_size">Teksta lielums</string>
+    <string name="peek_widget_text_size_normal">Parasts</string>
+    <string name="peek_widget_text_size_large">Liels</string>
+    <string name="peek_widget_alignment">Līdzinājums</string>
+    <string name="peek_widget_show_romanization">Rādīt latīņu rakstu</string>
+    <string name="peek_widget_show_translation">Rādīt tulkojumu</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Tikai tad, ja tas ir ieslēgts dziesmu tekstiem atskaņotājā</string>
+    <string name="peek_widget_colors">Krāsas</string>
+    <string name="peek_widget_colors_cover">Vāciņa</string>
+    <string name="peek_widget_colors_system">Sistēmas</string>
+    <string name="peek_widget_colors_custom">Pielāgotas</string>
+    <string name="peek_widget_custom_color">Logrīka krāsa</string>
+    <string name="peek_widget_custom_color_description">Logrīka krāsas tiek veidotas no šīs krāsas</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Vērtē dziesmas atskaņotājā un kopīgo savu klausīšanās vēsturi</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Savienot kontu</string>
+    <string name="peek_companion_connect_description">Savieno PeekMusic ar savu Music Companion kontu, izmantojot īsu kodu</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Savienots kā %1$s</string>
+    <string name="peek_companion_disconnect_description">Pieskaries, lai atvienotu šo ierīci</string>
+    <string name="peek_companion_disconnect">Atvienot</string>
+    <string name="peek_companion_disconnect_confirm">Vai atvienot PeekMusic no Music Companion? Tavi vērtējumi un vēsture paliks tavā kontā.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Atļaujas</string>
+    <string name="peek_companion_permission_ratings">Skatīt un mainīt vērtējumus</string>
+    <string name="peek_companion_permission_history">Sūtīt klausīšanās vēsturi</string>
+    <string name="peek_companion_permission_allowed">Atļauts</string>
+    <string name="peek_companion_permission_not_allowed">Nav atļauts</string>
+    <string name="peek_companion_permissions_hint">Lai mainītu atļaujas, atvieno kontu un savieno to vēlreiz</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Atskaņošanas saraksti no taviem vērtējumiem</string>
+    <string name="peek_rating_playlists_description">Uztur atskaņošanas sarakstus tavā bibliotēkā, piemēram, tavus desmitniekus, jaunu izlasi katru nedēļu un iecienītas dziesmas, kuras sen nav atskaņotas. Katrs parādās, kad dziesmu skaits sasniedz vismaz %1$d. Dziesmas fonā tiek meklētas YouTube Music.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">No taviem vērtējumiem</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Perfektie desmitnieki</string>
+    <string name="peek_rating_playlist_tens_description">Visas dziesmas, kurām vietnē Music Companion devi 10</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Labās dziesmas</string>
+    <string name="peek_rating_playlist_favorites_description">Visas dziesmas, kuras vietnē Music Companion novērtēji ar 7 vai vairāk</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">50 svaigas dziesmas</string>
+    <string name="peek_rating_playlist_weekly_description">50 nejauši izvēlētas dziesmas no tavām 500 visaugstāk novērtētajām, jaunas katru pirmdienu</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Aizmirstās pērles</string>
+    <string name="peek_rating_playlist_forgotten_description">Dziesmas, kuras novērtēji ar 8 vai vairāk un kuras nav atskaņotas trīs mēnešus</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Jaunie favorīti</string>
+    <string name="peek_rating_playlist_fresh_description">Dziesmas, kuras pēdējo 30 dienu laikā novērtēji ar 8 vai vairāk</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Gaida vērtējumu</string>
+    <string name="peek_rating_playlist_unrated_description">Dziesmas, kuras bieži klausies, bet kurām vietnē Music Companion vēl nav tava vērtējuma</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Savienot ar Music Companion</string>
+    <string name="peek_companion_pair_instructions">Atver Music Companion, piesakies un apstiprini šo kodu:</string>
+    <string name="peek_companion_pair_open">Atvērt Music Companion</string>
+    <string name="peek_companion_pair_waiting">Gaida apstiprinājumu…</string>
+    <string name="peek_companion_pair_denied">Savienojums tika noraidīts.</string>
+    <string name="peek_companion_pair_expired">Koda derīgums ir beidzies. Mēģini vēlreiz.</string>
+    <string name="peek_companion_pair_failed">Neizdevās sasniegt Music Companion. Mēģini vēlāk vēlreiz.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Novērtēt vietnē Music Companion</string>
+    <string name="peek_companion_rating_remove">Noņemt vērtējumu</string>
+    <string name="peek_companion_rating_failed">Vērtējumu neizdevās saglabāt.</string>
+    <string name="peek_companion_choose">Kura dziesma šī ir?</string>
+    <string name="peek_companion_choose_description">Music Companion atrada vairākas atbilstības. Tava izvēle tiks saglabāta.</string>
+    <string name="peek_companion_choose_external_description">Šīs dziesmas vēl nav vietnē Music Companion. Izvēlies pareizo, un tā tiks pievienota katalogam.</string>
+    <string name="peek_companion_not_in_catalog">Šīs dziesmas vēl nav Music Companion katalogā.</string>
+    <string name="peek_companion_unavailable">Music Companion pašlaik nav sasniedzams.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Rādīt Canvas pogu</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Rādīt vērtēšanas pogu</string>
+    <string name="peek_show_rating_button_description">Vērtē atskaņoto dziesmu vietnē Music Companion, blakus pogai “Patīk”</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Ievadi/noslēgumi, instrumentāli skaņdarbi u. c.</string>
+    <string name="peek_companion_rating_desc_1">Nekad vairs neklausīšos</string>
+    <string name="peek_companion_rating_desc_2">Gandrīz vienmēr izlaidīšu</string>
+    <string name="peek_companion_rating_desc_3">Visticamāk, izlaidīšu</string>
+    <string name="peek_companion_rating_desc_4">50/50: izlaidīšu vai klausīšos</string>
+    <string name="peek_companion_rating_desc_5">Parasti klausīšos</string>
+    <string name="peek_companion_rating_desc_6">Klausīšos, kad gadīsies, bet nemeklēšu</string>
+    <string name="peek_companion_rating_desc_7">Nonāk manā atskaņošanas sarakstā</string>
+    <string name="peek_companion_rating_desc_8">Pāris reižu sameklēšu un klausīšos, kad gadīsies</string>
+    <string name="peek_companion_rating_desc_9">Bieži meklēšu</string>
+    <string name="peek_companion_rating_desc_10">Ļoti bieži īpaši meklēšu, kādu laiku mīļākā dziesma</string>
+    <string name="peek_companion_rating_zero_note">Šī dziesma netiks iekļauta Music Companion vērtējumos un dziesmu skaitā</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Samazināt vērtējumu</string>
+    <string name="peek_companion_rating_increase">Palielināt vērtējumu</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Jaunumi PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion ir mūsu vietne dziesmu vērtēšanai un tavas mūzikas pārskatīšanai. Savieno to, lai vērtētu dziesmas tieši atskaņotājā.</string>
+    <string name="peek_companion_intro_ratings">Novērtē atskaņoto dziesmu un skati savus iepriekšējos vērtējumus.</string>
+    <string name="peek_companion_intro_history">Ja atļausi, tur tiks glabāta arī tava klausīšanās vēsture.</string>
+    <string name="peek_companion_intro_later">Tev ir nepieciešams Music Companion konts. Savienot vari arī vēlāk Iestatījumu sadaļā “Integrācijas”.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Vai ieskaitīt šo ierīci?</string>
+    <string name="peek_active_count_message">PeekMusic vēlas zināt, cik ierīču to izmanto. Ja piekrīti, lietotne reizi dienā paziņo mūsu serverim, ka tā tika atvērta, norādot platformu un versiju. Tā nesūta identifikatoru un neko par tevi vai tavu mūziku. To jebkurā laikā vari mainīt Iestatījumu sadaļā “Privātums”.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Nē, paldies</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Skaitīt aktīvās ierīces</string>
+    <string name="peek_active_count_setting_description">Reizi dienā paziņo mūsu serverim, ka lietotne tika atvērta, norādot platformu un versiju. Bez identifikatora, nekā par tevi vai tavu mūziku</string>
 </resources>

@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Csak zenei videók</string>
     <string name="peek_video_filter_none">Nincs videó</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Eredeti fordítás</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics MI-fordítás</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automatikus fordítás</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Itt van a PeekMusic 1.x könyvtárad</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Link megosztása</string>
     <string name="peek_friends_link_title">Hozzáadod barátként?</string>
     <string name="peek_friends_link_text">Barátkérést küldesz neki: %1$s?</string>
+    <string name="peek_friends_appear_offline">Megjelenés offline-ként</string>
+    <string name="peek_friends_appear_offline_desc">A barátaid offline-nak látnak, és nem tudnak meghívni. Továbbra is nyithatsz szobákat, vagy csatlakozhatsz kóddal.</string>
+    <string name="peek_friends_invite_offline">Offline-ként jelensz meg</string>
     <string name="peek_precache_upcoming">Előre gyorsítótárazás</string>
     <string name="peek_precache_upcoming_desc">Lejátszás közben letölti a sor következő dalait, így gyenge kapcsolatnál is folytatódik a lejátszás</string>
     <string name="peek_precache_upcoming_off">Ki</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Mozgó albumborítókat mutat az Apple Musicból, ha elérhetők. Több tárhelyet és adatot használ.</string>
     <string name="peek_listen_together_ios_user">iPhone-felhasználó</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone-on csak akkor működik, ha a YouTube kínál H.264-es verziót a videóból. Sok videónál ez hiányzik, ezért gyakran kikapcsolva marad. Legfeljebb 720p.</string>
+    <string name="peek_podcast_captions">Feliratok</string>
+    <string name="peek_podcast_captions_language">Nyelv</string>
+    <string name="peek_podcast_captions_unavailable">Nem érhető el felirat</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">A PeekMusic saját dalszövegszolgáltatása: egyszerre sok forrást kérdez le, és a legjobb változatot tartja meg</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Lebegő, 16:9 képarányú videókártya megjelenítése, amíg a lejátszó össze van csukva</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Lejátszó megnyitása</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">A dalszöveg aktuális sorát mutatja a kezdőképernyőn</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek widget</string>
+    <string name="peek_widget_opacity">Háttér átlátszatlansága</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d%</string>
+    <string name="peek_widget_text_size">Szövegméret</string>
+    <string name="peek_widget_text_size_normal">Normál</string>
+    <string name="peek_widget_text_size_large">Nagy</string>
+    <string name="peek_widget_alignment">Igazítás</string>
+    <string name="peek_widget_show_romanization">Latin betűs átírás megjelenítése</string>
+    <string name="peek_widget_show_translation">Fordítás megjelenítése</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Csak akkor, ha a lejátszóban be van kapcsolva a dalszövegekhez</string>
+    <string name="peek_widget_colors">Színek</string>
+    <string name="peek_widget_colors_cover">Borító</string>
+    <string name="peek_widget_colors_system">Rendszer</string>
+    <string name="peek_widget_colors_custom">Egyéni</string>
+    <string name="peek_widget_custom_color">Widget színe</string>
+    <string name="peek_widget_custom_color_description">A widget színei ebből a színből készülnek</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Értékeld a dalokat a lejátszóból, és oszd meg a hallgatási előzményeidet</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Fiók összekapcsolása</string>
+    <string name="peek_companion_connect_description">Kapcsold össze a PeekMusicot a Music Companion-fiókoddal egy rövid kóddal</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Csatlakoztatva mint %1$s</string>
+    <string name="peek_companion_disconnect_description">Koppints az eszköz leválasztásához</string>
+    <string name="peek_companion_disconnect">Leválasztás</string>
+    <string name="peek_companion_disconnect_confirm">Leválasztod a PeekMusicot a Music Companionról? Az értékeléseid és az előzményeid megmaradnak a fiókodban.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Engedélyek</string>
+    <string name="peek_companion_permission_ratings">Értékelések megtekintése és módosítása</string>
+    <string name="peek_companion_permission_history">Hallgatási előzmények küldése</string>
+    <string name="peek_companion_permission_allowed">Engedélyezve</string>
+    <string name="peek_companion_permission_not_allowed">Nincs engedélyezve</string>
+    <string name="peek_companion_permissions_hint">Az engedélyek módosításához válaszd le, majd csatlakoztasd újra</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Lejátszási listák az értékeléseidből</string>
+    <string name="peek_rating_playlists_description">Lejátszási listákat tart a könyvtáradban, például a tízeseidet, minden héten egy új válogatást és a rég nem hallgatott kedvenceidet. Egy lista akkor jelenik meg, ha legalább %1$d dal van benne. A dalokat a háttérben keresi meg a YouTube Musicon.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Az értékeléseid alapján</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Tiszta tízesek</string>
+    <string name="peek_rating_playlist_tens_description">Minden dal, amelyre 10-est adtál a Music Companionon</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">A legjava</string>
+    <string name="peek_rating_playlist_favorites_description">Minden dal, amelyet legalább 7-esre értékeltél a Music Companionon</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Friss ötven</string>
+    <string name="peek_rating_playlist_weekly_description">50 véletlenszerű dal az 500 legjobbra értékelt dalodból, minden hétfőn új</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Elfeledett gyöngyszemek</string>
+    <string name="peek_rating_playlist_forgotten_description">Dalok, amelyeket legalább 8-asra értékeltél, és három hónapja nem hallgattál</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Új kedvencek</string>
+    <string name="peek_rating_playlist_fresh_description">Dalok, amelyeket az elmúlt 30 napban legalább 8-asra értékeltél</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Értékelésre várnak</string>
+    <string name="peek_rating_playlist_unrated_description">Dalok, amelyeket gyakran hallgatsz, de még nem értékeltél a Music Companionon</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Csatlakozás a Music Companionhoz</string>
+    <string name="peek_companion_pair_instructions">Nyisd meg a Music Companiont, jelentkezz be, és erősítsd meg ezt a kódot:</string>
+    <string name="peek_companion_pair_open">Music Companion megnyitása</string>
+    <string name="peek_companion_pair_waiting">Várakozás a megerősítésre…</string>
+    <string name="peek_companion_pair_denied">A csatlakozás el lett utasítva.</string>
+    <string name="peek_companion_pair_expired">A kód lejárt. Próbáld újra.</string>
+    <string name="peek_companion_pair_failed">A Music Companion nem érhető el. Próbáld újra később.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Értékelés a Music Companionon</string>
+    <string name="peek_companion_rating_remove">Értékelés törlése</string>
+    <string name="peek_companion_rating_failed">Az értékelést nem sikerült menteni.</string>
+    <string name="peek_companion_choose">Melyik dal ez?</string>
+    <string name="peek_companion_choose_description">A Music Companion több találatot is talált. A választásodat megjegyezzük.</string>
+    <string name="peek_companion_choose_external_description">Ez a dal még nincs fent a Music Companionon. Válaszd ki a megfelelőt, és bekerül a katalógusba.</string>
+    <string name="peek_companion_not_in_catalog">Ez a dal még nincs benne a Music Companion katalógusában.</string>
+    <string name="peek_companion_unavailable">A Music Companion jelenleg nem érhető el.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Canvas gomb megjelenítése</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Értékelés gomb megjelenítése</string>
+    <string name="peek_show_rating_button_description">Értékeld az éppen szóló dalt a Music Companionon, a Tetszik gomb mellett</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Introk/outrók, instrumentális stb.</string>
+    <string name="peek_companion_rating_desc_1">Soha többé nem hallgatom meg</string>
+    <string name="peek_companion_rating_desc_2">Szinte mindig átugrom</string>
+    <string name="peek_companion_rating_desc_3">Valószínűleg átugrom</string>
+    <string name="peek_companion_rating_desc_4">50/50, hogy átugrom vagy meghallgatom</string>
+    <string name="peek_companion_rating_desc_5">Általában meghallgatom</string>
+    <string name="peek_companion_rating_desc_6">Meghallgatom, ha épp szól, de nem keresek rá</string>
+    <string name="peek_companion_rating_desc_7">Felkerül a lejátszási listámra</string>
+    <string name="peek_companion_rating_desc_8">Párszor rákeresek, és meghallgatom, ha épp szól</string>
+    <string name="peek_companion_rating_desc_9">Gyakran rákeresek</string>
+    <string name="peek_companion_rating_desc_10">Nagyon sokszor kifejezetten rákeresek, egy ideig a kedvenc dalom</string>
+    <string name="peek_companion_rating_zero_note">Ez a dal nem számít bele az értékelésekbe és a dalok számába a Music Companionon</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Értékelés csökkentése</string>
+    <string name="peek_companion_rating_increase">Értékelés növelése</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Újdonság a PeekMusicban</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">A Music Companion a weboldalunk, ahol dalokat értékelhetsz és nyomon követheted a zenéidet. Csatlakoztasd, hogy közvetlenül a lejátszóban értékelhesd a dalokat.</string>
+    <string name="peek_companion_intro_ratings">Értékeld az éppen szóló dalt, és nézd meg a korábbi értékeléseidet.</string>
+    <string name="peek_companion_intro_history">Ha engedélyezed, a hallgatási előzményeidet is ott őrizzük.</string>
+    <string name="peek_companion_intro_later">Music Companion-fiókra lesz szükséged. Később is csatlakozhatsz a Beállítások Integrációk részében.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Beleszámítsuk ezt az eszközt?</string>
+    <string name="peek_active_count_message">A PeekMusic szeretné tudni, hány eszközön használják. Ha beleegyezel, az alkalmazás naponta egyszer jelzi a szerverünknek, hogy megnyitották, a platformmal és a verzióval együtt. Nem küld azonosítót, és semmit sem rólad vagy a zenédről. Ezt bármikor módosíthatod a Beállítások Adatvédelem részében.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Köszönöm, nem</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Aktív eszközök számlálása</string>
+    <string name="peek_active_count_setting_description">Naponta egyszer jelzi a szerverünknek, hogy az alkalmazást megnyitották, a platformmal és a verzióval együtt. Nincs azonosító, és semmi rólad vagy a zenédről</string>
 </resources>

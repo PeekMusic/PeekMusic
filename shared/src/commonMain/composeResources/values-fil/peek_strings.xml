@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Music video lang</string>
     <string name="peek_video_filter_none">Walang video</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Orihinal na salin</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">Salin ng PeekLyrics AI</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Awtomatikong salin</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Narito na ang iyong PeekMusic 1.x library</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">I-share ang link</string>
     <string name="peek_friends_link_title">Magdagdag ng kaibigan?</string>
     <string name="peek_friends_link_text">Magpadala ng friend request kay %1$s?</string>
+    <string name="peek_friends_appear_offline">Magpakitang offline</string>
+    <string name="peek_friends_appear_offline_desc">Offline ka sa paningin ng mga kaibigan mo at hindi ka nila maiimbitahan. Puwede ka pa ring mag-host ng mga room o sumali gamit ang code.</string>
+    <string name="peek_friends_invite_offline">Nakatakda kang offline</string>
     <string name="peek_precache_upcoming">Mag-cache nang maaga</string>
     <string name="peek_precache_upcoming_desc">Dina-download ang mga susunod na kanta sa queue habang tumutugtog, para tuloy ang musika kahit mahina ang koneksyon</string>
     <string name="peek_precache_upcoming_off">Naka-off</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Nagpapakita ng animated na album cover mula sa Apple Music kapag mayroon. Mas maraming storage at data ang gamit.</string>
     <string name="peek_listen_together_ios_user">iPhone user</string>
     <string name="peek_youtube_canvas_ios_hint">Sa iPhone, gumagana lang ito kapag may H.264 na bersyon ng video ang YouTube. Maraming video ang wala nito, kaya madalas itong hindi lumalabas. Hanggang 720p.</string>
+    <string name="peek_podcast_captions">Mga subtitle</string>
+    <string name="peek_podcast_captions_language">Wika</string>
+    <string name="peek_podcast_captions_unavailable">Walang available na subtitle</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Sariling serbisyo ng lyrics ng PeekMusic: sabay-sabay na nagtatanong sa maraming source at pinipili ang pinakamagandang bersyon</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Magpakita ng lumulutang na 16:9 na video card habang naka-minimize ang player</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Buksan ang player</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Ipinapakita ang kasalukuyang linya ng lyrics sa iyong home screen</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek widget</string>
+    <string name="peek_widget_opacity">Opacity ng background</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d%</string>
+    <string name="peek_widget_text_size">Laki ng text</string>
+    <string name="peek_widget_text_size_normal">Normal</string>
+    <string name="peek_widget_text_size_large">Malaki</string>
+    <string name="peek_widget_alignment">Pagkakahanay</string>
+    <string name="peek_widget_show_romanization">Ipakita ang romanisasyon</string>
+    <string name="peek_widget_show_translation">Ipakita ang salin</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Kapag naka-on lang ito para sa lyrics sa player</string>
+    <string name="peek_widget_colors">Mga kulay</string>
+    <string name="peek_widget_colors_cover">Cover</string>
+    <string name="peek_widget_colors_system">System</string>
+    <string name="peek_widget_colors_custom">Custom</string>
+    <string name="peek_widget_custom_color">Kulay ng widget</string>
+    <string name="peek_widget_custom_color_description">Ibinabatay sa kulay na ito ang mga kulay ng widget</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Mag-rate ng mga kanta mula sa player at ibahagi ang iyong history ng pakikinig</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Ikonekta ang account</string>
+    <string name="peek_companion_connect_description">I-link ang PeekMusic sa iyong Music Companion account gamit ang maikling code</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Nakakonekta bilang %1$s</string>
+    <string name="peek_companion_disconnect_description">I-tap para idiskonekta ang device na ito</string>
+    <string name="peek_companion_disconnect">Idiskonekta</string>
+    <string name="peek_companion_disconnect_confirm">Idiskonekta ang PeekMusic sa Music Companion? Mananatili sa iyong account ang mga rating at history mo.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Mga pahintulot</string>
+    <string name="peek_companion_permission_ratings">Tingnan at baguhin ang mga rating</string>
+    <string name="peek_companion_permission_history">Ipadala ang history ng pakikinig</string>
+    <string name="peek_companion_permission_allowed">Pinapayagan</string>
+    <string name="peek_companion_permission_not_allowed">Hindi pinapayagan</string>
+    <string name="peek_companion_permissions_hint">Para baguhin ang mga pahintulot, idiskonekta at ikonekta ulit</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Mga playlist mula sa mga rating mo</string>
+    <string name="peek_rating_playlists_description">Naglalagay ng mga playlist sa iyong library, gaya ng mga kantang binigyan mo ng 10, bagong mix bawat linggo at mga paboritong matagal mo nang hindi napapakinggan. Lumalabas ang bawat isa kapag may %1$d kanta na ito o higit pa. Hinahanap ang mga kanta sa YouTube Music sa background.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Mula sa mga rating mo</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Perpektong 10</string>
+    <string name="peek_rating_playlist_tens_description">Lahat ng kantang binigyan mo ng 10 sa Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Magagandang Kanta</string>
+    <string name="peek_rating_playlist_favorites_description">Lahat ng kantang ni-rate mo ng 7 o mas mataas sa Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">50 Ngayong Linggo</string>
+    <string name="peek_rating_playlist_weekly_description">50 random na kanta mula sa 500 na may pinakamataas mong rating, bago tuwing Lunes</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Mga Nalimutang Hiyas</string>
+    <string name="peek_rating_playlist_forgotten_description">Mga kantang ni-rate mo ng 8 o mas mataas at tatlong buwan nang hindi napapakinggan</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Bagong Kinahuhumalingan</string>
+    <string name="peek_rating_playlist_fresh_description">Mga kantang ni-rate mo ng 8 o mas mataas sa nakalipas na 30 araw</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Wala Pang Rating</string>
+    <string name="peek_rating_playlist_unrated_description">Mga kantang madalas mong pinapakinggan pero hindi mo pa nare-rate sa Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Kumonekta sa Music Companion</string>
+    <string name="peek_companion_pair_instructions">Buksan ang Music Companion, mag-sign in at kumpirmahin ang code na ito:</string>
+    <string name="peek_companion_pair_open">Buksan ang Music Companion</string>
+    <string name="peek_companion_pair_waiting">Naghihintay ng kumpirmasyon…</string>
+    <string name="peek_companion_pair_denied">Tinanggihan ang koneksyon.</string>
+    <string name="peek_companion_pair_expired">Nag-expire na ang code. Subukan ulit.</string>
+    <string name="peek_companion_pair_failed">Hindi maabot ang Music Companion. Subukan ulit mamaya.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">I-rate sa Music Companion</string>
+    <string name="peek_companion_rating_remove">Alisin ang rating</string>
+    <string name="peek_companion_rating_failed">Hindi na-save ang rating.</string>
+    <string name="peek_companion_choose">Aling kanta ito?</string>
+    <string name="peek_companion_choose_description">May ilang tugmang nahanap ang Music Companion. Tatandaan ang pinili mo.</string>
+    <string name="peek_companion_choose_external_description">Wala pa sa Music Companion ang kantang ito. Piliin ang tama at idaragdag ito sa catalogue.</string>
+    <string name="peek_companion_not_in_catalog">Wala pa sa catalogue ng Music Companion ang kantang ito.</string>
+    <string name="peek_companion_unavailable">Hindi maabot ang Music Companion sa ngayon.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Ipakita ang Canvas button</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Ipakita ang button ng rating</string>
+    <string name="peek_show_rating_button_description">I-rate sa Music Companion ang tumutugtog na kanta, sa tabi ng like</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Mga intro/outro, instrumental, atbp.</string>
+    <string name="peek_companion_rating_desc_1">Hindi ko na pakikinggan ulit kailanman</string>
+    <string name="peek_companion_rating_desc_2">Halos palagi kong lalaktawan</string>
+    <string name="peek_companion_rating_desc_3">Malamang na lalaktawan ko</string>
+    <string name="peek_companion_rating_desc_4">50/50 kung lalaktawan o pakikinggan</string>
+    <string name="peek_companion_rating_desc_5">Kadalasang pakikinggan ko</string>
+    <string name="peek_companion_rating_desc_6">Pakikinggan ko kapag tumugtog, pero hindi ko hahanapin</string>
+    <string name="peek_companion_rating_desc_7">Pasok sa playlist ko</string>
+    <string name="peek_companion_rating_desc_8">Ilang beses kong hahanapin at pakikinggan ko kapag tumugtog</string>
+    <string name="peek_companion_rating_desc_9">Madalas kong hahanapin</string>
+    <string name="peek_companion_rating_desc_10">Napakaraming beses kong hahanapin, paboritong kanta nang matagal-tagal</string>
+    <string name="peek_companion_rating_zero_note">Hindi isasama ang kantang ito sa mga rating at bilang ng kanta sa Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Babaan ang rating</string>
+    <string name="peek_companion_rating_increase">Taasan ang rating</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Bago sa PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Ang Music Companion ang aming website para sa pag-rate ng mga kanta at pagsubaybay sa iyong musika. Ikonekta ito para makapag-rate ng mga kanta mismo sa player.</string>
+    <string name="peek_companion_intro_ratings">I-rate ang tumutugtog na kanta at tingnan ang mga rating na naibigay mo na.</string>
+    <string name="peek_companion_intro_history">Kung papayagan mo, itatago rin doon ang iyong history ng pakikinig.</string>
+    <string name="peek_companion_intro_later">Kailangan mo ng Music Companion account. Puwede ka ring kumonekta mamaya sa Mga setting, sa ilalim ng Mga Integrasyon.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Bilangin ang device na ito?</string>
+    <string name="peek_active_count_message">Gustong malaman ng PeekMusic kung ilang device ang gumagamit nito. Kung papayag ka, isang beses sa isang araw ay ipapaalam ng app sa aming server na binuksan ito, kasama ang platform at bersyon nito. Wala itong ipinapadalang ID o anumang tungkol sa iyo o sa musika mo. Mababago mo ito anumang oras sa Mga setting, sa ilalim ng Pagkapribado.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Hindi, salamat</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Bilangin ang mga aktibong device</string>
+    <string name="peek_active_count_setting_description">Ipinapaalam sa aming server isang beses sa isang araw na binuksan ang app, kasama ang platform at bersyon. Walang ID, walang anumang tungkol sa iyo o sa musika mo</string>
 </resources>

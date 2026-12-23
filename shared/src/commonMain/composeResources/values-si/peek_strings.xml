@@ -2,27 +2,271 @@
 <!-- PeekMusic strings, kept apart from upstream catalogs so Metrolist merges stay clean. Translated on Crowdin. -->
 <resources>
     <!-- Translators: Shown in the player's lyrics Peek when the song only has lyrics without timestamps. -->
+    <string name="peek_plain_lyrics_hint">කාල සටහන් රහිත ගී පද තිබේ</string>
     <!-- Translators: Settings page with audio quality, sound, crossfade and cast. -->
+    <string name="peek_settings_audio">ශ්‍රව්‍ය</string>
+    <string name="peek_settings_audio_description">ගුණත්වය, ශබ්දය, ක්‍රොස්ෆේඩ් සහ කාස්ට්</string>
+    <string name="peek_settings_audio_description_no_cast">ගුණත්වය, ශබ්දය සහ ක්‍රොස්ෆේඩ්</string>
     <!-- Translators: Supporting text beneath Export logs in the privacy settings: shares the local diagnostic log file. -->
+    <string name="peek_export_logs_description">උපාංගයේ ඇති ලොග් ගොනුව බෙදාගන්න, උදාහරණයක් ලෙස දෝෂ වාර්තාවක් සමඟ</string>
+    <string name="peek_settings_player_description">මෝස්තරය, පසුබිම සහ කුඩා ධාවකය</string>
+    <string name="peek_settings_home_library_description">මුල් පිටුවේ කොටස්, ස්වයංක්‍රීය ධාවන ලැයිස්තු සහ සැඟවූ අයිතම</string>
+    <string name="peek_settings_translation">ගී පද පරිවර්තනය</string>
+    <string name="peek_settings_translation_description">Google Translate මගින් ගී පද ස්වයංක්‍රීයව පරිවර්තනය කරන්න</string>
+    <string name="peek_settings_appearance_description">තේමාව, වර්ණ, අකුරු සහ ඝනත්වය</string>
+    <string name="peek_settings_queue_description">කලවම් කිරීම, සමාන සිංදු, අනුපිටපත් සහ බාගැනීම්</string>
+    <string name="peek_settings_privacy_description">සවන් දීමේ සහ සෙවීමේ ඉතිහාසය</string>
+    <string name="peek_translation_failed">පරිවර්තනය අසාර්ථක විය, පසුව නැවත උත්සාහ කරන්න</string>
+    <string name="peek_about_developer_role">PeekMusic සංවර්ධක</string>
     <!-- Translators: Content setting that decides which videos appear in search and playlists. -->
+    <string name="peek_video_filter">වීඩියෝ</string>
+    <string name="peek_video_filter_description">සෙවුම්, ධාවන ලැයිස්තු සහ නිර්දේශවල පෙන්වන වීඩියෝ මොනවාද යන්න. ධාවකයේ ශ්‍රව්‍ය/වීඩියෝ මාරු බොත්තම එලෙසම පවතී</string>
+    <string name="peek_video_filter_all">සියලු වීඩියෝ</string>
+    <string name="peek_video_filter_music">සංගීත වීඩියෝ පමණි</string>
+    <string name="peek_video_filter_none">වීඩියෝ නැත</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">මුල් පරිවර්තනය</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics AI පරිවර්තනය</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">ස්වයංක්‍රීය පරිවර්තනය</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
+    <string name="peek_onboarding_migration_title">ඔබගේ PeekMusic 1.x පුස්තකාලය මෙහි ඇත</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
+    <string name="peek_onboarding_migration_description">PeekMusic 1.x හි ඔබගේ පුස්තකාලය අපට හමු විය. ඔබගේ ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත මෙම අනුවාදයට ගෙන එන්න. සංක්‍රමණය අසාර්ථක වුවහොත් මුල් දත්ත සමුදාය නැවත ලබාගත හැක.</string>
     <!-- Translators: Onboarding text after the PeekMusic 1.x library and account were moved over. -->
+    <string name="peek_onboarding_migration_complete_description">ඔබගේ ගිණුම, ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත PeekMusic 2 හි සූදානම්ව ඇත.</string>
     <!-- Translators: Onboarding text after the PeekMusic 1.x library was moved over, without a signed-in account. -->
+    <string name="peek_onboarding_library_migrated_description">ඔබගේ ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත PeekMusic 2 හි සූදානම්ව ඇත.</string>
     <!-- Translators: Hint on the last onboarding page. -->
+    <string name="peek_onboarding_settings_hint">PeekMusic අභිරුචිකරණය කිරීමට ඉහළ දකුණු මෙනුවෙන් සැකසුම් විවෘත කරන්න.</string>
     <!-- Translators: Badge on onboarding settings that PeekMusic 1.x did not have. -->
+    <string name="peek_onboarding_new">නව</string>
     <!-- Translators: Description on the first onboarding page. -->
+    <string name="peek_onboarding_welcome_description">ඉක්මන් තේරීම් කිහිපයකින් පසු PeekMusic හි පෙනුම සහ ශබ්දය ඔබ කැමති ආකාරයට සැකසේ.</string>
     <!-- Translators: Onboarding page with app language, content language and region. -->
+    <string name="peek_onboarding_language_title">භාෂාව සහ කලාපය</string>
+    <string name="peek_onboarding_language_description">යෙදුමේ භාෂාව සහ ඔබට නිර්දේශ ලැබිය යුතු කලාපය තෝරන්න.</string>
     <!-- Translators: Onboarding page about theme and colors. -->
+    <string name="peek_onboarding_look_title">ඔබේම කරගන්න</string>
+    <string name="peek_onboarding_look_description">ලා පැහැති, අඳුරු හෝ තනි කළු; වර්ණ ඔබගේ බිතුපතෙන් හෝ වාදනය වන සිංදුවේ කවරයෙන්.</string>
     <!-- Translators: Onboarding page about the player and mini player design. -->
+    <string name="peek_onboarding_player_title">ධාවකය</string>
+    <string name="peek_onboarding_player_description">ධාවකයේ මෝස්තරය, එහි පසුබිම සහ කුඩා ධාවකයේ පෙනුම තෝරන්න.</string>
     <!-- Translators: Onboarding page about lyrics. Peek is the name of the lyrics line in the player; do not translate it. -->
+    <string name="peek_onboarding_lyrics_title">ගී පද සහ Peek</string>
+    <string name="peek_onboarding_lyrics_description">දැන් ගැයෙන පේළිය Peek මගින් ධාවකය තුළම පෙන්වයි. පරිවර්තන සහ ලතින් අකුරු ඊට පහළින් දිස්වේ.</string>
     <!-- Translators: Onboarding page about canvas, animated covers and music videos. -->
+    <string name="peek_onboarding_artwork_title">Canvas සහ වීඩියෝ</string>
+    <string name="peek_onboarding_artwork_description">චලනය වන කවර, Canvas ලූප සහ සංගීත වීඩියෝ, ඔබ කැමති ගුණත්වයෙන්.</string>
     <!-- Translators: Onboarding page about audio. -->
+    <string name="peek_onboarding_sound_title">ශබ්දය</string>
+    <string name="peek_onboarding_sound_description">ශ්‍රව්‍ය ගුණත්වය, සිංදු අතර ඒකාකාර හඬ මට්ටම සහ සුමට මාරුවීම්.</string>
     <!-- Translators: Onboarding page about content filters. -->
+    <string name="peek_onboarding_content_title">ඔබ දකින දේ</string>
+    <string name="peek_onboarding_content_description">සෙවුම්, නිර්දේශ සහ රේඩියෝව තුළ ඔබට කිසිසේත් අවශ්‍ය නැති දේ සඟවන්න.</string>
     <!-- Translators: Onboarding switch that sets canvas, animated cover, artist video and music video quality to 1080p at once. -->
+    <string name="peek_onboarding_high_quality">ඉහළ ගුණත්වය</string>
+    <string name="peek_onboarding_high_quality_description">Canvas, සජීවිකරණ කවර, කලාකරුවන්ගේ වීඩියෝ සහ සංගීත වීඩියෝ 1080p වලින්. වැඩි දත්ත ප්‍රමාණයක් භාවිත කරයි. එක් එක් දේ සැකසුම් තුළ වෙන වෙනම සැකසිය හැක.</string>
     <!-- Translators: Status on a canvas preview tile in onboarding when its switch is off. -->
+    <string name="peek_onboarding_preview_off">අක්‍රියයි</string>
     <!-- Translators: Status on the Spotify canvas preview tile when nothing was found without a Spotify sign-in. -->
+    <string name="peek_onboarding_preview_sign_in">හමු නොවීය. Spotify වෙත පිවිසීමෙන් තවත් සොයාගත හැක.</string>
     <!-- Translators: Status on a canvas preview tile when the example song has no moving artwork from that source. -->
+    <string name="peek_onboarding_preview_unavailable">මෙම සිංදුව සඳහා නොමැත</string>
+    <string name="peek_friends_title">මිතුරන්</string>
+    <string name="peek_friends_your_code">ඔබගේ මිතුරු කේතය</string>
+    <string name="peek_friends_code_hint">මිතුරන් ඔබව එක් කරගන්නේ මෙම කේතයෙනි.</string>
+    <string name="peek_friends_connecting">සම්බන්ධ වෙමින්…</string>
+    <string name="peek_friends_copy_code">කේතය පිටපත් කරන්න</string>
+    <string name="peek_friends_add_label">මිතුරු කේතය</string>
+    <string name="peek_friends_add">එක් කරන්න</string>
+    <string name="peek_friends_requests">මිතුරු ඉල්ලීම්</string>
+    <string name="peek_friends_accept">පිළිගන්න</string>
+    <string name="peek_friends_decline">ප්‍රතික්ෂේප කරන්න</string>
+    <string name="peek_friends_sent">යැවූ ඉල්ලීම්</string>
+    <string name="peek_friends_withdraw">ඉල්ලා අස්කරගන්න</string>
+    <string name="peek_friends_waiting">පිළිගන්නා තෙක් රැඳී සිටිමින්</string>
+    <string name="peek_friends_empty">තවම මිතුරන් නැත. ඔබගේ කේතය බෙදාගන්න, නැතහොත් මිතුරෙකුගේ කේතයක් එක් කරන්න.</string>
+    <string name="peek_friends_online">මාර්ගගතයි</string>
+    <string name="peek_friends_offline">මාර්ගගත නැත</string>
+    <string name="peek_friends_in_party">සාදයක සිටී</string>
+    <string name="peek_friends_join">එක්වන්න</string>
+    <string name="peek_friends_remove">මිතුරා ඉවත් කරන්න</string>
+    <string name="peek_friends_remove_confirm">%1$s ඔබගේ මිතුරන්ගෙන් ඉවත් කරන්නද?</string>
+    <string name="peek_friends_request_sent">%1$s වෙත මිතුරු ඉල්ලීම යවන ලදි</string>
+    <string name="peek_friends_added">ඔබ සහ %1$s දැන් මිතුරන් ය</string>
+    <string name="peek_friends_request_received">%1$s ඔබට මිතුරු ඉල්ලීමක් එවා ඇත</string>
+    <string name="peek_friends_error_unknown">මෙම මිතුරු කේතය කිසිවෙකුට නැත</string>
+    <string name="peek_friends_error_own">ඒ ඔබගේම මිතුරු කේතයයි</string>
+    <string name="peek_friends_error_limit">උත්සාහයන් වැඩියි. මිනිත්තුවකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="peek_friends_error_offline">මිතුරු සේවාව මේ මොහොතේ සම්බන්ධ වී නැත</string>
+    <string name="peek_friends_add_failed">මිතුරා එක් කළ නොහැකි විය: %1$s</string>
+    <string name="peek_friends_invite_title">සාද ආරාධනාව</string>
+    <string name="peek_friends_invite_text">%1$s ඔබට සාදයට ආරාධනා කරයි.</string>
+    <string name="peek_friends_invite">මිතුරන්ට ආරාධනා කරන්න</string>
+    <string name="peek_friends_invite_action">ආරාධනා කරන්න</string>
+    <string name="peek_friends_invited">%1$s වෙත ආරාධනාව යවන ලදි</string>
+    <string name="peek_friends_invite_none">ඔබගේ මිතුරන් කිසිවෙකු දැන් මාර්ගගතව නැත</string>
+    <string name="peek_friends_delete">PeekParty දත්ත මකන්න</string>
+    <string name="peek_friends_delete_desc">ඔබගේ මිතුරු කේතය, මිතුරන් සහ ඉල්ලීම් සේවාදායකයෙන් ඉවත් කරයි</string>
+    <string name="peek_friends_delete_confirm">ඔබගේ මිතුරු කේතය, මිතුරන් සහ විවෘත ඉල්ලීම් සේවාදායකයෙන් මකා දැමේ. ඉන්පසු ඔබට නව කේතයක් ලැබේ.</string>
+    <string name="peek_friends_deleted">PeekParty දත්ත මකන ලදි</string>
+    <string name="peek_party_rooms">කාමර</string>
+    <string name="peek_friends_invite_decline">ප්‍රතික්ෂේප කරන්න</string>
+    <string name="peek_friends_invite_declined">%1$s ඔබගේ ආරාධනාව ප්‍රතික්ෂේප කළා</string>
+    <string name="peek_party_based_on">Metrolist හි Listen Together මත පදනම් වේ</string>
+    <string name="peek_friends_share_link">සබැඳිය බෙදාගන්න</string>
+    <string name="peek_friends_link_title">මිතුරා එක් කරන්නද?</string>
+    <string name="peek_friends_link_text">%1$s වෙත මිතුරු ඉල්ලීමක් යවන්නද?</string>
+    <string name="peek_friends_appear_offline">මාර්ගගත නැති ලෙස පෙන්වන්න</string>
+    <string name="peek_friends_appear_offline_desc">මිතුරන්ට ඔබ පෙනෙන්නේ මාර්ගගත නැති ලෙස වන අතර ඔවුන්ට ඔබට ආරාධනා කළ නොහැක. එහෙත් ඔබට කාමර විවෘත කිරීමට හෝ කේතයකින් එක්වීමට හැක.</string>
+    <string name="peek_friends_invite_offline">ඔබ මාර්ගගත නැති ලෙස සකසා ඇත</string>
+    <string name="peek_precache_upcoming">කලින් පූරණය කරන්න</string>
+    <string name="peek_precache_upcoming_desc">සංගීතය වාදනය වන අතරතුර පෝලිමේ ඊළඟ සිංදු බාගන්න, එවිට දුර්වල සම්බන්ධතාවකදී වුවද වාදනය නොනැවතී සිදුවේ</string>
+    <string name="peek_precache_upcoming_off">අක්‍රියයි</string>
+    <string name="peek_precache_upcoming_count">ඊළඟ සිංදු %1$d</string>
+    <string name="peek_precache_upcoming_one">ඊළඟ සිංදුව</string>
+    <string name="peek_precache_wifi_only">Wi-Fi හරහා පමණක් කලින් පූරණය කරන්න</string>
+    <string name="peek_precache_wifi_only_desc">තවම වාදනය නොවන සිංදු සඳහා ජංගම දත්ත භාවිත නොකරන්න</string>
+    <string name="peek_listen_together_location_germany">ජර්මනිය</string>
+    <string name="peek_translation_rate_limited">Google Translate මේ මොහොතේ ඔබගේ ජාලයෙන් එන ඉල්ලීම් අවහිර කරයි. පසුව නැවත උත්සාහ කරන්න, නැතහොත් VPN එකක් භාවිත කරන්න.</string>
+    <string name="peek_download_cancel_title">බාගැනීම අවලංගු කරන්නද?</string>
+    <string name="peek_download_cancel_message">දැනටමත් බාගත් සිංදු ඔබගේ උපාංගයේ රැඳේ.</string>
+    <string name="peek_download_cancel_confirm">බාගැනීම නවත්වන්න</string>
+    <string name="peek_download_cancel_keep">දිගටම බාගන්න</string>
+    <string name="peek_canvas_desktop_desc">තිබේ නම් Spotify Canvas සහ YouTube සංගීත වීඩියෝ ශබ්දය රහිතව ධාවකයට පිටුපසින් හෝ එහි කවරය තුළ ධාවනය කරන්න. වැඩි ආචයනයක් සහ දත්ත ප්‍රමාණයක් භාවිත කරයි.</string>
+    <string name="peek_canvas_placement">Canvas ස්ථානය</string>
+    <string name="peek_canvas_placement_page">සම්පූර්ණ ධාවකය</string>
+    <string name="peek_canvas_placement_cover">කවරය පමණි</string>
+    <string name="peek_lyrics_view_off">අක්‍රියයි</string>
+    <string name="peek_youtube_canvas_desktop_hint">ඩෙස්ක්ටොප් පරිගණකයේදී වැඩි සැකසුම් බලයක් අවශ්‍ය වේ, විශේෂයෙන් 480p ට වැඩි විට. වීඩියෝව හිරවෙමින් ධාවනය වේ නම් අඩු ගුණත්වයක් තෝරන්න.</string>
+    <string name="peek_animated_covers_desktop_desc">තිබේ නම් Apple Music වෙතින් සජීවිකරණ ඇල්බම කවර පෙන්වන්න. වැඩි ආචයනයක් සහ දත්ත ප්‍රමාණයක් භාවිත කරයි.</string>
+    <string name="peek_listen_together_ios_user">iPhone පරිශීලක</string>
+    <string name="peek_youtube_canvas_ios_hint">iPhone හි මෙය ක්‍රියා කරන්නේ YouTube විසින් වීඩියෝවේ H.264 අනුවාදයක් ලබා දෙන විට පමණි. බොහෝ වීඩියෝවල එය නොමැති බැවින් මෙය බොහෝ විට අක්‍රියව පවතී. උපරිමය 720p.</string>
+    <string name="peek_podcast_captions">උපසිරැසි</string>
+    <string name="peek_podcast_captions_language">භාෂාව</string>
+    <string name="peek_podcast_captions_unavailable">උපසිරැසි නොමැත</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic හි ම ගී පද සේවාව: එකවර මූලාශ්‍ර රැසකින් විමසා හොඳම අනුවාදය තබාගනී</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">ධාවකය හකුළා ඇති විට පාවෙන 16:9 වීඩියෝ කාඩ්පතක් පෙන්වන්න</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">ධාවකය විවෘත කරන්න</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">වත්මන් ගී පද පේළිය ඔබගේ මුල් තිරයේ පෙන්වයි</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek විජට්ටුව</string>
+    <string name="peek_widget_opacity">පසුබිමේ පාරාන්ධතාව</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d%</string>
+    <string name="peek_widget_text_size">අකුරු ප්‍රමාණය</string>
+    <string name="peek_widget_text_size_normal">සාමාන්‍ය</string>
+    <string name="peek_widget_text_size_large">විශාල</string>
+    <string name="peek_widget_alignment">පෙළගැස්ම</string>
+    <string name="peek_widget_show_romanization">රෝම අකුරින් පෙන්වන්න</string>
+    <string name="peek_widget_show_translation">පරිවර්තනය පෙන්වන්න</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">ධාවකයේ ගී පද සඳහා එය සක්‍රිය කර ඇති විට පමණි</string>
+    <string name="peek_widget_colors">වර්ණ</string>
+    <string name="peek_widget_colors_cover">කවරය</string>
+    <string name="peek_widget_colors_system">පද්ධතිය</string>
+    <string name="peek_widget_colors_custom">අභිරුචි</string>
+    <string name="peek_widget_custom_color">විජට්ටුවේ වර්ණය</string>
+    <string name="peek_widget_custom_color_description">විජට්ටුවේ වර්ණ සෑදෙන්නේ මෙම වර්ණයෙනි</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">ධාවකයෙන්ම සිංදු ශ්‍රේණිගත කර ඔබගේ සවන් දීමේ ඉතිහාසය බෙදාගන්න</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">ගිණුම සම්බන්ධ කරන්න</string>
+    <string name="peek_companion_connect_description">කෙටි කේතයකින් PeekMusic ඔබගේ Music Companion ගිණුමට සම්බන්ධ කරන්න</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">%1$s ලෙස සම්බන්ධ වී ඇත</string>
+    <string name="peek_companion_disconnect_description">මෙම උපාංගය විසන්ධි කිරීමට තට්ටු කරන්න</string>
+    <string name="peek_companion_disconnect">විසන්ධි කරන්න</string>
+    <string name="peek_companion_disconnect_confirm">PeekMusic, Music Companion වෙතින් විසන්ධි කරන්නද? ඔබගේ ශ්‍රේණිගත කිරීම් සහ ඉතිහාසය ඔබගේ ගිණුමේ රැඳේ.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">අවසර</string>
+    <string name="peek_companion_permission_ratings">ශ්‍රේණිගත කිරීම් බැලීම සහ වෙනස් කිරීම</string>
+    <string name="peek_companion_permission_history">සවන් දීමේ ඉතිහාසය යැවීම</string>
+    <string name="peek_companion_permission_allowed">අවසර ඇත</string>
+    <string name="peek_companion_permission_not_allowed">අවසර නැත</string>
+    <string name="peek_companion_permissions_hint">අවසර වෙනස් කිරීමට, විසන්ධි කර නැවත සම්බන්ධ කරන්න</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">ඔබගේ ශ්‍රේණිගත කිරීම් මත සෑදූ ධාවන ලැයිස්තු</string>
+    <string name="peek_rating_playlists_description">ඔබ 10 ලබා දුන් සිංදු, සෑම සතියකම නව මිශ්‍රණයක් සහ කලකින් වාදනය නොකළ ප්‍රියතම සිංදු වැනි ධාවන ලැයිස්තු ඔබගේ පුස්තකාලයේ තබාගනී. සිංදු ගණන අවම වශයෙන් %1$d වූ විට එක් එක් ලැයිස්තුව දිස්වේ. සිංදු පසුබිමින් YouTube Music හි සොයනු ලැබේ.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">ඔබගේ ශ්‍රේණිගත කිරීම්වලින්</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">දහයෙන් දහයක්</string>
+    <string name="peek_rating_playlist_tens_description">Music Companion හි ඔබ 10 ලබා දුන් සියලු සිංදු</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">හොඳම ටික</string>
+    <string name="peek_rating_playlist_favorites_description">Music Companion හි ඔබ 7 හෝ ඊට වැඩියෙන් ශ්‍රේණිගත කළ සියලු සිංදු</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">මේ සතියේ 50</string>
+    <string name="peek_rating_playlist_weekly_description">ඔබ ඉහළින්ම ශ්‍රේණිගත කළ සිංදු 500න් අහඹු ලෙස තෝරාගත් සිංදු 50ක්, සෑම සඳුදාවකම අලුත් වේ</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">අමතක වූ මැණික්</string>
+    <string name="peek_rating_playlist_forgotten_description">ඔබ 8 හෝ ඊට වැඩියෙන් ශ්‍රේණිගත කළ, මාස තුනක් තිස්සේ වාදනය නොකළ සිංදු</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">අලුතෙන් හිත ගිය සිංදු</string>
+    <string name="peek_rating_playlist_fresh_description">පසුගිය දින 30 තුළ ඔබ 8 හෝ ඊට වැඩියෙන් ශ්‍රේණිගත කළ සිංදු</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">තවම ශ්‍රේණිගත නොකළ</string>
+    <string name="peek_rating_playlist_unrated_description">ඔබ නිතර වාදනය කරන නමුත් Music Companion හි තවම ශ්‍රේණිගත කර නැති සිංදු</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Music Companion වෙත සම්බන්ධ වන්න</string>
+    <string name="peek_companion_pair_instructions">Music Companion විවෘත කර, පිවිස, මෙම කේතය තහවුරු කරන්න:</string>
+    <string name="peek_companion_pair_open">Music Companion විවෘත කරන්න</string>
+    <string name="peek_companion_pair_waiting">තහවුරු කරන තෙක් රැඳී සිටිමින්…</string>
+    <string name="peek_companion_pair_denied">සම්බන්ධතාව ප්‍රතික්ෂේප කරන ලදි.</string>
+    <string name="peek_companion_pair_expired">කේතය කල් ඉකුත් වී ඇත. නැවත උත්සාහ කරන්න.</string>
+    <string name="peek_companion_pair_failed">Music Companion වෙත සම්බන්ධ විය නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Music Companion හි ශ්‍රේණිගත කරන්න</string>
+    <string name="peek_companion_rating_remove">ශ්‍රේණිගත කිරීම ඉවත් කරන්න</string>
+    <string name="peek_companion_rating_failed">ශ්‍රේණිගත කිරීම සුරැකිය නොහැකි විය.</string>
+    <string name="peek_companion_choose">මේ කුමන සිංදුවද?</string>
+    <string name="peek_companion_choose_description">Music Companion හි ගැළපෙන සිංදු කිහිපයක් හමු විය. ඔබගේ තේරීම මතක තබාගැනේ.</string>
+    <string name="peek_companion_choose_external_description">මෙම සිංදුව තවම Music Companion හි නැත. නිවැරදි එක තෝරන්න, එවිට එය නාමාවලියට එක් වේ.</string>
+    <string name="peek_companion_not_in_catalog">මෙම සිංදුව තවම Music Companion නාමාවලියේ නැත.</string>
+    <string name="peek_companion_unavailable">මේ මොහොතේ Music Companion වෙත සම්බන්ධ විය නොහැක.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Canvas බොත්තම පෙන්වන්න</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">ශ්‍රේණිගත කිරීමේ බොත්තම පෙන්වන්න</string>
+    <string name="peek_show_rating_button_description">වාදනය වන සිංදුව Music Companion හි ශ්‍රේණිගත කරන්න, කැමතියි බොත්තම අසලින්</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">හැඳින්වීම්/අවසන් කොටස්, වාද්‍ය ඛණ්ඩ ආදිය</string>
+    <string name="peek_companion_rating_desc_1">ආයේ කවදාවත් අහන්නේ නැහැ</string>
+    <string name="peek_companion_rating_desc_2">හැම වතාවෙම වගේ මඟහරිනවා</string>
+    <string name="peek_companion_rating_desc_3">බොහෝ දුරට මඟහරිනවා</string>
+    <string name="peek_companion_rating_desc_4">මඟහැරීම සහ ඇසීම 50/50</string>
+    <string name="peek_companion_rating_desc_5">සාමාන්‍යයෙන් අහනවා</string>
+    <string name="peek_companion_rating_desc_6">වාදනය වුණොත් අහනවා, හොයාගෙන යන්නේ නැහැ</string>
+    <string name="peek_companion_rating_desc_7">මගේ ධාවන ලැයිස්තුවට එකතු කරනවා</string>
+    <string name="peek_companion_rating_desc_8">කිහිප වතාවක් හොයාගෙන අහනවා, වාදනය වුණොත් අහනවා</string>
+    <string name="peek_companion_rating_desc_9">නිතර හොයාගෙන අහනවා</string>
+    <string name="peek_companion_rating_desc_10">බොහෝ වාර ගණනක් උනන්දුවෙන් හොයාගෙන අහනවා, කාලයක් යනකම් ප්‍රියතම සිංදුව</string>
+    <string name="peek_companion_rating_zero_note">Music Companion හි ශ්‍රේණිගත කිරීම්වලට සහ සිංදු ගණනට මෙම සිංදුව ඇතුළත් නොවේ</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">ශ්‍රේණිගත කිරීම අඩු කරන්න</string>
+    <string name="peek_companion_rating_increase">ශ්‍රේණිගත කිරීම වැඩි කරන්න</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">PeekMusic හි අලුත් දේ</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion යනු සිංදු ශ්‍රේණිගත කිරීමට සහ ඔබගේ සංගීතය පිළිබඳ සටහන් තබාගැනීමට ඇති අපගේ වෙබ් අඩවියයි. ධාවකය තුළම සිංදු ශ්‍රේණිගත කිරීමට එය සම්බන්ධ කරන්න.</string>
+    <string name="peek_companion_intro_ratings">වාදනය වන සිංදුව ශ්‍රේණිගත කර ඔබ දැනටමත් ලබා දී ඇති ශ්‍රේණිගත කිරීම් බලන්න.</string>
+    <string name="peek_companion_intro_history">ඔබ අවසර දෙන්නේ නම්, ඔබගේ සවන් දීමේ ඉතිහාසයද එහි තබාගැනේ.</string>
+    <string name="peek_companion_intro_later">ඔබට Music Companion ගිණුමක් අවශ්‍ය වේ. පසුව සැකසුම් තුළ “ඒකාබද්ධ කිරීම්” යටතේද සම්බන්ධ කළ හැක.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">මෙම උපාංගය ගණනට ඇතුළත් කරන්නද?</string>
+    <string name="peek_active_count_message">PeekMusic භාවිත කරන උපාංග ගණන දැනගැනීමට අපි කැමැත්තෙමු. ඔබ එකඟ වන්නේ නම්, යෙදුම විවෘත කළ බව එහි වේදිකාව සහ අනුවාදය සමඟ දිනකට වරක් අපගේ සේවාදායකයට දන්වයි. හැඳුනුම් අංකයක් හෝ ඔබ ගැන හෝ ඔබගේ සංගීතය ගැන කිසිවක් යවන්නේ නැත. සැකසුම් තුළ “පෞද්ගලිකත්වය” යටතේ මෙය ඕනෑම වේලාවක වෙනස් කළ හැක.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">එපා, ස්තූතියි</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">සක්‍රිය උපාංග ගණන් කරන්න</string>
+    <string name="peek_active_count_setting_description">යෙදුම විවෘත කළ බව වේදිකාව සහ අනුවාදය සමඟ දිනකට වරක් අපගේ සේවාදායකයට දන්වයි. හැඳුනුම් අංකයක් නැත, ඔබ ගැන හෝ ඔබගේ සංගීතය ගැන කිසිවක් නැත</string>
 </resources>

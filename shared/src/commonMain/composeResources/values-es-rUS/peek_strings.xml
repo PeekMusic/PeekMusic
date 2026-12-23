@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Solo videos musicales</string>
     <string name="peek_video_filter_none">Sin videos</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Traducción original</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">Traducción con IA de PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Traducción automática</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Tu biblioteca de PeekMusic 1.x está aquí</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Compartir enlace</string>
     <string name="peek_friends_link_title">¿Agregar amigo?</string>
     <string name="peek_friends_link_text">¿Enviar solicitud de amistad a %1$s?</string>
+    <string name="peek_friends_appear_offline">Aparecer como desconectado</string>
+    <string name="peek_friends_appear_offline_desc">Tus amigos te ven como desconectado y no pueden invitarte. Igual puedes crear salas o unirte con un código.</string>
+    <string name="peek_friends_invite_offline">Apareces como desconectado</string>
     <string name="peek_precache_upcoming">Caché anticipado</string>
     <string name="peek_precache_upcoming_desc">Descarga las próximas canciones de la cola mientras escuchas, para que la música siga con una conexión débil</string>
     <string name="peek_precache_upcoming_off">Desactivado</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Muestra portadas de álbum animadas de Apple Music cuando están disponibles. Usa más almacenamiento y datos.</string>
     <string name="peek_listen_together_ios_user">Usuario de iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">En iPhone solo funciona cuando YouTube ofrece una versión H.264 del video. Muchos videos no la tienen, así que a menudo no aparece. Hasta 720p.</string>
+    <string name="peek_podcast_captions">Subtítulos</string>
+    <string name="peek_podcast_captions_language">Idioma</string>
+    <string name="peek_podcast_captions_unavailable">No hay subtítulos disponibles</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">El servicio de letras propio de PeekMusic: consulta muchas fuentes a la vez y se queda con la mejor versión</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Muestra una tarjeta de video flotante en 16:9 mientras el reproductor está minimizado</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Abrir reproductor</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Muestra la línea actual de la letra en tu pantalla principal</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Widget de Peek</string>
+    <string name="peek_widget_opacity">Opacidad del fondo</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Tamaño del texto</string>
+    <string name="peek_widget_text_size_normal">Normal</string>
+    <string name="peek_widget_text_size_large">Grande</string>
+    <string name="peek_widget_alignment">Alineación</string>
+    <string name="peek_widget_show_romanization">Mostrar romanización</string>
+    <string name="peek_widget_show_translation">Mostrar traducción</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Solo si está activada para las letras en el reproductor</string>
+    <string name="peek_widget_colors">Colores</string>
+    <string name="peek_widget_colors_cover">Portada</string>
+    <string name="peek_widget_colors_system">Sistema</string>
+    <string name="peek_widget_colors_custom">Personalizados</string>
+    <string name="peek_widget_custom_color">Color del widget</string>
+    <string name="peek_widget_custom_color_description">Los colores del widget se generan a partir de este color</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Califica canciones desde el reproductor y comparte tu historial</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Conectar cuenta</string>
+    <string name="peek_companion_connect_description">Vincula PeekMusic con tu cuenta de Music Companion mediante un código corto</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Conectado como %1$s</string>
+    <string name="peek_companion_disconnect_description">Toca para desconectar este dispositivo</string>
+    <string name="peek_companion_disconnect">Desconectar</string>
+    <string name="peek_companion_disconnect_confirm">¿Desconectar PeekMusic de Music Companion? Tus calificaciones y tu historial se quedan en tu cuenta.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Permisos</string>
+    <string name="peek_companion_permission_ratings">Ver y cambiar calificaciones</string>
+    <string name="peek_companion_permission_history">Enviar el historial</string>
+    <string name="peek_companion_permission_allowed">Permitido</string>
+    <string name="peek_companion_permission_not_allowed">No permitido</string>
+    <string name="peek_companion_permissions_hint">Para cambiar los permisos, desconecta y vuelve a conectar</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Listas de reproducción según tus calificaciones</string>
+    <string name="peek_rating_playlists_description">Mantiene listas de reproducción en tu biblioteca, como tus dieces, una mezcla nueva cada semana y favoritas que hace tiempo no escuchas. Cada una aparece a partir de %1$d canciones. Las canciones se buscan en YouTube Music en segundo plano.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Según tus calificaciones</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Puro diez</string>
+    <string name="peek_rating_playlist_tens_description">Todas las canciones a las que les diste un 10 en Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Lo bueno</string>
+    <string name="peek_rating_playlist_favorites_description">Todas las canciones que calificaste con 7 o más en Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">50 de la semana</string>
+    <string name="peek_rating_playlist_weekly_description">50 canciones al azar de entre tus 500 mejor calificadas, nuevas cada lunes</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Joyas olvidadas</string>
+    <string name="peek_rating_playlist_forgotten_description">Canciones que calificaste con 8 o más y que no has escuchado en los últimos tres meses</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Flechazos recientes</string>
+    <string name="peek_rating_playlist_fresh_description">Canciones que calificaste con 8 o más en los últimos 30 días</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Todavía sin calificar</string>
+    <string name="peek_rating_playlist_unrated_description">Canciones que escuchas a menudo pero que todavía no has calificado en Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Conectar con Music Companion</string>
+    <string name="peek_companion_pair_instructions">Abre Music Companion, inicia sesión y confirma este código:</string>
+    <string name="peek_companion_pair_open">Abrir Music Companion</string>
+    <string name="peek_companion_pair_waiting">Esperando confirmación…</string>
+    <string name="peek_companion_pair_denied">Se rechazó la conexión.</string>
+    <string name="peek_companion_pair_expired">El código venció. Inténtalo de nuevo.</string>
+    <string name="peek_companion_pair_failed">No se pudo contactar a Music Companion. Inténtalo de nuevo más tarde.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Calificar en Music Companion</string>
+    <string name="peek_companion_rating_remove">Quitar calificación</string>
+    <string name="peek_companion_rating_failed">No se pudo guardar la calificación.</string>
+    <string name="peek_companion_choose">¿Qué canción es esta?</string>
+    <string name="peek_companion_choose_description">Music Companion encontró varias coincidencias. Tu elección se recordará.</string>
+    <string name="peek_companion_choose_external_description">Esta canción todavía no está en Music Companion. Elige la correcta y se agregará al catálogo.</string>
+    <string name="peek_companion_not_in_catalog">Esta canción todavía no está en el catálogo de Music Companion.</string>
+    <string name="peek_companion_unavailable">En este momento no se puede contactar a Music Companion.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Mostrar botón de Canvas</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Mostrar botón de calificación</string>
+    <string name="peek_show_rating_button_description">Califica la canción que suena en Music Companion, junto a Me gusta</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Intros/outros, instrumentales, etc.</string>
+    <string name="peek_companion_rating_desc_1">No la voy a escuchar nunca más</string>
+    <string name="peek_companion_rating_desc_2">La voy a saltar casi siempre</string>
+    <string name="peek_companion_rating_desc_3">Lo más probable es que la salte</string>
+    <string name="peek_companion_rating_desc_4">50/50 entre saltarla y escucharla</string>
+    <string name="peek_companion_rating_desc_5">Normalmente la voy a escuchar</string>
+    <string name="peek_companion_rating_desc_6">La voy a escuchar si suena, pero no la voy a buscar</string>
+    <string name="peek_companion_rating_desc_7">Va a mi lista de reproducción</string>
+    <string name="peek_companion_rating_desc_8">La voy a buscar un par de veces y a escuchar cuando suene</string>
+    <string name="peek_companion_rating_desc_9">La voy a buscar seguido</string>
+    <string name="peek_companion_rating_desc_10">La voy a buscar muchísimas veces, mi canción favorita por un tiempo</string>
+    <string name="peek_companion_rating_zero_note">Esta canción no contará para las calificaciones ni para el número de canciones en Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Bajar calificación</string>
+    <string name="peek_companion_rating_increase">Subir calificación</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Novedades de PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion es nuestro sitio web para calificar canciones y llevar un registro de tu música. Conéctalo para calificar canciones directamente en el reproductor.</string>
+    <string name="peek_companion_intro_ratings">Califica la canción que suena y mira las calificaciones que ya hiciste.</string>
+    <string name="peek_companion_intro_history">Si lo permites, tu historial también se guarda ahí.</string>
+    <string name="peek_companion_intro_later">Necesitas una cuenta de Music Companion. También puedes conectarla más tarde en Configuración, en Integraciones.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">¿Contar este dispositivo?</string>
+    <string name="peek_active_count_message">A PeekMusic le gustaría saber cuántos dispositivos lo usan. Si aceptas, la app le avisa a nuestro servidor una vez al día que se abrió, junto con su plataforma y versión. No envía ningún identificador ni nada sobre ti o tu música. Puedes cambiarlo cuando quieras en Configuración, en Privacidad.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">No, gracias</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Contar dispositivos activos</string>
+    <string name="peek_active_count_setting_description">Le avisa a nuestro servidor una vez al día que se abrió la app, con plataforma y versión. Sin identificador ni nada sobre ti o tu música</string>
 </resources>

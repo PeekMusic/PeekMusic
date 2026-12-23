@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Bara musikvideor</string>
     <string name="peek_video_filter_none">Inga videor</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Originalöversättning</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">AI-översättning från PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automatisk översättning</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Ditt PeekMusic 1.x-bibliotek är här</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Dela länk</string>
     <string name="peek_friends_link_title">Lägga till vän?</string>
     <string name="peek_friends_link_text">Skicka en vänförfrågan till %1$s?</string>
+    <string name="peek_friends_appear_offline">Visa som offline</string>
+    <string name="peek_friends_appear_offline_desc">Vänner ser dig som offline och kan inte bjuda in dig. Du kan fortfarande skapa rum eller gå med via en kod.</string>
+    <string name="peek_friends_invite_offline">Du visas som offline</string>
     <string name="peek_precache_upcoming">Förhandscachning</string>
     <string name="peek_precache_upcoming_desc">Laddar ner nästa låtar i kön medan musiken spelas, så att uppspelningen fortsätter vid svag anslutning</string>
     <string name="peek_precache_upcoming_off">Av</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Visa rörliga albumomslag från Apple Music när de finns. Använder mer lagring och data.</string>
     <string name="peek_listen_together_ios_user">iPhone-användare</string>
     <string name="peek_youtube_canvas_ios_hint">På iPhone fungerar det bara när YouTube erbjuder en H.264-version av videon. Många videor saknar den, så det är ofta avstängt. Upp till 720p.</string>
+    <string name="peek_podcast_captions">Undertexter</string>
+    <string name="peek_podcast_captions_language">Språk</string>
+    <string name="peek_podcast_captions_unavailable">Inga undertexter tillgängliga</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusics egen låttexttjänst: frågar många källor samtidigt och behåller den bästa versionen</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Visa ett svävande videokort i 16:9 när spelaren är minimerad</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Öppna spelaren</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Visar den aktuella låttextraden på hemskärmen</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek-widget</string>
+    <string name="peek_widget_opacity">Bakgrundens opacitet</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Textstorlek</string>
+    <string name="peek_widget_text_size_normal">Normal</string>
+    <string name="peek_widget_text_size_large">Stor</string>
+    <string name="peek_widget_alignment">Justering</string>
+    <string name="peek_widget_show_romanization">Visa romanisering</string>
+    <string name="peek_widget_show_translation">Visa översättning</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Bara när det är aktiverat för låttexter i spelaren</string>
+    <string name="peek_widget_colors">Färger</string>
+    <string name="peek_widget_colors_cover">Omslag</string>
+    <string name="peek_widget_colors_system">System</string>
+    <string name="peek_widget_colors_custom">Anpassat</string>
+    <string name="peek_widget_custom_color">Widgetfärg</string>
+    <string name="peek_widget_custom_color_description">Widgetens färger skapas utifrån den här färgen</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Betygsätt låtar från spelaren och dela din lyssningshistorik</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Anslut konto</string>
+    <string name="peek_companion_connect_description">Koppla PeekMusic till ditt Music Companion-konto med en kort kod</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Ansluten som %1$s</string>
+    <string name="peek_companion_disconnect_description">Tryck för att koppla från den här enheten</string>
+    <string name="peek_companion_disconnect">Koppla från</string>
+    <string name="peek_companion_disconnect_confirm">Vill du koppla från PeekMusic från Music Companion? Dina betyg och din historik finns kvar i ditt konto.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Behörigheter</string>
+    <string name="peek_companion_permission_ratings">Visa och ändra betyg</string>
+    <string name="peek_companion_permission_history">Skicka lyssningshistorik</string>
+    <string name="peek_companion_permission_allowed">Tillåtet</string>
+    <string name="peek_companion_permission_not_allowed">Inte tillåtet</string>
+    <string name="peek_companion_permissions_hint">Koppla från och anslut igen för att ändra behörigheter</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Spellistor från dina betyg</string>
+    <string name="peek_rating_playlists_description">Håller spellistor uppdaterade i ditt bibliotek, till exempel dina tior, en ny mix varje vecka och favoriter du inte har spelat på ett tag. Varje spellista visas från %1$d låtar. Låtarna söks upp på YouTube Music i bakgrunden.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Från dina betyg</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Klockrena tior</string>
+    <string name="peek_rating_playlist_tens_description">Alla låtar du har gett en 10:a på Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Godbitarna</string>
+    <string name="peek_rating_playlist_favorites_description">Alla låtar du har gett betyget 7 eller högre på Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Femtio färska</string>
+    <string name="peek_rating_playlist_weekly_description">50 slumpvis valda bland dina 500 högst betygsatta låtar, nya varje måndag</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Bortglömda pärlor</string>
+    <string name="peek_rating_playlist_forgotten_description">Låtar du har gett betyget 8 eller högre och inte har spelat på tre månader</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Nya favoriter</string>
+    <string name="peek_rating_playlist_fresh_description">Låtar du har gett betyget 8 eller högre de senaste 30 dagarna</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Väntar på betyg</string>
+    <string name="peek_rating_playlist_unrated_description">Låtar du spelar ofta men ännu inte har betygsatt på Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Anslut till Music Companion</string>
+    <string name="peek_companion_pair_instructions">Öppna Music Companion, logga in och bekräfta den här koden:</string>
+    <string name="peek_companion_pair_open">Öppna Music Companion</string>
+    <string name="peek_companion_pair_waiting">Väntar på bekräftelse…</string>
+    <string name="peek_companion_pair_denied">Anslutningen nekades.</string>
+    <string name="peek_companion_pair_expired">Koden har gått ut. Försök igen.</string>
+    <string name="peek_companion_pair_failed">Det gick inte att nå Music Companion. Försök igen senare.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Betygsätt på Music Companion</string>
+    <string name="peek_companion_rating_remove">Ta bort betyg</string>
+    <string name="peek_companion_rating_failed">Betyget kunde inte sparas.</string>
+    <string name="peek_companion_choose">Vilken låt är det här?</string>
+    <string name="peek_companion_choose_description">Music Companion hittade flera träffar. Ditt val sparas.</string>
+    <string name="peek_companion_choose_external_description">Den här låten finns inte på Music Companion än. Välj rätt låt så läggs den till i katalogen.</string>
+    <string name="peek_companion_not_in_catalog">Den här låten finns inte i Music Companions katalog än.</string>
+    <string name="peek_companion_unavailable">Music Companion kan inte nås just nu.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Visa Canvas-knapp</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Visa betygsknapp</string>
+    <string name="peek_show_rating_button_description">Betygsätt låten som spelas på Music Companion, bredvid Gilla</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Intron/outron, instrumentalt osv.</string>
+    <string name="peek_companion_rating_desc_1">Lyssnar aldrig på den igen</string>
+    <string name="peek_companion_rating_desc_2">Hoppar över den nästan varje gång</string>
+    <string name="peek_companion_rating_desc_3">Hoppar troligen över den</string>
+    <string name="peek_companion_rating_desc_4">50/50 mellan att hoppa över och lyssna</string>
+    <string name="peek_companion_rating_desc_5">Lyssnar oftast på den</string>
+    <string name="peek_companion_rating_desc_6">Lyssnar när den dyker upp, men söker inte efter den</string>
+    <string name="peek_companion_rating_desc_7">Hamnar i min spellista</string>
+    <string name="peek_companion_rating_desc_8">Söker efter den några gånger och lyssnar när den dyker upp</string>
+    <string name="peek_companion_rating_desc_9">Söker ofta efter den</string>
+    <string name="peek_companion_rating_desc_10">Söker aktivt efter den väldigt många gånger, favoritlåt ett tag</string>
+    <string name="peek_companion_rating_zero_note">Den här låten räknas inte med i betyg och antal låtar på Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Sänk betyget</string>
+    <string name="peek_companion_rating_increase">Höj betyget</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Nytt i PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion är vår webbplats för att betygsätta låtar och hålla koll på din musik. Anslut den för att betygsätta låtar direkt i spelaren.</string>
+    <string name="peek_companion_intro_ratings">Betygsätt låten som spelas och se de betyg du redan har gett.</string>
+    <string name="peek_companion_intro_history">Om du tillåter det sparas även din lyssningshistorik där.</string>
+    <string name="peek_companion_intro_later">Du behöver ett Music Companion-konto. Du kan också ansluta senare i Inställningar under Integrationer.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Räkna med den här enheten?</string>
+    <string name="peek_active_count_message">PeekMusic vill gärna veta hur många enheter som använder appen. Om du godkänner det meddelar appen vår server en gång om dagen att den har öppnats, med plattform och version. Den skickar inget ID och ingenting om dig eller din musik. Du kan ändra detta när som helst i Inställningar under Integritet.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Nej tack</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Räkna aktiva enheter</string>
+    <string name="peek_active_count_setting_description">Meddelar vår server en gång om dagen att appen har öppnats, med plattform och version. Inget ID, ingenting om dig eller din musik</string>
 </resources>

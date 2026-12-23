@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Μόνο μουσικά βίντεο</string>
     <string name="peek_video_filter_none">Κανένα βίντεο</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Πρωτότυπη μετάφραση</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">Μετάφραση AI του PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Αυτόματη μετάφραση</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Η βιβλιοθήκη σας από το PeekMusic 1.x είναι εδώ</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Κοινοποίηση συνδέσμου</string>
     <string name="peek_friends_link_title">Προσθήκη φίλου;</string>
     <string name="peek_friends_link_text">Αποστολή αιτήματος φιλίας στον χρήστη %1$s;</string>
+    <string name="peek_friends_appear_offline">Εμφάνιση εκτός σύνδεσης</string>
+    <string name="peek_friends_appear_offline_desc">Οι φίλοι σάς βλέπουν εκτός σύνδεσης και δεν μπορούν να σας προσκαλέσουν. Μπορείτε ακόμα να δημιουργείτε δωμάτια ή να συμμετέχετε με κωδικό.</string>
+    <string name="peek_friends_invite_offline">Εμφανίζεστε εκτός σύνδεσης</string>
     <string name="peek_precache_upcoming">Προσωρινή αποθήκευση εκ των προτέρων</string>
     <string name="peek_precache_upcoming_desc">Κατεβάζει τα επόμενα τραγούδια της ουράς κατά την αναπαραγωγή, ώστε η μουσική να συνεχίζει με αδύναμη σύνδεση</string>
     <string name="peek_precache_upcoming_off">Ανενεργό</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Εμφανίζει κινούμενα εξώφυλλα άλμπουμ από το Apple Music όταν υπάρχουν. Χρησιμοποιεί περισσότερο χώρο και δεδομένα.</string>
     <string name="peek_listen_together_ios_user">Χρήστης iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Στο iPhone λειτουργεί μόνο όταν το YouTube προσφέρει έκδοση H.264 του βίντεο. Πολλά βίντεο δεν την έχουν, οπότε συχνά παραμένει απενεργοποιημένο. Έως 720p.</string>
+    <string name="peek_podcast_captions">Υπότιτλοι</string>
+    <string name="peek_podcast_captions_language">Γλώσσα</string>
+    <string name="peek_podcast_captions_unavailable">Δεν υπάρχουν διαθέσιμοι υπότιτλοι</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Η υπηρεσία στίχων του PeekMusic: ρωτά πολλές πηγές ταυτόχρονα και κρατά την καλύτερη εκδοχή</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Εμφάνιση αιωρούμενης κάρτας βίντεο 16:9 όταν το πρόγραμμα αναπαραγωγής είναι συμπτυγμένο</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Άνοιγμα προγράμματος αναπαραγωγής</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Δείχνει την τρέχουσα γραμμή των στίχων στην αρχική οθόνη</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Γραφικό στοιχείο Peek</string>
+    <string name="peek_widget_opacity">Αδιαφάνεια φόντου</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d%</string>
+    <string name="peek_widget_text_size">Μέγεθος κειμένου</string>
+    <string name="peek_widget_text_size_normal">Κανονικό</string>
+    <string name="peek_widget_text_size_large">Μεγάλο</string>
+    <string name="peek_widget_alignment">Στοίχιση</string>
+    <string name="peek_widget_show_romanization">Εμφάνιση λατινικής μεταγραφής</string>
+    <string name="peek_widget_show_translation">Εμφάνιση μετάφρασης</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Μόνο όταν είναι ενεργό για τους στίχους στο πρόγραμμα αναπαραγωγής</string>
+    <string name="peek_widget_colors">Χρώματα</string>
+    <string name="peek_widget_colors_cover">Εξώφυλλο</string>
+    <string name="peek_widget_colors_system">Σύστημα</string>
+    <string name="peek_widget_colors_custom">Προσαρμοσμένα</string>
+    <string name="peek_widget_custom_color">Χρώμα γραφικού στοιχείου</string>
+    <string name="peek_widget_custom_color_description">Τα χρώματα του γραφικού στοιχείου βασίζονται σε αυτό το χρώμα</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Βαθμολογήστε τραγούδια από το πρόγραμμα αναπαραγωγής και μοιραστείτε το ιστορικό ακρόασής σας</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Σύνδεση λογαριασμού</string>
+    <string name="peek_companion_connect_description">Συνδέστε το PeekMusic με τον λογαριασμό σας στο Music Companion με έναν σύντομο κωδικό</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Συνδεδεμένος λογαριασμός: %1$s</string>
+    <string name="peek_companion_disconnect_description">Πατήστε για αποσύνδεση αυτής της συσκευής</string>
+    <string name="peek_companion_disconnect">Αποσύνδεση</string>
+    <string name="peek_companion_disconnect_confirm">Αποσύνδεση του PeekMusic από το Music Companion; Οι βαθμολογίες και το ιστορικό σας παραμένουν στον λογαριασμό σας.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Δικαιώματα</string>
+    <string name="peek_companion_permission_ratings">Προβολή και αλλαγή βαθμολογιών</string>
+    <string name="peek_companion_permission_history">Αποστολή ιστορικού ακρόασης</string>
+    <string name="peek_companion_permission_allowed">Επιτρέπεται</string>
+    <string name="peek_companion_permission_not_allowed">Δεν επιτρέπεται</string>
+    <string name="peek_companion_permissions_hint">Για να αλλάξετε τα δικαιώματα, αποσυνδεθείτε και συνδεθείτε ξανά</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Λίστες αναπαραγωγής από τις βαθμολογίες σας</string>
+    <string name="peek_rating_playlists_description">Διατηρεί λίστες αναπαραγωγής στη βιβλιοθήκη σας, όπως τα δεκάρια σας, ένα νέο μιξ κάθε εβδομάδα και αγαπημένα που έχετε καιρό να ακούσετε. Κάθε λίστα εμφανίζεται μόλις ο αριθμός των τραγουδιών της φτάσει τα %1$d. Τα τραγούδια αναζητούνται στο YouTube Music στο παρασκήνιο.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Από τις βαθμολογίες σας</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Απόλυτα δεκάρια</string>
+    <string name="peek_rating_playlist_tens_description">Όλα τα τραγούδια στα οποία βάλατε 10 στο Music Companion</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Τα καλά τραγούδια</string>
+    <string name="peek_rating_playlist_favorites_description">Όλα τα τραγούδια που βαθμολογήσατε με 7 ή περισσότερο στο Music Companion</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Πενήντα φρέσκα</string>
+    <string name="peek_rating_playlist_weekly_description">50 τυχαίες επιλογές από τα 500 τραγούδια με την καλύτερη βαθμολογία σας, νέες κάθε Δευτέρα</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Ξεχασμένα διαμάντια</string>
+    <string name="peek_rating_playlist_forgotten_description">Τραγούδια που βαθμολογήσατε με 8 ή περισσότερο και δεν έχετε ακούσει εδώ και τρεις μήνες</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Νέοι έρωτες</string>
+    <string name="peek_rating_playlist_fresh_description">Τραγούδια που βαθμολογήσατε με 8 ή περισσότερο τις τελευταίες 30 ημέρες</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Ακόμα χωρίς βαθμό</string>
+    <string name="peek_rating_playlist_unrated_description">Τραγούδια που ακούτε συχνά αλλά δεν έχετε βαθμολογήσει ακόμα στο Music Companion</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Σύνδεση με το Music Companion</string>
+    <string name="peek_companion_pair_instructions">Ανοίξτε το Music Companion, συνδεθείτε και επιβεβαιώστε αυτόν τον κωδικό:</string>
+    <string name="peek_companion_pair_open">Άνοιγμα του Music Companion</string>
+    <string name="peek_companion_pair_waiting">Αναμονή για επιβεβαίωση…</string>
+    <string name="peek_companion_pair_denied">Η σύνδεση απορρίφθηκε.</string>
+    <string name="peek_companion_pair_expired">Ο κωδικός έληξε. Δοκιμάστε ξανά.</string>
+    <string name="peek_companion_pair_failed">Δεν ήταν δυνατή η επικοινωνία με το Music Companion. Δοκιμάστε ξανά αργότερα.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Βαθμολόγηση στο Music Companion</string>
+    <string name="peek_companion_rating_remove">Κατάργηση βαθμολογίας</string>
+    <string name="peek_companion_rating_failed">Δεν ήταν δυνατή η αποθήκευση της βαθμολογίας.</string>
+    <string name="peek_companion_choose">Ποιο τραγούδι είναι αυτό;</string>
+    <string name="peek_companion_choose_description">Το Music Companion βρήκε πολλές αντιστοιχίες. Η επιλογή σας θα απομνημονευτεί.</string>
+    <string name="peek_companion_choose_external_description">Αυτό το τραγούδι δεν υπάρχει ακόμα στο Music Companion. Επιλέξτε το σωστό και θα προστεθεί στον κατάλογο.</string>
+    <string name="peek_companion_not_in_catalog">Αυτό το τραγούδι δεν υπάρχει ακόμα στον κατάλογο του Music Companion.</string>
+    <string name="peek_companion_unavailable">Δεν είναι δυνατή η επικοινωνία με το Music Companion αυτή τη στιγμή.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Εμφάνιση κουμπιού Canvas</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Εμφάνιση κουμπιού βαθμολόγησης</string>
+    <string name="peek_show_rating_button_description">Βαθμολογήστε το τρέχον τραγούδι στο Music Companion, δίπλα στο «Αγαπημένο»</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Εισαγωγές/κλεισίματα, ορχηστρικά κ.λπ.</string>
+    <string name="peek_companion_rating_desc_1">Δεν θα το ξανακούσω ποτέ</string>
+    <string name="peek_companion_rating_desc_2">Θα το παραλείπω σχεδόν κάθε φορά</string>
+    <string name="peek_companion_rating_desc_3">Το πιθανότερο είναι να το παραλείψω</string>
+    <string name="peek_companion_rating_desc_4">50/50 παράλειψη και ακρόαση</string>
+    <string name="peek_companion_rating_desc_5">Συνήθως θα το ακούω</string>
+    <string name="peek_companion_rating_desc_6">Θα το ακούσω αν τύχει να παίξει, δεν θα το αναζητήσω</string>
+    <string name="peek_companion_rating_desc_7">Μπαίνει στη λίστα αναπαραγωγής μου</string>
+    <string name="peek_companion_rating_desc_8">Θα το αναζητήσω μερικές φορές και θα το ακούσω αν τύχει να παίξει</string>
+    <string name="peek_companion_rating_desc_9">Θα το αναζητώ συχνά</string>
+    <string name="peek_companion_rating_desc_10">Θα το αναζητώ συνεχώς, αγαπημένο τραγούδι για ένα διάστημα</string>
+    <string name="peek_companion_rating_zero_note">Αυτό το τραγούδι δεν θα υπολογίζεται στις βαθμολογίες και στο πλήθος τραγουδιών στο Music Companion</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Μείωση βαθμολογίας</string>
+    <string name="peek_companion_rating_increase">Αύξηση βαθμολογίας</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Νέα στο PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Το Music Companion είναι ο ιστότοπός μας για να βαθμολογείτε τραγούδια και να παρακολουθείτε τη μουσική σας. Συνδέστε το για να βαθμολογείτε τραγούδια απευθείας στο πρόγραμμα αναπαραγωγής.</string>
+    <string name="peek_companion_intro_ratings">Βαθμολογήστε το τρέχον τραγούδι και δείτε τις βαθμολογίες που έχετε ήδη βάλει.</string>
+    <string name="peek_companion_intro_history">Αν το επιτρέψετε, εκεί διατηρείται και το ιστορικό ακρόασής σας.</string>
+    <string name="peek_companion_intro_later">Χρειάζεστε λογαριασμό Music Companion. Μπορείτε να συνδεθείτε και αργότερα στις Ρυθμίσεις, στην ενότητα «Ενσωματώσεις».</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Να μετρηθεί αυτή η συσκευή;</string>
+    <string name="peek_active_count_message">Το PeekMusic θα ήθελε να γνωρίζει πόσες συσκευές το χρησιμοποιούν. Αν συμφωνείτε, η εφαρμογή ενημερώνει τον διακομιστή μας μία φορά την ημέρα ότι ανοίχτηκε, μαζί με την πλατφόρμα και την έκδοσή της. Δεν στέλνει αναγνωριστικό ούτε οτιδήποτε για εσάς ή τη μουσική σας. Μπορείτε να το αλλάξετε οποιαδήποτε στιγμή στις Ρυθμίσεις, στην ενότητα «Απόρρητο».</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Όχι, ευχαριστώ</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Καταμέτρηση ενεργών συσκευών</string>
+    <string name="peek_active_count_setting_description">Ενημερώνει τον διακομιστή μας μία φορά την ημέρα ότι ανοίχτηκε η εφαρμογή, με πλατφόρμα και έκδοση. Χωρίς αναγνωριστικό, τίποτα για εσάς ή τη μουσική σας</string>
 </resources>

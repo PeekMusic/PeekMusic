@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Yalnızca müzik videoları</string>
     <string name="peek_video_filter_none">Video yok</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Orijinal çeviri</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics yapay zekâ çevirisi</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Otomatik çeviri</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">PeekMusic 1.x kitaplığınız burada</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Bağlantıyı paylaş</string>
     <string name="peek_friends_link_title">Arkadaş eklensin mi?</string>
     <string name="peek_friends_link_text">%1$s kişisine arkadaşlık isteği gönderilsin mi?</string>
+    <string name="peek_friends_appear_offline">Çevrimdışı görün</string>
+    <string name="peek_friends_appear_offline_desc">Arkadaşlarınız sizi çevrimdışı görür ve davet edemez. Yine de oda açabilir veya kodla katılabilirsiniz.</string>
+    <string name="peek_friends_invite_offline">Çevrimdışı görünüyorsunuz</string>
     <string name="peek_precache_upcoming">Önceden önbelleğe al</string>
     <string name="peek_precache_upcoming_desc">Müzik çalarken sıradaki şarkıları indirir, böylece zayıf bağlantıda da çalma devam eder</string>
     <string name="peek_precache_upcoming_off">Kapalı</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Varsa Apple Music'ten hareketli albüm kapaklarını gösterir. Daha fazla depolama ve veri kullanır.</string>
     <string name="peek_listen_together_ios_user">iPhone kullanıcısı</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone'da yalnızca YouTube videonun H.264 sürümünü sunduğunda çalışır. Birçok videoda bu yoktur, bu yüzden genellikle kapalı kalır. 720p'ye kadar.</string>
+    <string name="peek_podcast_captions">Altyazılar</string>
+    <string name="peek_podcast_captions_language">Dil</string>
+    <string name="peek_podcast_captions_unavailable">Altyazı yok</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic'in kendi şarkı sözü hizmeti: aynı anda birçok kaynağa sorar ve en iyi sürümü seçer</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Oynatıcı küçültülmüşken kayan bir 16:9 video kartı gösterir</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Oynatıcıyı aç</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Şarkı sözünün o anki satırını ana ekranınızda gösterir</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek widget'ı</string>
+    <string name="peek_widget_opacity">Arka plan opaklığı</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%%1$d</string>
+    <string name="peek_widget_text_size">Metin boyutu</string>
+    <string name="peek_widget_text_size_normal">Normal</string>
+    <string name="peek_widget_text_size_large">Büyük</string>
+    <string name="peek_widget_alignment">Hizalama</string>
+    <string name="peek_widget_show_romanization">Latin harfli yazımı göster</string>
+    <string name="peek_widget_show_translation">Çeviriyi göster</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Yalnızca oynatıcıdaki şarkı sözleri için açıksa</string>
+    <string name="peek_widget_colors">Renkler</string>
+    <string name="peek_widget_colors_cover">Kapak</string>
+    <string name="peek_widget_colors_system">Sistem</string>
+    <string name="peek_widget_colors_custom">Özel</string>
+    <string name="peek_widget_custom_color">Widget rengi</string>
+    <string name="peek_widget_custom_color_description">Widget renkleri bu renkten oluşturulur</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Şarkıları oynatıcıdan puanlayın ve dinleme geçmişinizi paylaşın</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Hesabı bağla</string>
+    <string name="peek_companion_connect_description">PeekMusic'i kısa bir kodla Music Companion hesabınıza bağlayın</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">%1$s olarak bağlandı</string>
+    <string name="peek_companion_disconnect_description">Bu cihazın bağlantısını kesmek için dokunun</string>
+    <string name="peek_companion_disconnect">Bağlantıyı kes</string>
+    <string name="peek_companion_disconnect_confirm">PeekMusic'in Music Companion bağlantısı kesilsin mi? Puanlarınız ve geçmişiniz hesabınızda kalır.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">İzinler</string>
+    <string name="peek_companion_permission_ratings">Puanları görme ve değiştirme</string>
+    <string name="peek_companion_permission_history">Dinleme geçmişini gönderme</string>
+    <string name="peek_companion_permission_allowed">İzin verildi</string>
+    <string name="peek_companion_permission_not_allowed">İzin verilmedi</string>
+    <string name="peek_companion_permissions_hint">İzinleri değiştirmek için bağlantıyı kesip yeniden bağlanın</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Puanlarınızdan çalma listeleri</string>
+    <string name="peek_rating_playlists_description">Kitaplığınızda çalma listeleri tutar: örneğin 10 verdiğiniz şarkılar, her hafta yeni bir karışım ve bir süredir dinlemediğiniz favoriler. Her liste en az %1$d şarkıya ulaşınca görünür. Şarkılar arka planda YouTube Music'te aranır.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Puanlarınızdan</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Tam Puanlılar</string>
+    <string name="peek_rating_playlist_tens_description">Music Companion'da 10 verdiğiniz tüm şarkılar</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Güzel Şarkılar</string>
+    <string name="peek_rating_playlist_favorites_description">Music Companion'da 7 veya üzeri puan verdiğiniz tüm şarkılar</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Taptaze Elli</string>
+    <string name="peek_rating_playlist_weekly_description">En yüksek puan verdiğiniz 500 şarkıdan rastgele 50 seçim, her pazartesi yeni</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Unutulmuş Hazineler</string>
+    <string name="peek_rating_playlist_forgotten_description">8 veya üzeri puan verdiğiniz ve üç aydır dinlemediğiniz şarkılar</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Yeni Gözdeler</string>
+    <string name="peek_rating_playlist_fresh_description">Son 30 günde 8 veya üzeri puan verdiğiniz şarkılar</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Puan Bekleyenler</string>
+    <string name="peek_rating_playlist_unrated_description">Sık sık dinlediğiniz ama Music Companion'da henüz puanlamadığınız şarkılar</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Music Companion'a bağlan</string>
+    <string name="peek_companion_pair_instructions">Music Companion'ı açın, giriş yapın ve bu kodu onaylayın:</string>
+    <string name="peek_companion_pair_open">Music Companion'ı aç</string>
+    <string name="peek_companion_pair_waiting">Onay bekleniyor…</string>
+    <string name="peek_companion_pair_denied">Bağlantı reddedildi.</string>
+    <string name="peek_companion_pair_expired">Kodun süresi doldu. Tekrar deneyin.</string>
+    <string name="peek_companion_pair_failed">Music Companion'a ulaşılamadı. Daha sonra tekrar deneyin.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Music Companion'da puanla</string>
+    <string name="peek_companion_rating_remove">Puanı kaldır</string>
+    <string name="peek_companion_rating_failed">Puan kaydedilemedi.</string>
+    <string name="peek_companion_choose">Bu hangi şarkı?</string>
+    <string name="peek_companion_choose_description">Music Companion birden fazla eşleşme buldu. Seçiminiz hatırlanır.</string>
+    <string name="peek_companion_choose_external_description">Bu şarkı henüz Music Companion'da yok. Doğru olanı seçin, kataloğa eklensin.</string>
+    <string name="peek_companion_not_in_catalog">Bu şarkı henüz Music Companion kataloğunda yok.</string>
+    <string name="peek_companion_unavailable">Music Companion'a şu anda ulaşılamıyor.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Canvas düğmesini göster</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Puanlama düğmesini göster</string>
+    <string name="peek_show_rating_button_description">Çalan şarkıyı beğen düğmesinin yanından Music Companion'da puanlayın</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">İntro/outro, enstrümantal vb.</string>
+    <string name="peek_companion_rating_desc_1">Bir daha asla dinlemem</string>
+    <string name="peek_companion_rating_desc_2">Neredeyse her seferinde atlarım</string>
+    <string name="peek_companion_rating_desc_3">Büyük ihtimalle atlarım</string>
+    <string name="peek_companion_rating_desc_4">50/50 atlarım ya da dinlerim</string>
+    <string name="peek_companion_rating_desc_5">Genellikle dinlerim</string>
+    <string name="peek_companion_rating_desc_6">Denk gelirse dinlerim, arayıp açmam</string>
+    <string name="peek_companion_rating_desc_7">Çalma listeme girer</string>
+    <string name="peek_companion_rating_desc_8">Birkaç kez arayıp açarım, denk gelirse dinlerim</string>
+    <string name="peek_companion_rating_desc_9">Sık sık arayıp açarım</string>
+    <string name="peek_companion_rating_desc_10">Defalarca özellikle arayıp açarım, bir süreliğine favori şarkım</string>
+    <string name="peek_companion_rating_zero_note">Bu şarkı Music Companion'daki puanlara ve şarkı sayılarına dahil edilmez</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Puanı düşür</string>
+    <string name="peek_companion_rating_increase">Puanı yükselt</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">PeekMusic'te yenilikler</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion, şarkıları puanlamak ve müziğinizi takip etmek için hazırladığımız web sitemizdir. Şarkıları doğrudan oynatıcıda puanlamak için bağlayın.</string>
+    <string name="peek_companion_intro_ratings">Çalan şarkıyı puanlayın ve daha önce verdiğiniz puanları görün.</string>
+    <string name="peek_companion_intro_history">İzin verirseniz dinleme geçmişiniz de orada saklanır.</string>
+    <string name="peek_companion_intro_later">Bir Music Companion hesabınız olmalı. Daha sonra Ayarlar'daki Entegrasyonlar bölümünden de bağlanabilirsiniz.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Bu cihaz sayılsın mı?</string>
+    <string name="peek_active_count_message">PeekMusic, kaç cihazda kullanıldığını bilmek istiyor. Kabul ederseniz uygulama günde bir kez sunucumuza açıldığını, platformunu ve sürümünü bildirir. Kimlik bilgisi ya da sizinle veya müziğinizle ilgili hiçbir şey göndermez. Bunu istediğiniz zaman Ayarlar'daki Gizlilik bölümünden değiştirebilirsiniz.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Hayır, teşekkürler</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Etkin cihazları say</string>
+    <string name="peek_active_count_setting_description">Uygulamanın açıldığını günde bir kez platform ve sürümle birlikte sunucumuza bildirir. Kimlik bilgisi yok, sizinle veya müziğinizle ilgili hiçbir şey yok</string>
 </resources>

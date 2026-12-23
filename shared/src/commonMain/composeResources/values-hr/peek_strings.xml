@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">Samo glazbeni spotovi</string>
     <string name="peek_video_filter_none">Bez videozapisa</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">Izvorni prijevod</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">AI prijevod usluge PeekLyrics</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">Automatski prijevod</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">Tvoja biblioteka iz PeekMusic 1.x je ovdje</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">Podijeli poveznicu</string>
     <string name="peek_friends_link_title">Dodati prijatelja?</string>
     <string name="peek_friends_link_text">Poslati zahtjev za prijateljstvo: %1$s?</string>
+    <string name="peek_friends_appear_offline">Prikaži me izvan mreže</string>
+    <string name="peek_friends_appear_offline_desc">Prijatelji te vide izvan mreže i ne mogu te pozvati. I dalje možeš otvarati sobe ili se pridružiti pomoću koda.</string>
+    <string name="peek_friends_invite_offline">Tvoj je status postavljen na izvan mreže</string>
     <string name="peek_precache_upcoming">Unaprijedno predmemoriranje</string>
     <string name="peek_precache_upcoming_desc">Preuzima sljedeće pjesme u redu tijekom reprodukcije kako bi glazba nastavila svirati i uz slabu vezu</string>
     <string name="peek_precache_upcoming_off">Isključeno</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">Prikazuje animirane omote albuma iz Apple Musica kad su dostupni. Troši više prostora i podataka.</string>
     <string name="peek_listen_together_ios_user">Korisnik iPhonea</string>
     <string name="peek_youtube_canvas_ios_hint">Na iPhoneu radi samo kad YouTube nudi H.264 verziju videozapisa. Mnogi je videozapisi nemaju pa često ostaje isključeno. Do 720p.</string>
+    <string name="peek_podcast_captions">Titlovi</string>
+    <string name="peek_podcast_captions_language">Jezik</string>
+    <string name="peek_podcast_captions_unavailable">Titlovi nisu dostupni</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">Vlastita usluga tekstova aplikacije PeekMusic: istodobno pretražuje mnogo izvora i zadržava najbolju verziju</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">Prikaži plutajuću videokarticu 16:9 dok je player sažet</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">Otvori player</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">Prikazuje trenutačni stih na početnom zaslonu</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Widget Peek</string>
+    <string name="peek_widget_opacity">Neprozirnost pozadine</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">Veličina teksta</string>
+    <string name="peek_widget_text_size_normal">Normalna</string>
+    <string name="peek_widget_text_size_large">Velika</string>
+    <string name="peek_widget_alignment">Poravnanje</string>
+    <string name="peek_widget_show_romanization">Prikaži latinični zapis</string>
+    <string name="peek_widget_show_translation">Prikaži prijevod</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">Samo kad je to uključeno za tekstove u playeru</string>
+    <string name="peek_widget_colors">Boje</string>
+    <string name="peek_widget_colors_cover">Omot</string>
+    <string name="peek_widget_colors_system">Sustav</string>
+    <string name="peek_widget_colors_custom">Prilagođeno</string>
+    <string name="peek_widget_custom_color">Boja widgeta</string>
+    <string name="peek_widget_custom_color_description">Boje widgeta izvode se iz ove boje</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">Ocjenjuj pjesme u playeru i dijeli svoju povijest slušanja</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">Poveži račun</string>
+    <string name="peek_companion_connect_description">Poveži PeekMusic sa svojim računom za Music Companion pomoću kratkog koda</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">Povezano kao %1$s</string>
+    <string name="peek_companion_disconnect_description">Dodirni za prekid veze s ovim uređajem</string>
+    <string name="peek_companion_disconnect">Prekini vezu</string>
+    <string name="peek_companion_disconnect_confirm">Prekinuti vezu između aplikacije PeekMusic i Music Companiona? Tvoje ocjene i povijest ostaju na tvom računu.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">Dopuštenja</string>
+    <string name="peek_companion_permission_ratings">Pregled i promjena ocjena</string>
+    <string name="peek_companion_permission_history">Slanje povijesti slušanja</string>
+    <string name="peek_companion_permission_allowed">Dopušteno</string>
+    <string name="peek_companion_permission_not_allowed">Nije dopušteno</string>
+    <string name="peek_companion_permissions_hint">Za promjenu dopuštenja prekini vezu i ponovno se poveži</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">Playliste iz tvojih ocjena</string>
+    <string name="peek_rating_playlists_description">Održava playliste u tvojoj biblioteci, na primjer tvoje desetke, novi miks svaki tjedan i omiljene pjesme koje dugo nisu svirale. Svaka se pojavljuje kad broj pjesama dosegne najmanje %1$d. Pjesme se u pozadini traže na YouTube Musicu.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">Iz tvojih ocjena</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">Čiste desetke</string>
+    <string name="peek_rating_playlist_tens_description">Sve pjesme s tvojom ocjenom 10 na Music Companionu</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">Dobra glazba</string>
+    <string name="peek_rating_playlist_favorites_description">Sve pjesme s tvojom ocjenom 7 ili višom na Music Companionu</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">Svježih 50</string>
+    <string name="peek_rating_playlist_weekly_description">50 nasumičnih pjesama iz tvojih 500 najbolje ocijenjenih, nove svakog ponedjeljka</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">Zaboravljeni biseri</string>
+    <string name="peek_rating_playlist_forgotten_description">Pjesme s tvojom ocjenom 8 ili višom koje nisu svirale tri mjeseca</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">Novi favoriti</string>
+    <string name="peek_rating_playlist_fresh_description">Pjesme koje su u zadnjih 30 dana dobile tvoju ocjenu 8 ili višu</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">Čekaju ocjenu</string>
+    <string name="peek_rating_playlist_unrated_description">Pjesme koje često slušaš, ali još nemaju tvoju ocjenu na Music Companionu</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Poveži s Music Companionom</string>
+    <string name="peek_companion_pair_instructions">Otvori Music Companion, prijavi se i potvrdi ovaj kod:</string>
+    <string name="peek_companion_pair_open">Otvori Music Companion</string>
+    <string name="peek_companion_pair_waiting">Čeka se potvrda…</string>
+    <string name="peek_companion_pair_denied">Povezivanje je odbijeno.</string>
+    <string name="peek_companion_pair_expired">Kod je istekao. Pokušaj ponovno.</string>
+    <string name="peek_companion_pair_failed">Music Companion nije bio dostupan. Pokušaj ponovno kasnije.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Ocijeni na Music Companionu</string>
+    <string name="peek_companion_rating_remove">Ukloni ocjenu</string>
+    <string name="peek_companion_rating_failed">Ocjenu nije bilo moguće spremiti.</string>
+    <string name="peek_companion_choose">Koja je ovo pjesma?</string>
+    <string name="peek_companion_choose_description">Music Companion pronašao je više podudaranja. Tvoj se odabir pamti.</string>
+    <string name="peek_companion_choose_external_description">Ova pjesma još nije na Music Companionu. Odaberi pravu i bit će dodana u katalog.</string>
+    <string name="peek_companion_not_in_catalog">Ova pjesma još nije u katalogu Music Companiona.</string>
+    <string name="peek_companion_unavailable">Music Companion trenutačno nije dostupan.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Prikaži gumb Canvas</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">Prikaži gumb za ocjenjivanje</string>
+    <string name="peek_show_rating_button_description">Ocijeni pjesmu koja svira na Music Companionu, pokraj gumba Sviđa mi se</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">Uvodi/završeci, instrumentali itd.</string>
+    <string name="peek_companion_rating_desc_1">Nikad je više neću slušati</string>
+    <string name="peek_companion_rating_desc_2">Gotovo ću je uvijek preskočiti</string>
+    <string name="peek_companion_rating_desc_3">Najvjerojatnije ću je preskočiti</string>
+    <string name="peek_companion_rating_desc_4">50/50, preskočit ću ili poslušati</string>
+    <string name="peek_companion_rating_desc_5">Obično ću je poslušati</string>
+    <string name="peek_companion_rating_desc_6">Poslušat ću je kad naiđe, ali je neću tražiti</string>
+    <string name="peek_companion_rating_desc_7">Ide na moju playlistu</string>
+    <string name="peek_companion_rating_desc_8">Potražit ću je nekoliko puta i poslušati kad naiđe</string>
+    <string name="peek_companion_rating_desc_9">Često ću je tražiti</string>
+    <string name="peek_companion_rating_desc_10">Jako ću je često namjerno tražiti, neko vrijeme omiljena pjesma</string>
+    <string name="peek_companion_rating_zero_note">Ova se pjesma neće uračunavati u ocjene i broj pjesama na Music Companionu</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">Snizi ocjenu</string>
+    <string name="peek_companion_rating_increase">Povisi ocjenu</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">Novo u aplikaciji PeekMusic</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion naša je web-stranica za ocjenjivanje pjesama i praćenje tvoje glazbe. Poveži je i ocjenjuj pjesme izravno u playeru.</string>
+    <string name="peek_companion_intro_ratings">Ocijeni pjesmu koja svira i pogledaj svoje dosadašnje ocjene.</string>
+    <string name="peek_companion_intro_history">Ako to dopustiš, ondje se čuva i tvoja povijest slušanja.</string>
+    <string name="peek_companion_intro_later">Potreban ti je račun za Music Companion. Možeš ga povezati i kasnije u Postavkama pod Integracije.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">Ubrojiti ovaj uređaj?</string>
+    <string name="peek_active_count_message">PeekMusic želi znati na koliko se uređaja koristi. Ako pristaneš, aplikacija jednom dnevno javlja našem poslužitelju da je otvorena, uz platformu i verziju. Ne šalje identifikator ni bilo što o tebi ili tvojoj glazbi. To možeš promijeniti bilo kada u Postavkama pod Privatnost.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">Ne, hvala</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">Brojanje aktivnih uređaja</string>
+    <string name="peek_active_count_setting_description">Jednom dnevno javlja našem poslužitelju da je aplikacija otvorena, uz platformu i verziju. Bez identifikatora, ništa o tebi ili tvojoj glazbi</string>
 </resources>

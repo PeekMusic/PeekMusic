@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">뮤직비디오만</string>
     <string name="peek_video_filter_none">동영상 없음</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">원본 번역</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics AI 번역</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">자동 번역</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">PeekMusic 1.x 보관함을 찾았어요</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">링크 공유</string>
     <string name="peek_friends_link_title">친구로 추가할까요?</string>
     <string name="peek_friends_link_text">%1$s 님에게 친구 요청을 보낼까요?</string>
+    <string name="peek_friends_appear_offline">오프라인으로 표시</string>
+    <string name="peek_friends_appear_offline_desc">친구에게 오프라인으로 보이고 친구가 나를 초대할 수 없어요. 방을 열거나 코드로 참여하는 건 계속할 수 있어요.</string>
+    <string name="peek_friends_invite_offline">오프라인으로 표시되도록 설정되어 있어요</string>
     <string name="peek_precache_upcoming">미리 캐시</string>
     <string name="peek_precache_upcoming_desc">음악이 재생되는 동안 대기열의 다음 곡을 내려받아 연결이 약해도 재생이 끊기지 않게 해요</string>
     <string name="peek_precache_upcoming_off">꺼짐</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">가능한 경우 Apple Music의 움직이는 앨범 커버를 보여 줘요. 저장 공간과 데이터를 더 많이 사용해요.</string>
     <string name="peek_listen_together_ios_user">iPhone 사용자</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone에서는 YouTube가 영상의 H.264 버전을 제공할 때만 작동해요. 많은 영상에 이 버전이 없어서 꺼진 상태로 남는 경우가 많아요. 최대 720p.</string>
+    <string name="peek_podcast_captions">자막</string>
+    <string name="peek_podcast_captions_language">언어</string>
+    <string name="peek_podcast_captions_unavailable">사용할 수 있는 자막이 없어요</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic의 자체 가사 서비스예요. 여러 출처에 한꺼번에 요청해서 가장 좋은 버전을 저장해요</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">플레이어가 접혀 있는 동안 16:9 영상 카드를 화면 위에 띄워요</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">플레이어 열기</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">현재 가사 줄을 홈 화면에 보여 줘요</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek 위젯</string>
+    <string name="peek_widget_opacity">배경 불투명도</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">글자 크기</string>
+    <string name="peek_widget_text_size_normal">보통</string>
+    <string name="peek_widget_text_size_large">크게</string>
+    <string name="peek_widget_alignment">정렬</string>
+    <string name="peek_widget_show_romanization">로마자 표기 보기</string>
+    <string name="peek_widget_show_translation">번역 보기</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">플레이어의 가사에서 켜져 있을 때만 표시돼요</string>
+    <string name="peek_widget_colors">색상</string>
+    <string name="peek_widget_colors_cover">커버</string>
+    <string name="peek_widget_colors_system">시스템</string>
+    <string name="peek_widget_colors_custom">사용자 지정</string>
+    <string name="peek_widget_custom_color">위젯 색상</string>
+    <string name="peek_widget_custom_color_description">이 색상을 바탕으로 위젯 색상이 만들어져요</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">플레이어에서 곡을 평가하고 감상 기록을 공유하세요</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">계정 연결</string>
+    <string name="peek_companion_connect_description">짧은 코드로 PeekMusic을 Music Companion 계정에 연결해요</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">%1$s 계정으로 연결됨</string>
+    <string name="peek_companion_disconnect_description">탭하여 이 기기의 연결 해제</string>
+    <string name="peek_companion_disconnect">연결 해제</string>
+    <string name="peek_companion_disconnect_confirm">PeekMusic과 Music Companion의 연결을 해제할까요? 평가와 기록은 계정에 그대로 남아요.</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">권한</string>
+    <string name="peek_companion_permission_ratings">평가 보기 및 변경</string>
+    <string name="peek_companion_permission_history">감상 기록 보내기</string>
+    <string name="peek_companion_permission_allowed">허용됨</string>
+    <string name="peek_companion_permission_not_allowed">허용되지 않음</string>
+    <string name="peek_companion_permissions_hint">권한을 변경하려면 연결을 해제한 후 다시 연결하세요</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">내 평가로 만든 재생목록</string>
+    <string name="peek_rating_playlists_description">10점을 준 곡, 매주 새로워지는 믹스, 한동안 듣지 않은 좋아하는 곡 같은 재생목록을 보관함에 만들어 둬요. 각 재생목록은 곡이 %1$d개 이상 모이면 나타나요. 곡은 백그라운드에서 YouTube Music을 통해 찾아요.</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">내 평가에서</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">10점 만점에 10점</string>
+    <string name="peek_rating_playlist_tens_description">Music Companion에서 10점을 준 모든 곡</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">믿고 듣는 곡</string>
+    <string name="peek_rating_playlist_favorites_description">Music Companion에서 7점 이상을 준 모든 곡</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">이번 주의 50곡</string>
+    <string name="peek_rating_playlist_weekly_description">평점이 가장 높은 500곡 중 무작위로 고른 50곡, 매주 월요일 새로 바뀜</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">잊고 있던 명곡</string>
+    <string name="peek_rating_playlist_forgotten_description">8점 이상을 줬지만 3개월 동안 듣지 않은 곡</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">요즘 푹 빠진 곡</string>
+    <string name="peek_rating_playlist_fresh_description">최근 30일 동안 8점 이상을 준 곡</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">아직 평가 전</string>
+    <string name="peek_rating_playlist_unrated_description">자주 듣지만 아직 Music Companion에서 평가하지 않은 곡</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">Music Companion에 연결</string>
+    <string name="peek_companion_pair_instructions">Music Companion을 열고 로그인한 다음 이 코드를 확인해 주세요:</string>
+    <string name="peek_companion_pair_open">Music Companion 열기</string>
+    <string name="peek_companion_pair_waiting">확인을 기다리는 중…</string>
+    <string name="peek_companion_pair_denied">연결이 거절되었어요.</string>
+    <string name="peek_companion_pair_expired">코드가 만료되었어요. 다시 시도해 주세요.</string>
+    <string name="peek_companion_pair_failed">Music Companion에 연결하지 못했어요. 나중에 다시 시도해 주세요.</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">Music Companion에서 평가</string>
+    <string name="peek_companion_rating_remove">평가 삭제</string>
+    <string name="peek_companion_rating_failed">평가를 저장하지 못했어요.</string>
+    <string name="peek_companion_choose">어떤 곡인가요?</string>
+    <string name="peek_companion_choose_description">Music Companion에서 일치하는 곡을 여러 개 찾았어요. 선택한 내용은 다음을 위해 저장돼요.</string>
+    <string name="peek_companion_choose_external_description">이 곡은 아직 Music Companion에 없어요. 맞는 곡을 고르면 카탈로그에 추가돼요.</string>
+    <string name="peek_companion_not_in_catalog">이 곡은 아직 Music Companion 카탈로그에 없어요.</string>
+    <string name="peek_companion_unavailable">지금은 Music Companion에 연결할 수 없어요.</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">Canvas 버튼 표시</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">평가 버튼 표시</string>
+    <string name="peek_show_rating_button_description">좋아요 버튼 옆에서 재생 중인 곡을 Music Companion에 평가해요</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">인트로/아웃트로, 연주곡 등</string>
+    <string name="peek_companion_rating_desc_1">다시는 듣지 않을 곡</string>
+    <string name="peek_companion_rating_desc_2">거의 매번 건너뛸 곡</string>
+    <string name="peek_companion_rating_desc_3">웬만하면 건너뛸 곡</string>
+    <string name="peek_companion_rating_desc_4">건너뛸지 들을지 반반인 곡</string>
+    <string name="peek_companion_rating_desc_5">대체로 듣는 곡</string>
+    <string name="peek_companion_rating_desc_6">나오면 듣지만 찾아 듣지는 않을 곡</string>
+    <string name="peek_companion_rating_desc_7">내 재생목록에 넣을 곡</string>
+    <string name="peek_companion_rating_desc_8">몇 번은 찾아 듣고, 나오면 듣는 곡</string>
+    <string name="peek_companion_rating_desc_9">자주 찾아 들을 곡</string>
+    <string name="peek_companion_rating_desc_10">일부러 수없이 찾아 듣는, 한동안 가장 좋아할 곡</string>
+    <string name="peek_companion_rating_zero_note">이 곡은 Music Companion의 평가와 곡 수 집계에서 제외돼요</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">평점 낮추기</string>
+    <string name="peek_companion_rating_increase">평점 높이기</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">PeekMusic의 새로운 기능</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion은 곡을 평가하고 내 음악을 기록해 두는 저희 웹사이트예요. 연결하면 플레이어에서 바로 곡을 평가할 수 있어요.</string>
+    <string name="peek_companion_intro_ratings">재생 중인 곡을 평가하고 이미 남긴 평가를 확인하세요.</string>
+    <string name="peek_companion_intro_history">허용하면 감상 기록도 그곳에 저장돼요.</string>
+    <string name="peek_companion_intro_later">Music Companion 계정이 필요해요. 나중에 설정의 연동에서 연결할 수도 있어요.</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">이 기기를 집계에 포함할까요?</string>
+    <string name="peek_active_count_message">PeekMusic은 얼마나 많은 기기에서 앱을 사용하는지 알고 싶어요. 동의하면 앱이 열렸다는 사실을 플랫폼 및 버전과 함께 하루에 한 번 서버에 알려요. ID나 나와 내 음악에 관한 정보는 전혀 보내지 않아요. 설정의 프라이버시에서 언제든지 변경할 수 있어요.</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">괜찮아요</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">활성 기기 집계</string>
+    <string name="peek_active_count_setting_description">앱이 열렸다는 사실을 플랫폼 및 버전과 함께 하루에 한 번 서버에 알려요. ID나 나와 내 음악에 관한 정보는 보내지 않아요</string>
 </resources>

@@ -25,7 +25,11 @@
     <string name="peek_video_filter_music">僅音樂影片</string>
     <string name="peek_video_filter_none">不顯示影片</string>
     <!-- Translators: Under the lyrics translation switch when the translation came with the lyrics. -->
+    <string name="peek_translation_source_original">原始翻譯</string>
+    <!-- Translators: Under the lyrics translation switch when the translation came from PeekLyrics' shared AI cache. -->
+    <string name="peek_translation_source_ai">PeekLyrics AI 翻譯</string>
     <!-- Translators: Under the lyrics translation switch when the app translated the lyrics itself. -->
+    <string name="peek_translation_source_automatic">自動翻譯</string>
     <!-- Translators: Onboarding title when PeekMusic finds the library of an older PeekMusic 1.x install. -->
     <string name="peek_onboarding_migration_title">已找到你的 PeekMusic 1.x 音樂庫</string>
     <!-- Translators: Onboarding text that offers to move the PeekMusic 1.x library into this version. -->
@@ -115,6 +119,9 @@
     <string name="peek_friends_share_link">分享連結</string>
     <string name="peek_friends_link_title">要新增好友嗎？</string>
     <string name="peek_friends_link_text">要向 %1$s 送出好友邀請嗎？</string>
+    <string name="peek_friends_appear_offline">顯示為離線</string>
+    <string name="peek_friends_appear_offline_desc">好友會看到你處於離線狀態，且無法邀請你。你仍然可以建立房間或使用代碼加入。</string>
+    <string name="peek_friends_invite_offline">你已設為離線</string>
     <string name="peek_precache_upcoming">預先快取</string>
     <string name="peek_precache_upcoming_desc">播放時下載佇列中的後續歌曲，即使網路不穩也能持續播放</string>
     <string name="peek_precache_upcoming_off">關閉</string>
@@ -137,4 +144,129 @@
     <string name="peek_animated_covers_desktop_desc">如有提供，顯示 Apple Music 的動態專輯封面。會使用更多儲存空間和數據。</string>
     <string name="peek_listen_together_ios_user">iPhone 使用者</string>
     <string name="peek_youtube_canvas_ios_hint">在 iPhone 上，只有當 YouTube 提供 H.264 版本的影片時才能使用。很多影片沒有這個版本，所以常常保持關閉。最高 720p。</string>
+    <string name="peek_podcast_captions">字幕</string>
+    <string name="peek_podcast_captions_language">語言</string>
+    <string name="peek_podcast_captions_unavailable">沒有可用的字幕</string>
+    <string name="peek_lyrics_provider_peeklyrics_description">PeekMusic 自家的歌詞服務：同時查詢多個來源並保留最佳版本</string>
+    <!-- Translators: Description of the setting that shows a floating 16:9 video card while the player is collapsed. -->
+    <string name="peek_play_videos_in_mini_player_desc">播放器收合時顯示 16:9 浮動影片卡片</string>
+    <!-- Translators: Accessibility label for tapping the floating video card to expand the full player. -->
+    <string name="peek_video_mini_open_player">開啟播放器</string>
+    <!-- Translators: Description of the Peek homescreen widget in the Android widget picker. -->
+    <string name="peek_widget_description">在主畫面上顯示目前的歌詞行</string>
+    <!-- Translators: Title of the settings screen opened by long-pressing the Peek home screen widget. -->
+    <string name="peek_widget_settings_title">Peek 小工具</string>
+    <string name="peek_widget_opacity">背景不透明度</string>
+    <!-- Translators: Opacity value in percent, e.g. "80 %". -->
+    <string name="peek_widget_opacity_value">%1$d %</string>
+    <string name="peek_widget_text_size">文字大小</string>
+    <string name="peek_widget_text_size_normal">標準</string>
+    <string name="peek_widget_text_size_large">大</string>
+    <string name="peek_widget_alignment">對齊方式</string>
+    <string name="peek_widget_show_romanization">顯示羅馬拼音</string>
+    <string name="peek_widget_show_translation">顯示翻譯</string>
+    <!-- Translators: Hint under the romanization and translation switches of the Peek widget settings. -->
+    <string name="peek_widget_player_setting_hint">僅限播放器歌詞已開啟此功能時</string>
+    <string name="peek_widget_colors">顏色</string>
+    <string name="peek_widget_colors_cover">封面</string>
+    <string name="peek_widget_colors_system">系統</string>
+    <string name="peek_widget_colors_custom">自訂</string>
+    <string name="peek_widget_custom_color">小工具顏色</string>
+    <string name="peek_widget_custom_color_description">小工具的配色會以此顏色為基礎產生</string>
+    <!-- Translators: Music Companion is the name of a separate music rating website; keep it untranslated. Title of its settings page. -->
+    <string name="peek_companion_title">Music Companion</string>
+    <!-- Translators: Supporting text for the Music Companion settings page. -->
+    <string name="peek_companion_overview">在播放器中為歌曲評分，並分享你的收聽記錄</string>
+    <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
+    <string name="peek_companion_connect">連結帳號</string>
+    <string name="peek_companion_connect_description">使用簡短代碼將 PeekMusic 連結至你的 Music Companion 帳號</string>
+    <!-- Translators: %1$s is the Music Companion username. -->
+    <string name="peek_companion_connected_as">已連結為 %1$s</string>
+    <string name="peek_companion_disconnect_description">輕觸即可取消連結此裝置</string>
+    <string name="peek_companion_disconnect">取消連結</string>
+    <string name="peek_companion_disconnect_confirm">要取消 PeekMusic 與 Music Companion 的連結嗎？你的評分和記錄會保留在你的帳號中。</string>
+    <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <string name="peek_companion_permissions">權限</string>
+    <string name="peek_companion_permission_ratings">查看及變更評分</string>
+    <string name="peek_companion_permission_history">傳送收聽記錄</string>
+    <string name="peek_companion_permission_allowed">已允許</string>
+    <string name="peek_companion_permission_not_allowed">未允許</string>
+    <string name="peek_companion_permissions_hint">如要變更權限，請取消連結後再重新連結</string>
+    <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
+    <string name="peek_rating_playlists">根據評分建立的播放清單</string>
+    <string name="peek_rating_playlists_description">在你的音樂庫中保留多個播放清單，例如你的滿分歌曲、每週更新的合輯，以及有一陣子沒播放的心頭好。每個播放清單在至少有 %1$d 首歌曲後才會出現。系統會在背景透過 YouTube Music 尋找歌曲。</string>
+    <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
+    <string name="peek_home_rating_playlists">來自你的評分</string>
+    <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_tens">滿分金曲</string>
+    <string name="peek_rating_playlist_tens_description">你在 Music Companion 上給了 10 分的所有歌曲</string>
+    <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
+    <string name="peek_rating_playlist_favorites">都是好歌</string>
+    <string name="peek_rating_playlist_favorites_description">你在 Music Companion 上評為 7 分以上的所有歌曲</string>
+    <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <string name="peek_rating_playlist_weekly">每週新鮮 50 首</string>
+    <string name="peek_rating_playlist_weekly_description">從你評分最高的 500 首歌曲中隨機挑選 50 首，每週一更新</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
+    <string name="peek_rating_playlist_forgotten">遺忘的好歌</string>
+    <string name="peek_rating_playlist_forgotten_description">你評為 8 分以上，但已有 3 個月沒播放的歌曲</string>
+    <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
+    <string name="peek_rating_playlist_fresh">最近愛上的歌</string>
+    <string name="peek_rating_playlist_fresh_description">你在過去 30 天內評為 8 分以上的歌曲</string>
+    <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <string name="peek_rating_playlist_unrated">還沒評分</string>
+    <string name="peek_rating_playlist_unrated_description">你經常播放，但還沒在 Music Companion 上評分的歌曲</string>
+    <!-- Translators: Title of the dialog that shows the pairing code. -->
+    <string name="peek_companion_pair_title">連結 Music Companion</string>
+    <string name="peek_companion_pair_instructions">開啟 Music Companion，登入並確認此代碼：</string>
+    <string name="peek_companion_pair_open">開啟 Music Companion</string>
+    <string name="peek_companion_pair_waiting">正在等待確認…</string>
+    <string name="peek_companion_pair_denied">連結要求已遭拒絕。</string>
+    <string name="peek_companion_pair_expired">代碼已過期。請再試一次。</string>
+    <string name="peek_companion_pair_failed">無法連線至 Music Companion。請稍後再試。</string>
+    <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
+    <string name="peek_companion_rate">在 Music Companion 上評分</string>
+    <string name="peek_companion_rating_remove">移除評分</string>
+    <string name="peek_companion_rating_failed">無法儲存評分。</string>
+    <string name="peek_companion_choose">這是哪首歌曲？</string>
+    <string name="peek_companion_choose_description">Music Companion 找到多個相符項目。系統會記住你的選擇。</string>
+    <string name="peek_companion_choose_external_description">Music Companion 上還沒有這首歌曲。選擇正確的歌曲後，它就會加入曲庫。</string>
+    <string name="peek_companion_not_in_catalog">Music Companion 曲庫中還沒有這首歌曲。</string>
+    <string name="peek_companion_unavailable">目前無法連線至 Music Companion。</string>
+    <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
+    <string name="peek_show_canvas_button">顯示 Canvas 按鈕</string>
+    <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
+    <string name="peek_show_rating_button">顯示評分按鈕</string>
+    <string name="peek_show_rating_button_description">在按讚按鈕旁為正在播放的歌曲在 Music Companion 上評分</string>
+    <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
+    <string name="peek_companion_rating_out_of">/ 10</string>
+    <string name="peek_companion_rating_desc_0">前奏/尾奏、純音樂等</string>
+    <string name="peek_companion_rating_desc_1">再也不會聽</string>
+    <string name="peek_companion_rating_desc_2">幾乎每次都會跳過</string>
+    <string name="peek_companion_rating_desc_3">很可能會跳過</string>
+    <string name="peek_companion_rating_desc_4">跳過和聆聽各半</string>
+    <string name="peek_companion_rating_desc_5">通常會聽</string>
+    <string name="peek_companion_rating_desc_6">剛好播到時會聽，但不會特地去找</string>
+    <string name="peek_companion_rating_desc_7">會加入我的播放清單</string>
+    <string name="peek_companion_rating_desc_8">會特地找來聽幾次，剛好播到時也會聽</string>
+    <string name="peek_companion_rating_desc_9">會經常找來聽</string>
+    <string name="peek_companion_rating_desc_10">會一次又一次主動找來聽，一段時間內的最愛</string>
+    <string name="peek_companion_rating_zero_note">這首歌曲不會計入 Music Companion 上的評分和歌曲數量</string>
+    <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
+    <string name="peek_companion_rating_decrease">降低評分</string>
+    <string name="peek_companion_rating_increase">提高評分</string>
+    <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
+    <string name="peek_news_title">PeekMusic 新功能</string>
+    <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->
+    <string name="peek_companion_intro">Music Companion 是我們的網站，可用來為歌曲評分並記錄你的音樂。連結後即可直接在播放器中為歌曲評分。</string>
+    <string name="peek_companion_intro_ratings">為正在播放的歌曲評分，並查看你先前給過的評分。</string>
+    <string name="peek_companion_intro_history">如果你允許，你的收聽記錄也會保存在那裡。</string>
+    <string name="peek_companion_intro_later">你需要一個 Music Companion 帳號。你也可以稍後在「設定」的「整合」中連結。</string>
+    <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
+    <string name="peek_active_count_title">將此裝置納入統計？</string>
+    <string name="peek_active_count_message">PeekMusic 想了解有多少部裝置正在使用它。如果你同意，應用程式會每天向我們的伺服器回報一次它已被開啟，並附上平台和版本。它不會傳送任何 ID，也不會傳送任何與你或你的音樂有關的資訊。你隨時可以在「設定」的「隱私」中變更此選項。</string>
+    <!-- Translators: Button that declines the count of active devices. -->
+    <string name="peek_active_count_no">不用了，謝謝</string>
+    <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <string name="peek_active_count_setting">統計使用中的裝置</string>
+    <string name="peek_active_count_setting_description">每天向我們的伺服器回報一次應用程式已被開啟，並附上平台和版本。不含 ID，也不含任何與你或你的音樂有關的資訊</string>
 </resources>
