@@ -962,7 +962,6 @@ compose.desktop {
 
 val cdsCache =
     when (platform) {
-        "win" -> "\$LOCALAPPDATA/PeekMusic/cache"
         "mac" -> "\$HOME/Library/Caches/com.peekmusic.desktop"
         else -> "\$METROLIST_CDS_CACHE"
     }
@@ -980,14 +979,13 @@ afterEvaluate {
             runtimeImage.set(tasks.named<AbstractJLinkTask>("createReleaseRuntimeImage").flatMap { it.destinationDir })
         }
         if (name.startsWith("createReleaseDistributable") || name.startsWith("packageRelease")) {
-            launcherJvmArgs.addAll(
-                "-Dmetrolist.cds.cache=$cdsCache",
-                "-Xshare:auto",
-                "-XX:+VerifySharedSpaces",
-                "-XX:+AutoCreateSharedArchive",
-            )
-            val cache = cdsCache
-            launcherJvmArgs.add(sentryBundleId.map { "-XX:SharedArchiveFile=$cache/appcds-$it.jsa" })
+            launcherJvmArgs.addAll("-Xshare:auto", "-XX:+VerifySharedSpaces")
+            // PeekMusic: recording the dynamic archive makes the first launch on Windows about ten times slower.
+            if (platform != "win") {
+                launcherJvmArgs.addAll("-Dmetrolist.cds.cache=$cdsCache", "-XX:+AutoCreateSharedArchive")
+                val cache = cdsCache
+                launcherJvmArgs.add(sentryBundleId.map { "-XX:SharedArchiveFile=$cache/appcds-$it.jsa" })
+            }
         }
     }
 }

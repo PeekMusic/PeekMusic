@@ -237,14 +237,14 @@ private class VerifyReleaseDistributableAction(
             "Release distributable must contain a base CDS archive"
         }
         val launcherConfig = root.walkTopDown().single { it.name == "PeekMusic.cfg" }.readText()
-        listOf(
-            "-Xshare:auto",
-            "-XX:+VerifySharedSpaces",
-            "-XX:+AutoCreateSharedArchive",
-            "-XX:SharedArchiveFile=",
-            "-Dmetrolist.cds.cache=",
-        ).forEach { option ->
+        listOf("-Xshare:auto", "-XX:+VerifySharedSpaces").forEach { option ->
             check(launcherConfig.contains("java-options=$option")) { "Release launcher is missing $option" }
+        }
+        // PeekMusic: Windows records no dynamic archive, see build.gradle.kts.
+        listOf("-XX:+AutoCreateSharedArchive", "-XX:SharedArchiveFile=", "-Dmetrolist.cds.cache=").forEach { option ->
+            check(launcherConfig.contains("java-options=$option") == (platform != "win")) {
+                "Release launcher must ${if (platform == "win") "not set" else "set"} $option"
+            }
         }
         val jars = root.walkTopDown().filter { it.isFile && it.extension.equals("jar", ignoreCase = true) }.toList()
         if (jars.isEmpty()) throw GradleException("Release distributable contains no JARs at ${root.absolutePath}")
