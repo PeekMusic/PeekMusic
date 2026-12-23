@@ -273,6 +273,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.hasRoomForTwoPanes
@@ -287,7 +288,9 @@ import com.metrolist.shared.ui.settings.SettingsTone
 import com.metrolist.shared.ui.settings.SettingsUiRegistryBuilder
 import com.metrolist.shared.ui.settings.integrationStatus
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
+import com.metrolist.shared.ui.tv.tvFloatingButton
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -754,7 +757,7 @@ fun ListenTogetherServerScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.navigationPopupSource(),
+                modifier = Modifier.tvFloatingButton().navigationPopupSource(),
                 onClick = { showCustomServerDialog = true },
                 shape = ButtonRadius,
                 icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
@@ -905,7 +908,7 @@ fun ListenTogetherBlockedUsersScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.navigationPopupSource(),
+                modifier = Modifier.tvFloatingButton().navigationPopupSource(),
                 onClick = { showBlockDialog = true },
                 shape = ButtonRadius,
                 icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
@@ -981,6 +984,7 @@ fun ListenTogetherLogsScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
+                modifier = Modifier.tvFloatingButton(),
                 onClick = { manager.clearLogs() },
                 shape = ButtonRadius,
                 icon = { Icon(MetrolistIcons.Filled.Close, contentDescription = null) },
@@ -2252,6 +2256,7 @@ private fun ConnectedUserAvatar(
             modifier =
                 Modifier
                     .widthIn(min = 64.dp, max = 80.dp)
+                    .focusOutline(RoundedCornerShape(16.dp))
                     .clip(RoundedCornerShape(16.dp))
                     .combinedClickable(
                         enabled = hasMenu,
@@ -2570,6 +2575,7 @@ private fun ServerRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .tvRowActions()
                 .clickable(onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
