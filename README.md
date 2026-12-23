@@ -70,6 +70,7 @@ short onboarding shows what changed.
 - Casting to Google Cast, FCast, DLNA and Sonos
 - Playlist imports from Spotify, Apple Music, Deezer, Tidal and Amazon Music, and backups from other clients
 - MetroEQ equalizer with AutoEQ profiles
+- Spotify and Apple Music links that open the same music from search
 - Music recognition through Shazam
 - Filters for AI-generated artists, explicit content, videos and podcasts, and blocking artists
 - Last.fm, ListenBrainz and Discord Rich Presence (off by default)

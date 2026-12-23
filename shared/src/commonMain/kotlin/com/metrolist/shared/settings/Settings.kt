@@ -1500,6 +1500,10 @@ class Settings(
         credentialsPending = (settings as? DeferredSecretMigrationSettings)?.secretRecoveryPending == true
     }
 
+    internal fun checkSecretsSaved() {
+        (settings as? DeferredSecretWriteSettings)?.checkSecretsSaved()
+    }
+
     internal fun finishPendingSecretMigrations() {
         migrateInitialSettings()
     }

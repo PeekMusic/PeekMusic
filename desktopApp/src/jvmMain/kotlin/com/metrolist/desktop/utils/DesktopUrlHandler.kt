@@ -18,6 +18,7 @@ import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.peek.PeekLinks
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
@@ -66,7 +67,8 @@ object DesktopUrlHandler {
         if (parseDiscordLoginCallback(normalized) != null) return true
         if (PeekLinks.parseFriendLink(normalized) != null) return true // PeekMusic: PeekParty friend links
         if (isListenTogetherUrl(normalized)) return true
-        return parseYouTubePodcastId(normalized) != null || parseYouTubeUrl(normalized) != null
+        return parseYouTubePodcastId(normalized) != null || parseYouTubeUrl(normalized) != null ||
+            parseExternalMusicLink(normalized) != null
     }
 
     fun handleUrl(rawInput: String?): Boolean {
@@ -137,7 +139,8 @@ object DesktopUrlHandler {
 
         val podcastId = parseYouTubePodcastId(url)
         val parsed = parseYouTubeUrl(url)
-        if (podcastId == null && parsed == null) return
+        val isMusicLink = parseExternalMusicLink(url) != null
+        if (podcastId == null && parsed == null && !isMusicLink) return
 
         UiState.showSettings = false
         UiState.showSignIn = false
@@ -145,6 +148,10 @@ object DesktopUrlHandler {
         PlaylistAlbumState.selectedLocalPlaylist = null
         SearchState.reset()
 
+        if (isMusicLink) {
+            SearchState.search(url)
+            return
+        }
         if (podcastId != null) {
             PodcastState.fetch(podcastId)
             return

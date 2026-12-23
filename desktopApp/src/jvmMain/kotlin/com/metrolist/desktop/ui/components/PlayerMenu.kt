@@ -620,6 +620,7 @@ fun PlayerMenuPanel(
     onToggleFullscreen: (() -> Unit)? = null,
     isFullscreen: Boolean = false,
     onShowCastDialog: (() -> Unit)? = null,
+    overflowActions: List<PlayerMenuAction> = emptyList(),
 ) {
     val currentTrack = PlayerState.currentTrack
     val playback = LocalPlaybackController.current
@@ -851,6 +852,7 @@ fun PlayerMenuPanel(
                         }
                     },
                 ),
+                overflowActions,
             ),
     )
 }
