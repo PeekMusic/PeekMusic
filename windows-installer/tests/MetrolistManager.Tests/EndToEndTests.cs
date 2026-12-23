@@ -36,7 +36,7 @@ public sealed class EndToEndTests
             // Installing the same release twice covers repair over an existing installation.
             steps = [(payload, version), (payload, version)];
         }
-        var root = temp.Combine("Metrolist");
+        var root = temp.Combine("PeekMusic");
         try
         {
             foreach (var (archive, version) in steps)
@@ -67,7 +67,7 @@ public sealed class EndToEndTests
                 await Task.Delay(250, TestContext.Current.CancellationToken);
             }
             var programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-            Assert.False(File.Exists(Path.Combine(programs, "Metrolist.lnk")), "the Start Menu shortcut remains after uninstall");
+            Assert.False(File.Exists(Path.Combine(programs, "PeekMusic.lnk")), "the Start Menu shortcut remains after uninstall");
         }
         finally
         {
@@ -85,7 +85,7 @@ public sealed class EndToEndTests
     {
         var content = await File.ReadAllBytesAsync(archive);
         using var http = new HttpClient(new PayloadHandler(content));
-        var client = new GitHubReleaseClient(http, "MetrolistManager/e2e");
+        var client = new GitHubReleaseClient(http, "PeekMusicManager/e2e");
         var asset = new ReleaseAsset("payload.zip", "https://payload.example.test/payload.zip",
             "sha256:" + Convert.ToHexStringLower(SHA256.HashData(content)), content.Length);
         await InstallOperation.RunAsync(new OperationRequest
@@ -113,7 +113,7 @@ public sealed class EndToEndTests
         }
         using var marker = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, Installer.ManagerDirectoryName, "install.json")));
         Assert.Equal(1, marker.RootElement.GetProperty("schema").GetInt32());
-        Assert.Equal("com.metrolist.desktop", marker.RootElement.GetProperty("appId").GetString());
+        Assert.Equal("com.peekmusic.desktop", marker.RootElement.GetProperty("appId").GetString());
         Assert.Equal(version, marker.RootElement.GetProperty("version").GetString());
         Assert.True(File.Exists(Installer.LauncherPath(root)));
         Assert.True(File.Exists(Installer.ManagerPath(root)));
@@ -126,7 +126,7 @@ public sealed class EndToEndTests
     }
 
     private static Dictionary<string, string> E2EPayload(string version) =>
-        TestFiles.Payload(version, new() { ["app/Metrolist.cfg"] = "[Application]", ["runtime/bin/server.dll"] = version });
+        TestFiles.Payload(version, new() { ["app/PeekMusic.cfg"] = "[Application]", ["runtime/bin/server.dll"] = version });
 
     private sealed class PayloadHandler(byte[] content) : HttpMessageHandler
     {

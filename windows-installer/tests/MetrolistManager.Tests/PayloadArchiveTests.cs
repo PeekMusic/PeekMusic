@@ -10,7 +10,7 @@ public sealed class PayloadArchiveTests
         using var temp = new TempDirectory();
         var archivePath = TestFiles.WriteZip(temp.Path, TestFiles.Payload("14.0.1", new() { ["runtime/bin/java.exe"] = "runtime" }));
         using var archive = PayloadArchive.Open(archivePath, "14.0.1", TargetArchitectures.Current);
-        Assert.Equal("Metrolist.exe", archive.Manifest.Launcher);
+        Assert.Equal("PeekMusic.exe", archive.Manifest.Launcher);
 
         var destination = temp.Combine("app");
         archive.Extract(destination);
@@ -27,11 +27,11 @@ public sealed class PayloadArchiveTests
         { "wrong version", TestFiles.Payload("14.0.1", new() { [PayloadArchive.ManifestName] = TestFiles.ManifestJson("14.0.2") }), "does not match" },
         { "missing launcher", new() { [PayloadArchive.ManifestName] = TestFiles.ManifestJson("14.0.1") }, "launcher" },
         { "trailing dot alias", TestFiles.Payload("14.0.1", new() { ["settings."] = "bad" }), "unsafe Windows path" },
-        { "alternate data stream", TestFiles.Payload("14.0.1", new() { ["Metrolist.exe:stream"] = "bad" }), "unsafe Windows path" },
+        { "alternate data stream", TestFiles.Payload("14.0.1", new() { ["PeekMusic.exe:stream"] = "bad" }), "unsafe Windows path" },
         { "reserved device name", TestFiles.Payload("14.0.1", new() { ["con.txt"] = "bad" }), "reserved Windows path" },
         { "reserved console alias", TestFiles.Payload("14.0.1", new() { ["CONOUT$.txt"] = "bad" }), "reserved Windows path" },
         { "reserved superscript device name", TestFiles.Payload("14.0.1", new() { ["COM¹.txt"] = "bad" }), "reserved Windows path" },
-        { "case-insensitive duplicate", TestFiles.Payload("14.0.1", new() { ["metrolist.EXE"] = "bad" }), "duplicate path" },
+        { "case-insensitive duplicate", TestFiles.Payload("14.0.1", new() { ["peekmusic.EXE"] = "bad" }), "duplicate path" },
         { "file used as directory", TestFiles.Payload("14.0.1", new() { ["runtime"] = "file", ["runtime/java"] = "bad" }), "also used as a directory" },
         { "trailing manifest data", TestFiles.Payload("14.0.1", new() { [PayloadArchive.ManifestName] = TestFiles.ManifestJson("14.0.1") + "{}" }), "Decode install manifest" },
         { "unknown manifest field", TestFiles.Payload("14.0.1", new() { [PayloadArchive.ManifestName] = TestFiles.ManifestJson("14.0.1").Replace("}", ",\"extra\":1}", StringComparison.Ordinal) }), "Decode install manifest" },

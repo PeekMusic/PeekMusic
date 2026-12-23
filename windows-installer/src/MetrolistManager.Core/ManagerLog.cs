@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace MetrolistManager.Core;
 
-/// <summary>Appends to %LOCALAPPDATA%\Metrolist\Manager\manager.log. Logging never fails an operation.</summary>
+/// <summary>Appends to %LOCALAPPDATA%\PeekMusic\Manager\manager.log. Logging never fails an operation.</summary>
 public static class ManagerLog
 {
     private static readonly Lock Gate = new();
@@ -14,7 +14,7 @@ public static class ManagerLog
         get
         {
             var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify);
-            return localAppData.Length == 0 ? null : Path.Combine(localAppData, "Metrolist", "Manager");
+            return localAppData.Length == 0 ? null : Path.Combine(localAppData, "PeekMusic", "Manager");
         }
     }
 

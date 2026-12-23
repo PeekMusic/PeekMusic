@@ -5,8 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
-    <Authors>MetrolistGroup</Authors>
-    <Product>Metrolist</Product>
+    <Authors>PeekMusic</Authors>
+    <Product>PeekMusic</Product>
     <Copyright>MetrolistGroup</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- Symbols stay inside the assemblies, so publishing leaves only the single executable. -->

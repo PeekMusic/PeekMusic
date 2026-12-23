@@ -6,7 +6,7 @@ namespace MetrolistManager.Tests;
 
 internal sealed class TempDirectory : IDisposable
 {
-    public TempDirectory() => Path = Directory.CreateTempSubdirectory("metrolist-manager-test-").FullName;
+    public TempDirectory() => Path = Directory.CreateTempSubdirectory("peekmusic-manager-test-").FullName;
 
     public string Path { get; }
 
@@ -32,14 +32,14 @@ internal static class TestFiles
     public const string CorruptibleLauncher = "unique-launcher-contents";
 
     public static string ManifestJson(string version, TargetArchitecture? architecture = null) =>
-        $$"""{"schema":1,"appId":"com.metrolist.desktop","version":"{{version}}","platform":"windows","architecture":"{{(architecture ?? TargetArchitectures.Current).ManifestName()}}","launcher":"Metrolist.exe"}""";
+        $$"""{"schema":1,"appId":"com.peekmusic.desktop","version":"{{version}}","platform":"windows","architecture":"{{(architecture ?? TargetArchitectures.Current).ManifestName()}}","launcher":"PeekMusic.exe"}""";
 
     public static Dictionary<string, string> Payload(string version, Dictionary<string, string>? extra = null)
     {
         var files = new Dictionary<string, string>
         {
             [PayloadArchive.ManifestName] = ManifestJson(version),
-            ["Metrolist.exe"] = "launcher",
+            ["PeekMusic.exe"] = "launcher",
         };
         foreach (var (name, content) in extra ?? [])
         {
@@ -77,7 +77,7 @@ internal static class TestFiles
         WriteZip(directory, new Dictionary<string, string>
         {
             [PayloadArchive.ManifestName] = ManifestJson(version),
-            ["Metrolist.exe"] = CorruptibleLauncher,
+            ["PeekMusic.exe"] = CorruptibleLauncher,
         }, stored: true);
 
     public static string WriteManager(string directory)

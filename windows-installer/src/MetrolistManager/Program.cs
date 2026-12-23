@@ -53,7 +53,7 @@ internal static partial class Program
                 Uninstaller.StartAsync(options.PurgeData, options.Force, silent: true, confirmForce: null).GetAwaiter().GetResult();
                 return 0;
             }
-            var installation = InstallationRegistry.Load() ?? throw new ManagerException("Metrolist Desktop is not installed");
+            var installation = InstallationRegistry.Load() ?? throw new ManagerException("PeekMusic Desktop is not installed");
             RunWindow(() => new UninstallWindow(options, installation.Root));
             return 0;
         }
@@ -83,7 +83,7 @@ internal static partial class Program
         ManagerLog.Write("fatal: " + message);
         if (!silent)
         {
-            _ = MessageBoxW(0, message, "Metrolist Manager", MessageBoxIconError);
+            _ = MessageBoxW(0, message, "PeekMusic Manager", MessageBoxIconError);
         }
         return 1;
     }

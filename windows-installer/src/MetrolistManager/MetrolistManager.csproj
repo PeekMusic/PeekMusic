@@ -9,7 +9,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- XAML and WinRT types stay public, as the WinUI templates declare them. -->
     <NoWarn>$(NoWarn);CA1515</NoWarn>
-    <AssemblyTitle>Metrolist Desktop installer and updater</AssemblyTitle>
+    <AssemblyTitle>PeekMusic Desktop installer and updater</AssemblyTitle>
+    <!-- PeekMusic: the app and its updater expect this file name. -->
+    <AssemblyName>PeekMusicManager</AssemblyName>
     <!-- Program.Main starts XAML only after the command line, lock and silent paths. -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
 

@@ -9,7 +9,7 @@ namespace MetrolistManager;
 /// <summary>Install, update and repair window. Updates started by Metrolist Desktop run as soon as it opens.</summary>
 public sealed partial class InstallWindow : Window
 {
-    private const string UpdateDescription = "Install this update without changing your settings. Metrolist will restart afterward.";
+    private const string UpdateDescription = "Install this update without changing your settings. PeekMusic will restart afterward.";
 
     private readonly ManagerSession session;
     private readonly string actionText;
@@ -30,13 +30,13 @@ public sealed partial class InstallWindow : Window
         automatic = options.Command == ManagerCommand.Update;
         string description;
         (actionText, description) = !installed
-            ? ("Install", "Install Metrolist Desktop and create its Windows shortcuts.")
+            ? ("Install", "Install PeekMusic Desktop and create its Windows shortcuts.")
             : automatic || session.IsUpgrade
                 ? ("Update", UpdateDescription)
                 : ("Repair", "Reinstall the app without removing your settings or library.");
 
-        WindowChrome.Apply(this, WindowTitleBar, "Metrolist Desktop " + actionText, 600, 360);
-        Heading.Text = "Metrolist Desktop " + session.Target.Version;
+        WindowChrome.Apply(this, WindowTitleBar, "PeekMusic Desktop " + actionText, 600, 360);
+        Heading.Text = "PeekMusic Desktop " + session.Target.Version;
         Description.Text = description;
         Destination.Text = options.InstallRoot;
         DesktopShortcut.IsChecked = options.DesktopShortcut;
@@ -100,7 +100,7 @@ public sealed partial class InstallWindow : Window
         var root = Destination.Text.Trim();
         if (root.Length == 0)
         {
-            await Dialogs.ShowAsync(Content.XamlRoot, "Metrolist Manager", "Choose an installation directory.");
+            await Dialogs.ShowAsync(Content.XamlRoot, "PeekMusic Manager", "Choose an installation directory.");
             return;
         }
         running = true;
@@ -131,8 +131,8 @@ public sealed partial class InstallWindow : Window
                     destructive = true;
                 }
                 queue.TryEnqueue(() => ShowProgress(progress));
-            }, token => Dialogs.OnUiThread(queue, () => Dialogs.ConfirmAsync(xamlRoot, "Metrolist is still running",
-                "Metrolist Desktop did not close within 30 seconds. Force it to close? Unsaved state may be lost.",
+            }, token => Dialogs.OnUiThread(queue, () => Dialogs.ConfirmAsync(xamlRoot, "PeekMusic is still running",
+                "PeekMusic Desktop did not close within 30 seconds. Force it to close? Unsaved state may be lost.",
                 "Force close", token)), operationCancellation.Token));
         }
         catch (Exception error)
@@ -150,7 +150,7 @@ public sealed partial class InstallWindow : Window
             complete = true;
             Progress.IsIndeterminate = false;
             Progress.Value = 100;
-            Status.Text = launch ? "Metrolist is ready. Right-click its taskbar icon to pin it." : "Metrolist Desktop is ready.";
+            Status.Text = launch ? "PeekMusic is ready. Right-click its taskbar icon to pin it." : "PeekMusic Desktop is ready.";
             Action.Content = "Close";
             Action.IsEnabled = true;
             return;
@@ -180,13 +180,13 @@ public sealed partial class InstallWindow : Window
         {
             OperationStage.Resolving => "Finding release",
             OperationStage.Downloading when progress.Total > 0 => string.Format(CultureInfo.CurrentCulture,
-                "Downloading Metrolist Desktop ({0:0.0} of {1:0.0} MB)", progress.Downloaded / 1048576.0, progress.Total / 1048576.0),
-            OperationStage.Downloading => "Downloading Metrolist Desktop",
-            OperationStage.Verifying => "Verifying Metrolist Desktop",
-            OperationStage.Waiting => "Waiting for Metrolist Desktop to close",
-            OperationStage.Installing => "Installing Metrolist Desktop",
+                "Downloading PeekMusic Desktop ({0:0.0} of {1:0.0} MB)", progress.Downloaded / 1048576.0, progress.Total / 1048576.0),
+            OperationStage.Downloading => "Downloading PeekMusic Desktop",
+            OperationStage.Verifying => "Verifying PeekMusic Desktop",
+            OperationStage.Waiting => "Waiting for PeekMusic Desktop to close",
+            OperationStage.Installing => "Installing PeekMusic Desktop",
             OperationStage.Registering => "Registering shortcuts",
-            OperationStage.Launching => "Launching Metrolist Desktop",
+            OperationStage.Launching => "Launching PeekMusic Desktop",
             _ => "Installation complete",
         };
         if (progress.Stage == OperationStage.Downloading && progress.Total > 0)

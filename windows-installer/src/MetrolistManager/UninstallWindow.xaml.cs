@@ -14,7 +14,7 @@ public sealed partial class UninstallWindow : Window
     {
         this.options = options;
         InitializeComponent();
-        WindowChrome.Apply(this, WindowTitleBar, "Uninstall Metrolist Desktop", 540, 250);
+        WindowChrome.Apply(this, WindowTitleBar, "Uninstall PeekMusic Desktop", 540, 250);
         InstallRoot.Text = installRoot;
         ToolTipService.SetToolTip(InstallRoot, installRoot);
         PurgeData.IsChecked = options.PurgeData;
@@ -26,20 +26,20 @@ public sealed partial class UninstallWindow : Window
     private async void OnUninstallClick(object sender, RoutedEventArgs e)
     {
         var xamlRoot = Content.XamlRoot;
-        if (!await Dialogs.ConfirmAsync(xamlRoot, "Uninstall Metrolist Desktop", "Remove Metrolist Desktop from this computer?", "Uninstall"))
+        if (!await Dialogs.ConfirmAsync(xamlRoot, "Uninstall PeekMusic Desktop", "Remove PeekMusic Desktop from this computer?", "Uninstall"))
         {
             return;
         }
         running = true;
         SetButtonsEnabled(false);
-        Status.Text = "Removing Metrolist Desktop";
+        Status.Text = "Removing PeekMusic Desktop";
         var purge = PurgeData.IsChecked == true;
         var queue = DispatcherQueue;
         try
         {
             await Task.Run(() => Uninstaller.StartAsync(purge, options.Force, silent: false, token =>
-                Dialogs.OnUiThread(queue, () => Dialogs.ConfirmAsync(xamlRoot, "Metrolist is running",
-                    "Metrolist Desktop is still running. Force it to close before uninstalling? Unsaved state may be lost.",
+                Dialogs.OnUiThread(queue, () => Dialogs.ConfirmAsync(xamlRoot, "PeekMusic is running",
+                    "PeekMusic Desktop is still running. Force it to close before uninstalling? Unsaved state may be lost.",
                     "Force close", token))));
         }
         catch (Exception error)

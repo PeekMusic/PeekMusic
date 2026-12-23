@@ -25,7 +25,7 @@ public static class Installer
 {
     public const string AppDirectoryName = "app";
     public const string ManagerDirectoryName = "manager";
-    public const string ManagerExecutable = "MetrolistManager.exe";
+    public const string ManagerExecutable = "PeekMusicManager.exe";
     private const string MarkerName = "install.json";
     private const int MaxMarkerSize = 64 << 10;
 
@@ -107,7 +107,7 @@ public static class Installer
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                throw ManagerException.Wrap("Prevent Metrolist Desktop from restarting during replacement", error);
+                throw ManagerException.Wrap("Prevent PeekMusic Desktop from restarting during replacement", error);
             }
             try
             {
@@ -123,7 +123,7 @@ public static class Installer
                 archive.Extract(appDirectory);
                 if (!File.Exists(LauncherPath(root)))
                 {
-                    throw new ManagerException("The extracted payload does not contain a regular Metrolist.exe launcher");
+                    throw new ManagerException("The extracted payload does not contain a regular PeekMusic.exe launcher");
                 }
             }
             catch
@@ -224,7 +224,7 @@ public static class Installer
         {
             if (Directory.EnumerateFileSystemEntries(root).Any())
             {
-                throw new ManagerException("The installation directory is not empty and is not owned by Metrolist");
+                throw new ManagerException("The installation directory is not empty and is not owned by PeekMusic");
             }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

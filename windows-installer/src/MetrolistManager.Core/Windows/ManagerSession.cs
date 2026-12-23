@@ -30,7 +30,7 @@ public sealed class ManagerSession
         {
             if (options.Command is ManagerCommand.Update or ManagerCommand.Repair)
             {
-                throw new ManagerException("Metrolist Desktop is not installed");
+                throw new ManagerException("PeekMusic Desktop is not installed");
             }
             return new ManagerSession(target, options with
             {
@@ -39,7 +39,7 @@ public sealed class ManagerSession
         }
         if (options.RootSet && !FileSystem.SamePathText(options.InstallRoot, installation.Root))
         {
-            throw new ManagerException("Metrolist Desktop is already installed in a different directory");
+            throw new ManagerException("PeekMusic Desktop is already installed in a different directory");
         }
         options = options with { Installed = true, InstallRoot = installation.Root };
         if (!options.DesktopSet)
@@ -66,11 +66,11 @@ public sealed class ManagerSession
             }
             catch (ManagerException error)
             {
-                throw ManagerException.Wrap("Validate the Metrolist process", error);
+                throw ManagerException.Wrap("Validate the PeekMusic process", error);
             }
             if (process.Exists && !process.Matches)
             {
-                throw new ManagerException("The supplied process ID does not belong to the installed Metrolist Desktop");
+                throw new ManagerException("The supplied process ID does not belong to the installed PeekMusic Desktop");
             }
         }
         return new ManagerSession(target, options, installation.Version);
@@ -83,7 +83,7 @@ public sealed class ManagerSession
         var installRoot = Path.GetFullPath(options.InstallRoot.Trim());
         var managerSource = Environment.ProcessPath ?? throw new ManagerException("Locate the manager executable");
         using var http = GitHubReleaseClient.CreateHttpClient();
-        var client = new GitHubReleaseClient(http, $"MetrolistManager/{Target.Version}");
+        var client = new GitHubReleaseClient(http, $"PeekMusicManager/{Target.Version}");
         await InstallOperation.RunAsync(new OperationRequest
         {
             Target = Target,
@@ -128,7 +128,7 @@ public sealed class ManagerSession
             }
             catch (ManagerException error)
             {
-                throw ManagerException.Wrap("Wait for Metrolist Desktop", error);
+                throw ManagerException.Wrap("Wait for PeekMusic Desktop", error);
             }
             if (exited)
             {
@@ -146,7 +146,7 @@ public sealed class ManagerSession
         cancellationToken.ThrowIfCancellationRequested();
         if (!force)
         {
-            throw new ManagerException("Metrolist Desktop is still running");
+            throw new ManagerException("PeekMusic Desktop is still running");
         }
         try
         {
@@ -154,11 +154,11 @@ public sealed class ManagerSession
         }
         catch (ManagerException error)
         {
-            throw ManagerException.Wrap("Close Metrolist Desktop", error);
+            throw ManagerException.Wrap("Close PeekMusic Desktop", error);
         }
         if (AppProcesses.FindRunning(root).Count != 0)
         {
-            throw new ManagerException("Metrolist Desktop restarted while the manager was preparing the installation");
+            throw new ManagerException("PeekMusic Desktop restarted while the manager was preparing the installation");
         }
     }
 }

@@ -15,7 +15,7 @@ public static class TargetArchitectures
     {
         Architecture.X64 => TargetArchitecture.X64,
         Architecture.Arm64 => TargetArchitecture.Arm64,
-        var other => throw new PlatformNotSupportedException($"Metrolist Manager does not support {other}"),
+        var other => throw new PlatformNotSupportedException($"PeekMusic Manager does not support {other}"),
     };
 
     /// <summary>The value Metrolist writes to install-manifest.json.</summary>
@@ -38,16 +38,16 @@ public static class TargetArchitectures
 public sealed record ReleaseTarget(string Version, TargetArchitecture Architecture)
 {
     public const string DevelopmentVersion = "0.0.0-dev";
-    public const string RepositoryOwner = "MetrolistGroup";
-    public const string RepositoryName = "Metrolist";
+    public const string RepositoryOwner = "PeekMusic";
+    public const string RepositoryName = "PeekMusic";
 
     public string ReleaseTag => "v" + Version;
 
     /// <summary>The portable ZIP for this architecture. Scoop and older managers depend on these names.</summary>
     public string DesktopAssetName => Architecture switch
     {
-        TargetArchitecture.X64 => "Metrolist-Desktop-windows.zip",
-        TargetArchitecture.Arm64 => $"metrolist-desktop-windows-arm64-{Version}.zip",
+        TargetArchitecture.X64 => "PeekMusic-Desktop-windows.zip",
+        TargetArchitecture.Arm64 => $"peekmusic-desktop-windows-arm64-{Version}.zip",
         _ => throw new InvalidOperationException(),
     };
 
@@ -55,7 +55,7 @@ public sealed record ReleaseTarget(string Version, TargetArchitecture Architectu
     {
         if (Version == DevelopmentVersion)
         {
-            throw new ManagerException("This development build is not bound to a Metrolist release");
+            throw new ManagerException("This development build is not bound to a PeekMusic release");
         }
         try
         {

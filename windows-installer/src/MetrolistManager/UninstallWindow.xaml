@@ -7,7 +7,7 @@
         <ScrollViewer Grid.Row="1">
             <StackPanel Padding="24,8,24,24" Spacing="16">
                 <StackPanel Spacing="4">
-                    <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Remove Metrolist Desktop" />
+                    <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Remove PeekMusic Desktop" />
                     <TextBlock x:Name="InstallRoot" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <CheckBox x:Name="PurgeData" Content="Also remove settings, downloads, and cached data" />

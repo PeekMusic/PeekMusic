@@ -45,7 +45,7 @@ public static partial class Shortcut
             var link = (IShellLinkW)ComWrappers.GetOrCreateObjectForComInstance(pointer, CreateObjectFlags.None);
             link.SetPath(target);
             link.SetWorkingDirectory(workingDirectory);
-            link.SetDescription("Metrolist Desktop");
+            link.SetDescription("PeekMusic Desktop");
             link.SetIconLocation(target, 0);
             ((IPersistFile)link).Save(path, true);
         }

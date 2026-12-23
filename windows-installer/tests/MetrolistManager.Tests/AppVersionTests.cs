@@ -41,8 +41,8 @@ public sealed class AppVersionTests
     [Fact]
     public void ReleaseTarget_uses_the_published_asset_names()
     {
-        Assert.Equal("Metrolist-Desktop-windows.zip", new ReleaseTarget("14.1.0", TargetArchitecture.X64).DesktopAssetName);
-        Assert.Equal("metrolist-desktop-windows-arm64-14.1.0.zip", new ReleaseTarget("14.1.0", TargetArchitecture.Arm64).DesktopAssetName);
+        Assert.Equal("PeekMusic-Desktop-windows.zip", new ReleaseTarget("14.1.0", TargetArchitecture.X64).DesktopAssetName);
+        Assert.Equal("peekmusic-desktop-windows-arm64-14.1.0.zip", new ReleaseTarget("14.1.0", TargetArchitecture.Arm64).DesktopAssetName);
         Assert.Equal("v14.1.0", new ReleaseTarget("14.1.0", TargetArchitecture.Arm64).ReleaseTag);
     }
 }

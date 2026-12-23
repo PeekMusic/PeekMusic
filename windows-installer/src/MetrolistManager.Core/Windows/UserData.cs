@@ -15,15 +15,19 @@ public static class UserData
         }
         var paths = new List<string>
         {
-            Path.Combine(EnvironmentOr("XDG_DATA_HOME", Path.Combine(home, ".local", "share")), "metrolist"),
-            Path.Combine(EnvironmentOr("XDG_STATE_HOME", Path.Combine(home, ".local", "state")), "metrolist"),
-            Path.Combine(EnvironmentOr("XDG_CACHE_HOME", Path.Combine(home, ".cache")), "metrolist"),
-            Path.Combine(EnvironmentOr("XDG_CONFIG_HOME", Path.Combine(home, ".config")), "metrolist"),
-            Path.Combine(home, ".metrolist"),
+            Path.Combine(EnvironmentOr("XDG_DATA_HOME", Path.Combine(home, ".local", "share")), "peekmusic"),
+            Path.Combine(EnvironmentOr("XDG_STATE_HOME", Path.Combine(home, ".local", "state")), "peekmusic"),
+            Path.Combine(EnvironmentOr("XDG_CACHE_HOME", Path.Combine(home, ".cache")), "peekmusic"),
+            Path.Combine(EnvironmentOr("XDG_CONFIG_HOME", Path.Combine(home, ".config")), "peekmusic"),
+            Path.Combine(home, ".peekmusic"),
         };
         if (Environment.GetEnvironmentVariable("LOCALAPPDATA") is { Length: > 0 } localAppData)
         {
-            paths.Add(Path.Combine(localAppData, "Metrolist", "WebView2"));
+            // PeekMusic: also remove the login profiles and caches the app keeps here. Upstream removes only WebView2.
+            foreach (var name in new[] { "WebView2", "login-helper", "spotify-login-helper", "animated_artwork_cache", "cache" })
+            {
+                paths.Add(Path.Combine(localAppData, "PeekMusic", name));
+            }
         }
         if (ManagerLog.DirectoryPath is { } managerLogs)
         {

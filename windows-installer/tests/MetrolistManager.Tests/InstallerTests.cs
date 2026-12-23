@@ -8,7 +8,7 @@ public sealed class InstallerTests
     public void Apply_installs_and_replaces_the_app_directory()
     {
         using var temp = new TempDirectory();
-        var root = temp.Combine("Metrolist");
+        var root = temp.Combine("PeekMusic");
         var manager = TestFiles.WriteManager(temp.Path);
         Installer.Apply(new ApplyRequest
         {
@@ -56,7 +56,7 @@ public sealed class InstallerTests
     public void Apply_checks_the_manager_before_removing_the_existing_app()
     {
         using var temp = new TempDirectory();
-        var root = temp.Combine("Metrolist");
+        var root = temp.Combine("PeekMusic");
         InstallOld(temp, root);
         Assert.Throws<ManagerException>(() => Installer.Apply(new ApplyRequest
         {
@@ -72,7 +72,7 @@ public sealed class InstallerTests
     public void Apply_verifies_the_payload_before_removing_the_existing_app()
     {
         using var temp = new TempDirectory();
-        var root = temp.Combine("Metrolist");
+        var root = temp.Combine("PeekMusic");
         InstallOld(temp, root);
         var corrupt = TestFiles.WriteStoredPayload(temp.Path, "14.0.2");
         TestFiles.CorruptLauncher(corrupt);
@@ -90,7 +90,7 @@ public sealed class InstallerTests
     public void A_failed_fresh_install_stays_retryable()
     {
         using var temp = new TempDirectory();
-        var root = temp.Combine("Metrolist");
+        var root = temp.Combine("PeekMusic");
         var manager = TestFiles.WriteManager(temp.Path);
         var archivePath = TestFiles.WriteStoredPayload(temp.Path, "14.0.1");
         using (var archive = PayloadArchive.Open(archivePath, "14.0.1", TargetArchitectures.Current))
@@ -118,10 +118,10 @@ public sealed class InstallerTests
     }
 
     [Theory]
-    [InlineData("""{"schema":1,"appId":"com.metrolist.desktop","installationId":"0123456789abcdef0123456789abcdef","version":"14.0.1","desktopShortcut":false}{}""")]
-    [InlineData("""{"schema":1,"appId":"com.metrolist.desktop","installationId":"0123456789abcdef","version":"14.0.1","desktopShortcut":false}""")]
-    [InlineData("""{"schema":2,"appId":"com.metrolist.desktop","installationId":"0123456789abcdef0123456789abcdef","version":"14.0.1","desktopShortcut":false}""")]
-    [InlineData("""{"schema":1,"appId":"com.metrolist.desktop","installationId":"0123456789abcdef0123456789abcdef","version":"14.0","desktopShortcut":false}""")]
+    [InlineData("""{"schema":1,"appId":"com.peekmusic.desktop","installationId":"0123456789abcdef0123456789abcdef","version":"14.0.1","desktopShortcut":false}{}""")]
+    [InlineData("""{"schema":1,"appId":"com.peekmusic.desktop","installationId":"0123456789abcdef","version":"14.0.1","desktopShortcut":false}""")]
+    [InlineData("""{"schema":2,"appId":"com.peekmusic.desktop","installationId":"0123456789abcdef0123456789abcdef","version":"14.0.1","desktopShortcut":false}""")]
+    [InlineData("""{"schema":1,"appId":"com.peekmusic.desktop","installationId":"0123456789abcdef0123456789abcdef","version":"14.0","desktopShortcut":false}""")]
     public void ReadMarker_rejects_invalid_markers(string marker)
     {
         using var temp = new TempDirectory();

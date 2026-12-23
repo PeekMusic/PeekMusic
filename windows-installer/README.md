@@ -1,5 +1,10 @@
 # Metrolist Manager
 
+> [!NOTE]
+> This is PeekMusic's copy of [MetrolistManager](https://github.com/MetrolistGroup/MetrolistManager), imported with `git subtree`. It installs PeekMusic: `PeekMusic.exe`, `PeekMusicManager.exe`, `%LOCALAPPDATA%\Programs\PeekMusic`, `HKCU\Software\PeekMusic\Desktop` and releases from `PeekMusic/PeekMusic`. Project names, namespaces and build properties keep their upstream names so that upstream changes still merge. The text below is upstream's.
+>
+> Update it from the repository root with `git subtree pull --prefix=windows-installer https://github.com/MetrolistGroup/MetrolistManager.git <full commit SHA> --squash`.
+
 Metrolist Manager installs, updates, repairs and uninstalls Metrolist Desktop on Windows 10 and 11. It is a WinUI 3 app written in C# and ships as one self-contained executable for x64 and one for ARM64.
 
 ## Installation layout

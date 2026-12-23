@@ -13,13 +13,13 @@ namespace MetrolistManager.Core.Windows;
 [SupportedOSPlatform("windows")]
 public static class Uninstaller
 {
-    private const string WorkerPrefix = "MetrolistManager-uninstall-";
+    private const string WorkerPrefix = "PeekMusicManager-uninstall-";
     private static readonly TimeSpan ParentExitTimeout = TimeSpan.FromSeconds(30);
 
     public static async Task StartAsync(bool purge, bool force, bool silent, Func<CancellationToken, Task<bool>>? confirmForce,
         CancellationToken cancellationToken = default)
     {
-        var installation = InstallationRegistry.Load() ?? throw new ManagerException("Metrolist Desktop is not installed");
+        var installation = InstallationRegistry.Load() ?? throw new ManagerException("PeekMusic Desktop is not installed");
         var root = installation.Root;
         InstallMarker marker;
         try
@@ -37,7 +37,7 @@ public static class Uninstaller
         }
         catch (ManagerException error)
         {
-            throw ManagerException.Wrap("Check for a running Metrolist Desktop", error);
+            throw ManagerException.Wrap("Check for a running PeekMusic Desktop", error);
         }
         if (running.Count != 0)
         {
@@ -47,7 +47,7 @@ public static class Uninstaller
             }
             if (!force)
             {
-                throw new ManagerException("Metrolist Desktop is still running; close it or use --force");
+                throw new ManagerException("PeekMusic Desktop is still running; close it or use --force");
             }
             try
             {
@@ -55,7 +55,7 @@ public static class Uninstaller
             }
             catch (ManagerException error)
             {
-                throw ManagerException.Wrap("Close Metrolist Desktop", error);
+                throw ManagerException.Wrap("Close PeekMusic Desktop", error);
             }
         }
 
@@ -77,7 +77,7 @@ public static class Uninstaller
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                throw ManagerException.Wrap("Prevent Metrolist Desktop from restarting during uninstall", error);
+                throw ManagerException.Wrap("Prevent PeekMusic Desktop from restarting during uninstall", error);
             }
             try
             {
@@ -85,7 +85,7 @@ public static class Uninstaller
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                throw ManagerException.Wrap("Remove the Metrolist Desktop application files", error);
+                throw ManagerException.Wrap("Remove the PeekMusic Desktop application files", error);
             }
             if (purge)
             {
@@ -165,7 +165,7 @@ public static class Uninstaller
             }
             using var managerLock = ManagerLock.Acquire();
             ValidateCleanupTarget(root, options.InstallationId);
-            Retry(() => FileSystem.RemoveAll(Path.Combine(root, Installer.ManagerDirectoryName)), "Remove the Metrolist Manager files");
+            Retry(() => FileSystem.RemoveAll(Path.Combine(root, Installer.ManagerDirectoryName)), "Remove the PeekMusic Manager files");
             Retry(() =>
             {
                 if (Directory.Exists(root))
@@ -197,7 +197,7 @@ public static class Uninstaller
         }
         if (Directory.Exists(Path.Combine(root, Installer.AppDirectoryName)))
         {
-            throw new ManagerException("Metrolist Desktop was reinstalled before uninstall cleanup completed");
+            throw new ManagerException("PeekMusic Desktop was reinstalled before uninstall cleanup completed");
         }
         Installation? registered;
         try
@@ -210,7 +210,7 @@ public static class Uninstaller
         }
         if (registered is not null && FileSystem.SamePathText(registered.Root, root))
         {
-            throw new ManagerException("Metrolist Desktop was registered again before uninstall cleanup completed");
+            throw new ManagerException("PeekMusic Desktop was registered again before uninstall cleanup completed");
         }
     }
 

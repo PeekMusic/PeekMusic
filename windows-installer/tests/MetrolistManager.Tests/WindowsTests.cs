@@ -71,7 +71,7 @@ public sealed class WindowsTests
     public void Shortcuts_are_written()
     {
         using var temp = new TempDirectory();
-        var shortcut = temp.Combine("Metrolist.lnk");
+        var shortcut = temp.Combine("PeekMusic.lnk");
         var target = Environment.ProcessPath!;
         Shortcut.Create(shortcut, target, Path.GetDirectoryName(target)!);
         Assert.True(new FileInfo(shortcut).Length > 0);
@@ -85,10 +85,10 @@ public sealed class WindowsTests
         Directory.CreateDirectory(Path.GetDirectoryName(manager)!);
         File.WriteAllText(manager, "manager");
         Assert.Throws<ManagerException>(() => Uninstaller.ValidateWorkerPath(temp.Path, manager));
-        var outsideTemp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "MetrolistManager-uninstall-1.exe");
+        var outsideTemp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "PeekMusicManager-uninstall-1.exe");
         Assert.Throws<ManagerException>(() => Uninstaller.ValidateWorkerPath(temp.Path, outsideTemp));
-        Assert.Throws<ManagerException>(() => Uninstaller.ValidateWorkerPath(temp.Path, Path.Combine(Path.GetTempPath(), "Metrolist.exe")));
-        Uninstaller.ValidateWorkerPath(temp.Path, Path.Combine(Path.GetTempPath(), "MetrolistManager-uninstall-1.exe"));
+        Assert.Throws<ManagerException>(() => Uninstaller.ValidateWorkerPath(temp.Path, Path.Combine(Path.GetTempPath(), "PeekMusic.exe")));
+        Uninstaller.ValidateWorkerPath(temp.Path, Path.Combine(Path.GetTempPath(), "PeekMusicManager-uninstall-1.exe"));
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class WindowsTests
         Directory.CreateDirectory(temp.Combine(Installer.AppDirectoryName));
         Directory.CreateDirectory(temp.Combine(Installer.ManagerDirectoryName));
         File.WriteAllText(temp.Combine(Installer.ManagerDirectoryName, "install.json"),
-            """{"schema":1,"appId":"com.metrolist.desktop","installationId":"0123456789abcdef0123456789abcdef","version":"14.0.0-a5","desktopShortcut":false}""");
+            """{"schema":1,"appId":"com.peekmusic.desktop","installationId":"0123456789abcdef0123456789abcdef","version":"14.0.0-a5","desktopShortcut":false}""");
         Assert.Throws<ManagerException>(() => Uninstaller.ValidateCleanupTarget(temp.Path, "0123456789abcdef0123456789abcdef"));
     }
 

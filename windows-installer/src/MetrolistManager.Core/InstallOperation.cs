@@ -65,7 +65,7 @@ public static class InstallOperation
         DirectoryInfo temporary;
         try
         {
-            temporary = Directory.CreateTempSubdirectory("metrolist-manager-");
+            temporary = Directory.CreateTempSubdirectory("peekmusic-manager-");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -119,7 +119,7 @@ public static class InstallOperation
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {
-                    throw ManagerException.Wrap("Launch Metrolist Desktop", error);
+                    throw ManagerException.Wrap("Launch PeekMusic Desktop", error);
                 }
             }
             report?.Invoke(new OperationEvent(OperationStage.Complete));

@@ -16,7 +16,7 @@
                 </Grid>
                 <StackPanel>
                     <CheckBox x:Name="DesktopShortcut" Content="Create a desktop shortcut" />
-                    <CheckBox x:Name="LaunchAfter" Content="Launch Metrolist Desktop when finished" />
+                    <CheckBox x:Name="LaunchAfter" Content="Launch PeekMusic Desktop when finished" />
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

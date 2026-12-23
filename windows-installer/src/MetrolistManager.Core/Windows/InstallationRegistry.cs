@@ -13,13 +13,13 @@ public sealed record Installation(string Root, string Version);
 [SupportedOSPlatform("windows")]
 public sealed class InstallationRegistry : IInstallationRegistrar
 {
-    public const string AppRegistryPath = @"Software\Metrolist\Desktop";
-    public const string UninstallRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Metrolist";
-    private const string ShortcutName = "Metrolist.lnk";
+    public const string AppRegistryPath = @"Software\PeekMusic\Desktop";
+    public const string UninstallRegistryPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\PeekMusic";
+    private const string ShortcutName = "PeekMusic.lnk";
 
     public static string DefaultInstallRoot() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
-            "Programs", "Metrolist");
+            "Programs", "PeekMusic");
 
     /// <summary>The registered installation, or null when none exists. A registration whose directory is gone is removed.</summary>
     public static Installation? Load()
@@ -36,7 +36,7 @@ public sealed class InstallationRegistry : IInstallationRegistrar
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException)
         {
-            throw ManagerException.Wrap("Open the Metrolist registry key", error);
+            throw ManagerException.Wrap("Open the PeekMusic registry key", error);
         }
         if (root is null)
         {
@@ -72,7 +72,7 @@ public sealed class InstallationRegistry : IInstallationRegistrar
             }
             catch (Exception cleanupError) when (cleanupError is not OperationCanceledException)
             {
-                throw ManagerException.Wrap("Clean the stale Metrolist registration", cleanupError);
+                throw ManagerException.Wrap("Clean the stale PeekMusic registration", cleanupError);
             }
             return null;
         }
@@ -123,7 +123,7 @@ public sealed class InstallationRegistry : IInstallationRegistrar
         }
 
         using var uninstallKey = Registry.CurrentUser.CreateSubKey(UninstallRegistryPath, writable: true);
-        uninstallKey.SetValue("DisplayName", "Metrolist Desktop", RegistryValueKind.String);
+        uninstallKey.SetValue("DisplayName", "PeekMusic Desktop", RegistryValueKind.String);
         uninstallKey.SetValue("DisplayVersion", version, RegistryValueKind.String);
         uninstallKey.SetValue("Publisher", ReleaseTarget.RepositoryOwner, RegistryValueKind.String);
         uninstallKey.SetValue("InstallLocation", root, RegistryValueKind.String);

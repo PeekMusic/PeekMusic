@@ -22,7 +22,7 @@ public sealed class ManagerLock : IDisposable
         bool created;
         try
         {
-            mutex = new Mutex(initiallyOwned: false, $@"Global\MetrolistManager-{sid}", out created);
+            mutex = new Mutex(initiallyOwned: false, $@"Global\PeekMusicManager-{sid}", out created);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
         {
@@ -31,7 +31,7 @@ public sealed class ManagerLock : IDisposable
         if (!created)
         {
             mutex.Dispose();
-            throw new ManagerException("Another Metrolist Manager operation is already running");
+            throw new ManagerException("Another PeekMusic Manager operation is already running");
         }
         return new ManagerLock(mutex);
     }

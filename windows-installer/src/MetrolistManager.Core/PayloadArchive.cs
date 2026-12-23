@@ -10,8 +10,8 @@ namespace MetrolistManager.Core;
 public sealed class PayloadArchive : IDisposable
 {
     public const string ManifestName = "install-manifest.json";
-    public const string AppId = "com.metrolist.desktop";
-    public const string Launcher = "Metrolist.exe";
+    public const string AppId = "com.peekmusic.desktop";
+    public const string Launcher = "PeekMusic.exe";
 
     private const int MaxManifestSize = 64 << 10;
     private const long MaxExtractedSize = 8L << 30;

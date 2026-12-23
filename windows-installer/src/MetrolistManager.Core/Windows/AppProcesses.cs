@@ -31,7 +31,7 @@ public static class AppProcesses
         var launcher = Installer.LauncherPath(root);
         if (!File.Exists(launcher))
         {
-            throw new ManagerException("Inspect the installed launcher: Metrolist.exe is missing");
+            throw new ManagerException("Inspect the installed launcher: PeekMusic.exe is missing");
         }
         using var process = Native.OpenProcess(Native.ProcessQueryLimitedInformation | Native.Synchronize, false, pid);
         if (process.IsInvalid)
@@ -74,11 +74,11 @@ public static class AppProcesses
                 }
                 if (result == Native.WaitFailed)
                 {
-                    throw Native.LastError($"Wait for Metrolist process {process.Id}");
+                    throw Native.LastError($"Wait for PeekMusic process {process.Id}");
                 }
                 if (result != Native.WaitObject0)
                 {
-                    throw new ManagerException($"Waiting for Metrolist process {process.Id} returned {result}");
+                    throw new ManagerException($"Waiting for PeekMusic process {process.Id} returned {result}");
                 }
             }
             return true;
@@ -98,16 +98,16 @@ public static class AppProcesses
             {
                 if (!Native.TerminateProcess(process.Handle, 1))
                 {
-                    throw Native.LastError($"Terminate Metrolist process {process.Id}");
+                    throw Native.LastError($"Terminate PeekMusic process {process.Id}");
                 }
                 var result = Native.WaitForSingleObject(process.Handle, 10_000);
                 if (result == Native.WaitFailed)
                 {
-                    throw Native.LastError($"Wait for terminated Metrolist process {process.Id}");
+                    throw Native.LastError($"Wait for terminated PeekMusic process {process.Id}");
                 }
                 if (result != Native.WaitObject0)
                 {
-                    throw new ManagerException($"Metrolist process {process.Id} did not exit after it was terminated");
+                    throw new ManagerException($"PeekMusic process {process.Id} did not exit after it was terminated");
                 }
             }
         }
@@ -204,7 +204,7 @@ public static class AppProcesses
         var handle = Native.OpenProcess(access | Native.ProcessQueryLimitedInformation | Native.Synchronize, false, pid);
         if (handle.IsInvalid)
         {
-            var error = Native.LastError($"Inspect Metrolist.exe process {pid}");
+            var error = Native.LastError($"Inspect PeekMusic.exe process {pid}");
             handle.Dispose();
             if (error.ErrorCode == Native.ErrorInvalidParameter)
             {
