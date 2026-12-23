@@ -47,6 +47,8 @@ def profile_environment(profile):
     config.mkdir()
     (config / "settings.properties").write_text(
         "desktopOnboardingComplete=true\ndesktopOnboardingInitialized=true\n"
+        # PeekMusic: closing the window minimizes to the tray by default, but the test expects the app to quit.
+        "minimizeToTrayOnClose=false\n"
         "sentryEnabled=false\nenableLogging=true\n", encoding="utf-8"
     )
     logs = profile / "state/peekmusic/logs"
