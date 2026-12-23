@@ -41,6 +41,7 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.peek.PeekCompanionClassicRateButton
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.VintageClassicActionButtons
 import com.metrolist.shared.ui.components.VintageClassicBottomBar
 import com.metrolist.shared.ui.components.VintageClassicControls
@@ -128,8 +129,9 @@ internal fun ClassicPlayerTransportControls(
 internal fun ClassicPlayerHeaderActions(
     playerMenu: CursorContextMenuState,
     dialogs: PlayerDialogState,
+    overflowActions: List<PlayerMenuAction>,
 ) {
-    PlayerMoreMenu(playerMenu, dialogs) {
+    PlayerMoreMenu(playerMenu, dialogs, overflowActions = overflowActions) {
         // PeekMusic: Music Companion rating beside share and the player menu
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             PeekCompanionClassicRateButton(
