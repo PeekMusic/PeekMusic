@@ -96,6 +96,7 @@ jobs:
       contents: read
     with:
       version: ${{ needs.version.outputs.version }}
+      architectures: '["x64"]'
       portable-artifact: desktop-windows
 
   macos:
