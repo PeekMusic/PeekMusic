@@ -102,6 +102,7 @@ internal fun OnboardingContent(
             )
         },
         featureContent = { page ->
+            // PeekMusic: own pages use the same slot.
             if (page == OnboardingPage.LANGUAGE_LYRICS || page == OnboardingPage.PLAYBACK ||
                 page in PeekOnboarding.featurePages || page in PeekOnboarding.closingPages
             ) {

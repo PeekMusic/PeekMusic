@@ -48,6 +48,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import com.russhwolf.settings.Settings as MultiplatformSettings
 
+// PeekMusic: own folder and keyring names, so both apps keep separate settings and logins. Changing them loses saved logins.
 private const val APP_DIR_NAME = "peekmusic"
 private const val SETTINGS_FILE_NAME = "settings.properties"
 private const val SECRETS_FILE_NAME = "secrets.properties"
@@ -62,6 +63,7 @@ private const val LEGACY_PREFERENCES_MIGRATED = "desktopLegacyPreferencesMigrate
 private const val LEGACY_SECRET_CLEANUP_V2 = "desktopLegacySecretCleanupV2"
 private const val AUTO_CACHE_DEFAULT_MIGRATION = "desktopAutoCacheDefaultEnabledV1"
 
+// PeekMusic: closing the window keeps the music playing on every system.
 internal actual fun defaultMinimizeToTrayOnClose(): Boolean = true
 
 internal actual fun isDesktopMac(): Boolean = OsUtil.isMac

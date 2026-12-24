@@ -34,6 +34,7 @@ import kotlin.time.TimeSource
 internal actual fun MobileAnimatedCoverVideo(
     url: String,
     headers: Map<String, String>,
+    // PeekMusic: a canvas can be cut from several parts of a YouTube video.
     clips: List<YouTubeCanvasClip>,
     playing: Boolean,
     onError: (() -> Unit)?,

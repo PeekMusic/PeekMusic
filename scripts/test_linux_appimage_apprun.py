@@ -10,6 +10,7 @@ import time
 import unittest
 
 
+# PeekMusic: our app ID and names, the check for mimeinfo.cache is ours. The test for upstream's old entries is gone.
 class AppRunTest(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()

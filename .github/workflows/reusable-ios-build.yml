@@ -48,6 +48,7 @@ on:
         required: false
         default: false
         type: boolean
+      # PeekMusic: debug IPAs for testing, and our file names.
       ipa-configuration:
         description: Framework configuration for the IPA (PeekMusic test builds may use Debug)
         required: false

@@ -67,6 +67,7 @@ struct MetrolistApp: App {
 
 private final class AutomaticBackupAppDelegate: NSObject, UIApplicationDelegate {
     private static let taskIdentifier = "com.metrolist.automatic-backup"
+    // PeekMusic: fullscreen music videos lock the screen to landscape.
     private static var orientationLock: UIInterfaceOrientationMask = .all
     private let settingsChanged = Notification.Name("com.metrolist.automaticBackupSettingsChanged")
     private let landscapeLockChanged = Notification.Name("com.peekmusic.playerLandscapeLockChanged")
@@ -217,6 +218,7 @@ private final class SentryConsentObserver: NSObject, @unchecked Sendable {
 
 private struct AppHostView: View {
     @State private var statusBarHidden = false
+    // PeekMusic: hides the status bar in the fullscreen player.
     @State private var playerBarsHidden = false
 
     var body: some View {
@@ -253,6 +255,7 @@ private struct AppHostView: View {
 private func startSentryReporting() {
     guard IosSentryKt.iosCrashReportingAvailable() else { return }
     SentrySDK.start { options in
+        // PeekMusic: no crash reports, upstream's Sentry project is not ours.
         options.dsn = ""
         options.debug = false
         options.environment = "production"

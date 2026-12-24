@@ -71,6 +71,7 @@ class PlaylistWidgetManager(
     @Volatile private var cachedArtworkSeed: Color? = null
     private val fallbackArtworkCache = LruCache<FallbackArtworkKey, Bitmap>(8)
 
+    // PeekMusic: themed placeholder instead of the app icon.
     @Volatile private var cookiePlaceholder: Pair<Pair<Int, Int>, Bitmap>? = null
 
     @Volatile

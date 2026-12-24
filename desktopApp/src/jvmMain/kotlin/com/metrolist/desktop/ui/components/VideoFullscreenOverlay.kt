@@ -150,6 +150,7 @@ fun VideoFullscreenOverlay(
     val showLyrics = UiState.showVideoFullscreenLyrics
     var subtitleOffset by remember { mutableStateOf(IntOffset.Zero) }
     var showDetailsDialog by remember { mutableStateOf(false) }
+    // PeekMusic: sleep timer, cast and lyrics view moved from buttons into menus, share made room for comments.
     var showSleepTimerDialog by remember { mutableStateOf(false) }
     var showCastDialog by remember { mutableStateOf(false) }
 
@@ -424,6 +425,7 @@ private fun VideoPlayerArea(
                 )
             }
 
+            // PeekMusic: podcasts have their own caption setting, songs use the Peek setting.
             val isPodcast = PlayerState.currentTrack?.isPodcast == true
             val showSubtitles = if (isPodcast) Settings.shared.peekPodcastCaptionsEnabled else PlayerState.isSubtitleActive
             LaunchedEffect(isPodcast, Settings.shared.peekPodcastCaptionsEnabled, PlayerState.currentTrack?.id) {
@@ -799,6 +801,7 @@ private fun FullscreenVideoControls(
                                             },
                                         )
                                     } else {
+                                        // PeekMusic: like and more instead of like and share.
                                         PeekLikeMoreButtons(
                                             isLiked = isLiked,
                                             onLikeClick = {

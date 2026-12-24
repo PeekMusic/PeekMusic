@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
+// PeekMusic: podcasts can show captions in a language the user picks, so the tracks are exposed.
 data class CaptionTrackInfo(
     val vssId: String,
     val languageCode: String,
@@ -214,6 +215,7 @@ class YouTubeSubtitleLyricsProvider(
             buildMlxFromCues(videoId, cues)
         }.getOrThrow()
 
+    // PeekMusic: upstream picks one track itself. Here the list is parsed once and the choice is separate.
     suspend fun getAvailableCaptionTracks(videoId: String): AvailableCaptionTracks =
         runCatchingCancellable {
             val playerResponse = youtubeLyricsApi.player(videoId)
