@@ -76,6 +76,16 @@ class AppRunTest(unittest.TestCase):
         self.launch()
         self.assertFalse(self.data.exists())
 
+        # A leftover per-user entry would hide the package's, but one from the user stays.
+        entry = self.data / 'applications/PeekMusic.desktop'
+        entry.parent.mkdir(parents=True)
+        entry.write_text('X-PeekMusic-AppImage=true\n')
+        self.launch()
+        self.assertFalse(entry.exists())
+        entry.write_text('user entry')
+        self.launch()
+        self.assertTrue(entry.exists())
+
     def test_extracted_packages_do_not_install_an_appimage_entry(self):
         del self.env['APPIMAGE']
         self.launch()
