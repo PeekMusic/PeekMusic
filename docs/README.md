@@ -25,6 +25,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 | Device pairing and remote playback | [Device Connect](device-connect.md) |
 | Script and AI assistant access, JSON endpoints and the MCP adapter | [Remote API](remote-api.md) |
 | Shared rooms, codecs and invitation links | [Listen Together](listen-together.md) |
+| What PeekMusic does differently from Metrolist, and how to merge it | [Fork differences](fork-differences.md) |
 | Lyrics translation models and their monthly update | [AI translation models](ai-translation-models.md) |
 | Playback failures and automatic error skipping | [Playback errors](playback.md) |
 | Audio processing and equalizer profiles | [Audio processing](audio-processing.md) |
