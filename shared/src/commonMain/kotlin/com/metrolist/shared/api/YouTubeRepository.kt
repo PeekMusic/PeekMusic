@@ -2137,6 +2137,23 @@ class YouTubeRepository(
         }
     }
 
+    /** PeekMusic: the watch page of [videoId] or a [continuation] of its comments, asked without the account. */
+    internal suspend fun getComments(
+        videoId: String? = null,
+        continuation: String? = null,
+        languageTag: String,
+    ): JsonObject {
+        val requestTube = innerTube.createIsolatedSession(includeAccount = false)
+        requestTube.locale = requestTube.locale.copy(hl = youTubeLanguage(languageTag))
+        return try {
+            val response = requestTube.next(YouTubeClient.WEB, videoId = videoId, continuation = continuation)
+            check(response.status.isSuccess()) { "Comments request failed with HTTP ${response.status.value}" }
+            response.bodyLimited<JsonObject>(PLAYER_NEXT_RESPONSE_LIMIT)
+        } finally {
+            requestTube.close()
+        }
+    }
+
     internal fun songVoteSession(): InnerTube.SessionSnapshot = innerTube.sessionSnapshot()
 
     internal suspend fun sendSongVote(

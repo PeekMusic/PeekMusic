@@ -1,0 +1,64 @@
+{
+ "onResponseReceivedEndpoints": [
+  {
+   "appendContinuationItemsAction": {
+    "continuationItems": [
+     {
+      "commentViewModel": {
+       "commentKey": "EjFVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZy45MWE5WFc3b3NWVDk1MnB2bm5BemxsICgoAQ%3D%3D",
+       "toolbarStateKey": "EjFVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZy45MWE5WFc3b3NWVDk1MnB2bm5BemxsICwoAQ%3D%3D"
+      }
+     },
+     {
+      "continuationItemRenderer": {
+       "button": {
+        "buttonRenderer": {
+         "command": {
+          "continuationCommand": {
+           "token": "more-replies-token"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "payload": {
+      "commentEntityPayload": {
+       "key": "EjFVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZy45MWE5WFc3b3NWVDk1MnB2bm5BemxsICgoAQ%3D%3D",
+       "properties": {
+        "commentId": "comment-3",
+        "content": {
+         "content": "Comment 3"
+        },
+        "publishedTime": "6 years ago",
+        "replyLevel": 1,
+        "toolbarStateKey": "EjFVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZy45MWE5WFc3b3NWVDk1MnB2bm5BemxsICwoAQ%3D%3D"
+       },
+       "author": {
+        "channelId": "UC3",
+        "displayName": "@viewer3",
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/3",
+        "isVerified": false,
+        "isCreator": false,
+        "isArtist": false
+       },
+       "toolbar": {
+        "likeCountLiked": "7K",
+        "likeCountNotliked": "7K",
+        "replyCount": ""
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

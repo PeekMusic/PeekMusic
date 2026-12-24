@@ -94,6 +94,7 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.isInLibraryAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.screens.peekCommentsMenuAction
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.parseAudienceCount
@@ -284,6 +285,7 @@ fun songMediaMenuModel(
                 onClick = it,
             )
         }
+    val commentsAction = peekCommentsMenuAction(song, onDismiss) // PeekMusic
     val queue =
         if (isGuest) {
             listOfNotNull(
@@ -340,7 +342,7 @@ fun songMediaMenuModel(
                 queue = queue,
                 removal = removal,
                 navigation = listOfNotNull(artistAction, albumAction),
-                library = listOfNotNull(download, libraryAction, dislike, blockArtist, detailsAction),
+                library = listOfNotNull(download, libraryAction, dislike, blockArtist, commentsAction, detailsAction),
                 extras = listOfNotNull(pin, *pinMoveActions(onDismiss, pinMoves), hide, deleteUploadAction) + additionalActions,
             )
         } else {
@@ -352,7 +354,7 @@ fun songMediaMenuModel(
                 listOfNotNull(deleteUploadAction),
                 listOfNotNull(artistAction, albumAction),
                 middleActions,
-                listOfNotNull(download, dislike, blockArtist, detailsAction),
+                listOfNotNull(download, dislike, blockArtist, commentsAction, detailsAction),
                 additionalActions,
             ).filter { it.isNotEmpty() }
         }

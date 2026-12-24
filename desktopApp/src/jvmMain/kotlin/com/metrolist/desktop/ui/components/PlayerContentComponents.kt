@@ -107,6 +107,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.peek.PeekCanvasLikeButtons
+import com.metrolist.shared.peek.PeekCommentsPlayerButton
+import com.metrolist.shared.peek.peekShowsCommentsButton
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
@@ -408,11 +410,12 @@ private const val BUTTON_ICON_RATIO = 0.6f
 /** PeekMusic: size of the Peek beside the cover at a 1600 x 900 dp player, relative to its usual size. */
 private const val PEEK_SIDE_BY_SIDE_SCALE = 1.4f
 
-/** Grows with the player, but only until the nine buttons of the bottom row still fit [controlsWidth]. */
+/** Grows with the player, but only until the [buttons] of the bottom row still fit [controlsWidth]. */
 private fun wideButtonHeight(
     scale: Float,
     controlsWidth: Dp,
-): Dp = minOf(56.dp * scale, (controlsWidth - 24.dp) / 9 - 8.dp).coerceIn(40.dp, 72.dp)
+    buttons: Int,
+): Dp = minOf(56.dp * scale, (controlsWidth - 24.dp) / buttons - 8.dp).coerceIn(40.dp, 72.dp)
 
 @Composable
 fun PlayerMoreMenu(
@@ -765,11 +768,14 @@ fun PlayerCoreContent(
                 overlay != null -> overlay.controlsWidth
                 else -> minOf(stackedMaxWidth, (650.dp * scale).coerceAtLeast(if (isClassic) 320.dp else 0.dp))
             }
-        val buttonHeight = if (wideControls) wideButtonHeight(wideScale, controlsWidth) else 40.dp
+        val showsComments = peekShowsCommentsButton(currentTrack) // PeekMusic
+        val buttonHeight = if (wideControls) wideButtonHeight(wideScale, controlsWidth, if (showsComments) 10 else 9) else 40.dp
         val showsMoreButton = !isClassic || isListenTogetherGuest
         val overflow =
             secondaryOverflow(
-                width = if (showsMoreButton) controlsWidth - buttonHeight - 16.dp else controlsWidth,
+                width =
+                    controlsWidth - (if (showsMoreButton) buttonHeight + 16.dp else 0.dp) -
+                        (if (showsComments) buttonHeight + 8.dp else 0.dp),
                 buttonHeight = buttonHeight,
             )
         val overflowActions = overflow.map { it.menuAction(dialogs, toggleWindowFullscreen, playerMenu::dismiss) }
@@ -872,6 +878,7 @@ fun PlayerCoreContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, buttonHeight, overflow, Modifier.weight(1f))
+                    PeekCommentsPlayerButton(currentTrack, Modifier.size(buttonHeight), iconSize = buttonHeight * BUTTON_ICON_RATIO)
                     if (showsMoreButton) PlayerMoreMenu(playerMenu, dialogs, buttonHeight, overflowActions)
                 }
                 if (isClassic) ClassicPlayerBottomBar(dialogs)

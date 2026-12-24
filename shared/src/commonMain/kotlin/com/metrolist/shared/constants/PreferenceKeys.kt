@@ -103,6 +103,8 @@ val PeekRatingPlaylistsEnabledKey = "peekRatingPlaylistsEnabled"
 val PeekRatingPlaylistMissesKey = "peekRatingPlaylistMisses"
 val PeekShowCanvasButtonKey = "peekShowCanvasButton"
 val PeekShowRatingButtonKey = "peekShowRatingButton"
+val PeekShowCommentsButtonKey = "peekShowCommentsButton"
+val PeekCommentsEnabledKey = "peekCommentsEnabled" // PeekMusic: YouTube comments in the menus
 
 // PeekMusic: anonymous daily device count (allowed, asked once, last counted UTC day)
 val PeekActiveCountEnabledKey = "peekActiveCountEnabled"

@@ -24,7 +24,9 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -55,10 +57,12 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.canvas
 import com.metrolist.shared.generated.resources.more_options
+import com.metrolist.shared.generated.resources.peek_comments
 import com.metrolist.shared.generated.resources.peek_companion_rate
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.playerControlBlend
+import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -150,7 +154,7 @@ fun PeekCanvasLikeButtons(
     }
 }
 
-/** Expressive like button without share for fullscreen music-video bars. */
+/** Expressive like button without share for fullscreen music-video bars, with the comments beside it. */
 @Composable
 fun PeekFullscreenLikeButton(
     isLiked: Boolean,
@@ -159,9 +163,11 @@ fun PeekFullscreenLikeButton(
     buttonWidth: Dp = groupHeight,
     iconSize: Dp,
     modifier: Modifier = Modifier,
+    onCommentsClick: (() -> Unit)? = null,
 ) {
+    val comments = onCommentsClick?.let { PeekButton(MetrolistIcons.Outlined.Forum, stringResource(Res.string.peek_comments), false, it) }
     PeekConnectedButtonGroup(
-        buttons = listOf(likeButton(isLiked, onLikeClick)),
+        buttons = listOfNotNull(likeButton(isLiked, onLikeClick), comments),
         groupHeight = groupHeight,
         buttonWidth = buttonWidth,
         iconSize = iconSize,
@@ -181,6 +187,7 @@ fun PeekLikeMoreButtons(
     buttonWidth: Dp = groupHeight,
     iconSize: Dp = 18.dp,
     modifier: Modifier = Modifier,
+    onCommentsClick: (() -> Unit)? = null,
 ) {
     Row(modifier = modifier.height(groupHeight), verticalAlignment = Alignment.CenterVertically) {
         PeekFullscreenLikeButton(
@@ -189,6 +196,7 @@ fun PeekLikeMoreButtons(
             groupHeight = groupHeight,
             buttonWidth = buttonWidth,
             iconSize = iconSize,
+            onCommentsClick = onCommentsClick,
         )
         Spacer(Modifier.width(8.dp))
         PeekMoreButton(isMoreActive, onMoreClick, groupHeight, buttonWidth, iconSize)
@@ -248,6 +256,39 @@ private fun companionRateButton(song: SongItem?): PeekButton? {
         onClick = { showDialog = true },
         text = rating?.let(::formatPeekRating),
     )
+}
+
+fun peekShowsCommentsButton(song: SongItem?): Boolean =
+    song != null && Settings.shared.peekShowCommentsButton && PeekComments.isAvailable(song)
+
+/** Opens the comments of the playing [song], beside the player's ⋮ button. */
+@Composable
+fun PeekCommentsPlayerButton(
+    song: SongItem?,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 20.dp,
+) {
+    if (song == null || !peekShowsCommentsButton(song)) return
+    val haptics = rememberMetrolistHaptics()
+    FilledTonalIconButton(
+        onClick = {
+            haptics.perform(HapticEvent.PRESS)
+            PeekComments.open(song)
+        },
+        shapes = IconButtonDefaults.shapes(shape = CircleShape),
+        colors =
+            IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = playerInactiveControlContainerColor(),
+                contentColor = playerControlContentColor(),
+            ),
+        modifier = modifier.playerControlBlend(),
+    ) {
+        Icon(
+            MetrolistIcons.Outlined.Forum,
+            contentDescription = stringResource(Res.string.peek_comments),
+            modifier = Modifier.size(iconSize),
+        )
+    }
 }
 
 @Composable

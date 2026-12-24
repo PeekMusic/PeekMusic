@@ -81,6 +81,7 @@ import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.peek.PeekComments
 import com.metrolist.shared.peek.PeekFullscreenLikeButton
 import com.metrolist.shared.peek.PeekSubtitleOverlay
 import com.metrolist.shared.playback.LocalPlayerSession
@@ -576,6 +577,11 @@ private fun FullscreenControlsOverlay(
                                 onLikeClick = onToggleLike,
                                 groupHeight = 40.dp,
                                 iconSize = 20.dp,
+                                onCommentsClick =
+                                    currentSong
+                                        ?.toSongItem()
+                                        ?.takeIf(PeekComments::isAvailable)
+                                        ?.let { { PeekComments.open(it) } },
                             )
 
                             PlayerConnectedButtonGroup(

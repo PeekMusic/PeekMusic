@@ -257,6 +257,7 @@ import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+import com.metrolist.shared.ui.screens.PeekCommentsHost
 import com.metrolist.shared.ui.screens.PeekNewsPrompt
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -402,6 +403,7 @@ private fun DesktopWindowScope.AppContent(
         UpdateArtworkTheme()
         SupportPrompt()
         PeekNewsPrompt(SettingsPlatform.DESKTOP)
+        PeekCommentsHost(SettingsPlatform.DESKTOP)
         val matugenEnabled = Settings.shared.matugenTheme
         LaunchedEffect(matugenEnabled) {
             if (matugenEnabled) MatugenColors.watch()

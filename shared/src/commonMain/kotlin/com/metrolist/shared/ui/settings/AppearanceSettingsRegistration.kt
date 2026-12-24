@@ -18,6 +18,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.generated.resources.peek_comments_setting
+import com.metrolist.shared.generated.resources.peek_comments_setting_description
+import com.metrolist.shared.generated.resources.peek_show_comments_button
 import com.metrolist.shared.settings.AndroidRefreshRateMode
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.AppLayout
@@ -732,6 +735,19 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.peekShowRatingButton,
                     description = stringResource(Res.string.peek_show_rating_button_description),
                 ) { settings.peekShowRatingButton = it }
+                switch(
+                    id = "peekCommentsEnabled",
+                    title = stringResource(Res.string.peek_comments_setting),
+                    checked = settings.peekCommentsEnabled,
+                    description = stringResource(Res.string.peek_comments_setting_description),
+                ) { settings.peekCommentsEnabled = it }
+                switch(
+                    id = "peekShowCommentsButton",
+                    title = stringResource(Res.string.peek_show_comments_button),
+                    checked = settings.peekShowCommentsButton,
+                    enabled = settings.peekCommentsEnabled,
+                    description = stringResource(Res.string.settings_player_control_summary),
+                ) { settings.peekShowCommentsButton = it }
 
                 choice(
                     id = "playerThumbnailStyle",
