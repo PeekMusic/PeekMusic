@@ -8,6 +8,7 @@ import com.metrolist.innertubex.extraction.strategy.PoTokenProviderKind
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
+import com.metrolist.shared.peek.WindowsChildProcesses
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.moveReplacing
@@ -843,6 +844,10 @@ class DesktopTokenProvider internal constructor(
             val p = pb.start()
             launchedProcess = p
             process = p
+            // PeekMusic: a force-closed app left the sidecar running on Windows, with DLLs from the app directory open.
+            WindowsChildProcesses
+                .endWithApp(p)
+                .onFailure { YtLogger.w(TAG, "PO token sidecar is not tied to the app: ${it.message}") }
             managedBaseUrl = "http://127.0.0.1:$port"
             forwardSidecarOutput(p)
             val deadlineMs = 5_000L
