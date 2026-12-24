@@ -1870,6 +1870,8 @@ fun MobileApp(
                             is MobileRoute.SongCollection if route.type == PEEK_RATINGS_COLLECTION -> {
                                 PeekRatingsScreen(
                                     onSongMenu = { menuItem = MobileMenuSelection(it) },
+                                    onArtistClick = { open(MobileRoute.Artist(it, "")) },
+                                    onAlbumClick = { open(MobileRoute.Album(it, "")) },
                                     onNavigateBack = ::back,
                                     contentPadding = PaddingValues(bottom = playerContentPadding),
                                     modifier = Modifier.fillMaxSize().padding(routePadding),

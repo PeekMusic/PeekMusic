@@ -2,6 +2,8 @@ package com.metrolist.shared.peek
 
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.ImportSourceType
@@ -9,9 +11,11 @@ import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -39,6 +43,59 @@ internal class PeekSongLookup(
             Result.failure(error)
         }
 
+    /**
+     * The songs of [album] as they are on this very album, by catalogue song. YouTube Music has a video for each version
+     * of an album, so a song's known video may show the cover of another one. Null when YouTube Music could not be asked.
+     */
+    suspend fun findAlbumSongs(album: PeekRatingGroup): Map<String, SongItem>? =
+        try {
+            val artists = album.artists.map { it.matchKey() }
+            val found =
+                GlobalYouTubeRepository.instance
+                    .searchFiltered(
+                        "${album.artists.take(1).joinToString()} ${album.name}",
+                        SearchFilter.ALBUM,
+                        allowOfflineFallback = false,
+                    ).items
+                    .filterIsInstance<AlbumItem>()
+                    .firstOrNull { hit ->
+                        hit.title.matchKey() == album.name.matchKey() && hit.artists.any { it.name.matchKey() in artists }
+                    }
+            val page = found?.let { GlobalYouTubeRepository.instance.getAlbum(it.id) }
+            if (page == null) {
+                emptyMap()
+            } else {
+                val tracks =
+                    page.songs.map {
+                        it.copy(thumbnail = it.thumbnail ?: found.thumbnail, album = AlbumTiny(found.id, found.title))
+                    }
+                album.songs
+                    .mapNotNull { song -> tracks.singleTrackFor(song)?.let { song.songId to it } }
+                    .toMap()
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Logger.w("PeekSongLookup", "Looking up a rated album failed: ${error.message}")
+            null
+        }
+
+    /** The one track with this title and length; guests are named in the title on one side only at times. */
+    private fun List<SongItem>.singleTrackFor(song: PeekCompanionApi.RatedSong): SongItem? {
+        val seconds = song.durationMs?.div(1000)
+        val sameLength =
+            filter { track ->
+                val length = track.duration
+                seconds == null || length == null || abs(length - seconds) <= DURATION_TOLERANCE_SECONDS
+            }
+        return sameLength.singleOrNull { it.title.matchKey() == song.title.matchKey() }
+            ?: sameLength.singleOrNull { it.title.withoutGuests().matchKey() == song.title.withoutGuests().matchKey() }
+    }
+
+    private fun String.withoutGuests() = replace(GUESTS, "")
+
+    private fun String.matchKey() = normalizeForSearch().filter { it.isLetterOrDigit() }
+
     /** What YouTube Music offers for a song none of whose hits was a certain match. */
     suspend fun searchHits(song: PeekCompanionApi.RatedSong): List<SongItem> =
         try {
@@ -65,6 +122,8 @@ internal class PeekSongLookup(
 
     companion object {
         private const val MAX_CANDIDATES = 5
+        private const val DURATION_TOLERANCE_SECONDS = 3
+        private val GUESTS = Regex("""[(\[](feat|ft|with)\b[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
 
         /** Between two lookups, because YouTube blocks a connection that searches too much. */
         val LOOKUP_PAUSE = 4.seconds

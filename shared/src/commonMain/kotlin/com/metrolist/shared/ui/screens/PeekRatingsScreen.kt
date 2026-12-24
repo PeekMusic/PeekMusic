@@ -18,14 +18,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -34,11 +38,13 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,13 +59,19 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.album
+import com.metrolist.shared.generated.resources.albums
+import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.n_song
@@ -73,23 +85,32 @@ import com.metrolist.shared.generated.resources.peek_ratings_not_found
 import com.metrolist.shared.generated.resources.peek_ratings_search
 import com.metrolist.shared.generated.resources.peek_ratings_search_failed
 import com.metrolist.shared.generated.resources.peek_ratings_skipped
+import com.metrolist.shared.generated.resources.peek_ratings_sort_average
+import com.metrolist.shared.generated.resources.peek_ratings_sort_count
 import com.metrolist.shared.generated.resources.peek_ratings_sort_rating
 import com.metrolist.shared.generated.resources.peek_ratings_sort_recent
 import com.metrolist.shared.generated.resources.peek_ratings_title
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.shuffle
+import com.metrolist.shared.generated.resources.songs
+import com.metrolist.shared.generated.resources.sort_by_name
 import com.metrolist.shared.generated.resources.title
+import com.metrolist.shared.generated.resources.view_album
+import com.metrolist.shared.generated.resources.view_artist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
 import com.metrolist.shared.peek.PeekCompanion
 import com.metrolist.shared.peek.PeekCompanionApi
 import com.metrolist.shared.peek.PeekRatedSongs
+import com.metrolist.shared.peek.PeekRatingGroup
 import com.metrolist.shared.peek.PeekSongLookup
 import com.metrolist.shared.peek.PeekSongLookup.Companion.missKey
+import com.metrolist.shared.peek.rememberPeekPressSource
 import com.metrolist.shared.peek.toSongItem
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.Artwork
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.HeaderPlaybackButtons
@@ -103,6 +124,7 @@ import com.metrolist.shared.ui.menu.PeekCompanionRatingDialog
 import com.metrolist.shared.ui.menu.formatPeekRating
 import com.metrolist.shared.ui.menu.ratingTone
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.playback.LocalPlaybackController
@@ -127,27 +149,37 @@ private enum class PeekRatingsSort(
     RATING(SortDirection.DESCENDING),
     RECENT(SortDirection.DESCENDING),
     TITLE(SortDirection.ASCENDING),
+    ALBUM(SortDirection.ASCENDING),
 }
+
+private enum class PeekRatingGroupSort(
+    val defaultDirection: SortDirection,
+) {
+    AVERAGE(SortDirection.DESCENDING),
+    COUNT(SortDirection.DESCENDING),
+    NAME(SortDirection.ASCENDING),
+}
+
+private enum class PeekRatingsView { SONGS, ARTISTS, ALBUMS }
 
 /** PeekMusic: every song the user rated on Music Companion, to look through, play and rate again. */
 @Composable
 fun PeekRatingsScreen(
     onSongMenu: (SongItem) -> Unit,
+    onArtistClick: (String) -> Unit,
+    onAlbumClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     onNavigateBack: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     val playback = LocalPlaybackController.current
-    val playing by remember(playback) { playback.listState }.collectAsState(playback.state.value.listState())
     val ratings by PeekCompanion.ratings.collectAsState()
     val songs by PeekRatedSongs.songs.collectAsState()
-    val searching by PeekRatedSongs.searching.collectAsState()
     var loadFailed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
+    var view by rememberSaveable { mutableStateOf(PeekRatingsView.SONGS) }
+    var openGroupId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    var sort by rememberSaveable { mutableStateOf(PeekRatingsSort.RATING) }
-    var direction by rememberSaveable { mutableStateOf(sort.defaultDirection) }
-    var bucket by rememberSaveable { mutableStateOf<Int?>(null) }
     var rating by remember { mutableStateOf<PeekCompanionApi.RatedSong?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val title = stringResource(Res.string.peek_ratings_title)
@@ -159,19 +191,6 @@ fun PeekRatingsScreen(
     // Rating a song again changes the list, but not which videos are known
     val ratedIds = remember(ratings) { ratings?.mapTo(mutableSetOf()) { it.songId to it.videoId } }
     LaunchedEffect(ratedIds) { ratings?.let { PeekRatedSongs.prepare(it) } }
-
-    val rated = ratings.orEmpty()
-    val shown =
-        remember(rated, query, sort, direction, bucket) {
-            val term = query.trim().normalizeForSearch()
-            rated
-                .filter { bucket == null || it.rating.toInt() == bucket }
-                .filter { song ->
-                    term.isEmpty() || song.title.containsNormalized(term) || song.artists.any { it.containsNormalized(term) } ||
-                        song.album?.containsNormalized(term) == true
-                }.sortedWith(sort.comparator(direction))
-        }
-
     LaunchedEffect(Unit) {
         PeekRatedSongs.problems.collectLatest { (song, problem) ->
             val message =
@@ -184,7 +203,28 @@ fun PeekRatingsScreen(
         }
     }
 
-    fun play(index: Int) = PeekRatedSongs.play(playback, shown, index, title)
+    val rated = ratings.orEmpty()
+    val groups =
+        remember(rated, view) {
+            when (view) {
+                PeekRatingsView.SONGS -> emptyList()
+                PeekRatingsView.ARTISTS -> PeekRatingGroup.byArtist(rated)
+                PeekRatingsView.ALBUMS -> PeekRatingGroup.byAlbum(rated)
+            }
+        }
+    val openGroup = groups.find { it.id == openGroupId }
+    NavigationBackHandler(enabled = openGroup != null) { openGroupId = null }
+
+    // Kept here so that a list is where it was after looking at one of its artists or albums
+    val songsState = rememberLazyListState()
+    val artistsState = rememberLazyListState()
+    val albumsState = rememberLazyListState()
+    val viewPicker: @Composable () -> Unit = {
+        ViewPicker(view) {
+            view = it
+            query = ""
+        }
+    }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(
@@ -194,10 +234,10 @@ fun PeekRatingsScreen(
     ) {
         if (onNavigateBack != null) {
             CollapsingTopAppBar(
-                title = title,
+                title = openGroup?.name ?: title,
                 navigationIcon = {
                     IconButton(
-                        onClick = onNavigateBack,
+                        onClick = { if (openGroup != null) openGroupId = null else onNavigateBack() },
                         modifier = Modifier.tvFocusHighlight(CircleShape),
                         shapes = IconButtonDefaults.shapes(),
                     ) {
@@ -214,6 +254,14 @@ fun PeekRatingsScreen(
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
+            val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
+            val listPadding =
+                PaddingValues(
+                    start = if (isWide) 0.dp else MdSpacing.sm,
+                    top = MdSpacing.xs,
+                    end = if (isWide) 0.dp else MdSpacing.sm,
+                    bottom = contentPadding.calculateBottomPadding() + MdSpacing.sm,
+                )
             when {
                 ratings == null && loadFailed -> {
                     Message(stringResource(Res.string.peek_companion_unavailable)) {
@@ -229,122 +277,82 @@ fun PeekRatingsScreen(
                     Message(stringResource(Res.string.peek_ratings_empty))
                 }
 
-                else -> {
-                    val listState = rememberLazyListState()
-                    val misses =
-                        remember(Settings.shared.peekRatingPlaylistMisses) {
-                            PeekSongLookup.storedMisses(PeekSongLookup.currentWeek())
-                        }
-                    DragScrollableColumn(
-                        state = listState,
-                        modifier =
-                            (if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth())
-                                .desktopArrowScroll(listState),
-                        contentPadding =
-                            PaddingValues(
-                                start = if (isWide) 0.dp else MdSpacing.sm,
-                                top = MdSpacing.xs,
-                                end = if (isWide) 0.dp else MdSpacing.sm,
-                                bottom = contentPadding.calculateBottomPadding() + MdSpacing.sm,
-                            ),
-                    ) {
-                        item(key = "peek_ratings_header") {
-                            Column(
-                                Modifier.fillMaxWidth().padding(bottom = MdSpacing.xs),
-                                verticalArrangement = Arrangement.spacedBy(MdSpacing.sm),
-                            ) {
-                                RatingSummary(rated, bucket) { bucket = it.takeIf { it != bucket } }
-                                InlineSearchField(query, { query = it }, stringResource(Res.string.peek_ratings_search))
-                                HeaderPlaybackButtons(
-                                    onPlayAll = { play(shown.indexOfFirst { it.songId in songs }.coerceAtLeast(0)) },
-                                    onShuffle = {
-                                        playback.shuffleQueue(
-                                            shown.mapNotNull { songs[it.songId] }.distinctBy(SongItem::id),
-                                            title,
-                                        )
-                                    },
-                                    playLabel = stringResource(Res.string.play),
-                                    shuffleLabel = stringResource(Res.string.shuffle),
-                                    buttonHeight = ButtonDefaults.MediumContainerHeight,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    playFirst = true,
-                                    tonalShuffle = true,
-                                    enabled = shown.any { it.songId in songs },
-                                )
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    SortSplitButton(
-                                        options = PeekRatingsSort.entries,
-                                        selectedOption = sort,
-                                        optionLabel = {
-                                            stringResource(
-                                                when (it) {
-                                                    PeekRatingsSort.RATING -> Res.string.peek_ratings_sort_rating
-                                                    PeekRatingsSort.RECENT -> Res.string.peek_ratings_sort_recent
-                                                    PeekRatingsSort.TITLE -> Res.string.title
-                                                },
-                                            )
-                                        },
-                                        onOptionSelected = {
-                                            sort = it
-                                            direction = it.defaultDirection
-                                        },
-                                        direction = direction,
-                                        onDirectionChange = { direction = it },
-                                        trailingContainerHeight = SplitButtonDefaults.SmallContainerHeight,
-                                    )
-                                    Spacer(Modifier.weight(1f))
-                                    if (shown.size != rated.size) {
-                                        Text(
-                                            pluralStringResource(Res.plurals.n_song, shown.size, shown.size),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                                if (shown.isEmpty()) {
-                                    Text(
-                                        stringResource(Res.string.peek_ratings_no_results),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                        itemsIndexed(shown, key = { _, song -> song.songId }) { index, song ->
-                            val known = songs[song.songId]
-                            // Shown as Music Companion names it, so list, search and sorting agree
-                            val display = remember(song, known) { song.toSongItem(known?.id ?: song.songId).withArtwork(known) }
-                            val current = known != null && known.id == playing.currentSongId
-                            SongListItem(
-                                song = display,
-                                onClick = { play(index) },
-                                onShowMenu = { if (known != null) onSongMenu(known) else rating = song },
-                                isCurrent = current,
-                                isPlaying = current && playing.isPlaying,
-                                clickableMetadata = false,
-                                modifier = Modifier.alpha(if (known == null && song.missKey() in misses) 0.45f else 1f),
-                                trailingContent = {
-                                    if (searching == song.songId) {
-                                        ContainedLoadingIndicator(Modifier.size(36.dp))
-                                    } else {
-                                        RatingPill(song.rating) { rating = song }
-                                    }
-                                    if (known != null) {
-                                        IconButton(
-                                            modifier = Modifier.navigationPopupSource(),
-                                            onClick = { onSongMenu(known) },
-                                            shapes = IconButtonDefaults.shapes(),
-                                        ) {
+                openGroup != null -> {
+                    key(openGroup.id) {
+                        RatedSongList(
+                            rated = openGroup.songs,
+                            songs = songs,
+                            title = openGroup.name,
+                            initialSort = PeekRatingsSort.ALBUM,
+                            query = "",
+                            state = rememberLazyListState(),
+                            modifier = listModifier,
+                            contentPadding = listPadding,
+                            albumHeaders = view == PeekRatingsView.ARTISTS,
+                            album = openGroup.takeIf { view == PeekRatingsView.ALBUMS },
+                            onSongMenu = onSongMenu,
+                            onRate = { rating = it },
+                            cover = { GroupCover(openGroup, view, Modifier.size(96.dp)) },
+                            intro = {
+                                // Without an app bar this is the only way back and the only place for the name
+                                if (onNavigateBack == null) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(onClick = { openGroupId = null }, shapes = IconButtonDefaults.shapes()) {
                                             Icon(
-                                                MetrolistIcons.Default.MoreVert,
-                                                contentDescription = stringResource(Res.string.more_options),
+                                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                                contentDescription = stringResource(Res.string.back),
                                             )
                                         }
-                                    } else {
-                                        Spacer(Modifier.size(48.dp))
+                                        Text(
+                                            openGroup.name,
+                                            style = MaterialTheme.typography.headlineSmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
                                     }
-                                },
-                            )
-                        }
+                                }
+                            },
+                            search = {
+                                GroupPageButton(openGroup, view, songs, onArtistClick, onAlbumClick)
+                            },
+                        )
+                    }
+                }
+
+                view == PeekRatingsView.SONGS -> {
+                    RatedSongList(
+                        rated = rated,
+                        songs = songs,
+                        title = title,
+                        initialSort = PeekRatingsSort.RATING,
+                        query = query,
+                        state = songsState,
+                        modifier = listModifier,
+                        contentPadding = listPadding,
+                        albumHeaders = false,
+                        album = null,
+                        onSongMenu = onSongMenu,
+                        onRate = { rating = it },
+                        cover = { RatingsCover(Modifier.size(96.dp)) },
+                        intro = viewPicker,
+                        search = { InlineSearchField(query, { query = it }, stringResource(Res.string.peek_ratings_search)) },
+                    )
+                }
+
+                else -> {
+                    key(view) {
+                        RatingGroupList(
+                            groups = groups,
+                            view = view,
+                            query = query,
+                            onQueryChange = { query = it },
+                            state = if (view == PeekRatingsView.ARTISTS) artistsState else albumsState,
+                            modifier = listModifier,
+                            contentPadding = listPadding,
+                            intro = viewPicker,
+                            onOpen = { openGroupId = it.id },
+                        )
                     }
                 }
             }
@@ -373,14 +381,397 @@ fun PeekRatingsScreen(
     }
 }
 
+@Composable
+private fun RatedSongList(
+    rated: List<PeekCompanionApi.RatedSong>,
+    songs: Map<String, SongItem>,
+    title: String,
+    initialSort: PeekRatingsSort,
+    query: String,
+    state: LazyListState,
+    modifier: Modifier,
+    contentPadding: PaddingValues,
+    albumHeaders: Boolean,
+    album: PeekRatingGroup?,
+    onSongMenu: (SongItem) -> Unit,
+    onRate: (PeekCompanionApi.RatedSong) -> Unit,
+    cover: @Composable () -> Unit,
+    intro: @Composable () -> Unit,
+    search: @Composable () -> Unit,
+) {
+    val playback = LocalPlaybackController.current
+    val playing by remember(playback) { playback.listState }.collectAsState(playback.state.value.listState())
+    val searching by PeekRatedSongs.searching.collectAsState()
+    var sort by rememberSaveable { mutableStateOf(initialSort) }
+    var direction by rememberSaveable { mutableStateOf(sort.defaultDirection) }
+    var bucket by rememberSaveable { mutableStateOf<Int?>(null) }
+    val shown =
+        remember(rated, query, sort, direction, bucket) {
+            val term = query.trim().normalizeForSearch()
+            rated
+                .filter { bucket == null || it.rating.toInt() == bucket }
+                .filter { song ->
+                    term.isEmpty() || song.title.containsNormalized(term) || song.artists.any { it.containsNormalized(term) } ||
+                        song.album?.containsNormalized(term) == true
+                }.sortedWith(sort.comparator(direction))
+        }
+    val misses = remember(Settings.shared.peekRatingPlaylistMisses) { PeekSongLookup.storedMisses(PeekSongLookup.currentWeek()) }
+
+    fun play(index: Int?) = PeekRatedSongs.play(playback, shown, index, title, album)
+
+    DragScrollableColumn(
+        state = state,
+        modifier = modifier.desktopArrowScroll(state),
+        contentPadding = contentPadding,
+    ) {
+        item(key = "peek_ratings_header") {
+            Column(
+                Modifier.fillMaxWidth().padding(bottom = MdSpacing.xs),
+                verticalArrangement = Arrangement.spacedBy(MdSpacing.sm),
+            ) {
+                intro()
+                RatingSummary(rated, bucket, cover) { bucket = it.takeIf { it != bucket } }
+                search()
+                HeaderPlaybackButtons(
+                    onPlayAll = { play(null) },
+                    onShuffle = { PeekRatedSongs.shuffle(playback, shown, title, album) },
+                    playLabel = stringResource(Res.string.play),
+                    shuffleLabel = stringResource(Res.string.shuffle),
+                    buttonHeight = ButtonDefaults.MediumContainerHeight,
+                    modifier = Modifier.fillMaxWidth(),
+                    playFirst = true,
+                    tonalShuffle = true,
+                    enabled = if (album != null) shown.isNotEmpty() else shown.any { it.songId in songs },
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SortSplitButton(
+                        options = PeekRatingsSort.entries,
+                        selectedOption = sort,
+                        optionLabel = {
+                            stringResource(
+                                when (it) {
+                                    PeekRatingsSort.RATING -> Res.string.peek_ratings_sort_rating
+                                    PeekRatingsSort.RECENT -> Res.string.peek_ratings_sort_recent
+                                    PeekRatingsSort.TITLE -> Res.string.title
+                                    PeekRatingsSort.ALBUM -> Res.string.album
+                                },
+                            )
+                        },
+                        onOptionSelected = {
+                            sort = it
+                            direction = it.defaultDirection
+                        },
+                        direction = direction,
+                        onDirectionChange = { direction = it },
+                        trailingContainerHeight = SplitButtonDefaults.SmallContainerHeight,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    if (shown.size != rated.size) {
+                        Text(
+                            pluralStringResource(Res.plurals.n_song, shown.size, shown.size),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (shown.isEmpty()) NoResults()
+            }
+        }
+        itemsIndexed(shown, key = { _, song -> song.songId }) { index, song ->
+            val known = songs[song.songId]
+            // Shown as Music Companion names it, so list, search and sorting agree
+            val display = remember(song, known) { song.toSongItem(known?.id ?: song.songId).withArtwork(known) }
+            val current = known != null && known.id == playing.currentSongId
+            Column {
+                val albumTitle = song.album
+                if (albumHeaders && sort == PeekRatingsSort.ALBUM && albumTitle != null &&
+                    shown.getOrNull(index - 1)?.albumId != song.albumId
+                ) {
+                    Text(
+                        albumTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier =
+                            Modifier
+                                .padding(
+                                    start = MdSpacing.xs,
+                                    top = MdSpacing.sm,
+                                    bottom = MdSpacing.xs,
+                                ).semantics { heading() },
+                    )
+                }
+                SongListItem(
+                    song = display,
+                    onClick = { play(index) },
+                    onShowMenu = { if (known != null) onSongMenu(known) else onRate(song) },
+                    isCurrent = current,
+                    isPlaying = current && playing.isPlaying,
+                    clickableMetadata = false,
+                    modifier = Modifier.alpha(if (known == null && song.missKey() in misses) 0.45f else 1f),
+                    trailingContent = {
+                        if (searching == song.songId) {
+                            ContainedLoadingIndicator(Modifier.size(36.dp))
+                        } else {
+                            RatingPill(song.rating, Modifier.clickable(role = Role.Button) { onRate(song) })
+                        }
+                        if (known != null) {
+                            IconButton(
+                                modifier = Modifier.navigationPopupSource(),
+                                onClick = { onSongMenu(known) },
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Default.MoreVert,
+                                    contentDescription = stringResource(Res.string.more_options),
+                                )
+                            }
+                        } else {
+                            Spacer(Modifier.size(48.dp))
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** Artists or albums with the average of their rated songs. */
+@Composable
+private fun RatingGroupList(
+    groups: List<PeekRatingGroup>,
+    view: PeekRatingsView,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    state: LazyListState,
+    modifier: Modifier,
+    contentPadding: PaddingValues,
+    intro: @Composable () -> Unit,
+    onOpen: (PeekRatingGroup) -> Unit,
+) {
+    var sort by rememberSaveable { mutableStateOf(PeekRatingGroupSort.AVERAGE) }
+    var direction by rememberSaveable { mutableStateOf(sort.defaultDirection) }
+    val shown =
+        remember(groups, query, sort, direction) {
+            val term = query.trim().normalizeForSearch()
+            groups
+                .filter { group ->
+                    term.isEmpty() || group.name.containsNormalized(term) ||
+                        (view == PeekRatingsView.ALBUMS && group.artists.any { it.containsNormalized(term) })
+                }.sortedWith(sort.comparator(direction))
+        }
+    DragScrollableColumn(
+        state = state,
+        modifier = modifier.desktopArrowScroll(state),
+        contentPadding = contentPadding,
+    ) {
+        item(key = "peek_ratings_header") {
+            Column(
+                Modifier.fillMaxWidth().padding(bottom = MdSpacing.xs),
+                verticalArrangement = Arrangement.spacedBy(MdSpacing.sm),
+            ) {
+                intro()
+                InlineSearchField(query, onQueryChange, stringResource(Res.string.peek_ratings_search))
+                SortSplitButton(
+                    options = PeekRatingGroupSort.entries,
+                    selectedOption = sort,
+                    optionLabel = {
+                        stringResource(
+                            when (it) {
+                                PeekRatingGroupSort.AVERAGE -> Res.string.peek_ratings_sort_average
+                                PeekRatingGroupSort.COUNT -> Res.string.peek_ratings_sort_count
+                                PeekRatingGroupSort.NAME -> Res.string.sort_by_name
+                            },
+                        )
+                    },
+                    onOptionSelected = {
+                        sort = it
+                        direction = it.defaultDirection
+                    },
+                    direction = direction,
+                    onDirectionChange = { direction = it },
+                    trailingContainerHeight = SplitButtonDefaults.SmallContainerHeight,
+                )
+                if (shown.isEmpty()) NoResults()
+            }
+        }
+        items(shown, key = { it.id }) { group ->
+            val count = pluralStringResource(Res.plurals.n_song, group.count, group.count)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MdSpacing.sm),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(role = Role.Button) { onOpen(group) }
+                        .padding(MdSpacing.xs),
+            ) {
+                GroupCover(group, view, Modifier.size(56.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        group.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        if (view == PeekRatingsView.ALBUMS) "${group.artists.take(2).joinToString()} • $count" else count,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                RatingPill(group.average.roundedToTenth())
+            }
+        }
+    }
+}
+
+@Composable
+private fun ViewPicker(
+    selected: PeekRatingsView,
+    onSelect: (PeekRatingsView) -> Unit,
+) {
+    val views = PeekRatingsView.entries
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+        views.forEachIndexed { index, view ->
+            ToggleButton(
+                checked = view == selected,
+                onCheckedChange = { onSelect(view) },
+                shapes =
+                    when (index) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        views.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                interactionSource = rememberPeekPressSource(),
+                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+            ) {
+                Text(
+                    stringResource(
+                        when (view) {
+                            PeekRatingsView.SONGS -> Res.string.songs
+                            PeekRatingsView.ARTISTS -> Res.string.artists
+                            PeekRatingsView.ALBUMS -> Res.string.albums
+                        },
+                    ),
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupCover(
+    group: PeekRatingGroup,
+    view: PeekRatingsView,
+    modifier: Modifier,
+) {
+    val artist = view == PeekRatingsView.ARTISTS
+    Artwork(
+        thumbnail = group.imageUrl,
+        icon = if (artist) MetrolistIcons.Filled.Person else MetrolistIcons.Filled.Album,
+        modifier = modifier,
+        iconSize = 28.dp,
+        cornerRadius = 12.dp,
+        shape = if (artist) CircleShape else RoundedCornerShape(12.dp),
+    )
+}
+
+@Composable
+private fun RatingsCover(modifier: Modifier) {
+    val customCover = Settings.shared.collectionCovers[PEEK_RATINGS_COLLECTION]
+    val coverModifier = modifier.clip(RoundedCornerShape(20.dp))
+    if (customCover != null) {
+        PlaylistCoverImage(customCover, coverModifier)
+    } else {
+        Image(painterResource(Res.drawable.peek_library_cover_ratings), contentDescription = null, modifier = coverModifier)
+    }
+}
+
+/** Opens the normal artist or album page once one of the songs told us its ID on YouTube Music. */
+@Composable
+private fun GroupPageButton(
+    group: PeekRatingGroup,
+    view: PeekRatingsView,
+    songs: Map<String, SongItem>,
+    onArtistClick: (String) -> Unit,
+    onAlbumClick: (String) -> Unit,
+) {
+    val artist = view == PeekRatingsView.ARTISTS
+    val pageId =
+        remember(group, songs) {
+            group.songs.firstNotNullOfOrNull { song ->
+                val known = songs[song.songId]
+                if (artist) {
+                    known?.artists?.firstOrNull { it.name.equals(group.name, ignoreCase = true) }?.id
+                } else {
+                    known?.album?.takeIf { it.name.equals(group.name, ignoreCase = true) }?.id
+                }
+            }
+        }
+    if (pageId != null) {
+        FilledTonalButton(
+            onClick = { if (artist) onArtistClick(pageId) else onAlbumClick(pageId) },
+            shapes = ButtonDefaults.shapes(),
+        ) {
+            Text(stringResource(if (artist) Res.string.view_artist else Res.string.view_album))
+        }
+    }
+}
+
+@Composable
+private fun NoResults() {
+    Text(stringResource(Res.string.peek_ratings_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+private fun Double.roundedToTenth(): Double = (this * 10).roundToInt() / 10.0
+
+private fun PeekRatingGroupSort.comparator(direction: SortDirection): Comparator<PeekRatingGroup> {
+    val order: Comparator<PeekRatingGroup> =
+        when (this) {
+            PeekRatingGroupSort.AVERAGE -> compareBy { it.average }
+            PeekRatingGroupSort.COUNT -> compareBy { it.count }
+            PeekRatingGroupSort.NAME -> compareBy { it.name.normalizeForSearch() }
+        }
+    val directed = if (direction == SortDirection.DESCENDING) order.reversed() else order
+    return if (this == PeekRatingGroupSort.AVERAGE) {
+        compareByDescending<PeekRatingGroup> { it.count >= PeekRatingGroup.MIN_SONGS_TO_RANK }.then(directed).thenByDescending { it.count }
+    } else {
+        directed.thenByDescending { it.average }
+    }
+}
+
 private fun SongItem.withArtwork(known: SongItem?): SongItem = if (thumbnail == null) copy(thumbnail = known?.thumbnail) else this
 
 private fun PeekRatingsSort.comparator(direction: SortDirection): Comparator<PeekCompanionApi.RatedSong> {
     val order: Comparator<PeekCompanionApi.RatedSong> =
         when (this) {
-            PeekRatingsSort.RATING -> compareBy { it.rating }
-            PeekRatingsSort.RECENT -> compareBy { it.ratedAt ?: Instant.DISTANT_PAST }
-            PeekRatingsSort.TITLE -> compareBy { it.title.normalizeForSearch() }
+            PeekRatingsSort.RATING -> {
+                compareBy { it.rating }
+            }
+
+            PeekRatingsSort.RECENT -> {
+                compareBy { it.ratedAt ?: Instant.DISTANT_PAST }
+            }
+
+            PeekRatingsSort.TITLE -> {
+                compareBy { it.title.normalizeForSearch() }
+            }
+
+            PeekRatingsSort.ALBUM -> {
+                compareBy(
+                    { it.album?.normalizeForSearch().orEmpty() },
+                    { it.albumId },
+                    { it.discNumber },
+                    { it.trackNumber },
+                )
+            }
         }
     val directed = if (direction == SortDirection.DESCENDING) order.reversed() else order
     return if (this == PeekRatingsSort.RATING) directed.thenByDescending { it.ratedAt ?: Instant.DISTANT_PAST } else directed
@@ -406,6 +797,7 @@ private fun Message(
 private fun RatingSummary(
     rated: List<PeekCompanionApi.RatedSong>,
     selected: Int?,
+    cover: @Composable () -> Unit,
     onSelect: (Int) -> Unit,
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -415,13 +807,7 @@ private fun RatingSummary(
     val scored = remember(rated) { rated.filter { it.rating > 0 } }
     Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.sm)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MdSpacing.sm)) {
-            val customCover = Settings.shared.collectionCovers[PEEK_RATINGS_COLLECTION]
-            val coverModifier = Modifier.size(96.dp).clip(RoundedCornerShape(20.dp))
-            if (customCover != null) {
-                PlaylistCoverImage(customCover, coverModifier)
-            } else {
-                Image(painterResource(Res.drawable.peek_library_cover_ratings), contentDescription = null, modifier = coverModifier)
-            }
+            cover()
             Column {
                 Text(
                     pluralStringResource(Res.plurals.n_song, scored.size, scored.size),
@@ -429,7 +815,7 @@ private fun RatingSummary(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 if (scored.isNotEmpty()) {
-                    val average = (scored.sumOf { it.rating } / scored.size * 10).roundToInt() / 10.0
+                    val average = (scored.sumOf { it.rating } / scored.size).roundedToTenth()
                     Text(
                         stringResource(Res.string.peek_ratings_average, formatPeekRating(average)),
                         style = MaterialTheme.typography.bodyLarge,
@@ -498,7 +884,7 @@ private fun RatingSummary(
 @Composable
 private fun RatingPill(
     rating: Double,
-    onClick: () -> Unit,
+    clickModifier: Modifier = Modifier,
 ) {
     val tone = ratingTone(rating, MaterialTheme.colorScheme.surface.luminance() < 0.5f)
     Box(
@@ -507,7 +893,7 @@ private fun RatingPill(
             Modifier
                 .clip(CircleShape)
                 .background(tone.background)
-                .clickable(role = Role.Button, onClick = onClick)
+                .then(clickModifier)
                 .widthIn(min = 44.dp)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
