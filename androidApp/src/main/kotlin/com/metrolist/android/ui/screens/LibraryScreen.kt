@@ -129,6 +129,8 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
+import com.metrolist.shared.peek.PeekRatedSongs
 import com.metrolist.shared.peek.isPeekRatingPlaylistId
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
@@ -389,6 +391,10 @@ fun LibraryScreen(
                             .first()
                             .map { it.toSongItem() }
                     }
+                }
+
+                PEEK_RATINGS_COLLECTION -> {
+                    PeekRatedSongs.playableSongs()
                 }
 
                 else -> {

@@ -99,7 +99,11 @@ class PeekCompanionApi internal constructor(
         val songId: String,
         val title: String,
         val artists: List<String>,
+        /** Catalogue IDs in the order of [artists] */
+        val artistIds: List<String> = emptyList(),
         val album: String? = null,
+        val albumId: String? = null,
+        val imageUrl: String? = null,
         val durationMs: Long? = null,
         val rating: Double,
         val ratedAt: Instant? = null,

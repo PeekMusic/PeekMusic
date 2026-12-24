@@ -62,6 +62,7 @@ import com.metrolist.desktop.ui.screens.HomeScreen
 import com.metrolist.desktop.ui.screens.LibraryScreen
 import com.metrolist.desktop.ui.screens.ListenTogetherScreen
 import com.metrolist.desktop.ui.screens.LocalPlaylistScreen
+import com.metrolist.desktop.ui.screens.PeekRatings
 import com.metrolist.desktop.ui.screens.PlaylistScreen
 import com.metrolist.desktop.ui.screens.PodcastScreen
 import com.metrolist.desktop.ui.screens.SearchResultsList
@@ -75,6 +76,7 @@ import com.metrolist.shared.generated.resources.listen_together_guest_choice_mes
 import com.metrolist.shared.generated.resources.listen_together_guest_choice_title
 import com.metrolist.shared.generated.resources.listen_together_guest_queue
 import com.metrolist.shared.generated.resources.listen_together_guest_solo
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
 import com.metrolist.shared.playback.ffmpeg.LinuxAudioOutput
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
@@ -238,7 +240,7 @@ fun AppContentHost(
                     }
 
                     is Screen.AutoPlaylist -> {
-                        LocalPlaylistScreen(destination.type)
+                        if (destination.type == PEEK_RATINGS_COLLECTION) PeekRatings() else LocalPlaylistScreen(destination.type)
                     }
 
                     Screen.ListenTogetherBlockedUsers -> {

@@ -157,6 +157,8 @@ import com.metrolist.shared.model.presentCollectionWithPlayCounts
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.model.speedDialItemId
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
+import com.metrolist.shared.peek.PeekRatedSongs
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
@@ -1157,6 +1159,10 @@ private suspend fun loadMediaSongs(
                             metadata = metadata,
                             playCounts = playCounts,
                         )
+                }
+
+                PEEK_RATINGS_COLLECTION -> {
+                    PeekRatedSongs.playableSongs()
                 }
 
                 else -> {

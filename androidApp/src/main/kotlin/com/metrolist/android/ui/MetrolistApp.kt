@@ -210,6 +210,7 @@ import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
+import com.metrolist.android.ui.screens.PeekRatings
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
 import com.metrolist.android.ui.screens.RecognitionHistoryScreen
@@ -298,6 +299,7 @@ import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.musiclink.parseExternalMusicLink
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
@@ -2926,6 +2928,14 @@ fun getEntryProvider(
         }
 
         entry<Screen.AutoPlaylist>(metadata = navTabMetadata) { autoPlaylist ->
+            if (autoPlaylist.type == PEEK_RATINGS_COLLECTION) {
+                PeekRatings(
+                    onNavigateBack = { navigator.goBack() },
+                    onArtistClick = { navigator.navigate(Screen.Artist(it)) },
+                    onAlbumClick = { navigator.navigate(Screen.Album(it)) },
+                )
+                return@entry
+            }
             AutoPlaylistScreen(
                 type = autoPlaylist.type,
                 onBackClick = { navigator.goBack() },
