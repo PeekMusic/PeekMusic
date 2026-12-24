@@ -135,13 +135,13 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
-import kotlin.math.roundToInt
-import kotlin.time.Instant
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
+import kotlin.time.Instant
 
 private enum class PeekRatingsSort(
     val defaultDirection: SortDirection,
@@ -289,6 +289,7 @@ fun PeekRatingsScreen(
                             modifier = listModifier,
                             contentPadding = listPadding,
                             albumHeaders = view == PeekRatingsView.ARTISTS,
+                            album = openGroup.takeIf { view == PeekRatingsView.ALBUMS },
                             onSongMenu = onSongMenu,
                             onRate = { rating = it },
                             cover = { GroupCover(openGroup, view, Modifier.size(96.dp)) },
@@ -330,6 +331,7 @@ fun PeekRatingsScreen(
                         modifier = listModifier,
                         contentPadding = listPadding,
                         albumHeaders = false,
+                        album = null,
                         onSongMenu = onSongMenu,
                         onRate = { rating = it },
                         cover = { RatingsCover(Modifier.size(96.dp)) },
@@ -390,6 +392,7 @@ private fun RatedSongList(
     modifier: Modifier,
     contentPadding: PaddingValues,
     albumHeaders: Boolean,
+    album: PeekRatingGroup?,
     onSongMenu: (SongItem) -> Unit,
     onRate: (PeekCompanionApi.RatedSong) -> Unit,
     cover: @Composable () -> Unit,
@@ -414,7 +417,7 @@ private fun RatedSongList(
         }
     val misses = remember(Settings.shared.peekRatingPlaylistMisses) { PeekSongLookup.storedMisses(PeekSongLookup.currentWeek()) }
 
-    fun play(index: Int) = PeekRatedSongs.play(playback, shown, index, title)
+    fun play(index: Int?) = PeekRatedSongs.play(playback, shown, index, title, album)
 
     DragScrollableColumn(
         state = state,
@@ -430,20 +433,15 @@ private fun RatedSongList(
                 RatingSummary(rated, bucket, cover) { bucket = it.takeIf { it != bucket } }
                 search()
                 HeaderPlaybackButtons(
-                    onPlayAll = { play(shown.indexOfFirst { it.songId in songs }.coerceAtLeast(0)) },
-                    onShuffle = {
-                        playback.shuffleQueue(
-                            shown.mapNotNull { songs[it.songId] }.distinctBy(SongItem::id),
-                            title,
-                        )
-                    },
+                    onPlayAll = { play(null) },
+                    onShuffle = { PeekRatedSongs.shuffle(playback, shown, title, album) },
                     playLabel = stringResource(Res.string.play),
                     shuffleLabel = stringResource(Res.string.shuffle),
                     buttonHeight = ButtonDefaults.MediumContainerHeight,
                     modifier = Modifier.fillMaxWidth(),
                     playFirst = true,
                     tonalShuffle = true,
-                    enabled = shown.any { it.songId in songs },
+                    enabled = if (album != null) shown.isNotEmpty() else shown.any { it.songId in songs },
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SortSplitButton(
@@ -485,15 +483,23 @@ private fun RatedSongList(
             val display = remember(song, known) { song.toSongItem(known?.id ?: song.songId).withArtwork(known) }
             val current = known != null && known.id == playing.currentSongId
             Column {
-                val album = song.album
-                if (albumHeaders && sort == PeekRatingsSort.ALBUM && album != null && shown.getOrNull(index - 1)?.albumId != song.albumId) {
+                val albumTitle = song.album
+                if (albumHeaders && sort == PeekRatingsSort.ALBUM && albumTitle != null &&
+                    shown.getOrNull(index - 1)?.albumId != song.albumId
+                ) {
                     Text(
-                        album,
+                        albumTitle,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = MdSpacing.xs, top = MdSpacing.sm, bottom = MdSpacing.xs).semantics { heading() },
+                        modifier =
+                            Modifier
+                                .padding(
+                                    start = MdSpacing.xs,
+                                    top = MdSpacing.sm,
+                                    bottom = MdSpacing.xs,
+                                ).semantics { heading() },
                     )
                 }
                 SongListItem(
@@ -746,10 +752,26 @@ private fun SongItem.withArtwork(known: SongItem?): SongItem = if (thumbnail == 
 private fun PeekRatingsSort.comparator(direction: SortDirection): Comparator<PeekCompanionApi.RatedSong> {
     val order: Comparator<PeekCompanionApi.RatedSong> =
         when (this) {
-            PeekRatingsSort.RATING -> compareBy { it.rating }
-            PeekRatingsSort.RECENT -> compareBy { it.ratedAt ?: Instant.DISTANT_PAST }
-            PeekRatingsSort.TITLE -> compareBy { it.title.normalizeForSearch() }
-            PeekRatingsSort.ALBUM -> compareBy({ it.album?.normalizeForSearch().orEmpty() }, { it.albumId }, { it.discNumber }, { it.trackNumber })
+            PeekRatingsSort.RATING -> {
+                compareBy { it.rating }
+            }
+
+            PeekRatingsSort.RECENT -> {
+                compareBy { it.ratedAt ?: Instant.DISTANT_PAST }
+            }
+
+            PeekRatingsSort.TITLE -> {
+                compareBy { it.title.normalizeForSearch() }
+            }
+
+            PeekRatingsSort.ALBUM -> {
+                compareBy(
+                    { it.album?.normalizeForSearch().orEmpty() },
+                    { it.albumId },
+                    { it.discNumber },
+                    { it.trackNumber },
+                )
+            }
         }
     val directed = if (direction == SortDirection.DESCENDING) order.reversed() else order
     return if (this == PeekRatingsSort.RATING) directed.thenByDescending { it.ratedAt ?: Instant.DISTANT_PAST } else directed

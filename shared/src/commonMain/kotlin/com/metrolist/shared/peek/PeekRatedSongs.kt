@@ -28,7 +28,9 @@ import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.mp.KoinPlatform
+import kotlin.time.Duration.Companion.seconds
 
 /** Type of the built-in collection that opens the page with all ratings. */
 const val PEEK_RATINGS_COLLECTION = "peek_ratings"
@@ -63,6 +65,7 @@ object PeekRatedSongs {
     val problems: SharedFlow<Pair<String, Problem>> = _problems.asSharedFlow()
 
     private var playJob: Job? = null
+    private val preparedAlbums = mutableSetOf<String>()
 
     private fun database(): MusicDatabase = KoinPlatform.getKoin().get()
 
@@ -87,7 +90,8 @@ object PeekRatedSongs {
                     song.songId to if (item.thumbnail == null) item.copy(thumbnail = youTubeThumbnailUrl(video)) else item
                 }
             }
-        _songs.update { found -> found + known }
+        // What was looked up since then fits better, such as the right version of an album
+        _songs.update { found -> known + found }
     }
 
     /** The known songs in the order of the page's default sorting, for menus outside the page. */
@@ -98,19 +102,25 @@ object PeekRatedSongs {
         return rated.mapNotNull { _songs.value[it.songId] }.distinctBy(SongItem::id)
     }
 
-    /** Plays [rated] from [index] on, and adds songs without a known video when they come up. */
+    /**
+     * Plays [rated] from [index] on, or from the first playable song without one, and adds songs without a known video
+     * when they come up. The songs of an [album] are played from this album.
+     */
     fun play(
         playback: PlaybackController,
         rated: List<PeekCompanionApi.RatedSong>,
-        index: Int,
+        index: Int?,
         title: String,
+        album: PeekRatingGroup? = null,
     ) {
-        val tapped = rated.getOrNull(index) ?: return
+        if (rated.isEmpty()) return
         val previous = playJob
         val generation = playback.reserveExplicitPlaybackGeneration()
         playJob =
             scope.launch {
                 previous?.cancelAndJoin()
+                if (album != null) prepareAlbum(album, (index?.let(rated::getOrNull) ?: rated.first()).songId)
+                val tapped = index?.let(rated::getOrNull) ?: rated.firstOrNull { it.songId in _songs.value } ?: rated.first()
                 val first = _songs.value[tapped.songId] ?: lookUpTapped(tapped) ?: return@launch
                 if (playback.explicitPlaybackGeneration != generation) return@launch
                 val known = _songs.value
@@ -119,6 +129,46 @@ object PeekRatedSongs {
                 playback.playQueueAtGeneration(generation, queue, queue.indexOfFirst { it.id == first.id }, title)
                 addUpcoming(playback, rated, queued.mapTo(mutableSetOf()) { it.songId }, queue.mapTo(mutableSetOf()) { it.id })
             }
+    }
+
+    fun shuffle(
+        playback: PlaybackController,
+        rated: List<PeekCompanionApi.RatedSong>,
+        title: String,
+        album: PeekRatingGroup? = null,
+    ) {
+        if (rated.isEmpty()) return
+        val previous = playJob
+        val generation = playback.reserveExplicitPlaybackGeneration()
+        playJob =
+            scope.launch {
+                previous?.cancelAndJoin()
+                if (album != null) prepareAlbum(album, rated.first().songId)
+                if (playback.explicitPlaybackGeneration != generation) return@launch
+                val songs = rated.mapNotNull { _songs.value[it.songId] }.distinctBy(SongItem::id)
+                if (songs.isNotEmpty()) playback.shuffleQueue(songs, title)
+            }
+    }
+
+    /** Asks once for the album's own songs, which also finds those without a known video at one go. */
+    private suspend fun prepareAlbum(
+        album: PeekRatingGroup,
+        searchingId: String,
+    ) {
+        if (album.id in preparedAlbums) return
+        _searching.value = searchingId
+        val found =
+            try {
+                withTimeoutOrNull(ALBUM_TIMEOUT) {
+                    withContext(Dispatchers.IO) { PeekSongLookup(database()).findAlbumSongs(album) }
+                }
+            } finally {
+                _searching.value = null
+            } ?: return
+        preparedAlbums += album.id
+        val unknown = found.filterKeys { it !in _songs.value }.values.toList()
+        _songs.update { it + found }
+        if (unknown.isNotEmpty()) scope.launch(Dispatchers.IO) { PeekCompanion.reportVideos(unknown) }
     }
 
     private suspend fun lookUpTapped(song: PeekCompanionApi.RatedSong): SongItem? {
@@ -204,6 +254,9 @@ object PeekRatedSongs {
     }
 
     private const val MAX_SEARCHES_PER_SONG = 3
+
+    /** After this an album plays with the videos known so far. */
+    private val ALBUM_TIMEOUT = 8.seconds
 }
 
 /** The song as Music Companion knows it, with [id] as its video or as a placeholder for display. */

@@ -27,8 +27,12 @@ class PeekRatingGroup(
 
         fun byArtist(rated: List<PeekCompanionApi.RatedSong>): List<PeekRatingGroup> =
             rated
-                .flatMap { song -> song.artists.indices.map { index -> (song.artistIds.getOrNull(index) ?: song.artists[index]) to (song to index) } }
-                .groupBy({ it.first }, { it.second })
+                .flatMap { song ->
+                    song.artists.indices.map { index ->
+                        (song.artistIds.getOrNull(index) ?: song.artists[index]) to
+                            (song to index)
+                    }
+                }.groupBy({ it.first }, { it.second })
                 .map { (id, entries) ->
                     val (song, index) = entries.first()
                     PeekRatingGroup(id, song.artists[index], song.artistImageUrls.getOrNull(index), entries.map { it.first })
@@ -39,7 +43,8 @@ class PeekRatingGroup(
             rated
                 .filter { it.albumId != null && it.album != null && it.albumType != "single" }
                 .groupBy { it.albumId.orEmpty() }
-                .map { (id, songs) -> PeekRatingGroup(id, songs.first().album.orEmpty(), songs.firstNotNullOfOrNull { it.imageUrl }, songs) }
-                .filter { it.count > 0 }
+                .map { (id, songs) ->
+                    PeekRatingGroup(id, songs.first().album.orEmpty(), songs.firstNotNullOfOrNull { it.imageUrl }, songs)
+                }.filter { it.count > 0 }
     }
 }
