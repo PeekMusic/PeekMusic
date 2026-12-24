@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
@@ -8,6 +9,8 @@ namespace MetrolistManager.Core.Windows;
 [SupportedOSPlatform("windows")]
 public static class AppProcesses
 {
+    private const string TokenProvider = "bgutil-ytdlp-pot-provider-rs";
+
     public static IReadOnlyList<uint> FindRunning(string root)
     {
         var processes = OpenRunning(root, Native.ProcessQueryLimitedInformation);
@@ -114,6 +117,34 @@ public static class AppProcesses
         finally
         {
             Close(processes);
+        }
+    }
+
+    /// <summary>
+    /// PeekMusic: stops the app's token provider when it outlived the app. It loads the C runtime from the app
+    /// directory, so Windows refuses to delete that directory while it runs.
+    /// </summary>
+    public static void StopHelpers(string root)
+    {
+        var appDirectory = Path.Combine(Path.GetFullPath(root), Installer.AppDirectoryName) + Path.DirectorySeparatorChar;
+        foreach (var process in Process.GetProcessesByName(TokenProvider))
+        {
+            using (process)
+            {
+                try
+                {
+                    if (process.Modules.Cast<ProcessModule>().Any(module =>
+                        module.FileName.StartsWith(appDirectory, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        process.Kill();
+                        process.WaitForExit(10_000);
+                    }
+                }
+                catch (Exception error) when (error is Win32Exception or InvalidOperationException)
+                {
+                    // It exited meanwhile or belongs to another user. Deleting the directory reports what is still in use.
+                }
+            }
         }
     }
 

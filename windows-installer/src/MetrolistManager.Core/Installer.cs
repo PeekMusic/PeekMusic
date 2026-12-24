@@ -111,6 +111,10 @@ public static class Installer
             }
             try
             {
+                if (OperatingSystem.IsWindows())
+                {
+                    AppProcesses.StopHelpers(root);
+                }
                 FileSystem.RemoveAll(appDirectory);
                 Directory.CreateDirectory(appDirectory);
             }

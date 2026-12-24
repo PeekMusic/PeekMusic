@@ -81,6 +81,7 @@ public static class Uninstaller
             }
             try
             {
+                AppProcesses.StopHelpers(root);
                 FileSystem.RemoveAll(Path.Combine(root, Installer.AppDirectoryName));
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
