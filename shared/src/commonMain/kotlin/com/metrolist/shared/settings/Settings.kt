@@ -535,6 +535,9 @@ class Settings(
     /** PeekMusic, desktop: the Canvas plays behind the whole player (true) or only inside the cover (false). */
     var peekDesktopCanvasFullPage by preference(true)
 
+    /** PeekMusic, desktop: the wide full player shows the cover beside the controls (true) or above them (false). */
+    var peekDesktopCoverBesideControls by preference(true)
+
     var hasCanvasToggle = false
 
     val isCanvasEnabled: Boolean

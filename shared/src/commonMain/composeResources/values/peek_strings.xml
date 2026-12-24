@@ -325,4 +325,8 @@
     <string name="peek_comments_setting_description">Read comments from the song and player menus. They load only when you open them</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Show comments button</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Cover position in the full player</string>
+    <string name="peek_cover_position_above">Above the controls</string>
+    <string name="peek_cover_position_beside">Beside the controls</string>
 </resources>
