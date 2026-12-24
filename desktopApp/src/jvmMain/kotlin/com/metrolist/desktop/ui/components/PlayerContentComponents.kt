@@ -759,7 +759,8 @@ fun PlayerCoreContent(
 
         val sideBySide = sideBySideFraction >= 0.5f
         // The wide controls also overlay the full-height cover, where they are smaller to leave more of it visible.
-        val wideControls = sideBySide || overlay != null
+        // PeekMusic: beside a normal cover the controls keep the size they have below it.
+        val wideControls = overlay != null
         val wideScale = if (sideBySide) sideScale else sideScale * 0.62f
         val stackedMaxWidth = (availableWidth - 48.dp).coerceAtLeast(0.dp)
         val controlsWidth =

@@ -20,6 +20,9 @@ import androidx.compose.ui.Modifier
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.generated.resources.peek_comments_setting
 import com.metrolist.shared.generated.resources.peek_comments_setting_description
+import com.metrolist.shared.generated.resources.peek_cover_position
+import com.metrolist.shared.generated.resources.peek_cover_position_above
+import com.metrolist.shared.generated.resources.peek_cover_position_beside
 import com.metrolist.shared.generated.resources.peek_show_comments_button
 import com.metrolist.shared.settings.AndroidRefreshRateMode
 import com.metrolist.shared.settings.AnimatedCoverResolution
@@ -759,6 +762,19 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { selected ->
                     val style = PlayerThumbnailStyle.valueOf(selected)
                     settings.playerThumbnailStyle = style
+                }
+                // PeekMusic: where the cover sits in a wide window while no lyrics are open.
+                if (host.platform == SettingsPlatform.DESKTOP) {
+                    val above = stringResource(Res.string.peek_cover_position_above)
+                    val beside = stringResource(Res.string.peek_cover_position_beside)
+                    choice(
+                        id = "peekDesktopCoverBesideControls",
+                        title = stringResource(Res.string.peek_cover_position),
+                        valueLabel = if (settings.peekDesktopCoverBesideControls) beside else above,
+                        choices = listOf(SettingsChoice("above", above), SettingsChoice("beside", beside)),
+                        selectedChoiceId = if (settings.peekDesktopCoverBesideControls) "beside" else "above",
+                        enabled = settings.playerThumbnailStyle != PlayerThumbnailStyle.FULLSCREEN,
+                    ) { settings.peekDesktopCoverBesideControls = it == "beside" }
                 }
                 choice(
                     id = "playerType",

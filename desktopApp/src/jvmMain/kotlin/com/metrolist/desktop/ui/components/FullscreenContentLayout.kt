@@ -163,7 +163,8 @@ fun FullscreenContentLayout(
                                 currentTrack = currentTrack,
                                 availableHeight = availableHeight,
                                 scale = scale,
-                                sideBySideFraction = 1f - lyricsFraction,
+                                // PeekMusic: the cover can stay above the controls, as with open lyrics
+                                sideBySideFraction = if (Settings.shared.peekDesktopCoverBesideControls) 1f - lyricsFraction else 0f,
                                 toggleWindowFullscreen = toggleWindowFullscreen,
                             )
                         }
