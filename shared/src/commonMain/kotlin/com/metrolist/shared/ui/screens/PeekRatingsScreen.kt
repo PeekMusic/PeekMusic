@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +64,7 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.peek_companion_unavailable
+import com.metrolist.shared.generated.resources.peek_library_cover_ratings
 import com.metrolist.shared.generated.resources.peek_ratings_average
 import com.metrolist.shared.generated.resources.peek_ratings_bar_description
 import com.metrolist.shared.generated.resources.peek_ratings_empty
@@ -70,6 +72,7 @@ import com.metrolist.shared.generated.resources.peek_ratings_no_results
 import com.metrolist.shared.generated.resources.peek_ratings_not_found
 import com.metrolist.shared.generated.resources.peek_ratings_search
 import com.metrolist.shared.generated.resources.peek_ratings_search_failed
+import com.metrolist.shared.generated.resources.peek_ratings_skipped
 import com.metrolist.shared.generated.resources.peek_ratings_sort_rating
 import com.metrolist.shared.generated.resources.peek_ratings_sort_recent
 import com.metrolist.shared.generated.resources.peek_ratings_title
@@ -79,16 +82,19 @@ import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.title
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
 import com.metrolist.shared.peek.PeekCompanion
 import com.metrolist.shared.peek.PeekCompanionApi
 import com.metrolist.shared.peek.PeekRatedSongs
 import com.metrolist.shared.peek.PeekSongLookup
 import com.metrolist.shared.peek.PeekSongLookup.Companion.missKey
 import com.metrolist.shared.peek.toSongItem
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.HeaderPlaybackButtons
 import com.metrolist.shared.ui.components.InlineSearchField
+import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.components.SortSplitButton
@@ -107,7 +113,9 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -164,18 +172,19 @@ fun PeekRatingsScreen(
                 }.sortedWith(sort.comparator(direction))
         }
 
-    fun play(index: Int) {
-        PeekRatedSongs.play(playback, shown, index, title) { problem ->
-            snackbar.showSnackbar(
-                getString(
-                    when (problem) {
-                        PeekRatedSongs.Problem.NOT_FOUND -> Res.string.peek_ratings_not_found
-                        PeekRatedSongs.Problem.UNREACHABLE -> Res.string.peek_ratings_search_failed
-                    },
-                ),
-            )
+    LaunchedEffect(Unit) {
+        PeekRatedSongs.problems.collectLatest { (song, problem) ->
+            val message =
+                when (problem) {
+                    PeekRatedSongs.Problem.NOT_FOUND -> Res.string.peek_ratings_not_found
+                    PeekRatedSongs.Problem.SKIPPED -> Res.string.peek_ratings_skipped
+                    PeekRatedSongs.Problem.UNREACHABLE -> Res.string.peek_ratings_search_failed
+                }
+            snackbar.showSnackbar(getString(message, song))
         }
     }
+
+    fun play(index: Int) = PeekRatedSongs.play(playback, shown, index, title)
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(
@@ -222,7 +231,10 @@ fun PeekRatingsScreen(
 
                 else -> {
                     val listState = rememberLazyListState()
-                    val misses = remember(songs, rated) { PeekSongLookup.storedMisses(PeekSongLookup.currentWeek()) }
+                    val misses =
+                        remember(Settings.shared.peekRatingPlaylistMisses) {
+                            PeekSongLookup.storedMisses(PeekSongLookup.currentWeek())
+                        }
                     DragScrollableColumn(
                         state = listState,
                         modifier =
@@ -402,15 +414,28 @@ private fun RatingSummary(
     // Music Companion leaves a 0 out of averages and counts
     val scored = remember(rated) { rated.filter { it.rating > 0 } }
     Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.sm)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
-            Text(pluralStringResource(Res.plurals.n_song, scored.size, scored.size), style = MaterialTheme.typography.titleLarge)
-            if (scored.isNotEmpty()) {
-                val average = (scored.sumOf { it.rating } / scored.size * 10).roundToInt() / 10.0
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MdSpacing.sm)) {
+            val customCover = Settings.shared.collectionCovers[PEEK_RATINGS_COLLECTION]
+            val coverModifier = Modifier.size(96.dp).clip(RoundedCornerShape(20.dp))
+            if (customCover != null) {
+                PlaylistCoverImage(customCover, coverModifier)
+            } else {
+                Image(painterResource(Res.drawable.peek_library_cover_ratings), contentDescription = null, modifier = coverModifier)
+            }
+            Column {
                 Text(
-                    stringResource(Res.string.peek_ratings_average, formatPeekRating(average)),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    pluralStringResource(Res.plurals.n_song, scored.size, scored.size),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
+                if (scored.isNotEmpty()) {
+                    val average = (scored.sumOf { it.rating } / scored.size * 10).roundToInt() / 10.0
+                    Text(
+                        stringResource(Res.string.peek_ratings_average, formatPeekRating(average)),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
@@ -461,6 +486,7 @@ private fun RatingSummary(
                     Text(
                         value.toString(),
                         style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = if (selected == value) FontWeight.Bold else FontWeight.Medium,
                     )
                 }

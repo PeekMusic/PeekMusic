@@ -7,15 +7,20 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.peek.PeekSongLookup.Companion.missKey
 import com.metrolist.shared.ui.playback.PlaybackController
+import com.metrolist.shared.utils.youTubeThumbnailUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -35,6 +40,9 @@ const val PEEK_RATINGS_COLLECTION = "peek_ratings"
 object PeekRatedSongs {
     enum class Problem {
         NOT_FOUND,
+
+        /** Not found while the list played on, so the next song plays instead. */
+        SKIPPED,
         UNREACHABLE,
     }
 
@@ -48,6 +56,11 @@ object PeekRatedSongs {
 
     /** The tapped song that is being looked up. */
     val searching: StateFlow<String?> = _searching.asStateFlow()
+
+    private val _problems = MutableSharedFlow<Pair<String, Problem>>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** The titles of songs that could not be played, for a short message on the open page. */
+    val problems: SharedFlow<Pair<String, Problem>> = _problems.asSharedFlow()
 
     private var playJob: Job? = null
 
@@ -68,7 +81,11 @@ object PeekRatedSongs {
                         .dao()
                         .getSongsByIds(videos.map { it.second }.distinct())
                         .associate { it.id to it.toSongItem() }
-                videos.associate { (song, video) -> song.songId to (stored[video] ?: song.toSongItem(video)) }
+                videos.associate { (song, video) ->
+                    val item = stored[video] ?: song.toSongItem(video)
+                    // Music Companion has no cover for some songs, but every video has a picture
+                    song.songId to if (item.thumbnail == null) item.copy(thumbnail = youTubeThumbnailUrl(video)) else item
+                }
             }
         _songs.update { found -> found + known }
     }
@@ -87,7 +104,6 @@ object PeekRatedSongs {
         rated: List<PeekCompanionApi.RatedSong>,
         index: Int,
         title: String,
-        onProblem: suspend (Problem) -> Unit,
     ) {
         val tapped = rated.getOrNull(index) ?: return
         val previous = playJob
@@ -95,7 +111,7 @@ object PeekRatedSongs {
         playJob =
             scope.launch {
                 previous?.cancelAndJoin()
-                val first = _songs.value[tapped.songId] ?: lookUpTapped(tapped, onProblem) ?: return@launch
+                val first = _songs.value[tapped.songId] ?: lookUpTapped(tapped) ?: return@launch
                 if (playback.explicitPlaybackGeneration != generation) return@launch
                 val known = _songs.value
                 val queued = rated.filter { it.songId in known }.distinctBy { known.getValue(it.songId).id }
@@ -105,20 +121,20 @@ object PeekRatedSongs {
             }
     }
 
-    private suspend fun lookUpTapped(
-        song: PeekCompanionApi.RatedSong,
-        onProblem: suspend (Problem) -> Unit,
-    ): SongItem? {
-        _searching.value = song.songId
+    private suspend fun lookUpTapped(song: PeekCompanionApi.RatedSong): SongItem? {
         val result =
-            try {
-                lookUp(song)
-            } finally {
-                _searching.value = null
+            if (isMissing(song)) {
+                Result.success(null)
+            } else {
+                _searching.value = song.songId
+                try {
+                    lookUp(song)
+                } finally {
+                    _searching.value = null
+                }
             }
         result.getOrNull()?.let { return it }
-        // Showing the message must not keep the next tap waiting
-        scope.launch { onProblem(if (result.isFailure) Problem.UNREACHABLE else Problem.NOT_FOUND) }
+        _problems.tryEmit(song.title to if (result.isFailure) Problem.UNREACHABLE else Problem.NOT_FOUND)
         return null
     }
 
@@ -146,13 +162,17 @@ object PeekRatedSongs {
                 for (song in rated.drop(playing + 1)) {
                     if (song.songId in queued) return@collectLatest
                     if (_songs.value[song.songId] == null) {
-                        if (song.missKey() in PeekSongLookup.storedMisses(PeekSongLookup.currentWeek())) continue
+                        if (isMissing(song)) continue
                         if (searches++ == MAX_SEARCHES_PER_SONG) return@collectLatest
                         delay(PeekSongLookup.LOOKUP_PAUSE)
                     }
                     val result = lookUp(song)
                     if (result.isFailure) return@collectLatest
-                    val found = result.getOrNull() ?: continue
+                    val found = result.getOrNull()
+                    if (found == null) {
+                        _problems.tryEmit(song.title to Problem.SKIPPED)
+                        continue
+                    }
                     queued += song.songId
                     // Two rated songs can lead to the same video, which is in the queue already then
                     if (queued.any { it != song.songId && _songs.value[it]?.id == found.id }) continue
@@ -161,6 +181,9 @@ object PeekRatedSongs {
                 }
             }
     }
+
+    /** Searched this week without a certain match. */
+    private fun isMissing(song: PeekCompanionApi.RatedSong) = song.missKey() in PeekSongLookup.storedMisses(PeekSongLookup.currentWeek())
 
     private suspend fun lookUp(song: PeekCompanionApi.RatedSong): Result<SongItem?> {
         _songs.value[song.songId]?.let { return Result.success(it) }

@@ -232,8 +232,10 @@
     <string name="peek_ratings_sort_recent">Recently rated</string>
     <string name="peek_ratings_empty">You have not rated any songs on Music Companion yet.</string>
     <string name="peek_ratings_no_results">No rated songs match</string>
-    <string name="peek_ratings_not_found">This song was not found on YouTube Music. It can be played here once someone picks the right video.</string>
-    <string name="peek_ratings_search_failed">YouTube Music cannot be searched right now. Try again later.</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">“%1$s” was not found</string>
+    <string name="peek_ratings_skipped">“%1$s” was not found and is skipped</string>
+    <string name="peek_ratings_search_failed">“%1$s” cannot be loaded right now. Try again later.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Connect to Music Companion</string>
     <string name="peek_companion_pair_instructions">Open Music Companion, sign in and confirm this code:</string>

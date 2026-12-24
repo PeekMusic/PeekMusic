@@ -8,8 +8,10 @@ import com.metrolist.shared.generated.resources.library_cover_liked
 import com.metrolist.shared.generated.resources.library_cover_podcasts
 import com.metrolist.shared.generated.resources.library_cover_top100
 import com.metrolist.shared.generated.resources.library_cover_uploaded
+import com.metrolist.shared.generated.resources.peek_library_cover_ratings
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
 import com.metrolist.shared.settings.Settings
 import org.jetbrains.compose.resources.DrawableResource
 
@@ -22,6 +24,7 @@ fun libraryCover(identifier: String?): DrawableResource? =
         AUTO_PLAYLIST_ICON_UPLOADED -> Res.drawable.library_cover_uploaded
         "auto_playlist_icon_podcasts" -> Res.drawable.library_cover_podcasts
         "auto_playlist_icon_episodes" -> Res.drawable.library_cover_episodes_for_later
+        PEEK_RATINGS_COLLECTION -> Res.drawable.peek_library_cover_ratings // PeekMusic
         else -> null
     }
 
