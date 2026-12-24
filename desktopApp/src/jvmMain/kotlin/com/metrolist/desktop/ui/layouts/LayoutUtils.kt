@@ -31,10 +31,12 @@ import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.history
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.listen_together
+import com.metrolist.shared.generated.resources.peek_ratings_title
 import com.metrolist.shared.generated.resources.podcast
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.top_playlist_title
 import com.metrolist.shared.generated.resources.uploaded_playlist_name
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
 import com.metrolist.shared.settings.NavItem
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings
@@ -124,6 +126,7 @@ object LayoutUtils {
                 LayoutConstants.PlaylistTypes.DOWNLOADED -> stringResource(Res.string.downloaded)
                 LayoutConstants.PlaylistTypes.CACHED -> stringResource(Res.string.cached_playlist)
                 LayoutConstants.PlaylistTypes.UPLOADED -> stringResource(Res.string.uploaded_playlist_name)
+                PEEK_RATINGS_COLLECTION -> stringResource(Res.string.peek_ratings_title)
                 else -> null
             }
         return remember(

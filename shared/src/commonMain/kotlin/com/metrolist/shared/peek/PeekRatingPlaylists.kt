@@ -28,16 +28,15 @@ import com.metrolist.shared.generated.resources.peek_rating_playlist_unrated_des
 import com.metrolist.shared.generated.resources.peek_rating_playlist_weekly
 import com.metrolist.shared.generated.resources.peek_rating_playlist_weekly_description
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.peek.PeekSongLookup.Companion.LOOKUP_PAUSE
+import com.metrolist.shared.peek.PeekSongLookup.Companion.addMisses
+import com.metrolist.shared.peek.PeekSongLookup.Companion.currentWeek
+import com.metrolist.shared.peek.PeekSongLookup.Companion.missKey
+import com.metrolist.shared.peek.PeekSongLookup.Companion.storedMisses
 import com.metrolist.shared.playlist.PlaylistChanges
-import com.metrolist.shared.playlistimport.ImportSourceType
-import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -51,8 +50,10 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+
+/** Marks the stored matches between rated songs and YouTube songs. */
+internal const val PEEK_MATCH_PROVIDER = "MUSIC_COMPANION"
 
 /** A playlist with fewer songs is not worth its place in the library, so it is not created or removed again. */
 internal const val PEEK_RATING_PLAYLIST_MIN_SONGS = 10
@@ -104,7 +105,7 @@ internal class PeekRatingPlaylists(
     private val database: MusicDatabase,
     private val companion: PeekCompanion,
 ) {
-    private val importer by lazy { PlaylistImportManager(database, GlobalYouTubeRepository.instance) }
+    private val lookup = PeekSongLookup(database)
 
     private var searchPausedUntil = Instant.DISTANT_PAST
 
@@ -124,7 +125,7 @@ internal class PeekRatingPlaylists(
         val week = currentWeek()
         database
             .importTrackMatchDao()
-            .importTrackMatches(PeekRatingPlaylist.FAVORITES.playlistId, MATCH_PROVIDER)
+            .importTrackMatches(PeekRatingPlaylist.FAVORITES.playlistId, PEEK_MATCH_PROVIDER)
             .associateTo(matches) { it.trackKey to it.songId }
         val storedSongs =
             database
@@ -178,7 +179,7 @@ internal class PeekRatingPlaylists(
             for (song in group) {
                 if (!wanted || !PlaybackNetworkStateStore.current.connected) return true
                 delay(LOOKUP_PAUSE)
-                val result = lookUp(song)
+                val result = lookup.find(song)
                 val item = result.getOrNull()
                 if (result.isFailure) {
                     if (PlaybackNetworkStateStore.current.connected) searchPausedUntil = Clock.System.now() + SEARCH_BACKOFF
@@ -191,11 +192,11 @@ internal class PeekRatingPlaylists(
                     misses += song.missKey()
                     if (song.videoId == null) {
                         delay(LOOKUP_PAUSE)
-                        missing[song.songId] = searchHits(song)
+                        missing[song.songId] = lookup.searchHits(song)
                     }
                 }
             }
-            storeMisses(week, misses)
+            addMisses(week, misses)
             store(found.map { it.second })
             found.forEach { (song, item) -> matches[song.songId] = item.id }
             if (!wanted) return true
@@ -217,47 +218,6 @@ internal class PeekRatingPlaylists(
             weeklySongs(rated, misses, week) + freshSongs(rated).take(MIXED_SONGS) +
                 forgottenSongs(rated, week).take(MIXED_SONGS) + rated
         ).distinctBy { it.songId }
-
-    private suspend fun lookUp(song: PeekCompanionApi.RatedSong): Result<SongItem?> =
-        try {
-            val stored = song.videoId?.let { database.dao().getSongById(it) }
-            Result.success(
-                stored?.toSongItem()
-                    ?: importer
-                        .resolveImportTracks(listOf(song.toImportTrack()), destination = null, provider = ImportSourceType.SPOTIFY)
-                        .firstOrNull()
-                        ?.second,
-            )
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Logger.w("PeekRatingPlaylists", "Looking up a rated song failed: ${error.cause?.message ?: error.message}")
-            Result.failure(error)
-        }
-
-    /** What YouTube Music offers for a song none of whose hits was a certain match. */
-    private suspend fun searchHits(song: PeekCompanionApi.RatedSong): List<SongItem> =
-        try {
-            GlobalYouTubeRepository.instance
-                .searchFiltered("${song.artists.joinToString(" ")} ${song.title}", SearchFilter.SONG, allowOfflineFallback = false)
-                .items
-                .filterIsInstance<SongItem>()
-                .take(MAX_CANDIDATES)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Logger.w("PeekRatingPlaylists", "Searching candidates failed: ${error.message}")
-            emptyList()
-        }
-
-    private fun PeekCompanionApi.RatedSong.toImportTrack() =
-        PlaylistImportManager.CsvTrack(
-            title = title,
-            artist = artists.joinToString(),
-            videoId = videoId,
-            album = album.orEmpty(),
-            durationSeconds = durationMs?.div(1000),
-        )
 
     private suspend fun store(songs: List<SongItem>) {
         if (songs.isEmpty()) return
@@ -315,7 +275,7 @@ internal class PeekRatingPlaylists(
         if (database.dao().findPlaylistEntity(favorites) == null) return
         database.importTrackMatchDao().upsert(
             rated.mapNotNull { song ->
-                matches[song.songId]?.let { ImportTrackMatch(favorites, MATCH_PROVIDER, song.songId, it) }
+                matches[song.songId]?.let { ImportTrackMatch(favorites, PEEK_MATCH_PROVIDER, song.songId, it) }
             },
         )
     }
@@ -372,25 +332,7 @@ internal class PeekRatingPlaylists(
         Settings.shared.peekRatingPlaylistMisses = ""
     }
 
-    // Songs YouTube Music does not have are searched again only once a week
-    private fun storedMisses(week: Long): MutableSet<String> {
-        val stored = Settings.shared.peekRatingPlaylistMisses
-        if (stored.substringBefore(':') != week.toString()) return mutableSetOf()
-        return stored
-            .substringAfter(':')
-            .split(',')
-            .filterTo(mutableSetOf(), String::isNotBlank)
-    }
-
-    private fun storeMisses(
-        week: Long,
-        misses: Set<String>,
-    ) {
-        Settings.shared.peekRatingPlaylistMisses = "$week:${misses.joinToString(",")}"
-    }
-
     private companion object {
-        const val MATCH_PROVIDER = "MUSIC_COMPANION"
         const val MIN_RATING = 7.0
         const val TOP_RATING = 10.0
         const val WEEKLY_POOL = 500
@@ -404,28 +346,13 @@ internal class PeekRatingPlaylists(
         const val MAX_UNRATED_CHECKS = 100
         val FRESH_FOR = 30.days
         val FORGOTTEN_AFTER = 90.days
-        const val MAX_CANDIDATES = 5
         const val WRITE_EVERY = 10
 
         // A large collection fills over many small runs instead of sending hundreds of searches at once
         const val MAX_SEARCHES_PER_RUN = 20
         const val MAX_KNOWN_PER_RUN = 60
-        val LOOKUP_PAUSE = 4.seconds
         val PORTION_PAUSE = 25.minutes
         val SEARCH_BACKOFF = 6.hours
-
-        /** Weeks start on Monday, in the user's time zone. */
-        fun currentWeek(): Long {
-            val today =
-                Clock.System
-                    .now()
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
-                    .date
-            return (today.toEpochDays() + 3) / 7
-        }
-
-        /** Includes the video, so a song whose video an admin picked is tried again at once. */
-        fun PeekCompanionApi.RatedSong.missKey() = songId.substringBefore('-') + videoId.orEmpty()
 
         fun weeklySongs(
             rated: List<PeekCompanionApi.RatedSong>,

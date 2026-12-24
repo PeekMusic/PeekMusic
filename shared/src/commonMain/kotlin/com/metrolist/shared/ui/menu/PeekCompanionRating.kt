@@ -114,19 +114,21 @@ fun peekCompanionRateMenuAction(
 
 /**
  * Rates [song] on Music Companion with the website's rating panel, asking first which catalogue song it is
- * when the match is not certain.
+ * when the match is not certain. A page that knows the catalogue song passes it as [rated].
  */
 @Composable
 fun PeekCompanionRatingDialog(
     song: SongItem,
+    rated: PeekCompanionApi.Song? = null,
     onDismiss: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var state by remember(song.id) { mutableStateOf<PeekCompanion.SongState>(PeekCompanion.SongState.Loading) }
-    var draft by remember(song.id) { mutableStateOf<Double?>(null) }
+    var state by remember(song.id) { mutableStateOf(rated?.let { PeekCompanion.SongState.Matched(it) } ?: PeekCompanion.SongState.Loading) }
+    var draft by remember(song.id) { mutableStateOf(rated?.rating) }
     var saving by remember(song.id) { mutableStateOf(false) }
     var failed by remember(song.id) { mutableStateOf(false) }
     LaunchedEffect(song.id) {
+        if (rated != null) return@LaunchedEffect
         val loaded = PeekCompanion.songState(song)
         state = loaded
         draft = loaded.storedRating()
@@ -473,14 +475,14 @@ private fun ratingDescription(rating: Double): String =
         },
     )
 
-private class RatingTone(
+internal class RatingTone(
     val background: Color,
     val content: Color,
     val accent: Color,
 )
 
 /** Music Companion's rating colours (`src/utils/ratingPalette.ts`), so a score looks the same in both apps. */
-private fun ratingTone(
+internal fun ratingTone(
     rating: Double,
     dark: Boolean,
 ): RatingTone =

@@ -188,6 +188,7 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.musiclink.MusicLinkTarget
 import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.musiclink.parseExternalMusicLink
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
 import com.metrolist.shared.peek.PeekLinks
 import com.metrolist.shared.peek.friends.PeekFriendsManager
 import com.metrolist.shared.playback.LocalPlayerSession
@@ -273,6 +274,7 @@ import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.PeekNewsPrompt
+import com.metrolist.shared.ui.screens.PeekRatingsScreen
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.homeContentText
@@ -1861,6 +1863,15 @@ fun MobileApp(
                                         }
                                     },
                                     onSongMenu = { menuItem = MobileMenuSelection(it) },
+                                    modifier = Modifier.fillMaxSize().padding(routePadding),
+                                )
+                            }
+
+                            is MobileRoute.SongCollection if route.type == PEEK_RATINGS_COLLECTION -> {
+                                PeekRatingsScreen(
+                                    onSongMenu = { menuItem = MobileMenuSelection(it) },
+                                    onNavigateBack = ::back,
+                                    contentPadding = PaddingValues(bottom = playerContentPadding),
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }

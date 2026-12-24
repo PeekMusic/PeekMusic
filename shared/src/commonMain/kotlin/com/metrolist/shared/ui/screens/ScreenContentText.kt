@@ -1,6 +1,8 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album
@@ -57,6 +59,8 @@ import com.metrolist.shared.generated.resources.new_label
 import com.metrolist.shared.generated.resources.new_releases
 import com.metrolist.shared.generated.resources.other_versions
 import com.metrolist.shared.generated.resources.peek_home_rating_playlists
+import com.metrolist.shared.generated.resources.peek_ratings_description
+import com.metrolist.shared.generated.resources.peek_ratings_title
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playlist
 import com.metrolist.shared.generated.resources.playlist_lock
@@ -113,6 +117,8 @@ import com.metrolist.shared.generated.resources.voice_search
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistSongSort
+import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
+import com.metrolist.shared.peek.PeekCompanion
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
 import com.metrolist.shared.settings.Settings
@@ -231,6 +237,8 @@ fun localizedHiddenLibraryItem(item: HiddenLibraryItem): HiddenLibraryItem =
 
 @Composable
 fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlaylist> {
+    // PeekMusic: the page with all Music Companion ratings
+    val companionAccount by PeekCompanion.account.collectAsState()
     val newLabel = stringResource(Res.string.new_label)
     val playlists =
         buildList {
@@ -287,6 +295,16 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                         subtitle,
                         MetrolistIcons.Outlined.CloudUpload,
                         badge = newLabel.takeIf { hasNewUploads },
+                    ),
+                )
+            }
+            if (companionAccount?.canRate == true) {
+                add(
+                    LibraryAutoPlaylist(
+                        PEEK_RATINGS_COLLECTION,
+                        stringResource(Res.string.peek_ratings_title),
+                        stringResource(Res.string.peek_ratings_description),
+                        MetrolistIcons.Outlined.Star,
                     ),
                 )
             }

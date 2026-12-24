@@ -29,6 +29,9 @@ private fun isYouTubeArtworkHost(host: String): Boolean = host.endsWith(".ytimg.
 
 private fun isGoogleArtworkHost(host: String): Boolean = host.endsWith(".googleusercontent.com") || host.endsWith(".ggpht.com")
 
+/** PeekMusic: the picture YouTube has for a video, for songs without a cover of their own. */
+fun youTubeThumbnailUrl(videoId: String): String = "https://i.ytimg.com/vi/$videoId/mqdefault.jpg"
+
 /**
  * Normalizes a song artwork URL to the identity used for bytes retained on the device.
  * Cache revisions, query strings, display sizes and YouTube renditions are ignored so the
@@ -41,7 +44,7 @@ fun retainedArtworkUrl(url: String): String {
         val source = url.substringBefore('#').substringBefore('?')
         val path = YouTubeVideoArtworkPath.find(source) ?: return ArtworkRefreshFragment.replace(url, "")
         val videoId = path.groupValues[1].trim('/').substringAfter('/')
-        return "https://i.ytimg.com/vi/$videoId/mqdefault.jpg"
+        return youTubeThumbnailUrl(videoId)
     }
     if (isGoogleArtworkHost(host)) {
         return url.substringBefore('#').substringBefore('?').replace(GoogleArtworkSizeSuffix, "")

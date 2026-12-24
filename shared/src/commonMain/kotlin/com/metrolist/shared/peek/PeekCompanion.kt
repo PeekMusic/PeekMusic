@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -26,6 +27,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import org.koin.mp.KoinPlatform
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -100,6 +102,11 @@ object PeekCompanion {
 
     /** Changes whenever a stored match or rating changes, so player buttons can read [songState] again. */
     val revision: StateFlow<Int> = _revision.asStateFlow()
+
+    private val _ratings = MutableStateFlow<List<PeekCompanionApi.RatedSong>?>(null)
+
+    /** Every rated song, best first, for the page with all ratings; null until [loadRatings] ran. */
+    val ratings: StateFlow<List<PeekCompanionApi.RatedSong>?> = _ratings.asStateFlow()
 
     private fun storedAccount(): Account? {
         val settings = Settings.shared
@@ -218,6 +225,7 @@ object PeekCompanion {
         settings.peekCompanionScopes = ""
         settings.peekCompanionHistoryCursor = -1L
         matches.clear()
+        _ratings.value = null
         _account.value = null
         _revision.value++
         playlistsWake.trySend(Unit)
@@ -281,7 +289,8 @@ object PeekCompanion {
         val token = Settings.shared.peekCompanionToken
         val saved = request { api.rate(token, matched.songId, rating) } ?: return null
         val state = SongState.Matched(matched.copy(rating = saved.rating))
-        matchMutex.withLock { matches[song.id] = state }
+        if (YOUTUBE_VIDEO_ID.matches(song.id)) matchMutex.withLock { matches[song.id] = state }
+        updateRatings(matched.songId, saved.rating)
         _revision.value++
         // Several songs are often rated in a row; the playlists follow once
         scope.launch {
@@ -289,6 +298,26 @@ object PeekCompanion {
             playlistsWake.trySend(Unit)
         }
         return state
+    }
+
+    /** Loads [ratings] again; false when Music Companion could not be asked. */
+    suspend fun loadRatings(): Boolean {
+        if (_account.value?.canRate != true) return false
+        _ratings.value = ratedSongs(0.0) ?: return false
+        return true
+    }
+
+    private fun updateRatings(
+        songId: String,
+        rating: Double?,
+    ) {
+        _ratings.update { songs ->
+            val stored = rating?.takeIf { it >= 0 }
+            // A song rated for the first time is missing here until the page loads the ratings again
+            songs?.mapNotNull { song ->
+                if (song.songId == songId) stored?.let { song.copy(rating = it, ratedAt = Clock.System.now()) } else song
+            }
+        }
     }
 
     internal suspend fun ratedSongs(min: Double): List<PeekCompanionApi.RatedSong>? =
