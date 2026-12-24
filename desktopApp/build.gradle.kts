@@ -117,6 +117,9 @@ group = "com.metrolist"
 val appVersion = providers.gradleProperty("peekVersion").orElse(providers.gradleProperty("appVersion")).get()
 version = appVersion
 
+// PeekMusic: one ID for every build, matching PeekMusic.desktop in the AppImage and the packages.
+val linuxAppId = "PeekMusic"
+
 val desktopMemoryJvmArgs =
     listOf(
         "-XX:MaxDirectMemorySize=64m",
@@ -700,14 +703,15 @@ val generateSentryDebugMetaProperties =
 
 tasks.named<ProcessResources>("jvmProcessResources") {
     dependsOn(generateSentryDebugMetaProperties)
+    val appId = linuxAppId
+    inputs.property("linuxAppId", appId)
+    filesMatching("nucleus/nucleus-app.properties") { filter { it.replace("@LINUX_APP_ID@", appId) } }
     from(sentryDebugMetaProperties)
     from(layout.projectDirectory.dir("src/desktopMain/resources")) {
         include(
             buildList {
-                add("logo.svg")
                 add("logo.png")
                 add("peek_app_icon.png")
-                add("logo_dark.png")
                 add("nucleus/nucleus-app.properties")
                 if (platform == "mac") add("logo.icns")
                 if (platform == "win") add("logo.ico")

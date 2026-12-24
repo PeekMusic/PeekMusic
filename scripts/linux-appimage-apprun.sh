@@ -6,6 +6,11 @@ export APPDIR
 export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 
+# Entries the user or another tool created stay alone.
+is_own_entry() {
+    [ -f "$1" ] && grep -qx 'X-PeekMusic-AppImage=true' "$1"
+}
+
 install_desktop_entry() {
     # AppImage managers (such as Gear Lever) signal that integration is already handled.
     [ -z "${DESKTOPINTEGRATION:-}" ] || return 0
@@ -16,11 +21,15 @@ install_desktop_entry() {
         /*) data_home="$XDG_DATA_HOME" ;;
         *) data_home="$HOME/.local/share" ;;
     esac
+    target="$data_home/applications/PeekMusic.desktop"
     old_ifs="$IFS"
     IFS=:
     for directory in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        [ "${directory%/}" != "${data_home%/}" ] || continue
         if [ -f "$directory/applications/PeekMusic.desktop" ]; then
             IFS="$old_ifs"
+            # A leftover per-user entry of the same name would hide the installed package or Flatpak.
+            if is_own_entry "$target"; then rm -f "$target"; fi
             return 0
         fi
     done
@@ -30,11 +39,8 @@ install_desktop_entry() {
         *'
 '*|*"$cr"*) return 1 ;;
     esac
-    target="$data_home/applications/PeekMusic.desktop"
     # Leave entries the user or another tool created alone.
-    if [ -f "$target" ] && ! grep -qx 'X-PeekMusic-AppImage=true' "$target"; then
-        return 0
-    fi
+    if [ -f "$target" ] && ! is_own_entry "$target"; then return 0; fi
     icon="$data_home/icons/hicolor/512x512/apps/PeekMusic.png"
     mkdir -p "$data_home/applications" "$(dirname "$icon")" || return 1
     cp "$APPDIR/PeekMusic.png" "$icon" || return 1
