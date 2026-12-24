@@ -1513,7 +1513,7 @@ class LyricsRepository(
                         upgradeCheckIntervalMs != null &&
                             nowMs() - (cachedTranslation.peekCheckedAtMs ?: 0L) >= upgradeCheckIntervalMs
                     if (dueForUpgradeCheck && existing != null) {
-                        lockFor(lockKey).withLock {
+                        withTranslationLock(lockKey) {
                             val currentCached =
                                 loadCachedTranslation(
                                     videoId,
@@ -1525,7 +1525,7 @@ class LyricsRepository(
                                     sourceWordsPerLine,
                                     allowNotNeeded = !forceAiTranslation,
                                 )
-                            val currentResult = currentCached?.result ?: return@withLock existing
+                            val currentResult = currentCached?.result ?: return@withTranslationLock existing
                             resolvedTranslationSource = currentCached.peekSource
                             val checkedAt = nowMs()
                             val knownRevision = if (upgradeSource == "ai") currentCached.peekRevision else null
@@ -1592,7 +1592,7 @@ class LyricsRepository(
                 ) {
                     null
                 } else {
-                    lockFor(lockKey).withLock {
+                    withTranslationLock(lockKey) {
                         val lockedCache =
                             if (refreshAiTranslation) {
                                 null
@@ -1950,6 +1950,15 @@ class LyricsRepository(
         if (enriched.none { !it.romanizedText.isNullOrBlank() }) return enriched
         return withContext(Dispatchers.Default) { enriched.map { it.withAlignedRomanizedWords() } }
     }
+
+    /**
+     * PeekMusic: not inline, so that [block] stays a method of its own. Inlined twice into [enrichLyricsEntries] it made the
+     * debug build of that method larger than 65,535 code units, and Android crashed there when a song change cancelled it.
+     */
+    private suspend fun <T> withTranslationLock(
+        key: String,
+        block: suspend () -> T,
+    ): T = lockFor(key).withLock { block() }
 
     private suspend fun lockFor(key: String): Mutex =
         translationLocksGuard.withLock {
