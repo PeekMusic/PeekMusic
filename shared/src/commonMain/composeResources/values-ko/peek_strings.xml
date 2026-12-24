@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">아직 평가 전</string>
     <string name="peek_rating_playlist_unrated_description">자주 듣지만 아직 Music Companion에서 평가하지 않은 곡</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">내 평가</string>
+    <string name="peek_ratings_description">Music Companion에서 평가한 모든 곡</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">평균 %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">평점 %1$d: %2$d곡</string>
+    <string name="peek_ratings_search">내 평가 검색</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">평점</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">최근 평가순</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">평균</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">평가한 곡</string>
+    <string name="peek_ratings_empty">아직 Music Companion에서 평가한 곡이 없어요.</string>
+    <string name="peek_ratings_no_results">일치하는 평가한 곡이 없어요</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">‘%1$s’을(를) 찾지 못했어요</string>
+    <string name="peek_ratings_skipped">‘%1$s’을(를) 찾지 못해 건너뛰어요</string>
+    <string name="peek_ratings_search_failed">지금은 ‘%1$s’을(를) 불러올 수 없어요. 나중에 다시 시도하세요.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Music Companion에 연결</string>
     <string name="peek_companion_pair_instructions">Music Companion을 열고 로그인한 다음 이 코드를 확인해 주세요:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">활성 기기 집계</string>
     <string name="peek_active_count_setting_description">앱이 열렸다는 사실을 플랫폼 및 버전과 함께 하루에 한 번 서버에 알려요. ID나 나와 내 음악에 관한 정보는 보내지 않아요</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">댓글</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">인기순</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">최신순</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">뮤직비디오 댓글</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">고정됨</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">답글 %1$s</string>
+    <string name="peek_comments_more_replies">답글 더 보기</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">좋아요</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">채널이 하트를 남긴 댓글</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">재생 중: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">번역</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">원문 보기</string>
+    <string name="peek_comments_empty">아직 댓글이 없어요</string>
+    <string name="peek_comments_disabled">이 곡은 댓글이 사용 중지되어 있어요</string>
+    <string name="peek_comments_failed">댓글을 불러오지 못했어요</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube 댓글</string>
+    <string name="peek_comments_setting_description">곡과 플레이어 메뉴에서 댓글을 읽어요. 열 때만 불러와요</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">댓글 버튼 표시</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">전체 플레이어의 커버 위치</string>
+    <string name="peek_cover_position_above">컨트롤 위</string>
+    <string name="peek_cover_position_beside">컨트롤 옆</string>
 </resources>

@@ -51,6 +51,14 @@
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <!-- Translators: Player menu entry that opens the Music Companion rating sheet for the playing song. -->
     <!-- Translators: Player style switch for the Canvas toggle beside the like button. -->
@@ -63,4 +71,18 @@
     <!-- Translators: Title of a dialog shown once, asking whether this device may be included in an anonymous daily count of active devices. -->
     <!-- Translators: Button that declines the count of active devices. -->
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <!-- Translators: Order of the comments, the latest first. -->
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <!-- Translators: Switch in the player settings. -->
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
 </resources>

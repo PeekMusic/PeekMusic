@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Belum Dinilai</string>
     <string name="peek_rating_playlist_unrated_description">Lagu yang sering kamu putar tetapi belum kamu beri nilai di Music Companion</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Nilai saya</string>
+    <string name="peek_ratings_description">Semua yang kamu nilai di Music Companion</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Rata-rata %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Nilai %1$d: %2$d</string>
+    <string name="peek_ratings_search">Cari di nilaimu</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Nilai</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Baru dinilai</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Rata-rata</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Lagu yang dinilai</string>
+    <string name="peek_ratings_empty">Kamu belum menilai lagu apa pun di Music Companion.</string>
+    <string name="peek_ratings_no_results">Tidak ada lagu dinilai yang cocok</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">“%1$s” tidak ditemukan</string>
+    <string name="peek_ratings_skipped">“%1$s” tidak ditemukan dan dilewati</string>
+    <string name="peek_ratings_search_failed">“%1$s” tidak dapat dimuat saat ini. Coba lagi nanti.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Hubungkan ke Music Companion</string>
     <string name="peek_companion_pair_instructions">Buka Music Companion, masuk, dan konfirmasi kode ini:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Hitung perangkat aktif</string>
     <string name="peek_active_count_setting_description">Memberi tahu server kami sekali sehari bahwa aplikasi telah dibuka, beserta platform dan versinya. Tanpa ID, tanpa apa pun tentang kamu atau musikmu</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Komentar</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Teratas</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Terbaru</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Dari video musik</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Disematkan</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Balasan %1$s</string>
+    <string name="peek_comments_more_replies">Tampilkan balasan lainnya</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Suka</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Disukai oleh channel</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Sedang diputar: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Terjemahkan</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Tampilkan asli</string>
+    <string name="peek_comments_empty">Belum ada komentar</string>
+    <string name="peek_comments_disabled">Komentar dinonaktifkan untuk lagu ini</string>
+    <string name="peek_comments_failed">Komentar tidak dapat dimuat</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">Komentar YouTube</string>
+    <string name="peek_comments_setting_description">Baca komentar dari menu lagu dan pemutar. Komentar hanya dimuat saat kamu membukanya</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Tampilkan tombol komentar</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Posisi sampul di pemutar penuh</string>
+    <string name="peek_cover_position_above">Di atas kontrol</string>
+    <string name="peek_cover_position_beside">Di samping kontrol</string>
 </resources>

@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Nog geen cijfer</string>
     <string name="peek_rating_playlist_unrated_description">Nummers die je vaak afspeelt, maar nog niet hebt beoordeeld op Music Companion</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Mijn beoordelingen</string>
+    <string name="peek_ratings_description">Alles wat je op Music Companion hebt beoordeeld</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Gemiddeld %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Beoordeling %1$d: %2$d</string>
+    <string name="peek_ratings_search">Zoek in je beoordelingen</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Beoordeling</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Onlangs beoordeeld</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Gemiddelde</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Beoordeelde nummers</string>
+    <string name="peek_ratings_empty">Je hebt nog geen nummers beoordeeld op Music Companion.</string>
+    <string name="peek_ratings_no_results">Geen beoordeelde nummers gevonden</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">‘%1$s’ is niet gevonden</string>
+    <string name="peek_ratings_skipped">‘%1$s’ is niet gevonden en wordt overgeslagen</string>
+    <string name="peek_ratings_search_failed">‘%1$s’ kan nu niet worden geladen. Probeer het later opnieuw.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Koppelen met Music Companion</string>
     <string name="peek_companion_pair_instructions">Open Music Companion, log in en bevestig deze code:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Actieve apparaten tellen</string>
     <string name="peek_active_count_setting_description">Meldt één keer per dag aan onze server dat de app is geopend, met platform en versie. Geen ID, niets over jou of je muziek</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Reacties</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Populair</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Nieuwste</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Van de muziekvideo</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Vastgezet</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Antwoorden %1$s</string>
+    <string name="peek_comments_more_replies">Meer antwoorden tonen</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Likes</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Hartje van het kanaal</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Speelt nu: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Vertalen</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Origineel tonen</string>
+    <string name="peek_comments_empty">Nog geen reacties</string>
+    <string name="peek_comments_disabled">Reacties zijn uitgeschakeld voor dit nummer</string>
+    <string name="peek_comments_failed">De reacties konden niet worden geladen</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube-reacties</string>
+    <string name="peek_comments_setting_description">Lees reacties via het menu van het nummer en de speler. Ze worden pas geladen als je ze opent</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Reactieknop tonen</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Positie van de hoes in de volledige speler</string>
+    <string name="peek_cover_position_above">Boven de bediening</string>
+    <string name="peek_cover_position_beside">Naast de bediening</string>
 </resources>

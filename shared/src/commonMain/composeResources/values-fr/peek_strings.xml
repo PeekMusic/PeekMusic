@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Pas encore notés</string>
     <string name="peek_rating_playlist_unrated_description">Titres que vous écoutez souvent mais que vous n'avez pas encore notés sur Music Companion</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Mes notes</string>
+    <string name="peek_ratings_description">Tout ce que vous avez noté sur Music Companion</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Moyenne %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Note %1$d : %2$d</string>
+    <string name="peek_ratings_search">Rechercher dans vos notes</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Note</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Notés récemment</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Moyenne</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Titres notés</string>
+    <string name="peek_ratings_empty">Vous n'avez encore noté aucun titre sur Music Companion.</string>
+    <string name="peek_ratings_no_results">Aucun titre noté ne correspond</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">« %1$s » est introuvable</string>
+    <string name="peek_ratings_skipped">« %1$s » est introuvable et sera ignoré</string>
+    <string name="peek_ratings_search_failed">Impossible de charger « %1$s » pour le moment. Réessayez plus tard.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Se connecter à Music Companion</string>
     <string name="peek_companion_pair_instructions">Ouvrez Music Companion, connectez-vous et validez ce code :</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Compter les appareils actifs</string>
     <string name="peek_active_count_setting_description">Signale à notre serveur une fois par jour que l'application a été ouverte, avec la plateforme et la version. Aucun identifiant, rien sur vous ni sur votre musique</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Commentaires</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Populaires</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Plus récents</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Depuis le clip</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Épinglé</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Réponses %1$s</string>
+    <string name="peek_comments_more_replies">Afficher plus de réponses</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">J'aime</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Aimé par la chaîne</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">En cours de lecture : %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Traduire</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Afficher l'original</string>
+    <string name="peek_comments_empty">Aucun commentaire pour l'instant</string>
+    <string name="peek_comments_disabled">Les commentaires sont désactivés pour ce titre</string>
+    <string name="peek_comments_failed">Impossible de charger les commentaires</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">Commentaires YouTube</string>
+    <string name="peek_comments_setting_description">Lisez les commentaires depuis les menus du titre et du lecteur. Ils ne se chargent que lorsque vous les ouvrez</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Afficher le bouton des commentaires</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Position de la pochette dans le grand lecteur</string>
+    <string name="peek_cover_position_above">Au-dessus des commandes</string>
+    <string name="peek_cover_position_beside">À côté des commandes</string>
 </resources>

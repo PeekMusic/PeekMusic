@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Puan Bekleyenler</string>
     <string name="peek_rating_playlist_unrated_description">Sık sık dinlediğiniz ama Music Companion'da henüz puanlamadığınız şarkılar</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Puanlarım</string>
+    <string name="peek_ratings_description">Music Companion'da puanladığınız her şey</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Ortalama %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Puan %1$d: %2$d</string>
+    <string name="peek_ratings_search">Puanlarınızda arayın</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Puan</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Son puanlananlar</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Ortalama</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Puanlanan şarkılar</string>
+    <string name="peek_ratings_empty">Music Companion'da henüz hiçbir şarkıyı puanlamadınız.</string>
+    <string name="peek_ratings_no_results">Eşleşen puanlanmış şarkı yok</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">“%1$s” bulunamadı</string>
+    <string name="peek_ratings_skipped">“%1$s” bulunamadı ve atlanıyor</string>
+    <string name="peek_ratings_search_failed">“%1$s” şu anda yüklenemiyor. Daha sonra tekrar deneyin.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Music Companion'a bağlan</string>
     <string name="peek_companion_pair_instructions">Music Companion'ı açın, giriş yapın ve bu kodu onaylayın:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Etkin cihazları say</string>
     <string name="peek_active_count_setting_description">Uygulamanın açıldığını günde bir kez platform ve sürümle birlikte sunucumuza bildirir. Kimlik bilgisi yok, sizinle veya müziğinizle ilgili hiçbir şey yok</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Yorumlar</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Popüler</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">En yeni</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Müzik videosundan</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Sabitlendi</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Yanıtlar %1$s</string>
+    <string name="peek_comments_more_replies">Daha fazla yanıt göster</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Beğeniler</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Kanal kalp bıraktı</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Şimdi çalıyor: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Çevir</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Orijinali göster</string>
+    <string name="peek_comments_empty">Henüz yorum yok</string>
+    <string name="peek_comments_disabled">Bu şarkı için yorumlar kapalı</string>
+    <string name="peek_comments_failed">Yorumlar yüklenemedi</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube yorumları</string>
+    <string name="peek_comments_setting_description">Yorumları şarkı ve oynatıcı menülerinden okuyun. Yalnızca siz açtığınızda yüklenirler</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Yorum düğmesini göster</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Tam oynatıcıda kapağın konumu</string>
+    <string name="peek_cover_position_above">Denetimlerin üstünde</string>
+    <string name="peek_cover_position_beside">Denetimlerin yanında</string>
 </resources>

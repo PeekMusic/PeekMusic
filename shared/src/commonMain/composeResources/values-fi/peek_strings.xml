@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Vielä arvioimatta</string>
     <string name="peek_rating_playlist_unrated_description">Kappaleet, joita soitat usein mutta joita et ole vielä arvioinut Music Companionissa</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Omat arviot</string>
+    <string name="peek_ratings_description">Kaikki, minkä olet arvioinut Music Companionissa</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Keskiarvo %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Arvio %1$d: %2$d</string>
+    <string name="peek_ratings_search">Hae arvioistasi</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Arvio</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Viimeksi arvioidut</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Keskiarvo</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Arvioidut kappaleet</string>
+    <string name="peek_ratings_empty">Et ole vielä arvioinut kappaleita Music Companionissa.</string>
+    <string name="peek_ratings_no_results">Ei vastaavia arvioituja kappaleita</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">Kappaletta ”%1$s” ei löytynyt</string>
+    <string name="peek_ratings_skipped">Kappaletta ”%1$s” ei löytynyt, joten se ohitetaan</string>
+    <string name="peek_ratings_search_failed">Kappaletta ”%1$s” ei voi ladata juuri nyt. Yritä myöhemmin uudelleen.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Yhdistä Music Companioniin</string>
     <string name="peek_companion_pair_instructions">Avaa Music Companion, kirjaudu sisään ja vahvista tämä koodi:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Laske aktiiviset laitteet</string>
     <string name="peek_active_count_setting_description">Ilmoittaa palvelimellemme kerran päivässä, että sovellus on avattu, sekä alustan ja version. Ei tunnistetta eikä mitään tietoja sinusta tai musiikistasi</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Kommentit</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Suosituimmat</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Uusimmat</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Musiikkivideosta</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Kiinnitetty</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Vastaukset %1$s</string>
+    <string name="peek_comments_more_replies">Näytä lisää vastauksia</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Tykkäykset</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Kanavan sydämellä merkitsemä</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Nyt soi: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Käännä</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Näytä alkuperäinen</string>
+    <string name="peek_comments_empty">Ei vielä kommentteja</string>
+    <string name="peek_comments_disabled">Kommentit on poistettu käytöstä tältä kappaleelta</string>
+    <string name="peek_comments_failed">Kommentteja ei voitu ladata</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube-kommentit</string>
+    <string name="peek_comments_setting_description">Lue kommentteja kappaleen ja soittimen valikoista. Ne ladataan vasta, kun avaat ne</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Näytä kommenttipainike</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Kannen sijainti koko näytön soittimessa</string>
+    <string name="peek_cover_position_above">Ohjainten yläpuolella</string>
+    <string name="peek_cover_position_beside">Ohjainten vieressä</string>
 </resources>

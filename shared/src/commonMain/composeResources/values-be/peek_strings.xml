@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Яшчэ без ацэнкі</string>
     <string name="peek_rating_playlist_unrated_description">Песні, якія вы часта слухаеце, але яшчэ не ацанілі ў Music Companion</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Мае ацэнкі</string>
+    <string name="peek_ratings_description">Усё, што вы ацанілі ў Music Companion</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Сярэдняя %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Ацэнка %1$d: %2$d</string>
+    <string name="peek_ratings_search">Пошук па вашых ацэнках</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Ацэнка</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Нядаўна ацэненыя</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Сярэдняя ацэнка</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Ацэненыя песні</string>
+    <string name="peek_ratings_empty">Вы яшчэ не ацанілі ніводнай песні ў Music Companion.</string>
+    <string name="peek_ratings_no_results">Няма адпаведных ацэненых песень</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">Песня «%1$s» не знойдзена</string>
+    <string name="peek_ratings_skipped">Песня «%1$s» не знойдзена і будзе прапушчана</string>
+    <string name="peek_ratings_search_failed">Зараз не ўдаецца загрузіць «%1$s». Паспрабуйце пазней.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Падключэнне да Music Companion</string>
     <string name="peek_companion_pair_instructions">Адкрыйце Music Companion, увайдзіце і пацвердзіце гэты код:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Улічваць актыўныя прылады</string>
     <string name="peek_active_count_setting_description">Раз на дзень паведамляе нашаму серверу, што праграму адкрывалі, а таксама платформу і версію. Без ідэнтыфікатара і даных пра вас ці вашу музыку</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Каментарыі</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Папулярныя</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Найноўшыя</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">З кліпа</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Замацавана</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Адказы: %1$s</string>
+    <string name="peek_comments_more_replies">Паказаць больш адказаў</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Упадабанні</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Адзначана сэрцайкам ад канала</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Зараз грае: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Перакласці</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Паказаць арыгінал</string>
+    <string name="peek_comments_empty">Каментарыяў пакуль няма</string>
+    <string name="peek_comments_disabled">Каментарыі да гэтай песні адключаны</string>
+    <string name="peek_comments_failed">Не ўдалося загрузіць каментарыі</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">Каментарыі YouTube</string>
+    <string name="peek_comments_setting_description">Чытайце каментарыі з меню песні і плэера. Яны загружаюцца, толькі калі вы іх адкрываеце</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Паказваць кнопку каментарыяў</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Размяшчэнне вокладкі ў поўным плэеры</string>
+    <string name="peek_cover_position_above">Над элементамі кіравання</string>
+    <string name="peek_cover_position_beside">Побач з элементамі кіравання</string>
 </resources>

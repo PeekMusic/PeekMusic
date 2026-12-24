@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">रेटिंग अभी बाकी</string>
     <string name="peek_rating_playlist_unrated_description">वे गाने जिन्हें आप बार-बार सुनते हैं, पर Music Companion पर अभी रेटिंग नहीं दी</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">मेरी रेटिंग</string>
+    <string name="peek_ratings_description">Music Companion पर आपकी रेट की हुई हर चीज़</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">औसत %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">रेटिंग %1$d: %2$d</string>
+    <string name="peek_ratings_search">अपनी रेटिंग में खोजें</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">रेटिंग</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">हाल ही में रेट किए गए</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">औसत</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">रेट किए गए गाने</string>
+    <string name="peek_ratings_empty">आपने अभी तक Music Companion पर कोई गाना रेट नहीं किया है।</string>
+    <string name="peek_ratings_no_results">रेट किया हुआ कोई गाना मेल नहीं खाता</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">“%1$s” नहीं मिला</string>
+    <string name="peek_ratings_skipped">“%1$s” नहीं मिला, इसलिए छोड़ा जा रहा है</string>
+    <string name="peek_ratings_search_failed">“%1$s” अभी लोड नहीं हो सकता। बाद में फिर कोशिश करें।</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Music Companion से कनेक्ट करें</string>
     <string name="peek_companion_pair_instructions">Music Companion खोलें, साइन इन करें और इस कोड की पुष्टि करें:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">सक्रिय डिवाइस गिनें</string>
     <string name="peek_active_count_setting_description">दिन में एक बार हमारे सर्वर को बताता है कि ऐप खोला गया, साथ में प्लैटफ़ॉर्म और वर्ज़न। कोई ID नहीं, आपके या आपके संगीत के बारे में कुछ नहीं</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">टिप्पणियाँ</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">लोकप्रिय</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">सबसे नई</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">म्यूज़िक वीडियो से</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">पिन की गई</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">जवाब %1$s</string>
+    <string name="peek_comments_more_replies">और जवाब दिखाएँ</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">लाइक</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">चैनल ने दिल दिया</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">अभी चल रहा है: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">अनुवाद करें</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">मूल दिखाएँ</string>
+    <string name="peek_comments_empty">अभी कोई टिप्पणी नहीं</string>
+    <string name="peek_comments_disabled">इस गाने के लिए टिप्पणियाँ बंद हैं</string>
+    <string name="peek_comments_failed">टिप्पणियाँ लोड नहीं हो सकीं</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube टिप्पणियाँ</string>
+    <string name="peek_comments_setting_description">गाने और प्लेयर के मेन्यू से टिप्पणियाँ पढ़ें। ये सिर्फ़ आपके खोलने पर लोड होती हैं</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">टिप्पणी बटन दिखाएँ</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">पूरे प्लेयर में कवर की जगह</string>
+    <string name="peek_cover_position_above">नियंत्रणों के ऊपर</string>
+    <string name="peek_cover_position_beside">नियंत्रणों के बगल में</string>
 </resources>
