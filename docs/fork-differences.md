@@ -1,0 +1,136 @@
+# Differences from Metrolist
+
+PeekMusic is a fork of [Metrolist](https://github.com/MetrolistGroup/Metrolist). This page lists what we do differently, why, and what to do about it when merging upstream. It covers the state after the merge up to `2aee50ccd` (24 December 2026).
+
+The code is the reference. Search for `PeekMusic:` to find the exact places.
+
+## How we keep differences small
+
+- Our own code goes into new files, mostly in `peek` packages or with a `Peek` prefix. Upstream never touches those, so they merge without conflicts.
+- Upstream files are changed in as few lines as possible, marked with a `PeekMusic:` comment that says why.
+- Fixed values such as addresses and switched-off features live in `PeekFork.kt`.
+- Package names stay `com.metrolist…`. Renaming them would turn every merge into a conflict.
+- A PR that adds, changes or removes a difference updates this page.
+
+**On merge** below means:
+
+- **Keep**: our version stays, upstream's change is fitted around it.
+- **Adapt**: take upstream's change, then put our small change back in.
+- **Upstream**: no change of our own, take upstream's version.
+
+## Identity
+
+| Difference | Why | Where | On merge |
+| --- | --- | --- | --- |
+| Own app ID, name, icons, links (`peekmusic://`) and data folders | PeekMusic runs next to Metrolist without mixing data | `PeekFork.kt`, `PeekLinks.kt`, `androidApp/build.gradle.kts`, `desktopApp/build.gradle.kts`, `Config.xcconfig`, `AndroidManifest.xml` | Keep. Search new code for `"metrolist/` and `"Metrolist`, otherwise data lands in the wrong folder |
+| Own version line `peekVersion` and `versionCode` | Releases are independent of Metrolist's | `gradle.properties`, `androidApp/build.gradle.kts`, `shared/build.gradle.kts`, `ios_version.sh` | Keep. A merge dropped `peekVersion` once, so check it is still there |
+| "Metrolist" becomes "PeekMusic" and "Listen Together" becomes "PeekParty" at build time | Upstream's text files stay untouched and merge cleanly | `prepareComposeResourceAliases` in `shared/build.gradle.kts`, `GenerateAndroidStringsTask` in `androidApp/build.gradle.kts` | Keep both in sync. Check new texts that name either |
+| Own texts in `peek_strings.xml`, translated on our Crowdin project | `strings.xml` belongs to upstream and its translators | `crowdin.yml`, `peek-crowdin.yml`, `peek_normalize_crowdin.py` | Take `strings.xml` from upstream in every language, keep `peek_strings.xml` |
+| Our logo in the Home title, our launcher icon and iOS icon | Same as above | `HomeTitle.kt`, `PeekLogo.kt`, `ic_launcher.xml`, `AppIcon.png` | Keep. Upstream changes its icons now and then |
+| One Linux app ID for every build | The window has to match one `.desktop` file | `desktopApp/build.gradle.kts`, `packaging/linux/` | Keep |
+| About page shows PeekMusic first, Metrolist's team below | Credits stay with the people who built Metrolist | `PeekAbout.kt`, `AboutContent.kt`, `AboutScreen.kt` | Adapt, keep upstream's credits current |
+
+## Switched off or hidden
+
+| Difference | Why | Where | On merge |
+| --- | --- | --- | --- |
+| Crash reports | Upstream's Sentry project is not ours | `PeekFork.CRASH_REPORTING_AVAILABLE`, `CrashReporting.kt` | Keep |
+| Nightly builds | We publish none | `PeekFork.NIGHTLY_BUILDS_AVAILABLE`, `UpdatesScreen.kt`, `UpdatesSettingsScreen.kt` | Keep |
+| Donation dialog | It asks for donations to Metrolist | `PeekFork.SUPPORT_PROMPT_AVAILABLE`, `SupportPrompt.kt` | Keep |
+| Refusal to start on Omarchy | It also hits our own Linux desktop | `PeekFork.DESKTOP_BLOCKS_OMARCHY`, desktop `Main.kt` | Keep |
+| 37 settings, including the app icon choice and AI translation providers | Fewer switches | `PeekSettingsLayout.hiddenItemIds`. `PeekDefaults.pinHidden` gives most of them a fixed value | Keep. Decide for each new upstream setting: show, hide or move |
+| AI disclosure rule and workflow for PRs | Not used here since 7 December 2026 | `AGENTS.md`, `pull_request_template.md`, `pr-ai-disclosure.yml` | Leave upstream's version out |
+
+## Settings and first start
+
+| Difference | Why | Where | On merge |
+| --- | --- | --- | --- |
+| Pages are grouped like in the old app, two video switches became one choice | Easier to find | `PeekSettingsLayout.kt`, `MetrolistSettingsRegistry.kt` | Keep. New upstream pages need a place |
+| Own defaults, written once and never over a value the user chose | Upstream's defaults and tests stay untouched | `PeekDefaults.kt` | Keep. If upstream changes a default, decide whether ours should follow |
+| Own feature pages in the introduction on all platforms | Shows what is different here | `PeekOnboarding*.kt`, `OnboardingContent.kt`, `EditorialOnboarding.kt`, `DesktopOnboarding.kt`, `IosOnboarding.kt` | Adapt |
+| Settings and data of PeekMusic 1.x are taken over | Updates from the old app keep working | `LegacySettingsMigration.kt` | Keep |
+| One-time notes about new features, and a daily device count after consent | Explained in [development.md](development.md#one-time-introductions) | `PeekNews.kt`, `PeekNewsPrompt.kt`, `PeekActiveCount.kt` | Keep |
+
+## Lyrics
+
+| Difference | Why | Where | On merge |
+| --- | --- | --- | --- |
+| **Peek**: the current line between cover and title, also over videos and in the desktop miniplayer | PeekMusic's main feature | `PeekLyricsLine.kt`, `DesktopPeekLyricsLine.kt`, hooks in `PlayerScreen.kt`, `PlayerLayout.kt`, `FullscreenPlayer.kt`, `PlayerContentComponents.kt` | Keep. The hooks conflict whenever upstream changes the player layout |
+| **PeekLyrics**, our own lyrics service, uses upstream's Lyprio provider slot | Same protocol, so little code. Builds without its key leave it out | `PeekFork.LYPRIO_AVAILABLE`, `LyprioLyricsProvider.kt`, `LyricsProviderSearch.kt`, `PeekLyricsReset.kt` | Keep the name and the search order, take protocol changes from upstream |
+| Providers are asked in staggered parallel, priority still decides | A slow provider no longer blocks the next | `PeekLyricsFetch.kt`, `LyricsRepository.kt` | Adapt |
+| Translation uses Google only. Translations that come with the lyrics or from PeekLyrics win | No API key needed, better results first | `PeekBuiltInTranslations.kt`, `PeekTranslationBackfill.kt`, `LyricsTranslationClient.kt`, `LyricsRepository.kt` | Adapt |
+| Lines already in the target language are not translated | Avoids pointless requests and wrong guesses | `PeekTargetLanguageLines.kt`, `PeekTranslationNotNeeded.kt`, see [romanization.md](romanization.md) | Keep |
+| One lyrics menu: lyrics, Peek or off | Replaces upstream's separate entries | `LyricsMenu.kt`, `PeekLyricsViewChoice.kt`, `LyricsProviderDialog.kt`, `LyricsSideSheet.kt` | Adapt |
+| Podcast captions with a language choice | Separate from the lyrics of songs | `YouTubeSubtitleLyricsProvider.kt`, `PeekPodcastCaptionsMenu.kt` | Adapt |
+| Lyrics services see our name and contact address | lrc.red's terms ask for it | `PeekFork.LYRICS_CLIENT_USER_AGENT`, `LrcredLyricsProvider.kt`, `PaxsenixLyricsProvider.kt` | Keep |
+
+## Player, menus and queue
+
+| Difference | Why | Where | On merge |
+| --- | --- | --- | --- |
+| Peek and Canvas buttons replace the share button | Sharing is still in the menu | `PeekPlayerToggleButtons.kt`, `PeekPlayerToggles.kt` | Keep |
+| Shorter menus in one order for songs, albums, artists and playlists | Less clutter | `PeekSongMenu.kt`, `PeekPlayerMenu.kt`, `MediaMenuModel.kt`, `MobileItemMenu.kt`, `ItemContextMenu.kt` | Adapt. Place each new upstream entry on purpose |
+| Download button in the album and playlist header | One tap instead of a menu | `PeekHeaderDownload.kt`, `CollectionHeader.kt` | Keep |
+| Canvas has its own switch, apart from animated covers, and can use the YouTube music video on every platform | They are different things | `AnimatedArtworkService.kt`, `DesktopAnimatedArtwork.kt`, `DesktopCanvasBackground.kt`, `AppearanceSettingsRegistration.kt` | Adapt |
+| Desktop: the controls keep their normal size beside the cover | Upstream's were too large and titles ran through ([#91](https://github.com/PeekMusic/PeekMusic/pull/91)) | `PlayerContentComponents.kt`, `FullscreenContentLayout.kt` | Keep. Can be switched in the settings |
+| Android: videos play in a floating card while the player is closed | Upstream has this on desktop only | `PeekVideoMiniCard.kt`, `MiniPlayer.kt` | Keep, unless upstream adds its own |
+| Fewer buttons over fullscreen music videos | Less clutter | `VideoFullscreenOverlay.kt`, `FullscreenPlayer.kt` | Adapt |
+| Upcoming songs can be cached ahead | Playback goes on without a connection | `PeekUpcomingPreCache.kt`, `DesktopUpcomingPreCache.kt`, `PeekIosUpcomingPreCache.kt`, `AudioCacheManager.kt` | Adapt |
+| Shuffle keeps only songs that were really played in front | Starting in the middle of a playlist shuffled only the rest | `MusicQueue.kt` | Adapt |
+| Crossfade also works on the playing device of a connected session | See [device-connect.md](device-connect.md) | `AndroidQueueTransitions.kt`, `PlayerState.kt` | Adapt |
+| Home: one shelf for new releases, no podcasts in Speed Dial | Keeps music on top | `HomeShelfBuilder.kt`, `SpeedDialPolicy.kt` | Adapt |
+
+## Features only PeekMusic has
+
+| Difference | Why | Where | On merge |
+| --- | --- | --- | --- |
+| **PeekParty friends**: friend codes, requests, invitations, own server | Listening together without passing room codes | `peek/friends/`, `PeekFriendsSection.kt`, `ListenTogetherManager.kt`, `PortableMessageCodec.kt`, `server/` | Keep. Protocol changes from upstream go into app and server, see `server/README.md` |
+| No crossfade during a party | Guests would hear the old song while the host plays the next | `AndroidQueueTransitions.kt`, `DesktopQueueTransitions.kt` | Keep |
+| **Music Companion**: rate songs, send listening history, playlists and a page from ratings | Connects the app to our rating site | `PeekCompanion*.kt`, `PeekRat*.kt`, `HistoryDao.kt` | Keep |
+| **YouTube comments** | Deliberate exception from the rejected features in `AGENTS.md`. Never propose it upstream | `PeekComments.kt`, `PeekCommentsSheet.kt`, `YouTubeRepository.kt` | Keep |
+| **Peek widget** for the Android home screen | Lyrics without opening the app | `PeekWidget*.kt`, `MusicService.kt` | Keep |
+
+## Android, desktop and iOS
+
+| Difference | Why | Where | On merge |
+| --- | --- | --- | --- |
+| Android widgets are upstream's, with themed placeholders and a tap area that opens the app | Own designs were dropped on 30 November 2026 | `MetrolistWidgetManager.kt`, `PlaylistWidgetManager.kt`, `WidgetPrimitives.kt` | Upstream, then put these two back |
+| Android: right colors for Samsung's preset palettes | Samsung reports a wrong base color | `SystemDynamicColorScheme.kt`, `Theme.kt` | Keep |
+| Windows records no dynamic start archive | The first start took 28 instead of 2.5 seconds ([#82](https://github.com/PeekMusic/PeekMusic/pull/82)) | `desktopApp/build.gradle.kts`, `packaging-integrity.gradle.kts` | Keep |
+| Desktop has more memory for compiled code | Upstream's 12 MB made the app stutter ([#78](https://github.com/PeekMusic/PeekMusic/pull/78)) | `desktopApp/build.gradle.kts` | Keep, unless upstream raises it |
+| Windows: the token helper ends with the app | It kept files open and blocked updates | `WindowsChildProcesses.kt`, `DesktopTokenProvider.kt` | Keep |
+| Linux: Escape closes menus and dialogs under Wayland | Missing in the window library | `DesktopWindow.kt` | Drop ours once upstream fixes it |
+| iOS: music videos play with their own sound | Picture and sound stay in step, as on Android | `IosPlaybackController.kt`, `IosMusicVideoSurfacePlayer.kt` | Adapt |
+| iOS: Spotify Canvas, so its code moved to `commonMain` | It was JVM only | `meow/nyx/spotlib/`, `DirectCanvasProvider.kt` | Upstream still edits these files under `jvmSharedMain`. Carry each change over by hand and replace JVM-only classes, for example with `kotlinx.io.IOException` and `kotlin.time.Clock` |
+
+## Building and publishing
+
+| Difference | Why | Where | On merge |
+| --- | --- | --- | --- |
+| Upstream's CI, Nightly, Release and Reporter labels workflows are switched off on GitHub | Builds cost money, checks run locally | GitHub settings, not the files | Upstream for the files. Watch for new schedules and paid runners |
+| Own manual workflows for desktop and iOS packages | One start per release | `build-desktop.yml`, `build-ios.yml`, `reusable-*.yml` | Adapt |
+| AI model list is updated by hand only | Upstream's schedule uses paid runners and commits to `main` | `update-ai-models.yml` | Keep |
+| Android release is the `standard` flavor, built and signed locally | The `foss` flavor has no updater and no PeekLyrics | `androidApp/build.gradle.kts`, `AppUpdateManager.kt` | Keep the file name in `PeekFork.releaseApkName`, older versions look for it |
+| Own copy of the Windows installer | It installs PeekMusic, not Metrolist | `windows-installer/` (git subtree), `reusable-windows-manager.yml` | Update with `git subtree pull --squash`, then merge with a merge commit |
+| `.deb`, `.rpm`, AUR recipe, AppImage update file, SideStore source | More ways to install | `packaging/`, `build_linux_packages.sh`, `generate_peek_sidestore_source.py` | Keep |
+| The IPA is packed without directory entries | Our extra text files pushed it over upstream's 32 KiB limit for the file index | `build_ios.sh` | Keep |
+| Website and party server live in this repository | One place for everything public | `website/`, `server/` | Not part of upstream |
+
+## Still without a marker
+
+These upstream files have larger changes of ours but no `PeekMusic:` comment yet. Be careful when they conflict, and add the comment when you touch them.
+
+`YouTubeSubtitleLyricsProvider.kt`, `VideoFullscreenOverlay.kt`, `OnboardingScreen.kt`, `EditorialOnboarding.kt`, `FullscreenPlayer.kt` (shared), `SubtitleOverlay.kt`, `LyricsProviderDialog.kt`, `LyricsSideSheet.kt`, `WidgetPrimitives.kt`, `PlaylistWidgetManager.kt`, `DesktopWindow.kt`, `iosApp.swift`, `AboutContent.kt`, `AppUpdateManager.kt`, `YouTubeUrlParsing.kt`, `MobileAnimatedCoverVideo.ios.kt`, `SystemCountry.ios.kt`, `reusable-ios-build.yml`
+
+About 80 more files differ only in a few lines, mostly the app name, folder names or IDs.
+
+## Checking for gaps
+
+List every file that differs from upstream, without translations and our own folders:
+
+```bash
+git fetch upstream
+git diff --no-renames --name-status upstream/main...HEAD -- . ':!*/values-*' ':!server' ':!website' ':!windows-installer'
+```
+
+After a merge, every `M` or `D` in that list should be explained on this page or by a marker in the file.
