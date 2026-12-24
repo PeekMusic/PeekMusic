@@ -101,8 +101,14 @@ class PeekCompanionApi internal constructor(
         val artists: List<String>,
         /** Catalogue IDs in the order of [artists] */
         val artistIds: List<String> = emptyList(),
+        /** Pictures in the order of [artists] */
+        val artistImageUrls: List<String?> = emptyList(),
         val album: String? = null,
         val albumId: String? = null,
+        /** album, ep or single */
+        val albumType: String? = null,
+        val discNumber: Int? = null,
+        val trackNumber: Int? = null,
         val imageUrl: String? = null,
         val durationMs: Long? = null,
         val rating: Double,

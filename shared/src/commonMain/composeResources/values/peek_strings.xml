@@ -230,6 +230,10 @@
     <string name="peek_ratings_sort_rating">Rating</string>
     <!-- Translators: Sort option: by when the user rated the song. -->
     <string name="peek_ratings_sort_recent">Recently rated</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Average</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Rated songs</string>
     <string name="peek_ratings_empty">You have not rated any songs on Music Companion yet.</string>
     <string name="peek_ratings_no_results">No rated songs match</string>
     <!-- Translators: Short messages about a rated song. %1$s is the song title. -->

@@ -33,6 +33,8 @@ fun PeekRatings(
     var menuSong by remember { mutableStateOf<SongItem?>(null) }
     PeekRatingsScreen(
         onSongMenu = { menuSong = it },
+        onArtistClick = onArtistClick,
+        onAlbumClick = onAlbumClick,
         onNavigateBack = onNavigateBack,
         contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current),
     )

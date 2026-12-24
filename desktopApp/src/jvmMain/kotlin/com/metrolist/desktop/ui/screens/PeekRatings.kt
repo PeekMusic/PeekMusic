@@ -8,6 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.metrolist.desktop.state.content.ArtistState
+import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.ui.components.SongContextMenu
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -24,6 +26,8 @@ fun PeekRatings() {
             menuSong = it
             songMenu.open()
         },
+        onArtistClick = { ArtistState.fetchArtistData(it) },
+        onAlbumClick = { PlaylistAlbumState.fetchAlbumData(it) },
         modifier = Modifier.cursorContextMenu(songMenu, openOnSecondaryClick = false),
         contentPadding = PaddingValues(bottom = 100.dp),
     )
