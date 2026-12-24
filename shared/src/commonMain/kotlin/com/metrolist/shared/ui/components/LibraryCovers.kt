@@ -24,7 +24,7 @@ fun libraryCover(identifier: String?): DrawableResource? =
         AUTO_PLAYLIST_ICON_UPLOADED -> Res.drawable.library_cover_uploaded
         "auto_playlist_icon_podcasts" -> Res.drawable.library_cover_podcasts
         "auto_playlist_icon_episodes" -> Res.drawable.library_cover_episodes_for_later
-        PEEK_RATINGS_COLLECTION -> Res.drawable.peek_library_cover_ratings // PeekMusic
+        PEEK_RATINGS_COLLECTION -> Res.drawable.peek_library_cover_ratings
         else -> null
     }
 
