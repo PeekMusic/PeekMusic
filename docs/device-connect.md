@@ -32,6 +32,8 @@ Pairing is mutual and non-transitive. Each new pair needs approval, even within 
 
 Before transferring to a new target, release existing controllers. They retain paused queues and must connect directly to that target. Release messages apply only to their matching session. Pull-back replies must match the controller's current session in both the message and playback snapshot, so delayed replies cannot end a newer transfer to the same target.
 
+PeekMusic: on Android and desktop the audible target prepares the next song and crossfades as it does without a session. It reports the song change when the next song starts, and controllers follow it. A target on iOS still changes songs without a crossfade.
+
 Controllers stop local audio, video and preloads. Only the audible target records listening history and sends scrobbles. Desktop controllers with Discord Rich Presence enabled show the target's playback after it confirms the transfer. Received state uses `setControllerPlayback` without loading media. Null exits controller mode paused and is a no-op on the target. Disconnect and rejected pull-back cannot start local audio.
 
 iOS publishes the followed song, artwork, duration, position, playback rate and queue occurrence to Now Playing without preparing local media. Lock-screen and Control Center commands use the followed queue, and Like applies to the followed song. Buffering and paused snapshots publish a zero playback rate. Retargeting replaces this metadata and cancels artwork requests for the previous song. CLEAR, follower exit and failed provisional transfers clear Now Playing; the existing queue restoration stays paused until local playback is requested.

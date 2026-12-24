@@ -910,10 +910,15 @@ object PlayerState {
                 }
                 updateCurrentTrack(song, startArtworkFetch = true)
                 if (!resource.hasVideo) attachBackgroundVideoResource(song, playbackTransitionGeneration)
+                // PeekMusic: the playing device of a Device Connect session fades too; the session picks up its song change.
+                if (deviceConnect.isActive && !deviceConnect.isFollowing) {
+                    syncSession.setReady(true)
+                    deviceConnect.localStateChanged()
+                }
             },
             onUnconsumedEof = { skipNext(fromEOF = true) },
             episodeResumePosition = { song, duration -> podcastResumePosition(song, duration) ?: 0L },
-            allowed = { !sleepTimerStopAfterCurrentSong && repeatMode != RepeatMode.ONE && !deviceConnect.isActive },
+            allowed = { !sleepTimerStopAfterCurrentSong && repeatMode != RepeatMode.ONE && !deviceConnect.isFollowing },
         )
     }
 
@@ -2487,7 +2492,7 @@ object PlayerState {
                     if (sleepTimerStopAfterCurrentSong) {
                         setPlaybackPlaying(false)
                         clearSleepTimer()
-                    } else {
+                    } else if (deviceConnect.isFollowing || !transitions.onEof(completedPlaybackInstanceId)) {
                         deviceConnect.playbackEnded()
                     }
                     return@collect
@@ -2514,18 +2519,18 @@ object PlayerState {
                     Triple(
                         crossfadeEnabled to crossfadeDuration,
                         Settings.shared.crossfadeGapless to repeatMode,
-                        Triple(sleepTimerStopAfterCurrentSong, sleepTimerFadeOut, deviceConnect.isActive),
+                        Triple(sleepTimerStopAfterCurrentSong, sleepTimerFadeOut, deviceConnect.isFollowing),
                     )
                 },
             ) { dur, _, speed, _, _ -> dur to speed }
                 .collectLatest { (dur, speed) ->
                     transitions.queueChanged()
-                    if (dur <= 0L || transitions.isCrossfading || deviceConnect.isActive ||
+                    if (dur <= 0L || transitions.isCrossfading || deviceConnect.isFollowing ||
                         sleepTimerStopAfterCurrentSong
                     ) {
                         player.setTransitionSampling(
                             player.currentPlaybackInstanceId,
-                            60_000L.takeIf { sleepTimerStopAfterCurrentSong && sleepTimerFadeOut && !deviceConnect.isActive },
+                            60_000L.takeIf { sleepTimerStopAfterCurrentSong && sleepTimerFadeOut && !deviceConnect.isFollowing },
                         )
                         return@collectLatest
                     }
@@ -2625,10 +2630,10 @@ object PlayerState {
             }
             deviceConnect.attach(deviceConnectPlayback)
             deviceConnect.state.collectLatest {
-                if (deviceConnect.isActive) {
+                if (deviceConnect.isFollowing) {
                     cancelCrossfadeForManualAction()
-                    if (deviceConnect.isFollowing) radio.reset()
-                } else {
+                    radio.reset()
+                } else if (!deviceConnect.isActive) {
                     syncSession.disconnected()
                 }
             }
