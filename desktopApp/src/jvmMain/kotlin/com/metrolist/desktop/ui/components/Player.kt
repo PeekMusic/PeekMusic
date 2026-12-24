@@ -117,6 +117,8 @@ import com.metrolist.shared.generated.resources.shortcut_toggle_expanded
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.peek.PeekCommentsPlayerButton
+import com.metrolist.shared.peek.peekShowsCommentsButton
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
@@ -968,6 +970,10 @@ fun StandardBottomPlayer(
                                             showSleepDialog = true
                                         },
                                     )
+                                }
+                                if (peekShowsCommentsButton(PlayerState.currentTrack)) {
+                                    Spacer(Modifier.width(4.dp))
+                                    PeekCommentsPlayerButton(PlayerState.currentTrack, Modifier.size(36.dp), iconSize = 18.dp)
                                 }
                             }
                         }

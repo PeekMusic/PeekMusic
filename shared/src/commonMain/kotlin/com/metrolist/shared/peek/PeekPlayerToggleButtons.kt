@@ -258,13 +258,17 @@ private fun companionRateButton(song: SongItem?): PeekButton? {
     )
 }
 
+fun peekShowsCommentsButton(song: SongItem?): Boolean =
+    song != null && Settings.shared.peekShowCommentsButton && PeekComments.isAvailable(song)
+
 /** Opens the comments of the playing [song], beside the player's ⋮ button. */
 @Composable
-internal fun PeekCommentsPlayerButton(
+fun PeekCommentsPlayerButton(
     song: SongItem?,
     modifier: Modifier = Modifier,
+    iconSize: Dp = 20.dp,
 ) {
-    if (song == null || !Settings.shared.peekShowCommentsButton || !PeekComments.isAvailable(song)) return
+    if (song == null || !peekShowsCommentsButton(song)) return
     val haptics = rememberMetrolistHaptics()
     FilledTonalIconButton(
         onClick = {
@@ -282,7 +286,7 @@ internal fun PeekCommentsPlayerButton(
         Icon(
             MetrolistIcons.Outlined.Forum,
             contentDescription = stringResource(Res.string.peek_comments),
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(iconSize),
         )
     }
 }
