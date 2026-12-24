@@ -131,6 +131,7 @@ import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+import com.metrolist.shared.ui.screens.peekCommentsMenuAction
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -754,6 +755,7 @@ fun PlayerMenuPanel(
                     },
                     // PeekMusic: Music Companion rating
                     peekCompanionRateMenuAction(currentTrack) { showCompanionRating = true },
+                    peekCommentsMenuAction(currentTrack, onDismiss),
                     onShowDetailsDialog?.let { action ->
                         PlayerMenuAction(
                             MetrolistIcons.Outlined.Info,

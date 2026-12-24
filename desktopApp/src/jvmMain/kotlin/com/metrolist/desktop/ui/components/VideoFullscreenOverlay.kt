@@ -99,6 +99,7 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.peek.PeekComments
 import com.metrolist.shared.peek.PeekLikeMoreButtons
 import com.metrolist.shared.peek.PeekLyricsView
 import com.metrolist.shared.playback.PendingSeekPosition
@@ -811,6 +812,13 @@ private fun FullscreenVideoControls(
                                             isMoreActive = playerMenu.expanded,
                                             groupHeight = 36.dp,
                                             iconSize = 18.dp,
+                                            onCommentsClick =
+                                                track.takeIf(PeekComments::isAvailable)?.let {
+                                                    {
+                                                        onUserInteract()
+                                                        PeekComments.open(it)
+                                                    }
+                                                },
                                         )
                                     }
 

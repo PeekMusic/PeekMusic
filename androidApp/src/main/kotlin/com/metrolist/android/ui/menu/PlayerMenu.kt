@@ -133,6 +133,7 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.screens.peekCommentsMenuAction
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.utils.formatPlaybackSpeed
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -584,6 +585,7 @@ fun PlayerMenu(
                                                     }
                                                 }
                                             }?.let(::add)
+                                            peekCommentsMenuAction(companionSong, onDismiss)?.let(::add) // PeekMusic
                                             // PeekMusic: song details moved here from the artist/album group.
                                             add(
                                                 PlayerMenuAction(

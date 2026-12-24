@@ -178,6 +178,7 @@ import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PeekActiveCountAskedKey
 import com.metrolist.shared.constants.PeekActiveCountDayKey
 import com.metrolist.shared.constants.PeekActiveCountEnabledKey
+import com.metrolist.shared.constants.PeekCommentsEnabledKey
 import com.metrolist.shared.constants.PeekCompanionHistoryCursorKey
 import com.metrolist.shared.constants.PeekCompanionScopesKey
 import com.metrolist.shared.constants.PeekCompanionTokenKey
@@ -192,6 +193,7 @@ import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
 import com.metrolist.shared.constants.PeekRatingPlaylistMissesKey
 import com.metrolist.shared.constants.PeekRatingPlaylistsEnabledKey
 import com.metrolist.shared.constants.PeekShowCanvasButtonKey
+import com.metrolist.shared.constants.PeekShowCommentsButtonKey
 import com.metrolist.shared.constants.PeekShowRatingButtonKey
 import com.metrolist.shared.constants.PeekVideoMiniCornerKey
 import com.metrolist.shared.constants.PeekWidgetConfigsKey
@@ -959,6 +961,10 @@ class Settings(
     // PeekMusic: optional player buttons beside like
     var peekShowCanvasButton by preference(PeekShowCanvasButtonKey, true)
     var peekShowRatingButton by preference(PeekShowRatingButtonKey, true)
+
+    // PeekMusic: YouTube comments in the song and player menus
+    var peekCommentsEnabled by preference(PeekCommentsEnabledKey, true)
+    var peekShowCommentsButton by preference(PeekShowCommentsButtonKey, true)
 
     // PeekMusic: anonymous daily device count, off until the user agrees
     var peekActiveCountEnabled by preference(PeekActiveCountEnabledKey, false)

@@ -1,0 +1,74 @@
+{
+ "engagementPanels": [
+  {
+   "engagementPanelSectionListRenderer": {
+    "panelIdentifier": "engagement-panel-structured-description",
+    "header": {
+     "engagementPanelTitleHeaderRenderer": {
+      "title": {
+       "runs": [
+        {
+         "text": "Description"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "engagementPanelSectionListRenderer": {
+    "panelIdentifier": "engagement-panel-comments-section",
+    "header": {
+     "engagementPanelTitleHeaderRenderer": {
+      "contextualInfo": {
+       "runs": [
+        {
+         "text": "2.4M"
+        }
+       ]
+      },
+      "menu": {
+       "sortFilterSubMenuRenderer": {
+        "subMenuItems": [
+         {
+          "title": "Top",
+          "selected": true,
+          "serviceEndpoint": {
+           "continuationCommand": {
+            "token": "top-token",
+            "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT",
+            "command": {
+             "showReloadUiCommand": {
+              "targetId": "engagement-panel-comments-section"
+             }
+            }
+           }
+          },
+          "subtitle": "Show featured comments"
+         },
+         {
+          "title": "Newest",
+          "selected": false,
+          "serviceEndpoint": {
+           "continuationCommand": {
+            "token": "newest-token",
+            "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT",
+            "command": {
+             "showReloadUiCommand": {
+              "targetId": "engagement-panel-comments-section"
+             }
+            }
+           }
+          },
+          "subtitle": "Show recent comments, including potential spam"
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

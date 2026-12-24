@@ -148,6 +148,7 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.lyricsCuratorUrl
 import com.metrolist.shared.model.lyricsProviderUrl
 import com.metrolist.shared.peek.PeekActionButtonGroup
+import com.metrolist.shared.peek.PeekCommentsPlayerButton
 import com.metrolist.shared.peek.PeekLyricsLine
 import com.metrolist.shared.peek.PeekPlayerToggles
 import com.metrolist.shared.peek.peekLyricsMatchPlayback
@@ -1322,7 +1323,16 @@ internal fun LandscapePlayerContent(
                     ) {
                         buttonGroup(Modifier.weight(1f, fill = false))
 
-                        Box(modifier = Modifier.padding(start = 8.dp)) {
+                        Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            // PeekMusic: comments of the playing song
+                            PeekCommentsPlayerButton(
+                                song =
+                                    LocalPlayerSession.current
+                                        ?.currentSong
+                                        ?.collectAsState()
+                                        ?.value,
+                                modifier = Modifier.size(if (compactHeight) 36.dp else 40.dp),
+                            )
                             overflowButton()
                         }
                     }

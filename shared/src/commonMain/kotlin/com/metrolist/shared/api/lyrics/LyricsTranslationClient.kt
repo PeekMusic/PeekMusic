@@ -1008,6 +1008,15 @@ class LyricsTranslationClient(
             }
         }
 
+    /** PeekMusic: translates one text as a whole, such as a comment. */
+    internal suspend fun translateText(
+        text: String,
+        targetLanguage: String,
+    ): String =
+        translateGoogleText(text, targetLanguage).first.ifBlank {
+            throw LyricsTranslationException(LyricsTranslationFailure.INVALID_RESPONSE, "Google returned an empty translation")
+        }
+
     private suspend fun romanizeWithGoogle(lines: List<String>): Result<LyricsAiResult> =
         runCatchingCancellable {
             val resultsMap = mutableMapOf<Int, String>()

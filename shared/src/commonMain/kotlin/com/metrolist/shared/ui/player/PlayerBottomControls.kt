@@ -60,6 +60,7 @@ import com.metrolist.shared.generated.resources.sleep_timer_remaining
 import com.metrolist.shared.generated.resources.unmute
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.peek.PeekCommentsPlayerButton
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.ui.LocalIsTv
@@ -292,6 +293,12 @@ internal fun PlayerBottomControls(
                         )
                     }
                 }
+
+                // PeekMusic: comments of the playing song
+                PeekCommentsPlayerButton(
+                    song = playerConnection?.currentSong?.collectAsState()?.value,
+                    modifier = Modifier.size(touchTarget).focusedPlayerBorder(CircleShape),
+                )
 
                 FilledTonalIconButton(
                     onClick = {
