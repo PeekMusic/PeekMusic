@@ -1383,6 +1383,57 @@ class DeviceConnectManagerIntegrationTest {
             }
         }
 
+    // PeekMusic: a crossfade on the playing device moves to the next song before the session is told.
+    @Test
+    fun targetCrossfadeReachesControllersWithoutReloadingTheSong() =
+        runTest {
+            val first = playingState()
+            val song = first.queue.displayedItems.single()
+            val songs = listOf(song, song.copy(id = "second"), song.copy(id = "third"))
+            var loads = 0
+            val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(songs, songs, 0)))
+            val playback =
+                object : DeviceConnectPlaybackPort by port {
+                    override suspend fun apply(
+                        snapshot: DcPlaybackSnapshot,
+                        positionMs: Long,
+                        shouldCommit: () -> Boolean,
+                    ) {
+                        if (snapshot.playback.queue.currentIndex != port.state.value.queue.currentIndex) loads++
+                        port.apply(snapshot, positionMs, shouldCommit)
+                    }
+                }
+            val sent = mutableListOf<DcSyncMessage>()
+            val target = DeviceConnectRemote(backgroundScope, { LEFT_ID }, { _, message -> sent.add(message) })
+            try {
+                target.attach(playback)
+                target.onPeerConnected(RIGHT_ID)
+                target.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ATTACH))
+                testScheduler.runCurrent()
+
+                port.state.value = port.state.value.copy(queue = MusicQueueSnapshot(songs, songs, 1), positionMs = 0L)
+                target.localStateChanged()
+                testScheduler.runCurrent()
+                val update = sent.last { it.type == DcSyncMessageType.UPDATE }
+                assertEquals(1, update.index)
+                assertEquals(2L, update.trackRevision)
+                assertEquals(0L, update.positionMs)
+                assertEquals(0L, update.selectionRevision)
+
+                // A pause from the controller keeps the new song, and Next continues from it.
+                target.onMessage(RIGHT_ID, target.command(DcPlaybackAction.PAUSE))
+                testScheduler.runCurrent()
+                assertFalse(port.state.value.playing)
+                assertEquals(0, loads)
+                target.onMessage(RIGHT_ID, target.command(DcPlaybackAction.NEXT))
+                testScheduler.runCurrent()
+                assertEquals(2, port.state.value.queue.currentIndex)
+                assertEquals(1, loads)
+            } finally {
+                target.close()
+            }
+        }
+
     @Test
     fun targetQueueEditsReportExplicitSelectionsWhileNaturalAdvancesKeepTheRevision() =
         runTest {
@@ -1868,6 +1919,14 @@ private suspend fun connect(
         left.attachChannelForTest(link.left, isIncoming = false, expectedPeerId = expectedPeerId)
         right.attachChannelForTest(link.right, isIncoming = true)
     }
+
+private fun DeviceConnectRemote.command(action: DcPlaybackAction) =
+    DcSyncMessage(
+        DcSyncMessageType.COMMAND,
+        sessionId = state.value.sessionId,
+        command = DcPlaybackCommand(action),
+        queueRevision = requireNotNull(queueRevision),
+    )
 
 private fun playingState(): DcLocalPlaybackState {
     val song = SongItem("song", "Song", null, emptyList(), null, duration = 300)

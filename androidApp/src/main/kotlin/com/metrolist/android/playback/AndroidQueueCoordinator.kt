@@ -1282,7 +1282,7 @@ internal class AndroidQueueCoordinator(
     }
 
     fun tryStartPreloadedNextAtEof(completedPlaybackInstanceId: Long): Boolean {
-        if (transitions.isCrossfading || AndroidDeviceConnect.manager.remote.isActive ||
+        if (transitions.isCrossfading || AndroidDeviceConnect.manager.remote.isFollowing ||
             AndroidListenTogetherManager.isGuestPlaybackLocked
         ) {
             return false
@@ -1304,7 +1304,16 @@ internal class AndroidQueueCoordinator(
         if (transitions.consumeCrossfadeCompletion(completedPlaybackInstanceId) || transitions.isCrossfading) return
         if (completedPlaybackInstanceId != null && completedPlaybackInstanceId != player.currentPlaybackInstanceId) return
         if (AndroidDeviceConnect.manager.remote.isActive) {
-            AndroidDeviceConnect.manager.remote.playbackEnded()
+            // PeekMusic: a prepared next song starts without a gap; the session picks up the song change by itself.
+            val startsPreparedNext =
+                completedPlaybackInstanceId != null &&
+                    repeatedQueueIndex(
+                        repeatMode = repeatMode.value,
+                        currentIndex = player.currentMediaItemIndex.value,
+                        lastIndex = player.songQueue.value.lastIndex,
+                        hasMore = playlistPage?.hasMore == true,
+                    ) == null && transitions.consumePreloadedNext(completedPlaybackInstanceId)
+            if (!startsPreparedNext) AndroidDeviceConnect.manager.remote.playbackEnded()
             return
         }
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
