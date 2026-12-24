@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Vẫn chưa chấm điểm</string>
     <string name="peek_rating_playlist_unrated_description">Những bài hát bạn nghe thường xuyên nhưng chưa chấm điểm trên Music Companion</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Điểm tôi chấm</string>
+    <string name="peek_ratings_description">Mọi thứ bạn đã chấm điểm trên Music Companion</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Trung bình %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Điểm %1$d: %2$d</string>
+    <string name="peek_ratings_search">Tìm trong các điểm bạn chấm</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Điểm</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Chấm gần đây</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Trung bình</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Bài hát đã chấm</string>
+    <string name="peek_ratings_empty">Bạn chưa chấm điểm bài hát nào trên Music Companion.</string>
+    <string name="peek_ratings_no_results">Không có bài hát đã chấm nào phù hợp</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">Không tìm thấy “%1$s”</string>
+    <string name="peek_ratings_skipped">Không tìm thấy “%1$s” nên đã bỏ qua</string>
+    <string name="peek_ratings_search_failed">Hiện không tải được “%1$s”. Hãy thử lại sau.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Kết nối với Music Companion</string>
     <string name="peek_companion_pair_instructions">Mở Music Companion, đăng nhập và xác nhận mã này:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Đếm thiết bị đang hoạt động</string>
     <string name="peek_active_count_setting_description">Mỗi ngày một lần báo cho máy chủ của chúng tôi rằng ứng dụng đã được mở, kèm theo nền tảng và phiên bản. Không có ID, không có thông tin nào về bạn hoặc âm nhạc của bạn</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Bình luận</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Hàng đầu</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Mới nhất</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Từ video ca nhạc</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Đã ghim</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Câu trả lời %1$s</string>
+    <string name="peek_comments_more_replies">Hiện thêm câu trả lời</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Lượt thích</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Được kênh thả tim</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Đang phát: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Dịch</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Hiện bản gốc</string>
+    <string name="peek_comments_empty">Chưa có bình luận nào</string>
+    <string name="peek_comments_disabled">Bình luận đã bị tắt cho bài hát này</string>
+    <string name="peek_comments_failed">Không tải được bình luận</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">Bình luận YouTube</string>
+    <string name="peek_comments_setting_description">Đọc bình luận từ menu bài hát và trình phát. Bình luận chỉ được tải khi bạn mở</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Hiện nút bình luận</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Vị trí ảnh bìa trong trình phát lớn</string>
+    <string name="peek_cover_position_above">Phía trên phần điều khiển</string>
+    <string name="peek_cover_position_beside">Bên cạnh phần điều khiển</string>
 </resources>

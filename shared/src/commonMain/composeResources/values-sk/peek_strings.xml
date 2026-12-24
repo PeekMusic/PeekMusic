@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Čakajú na hodnotenie</string>
     <string name="peek_rating_playlist_unrated_description">Skladby, ktoré si často púšťate, ale na Music Companion ste ich ešte neohodnotili</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Moje hodnotenia</string>
+    <string name="peek_ratings_description">Všetko, čo ste ohodnotili na Music Companion</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Priemer %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Hodnotenie %1$d: %2$d</string>
+    <string name="peek_ratings_search">Hľadať vo svojich hodnoteniach</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Hodnotenie</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Nedávno ohodnotené</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Priemer</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Ohodnotené skladby</string>
+    <string name="peek_ratings_empty">Na Music Companion ste zatiaľ neohodnotili žiadne skladby.</string>
+    <string name="peek_ratings_no_results">Žiadna ohodnotená skladba nezodpovedá</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">Skladba „%1$s“ sa nenašla</string>
+    <string name="peek_ratings_skipped">Skladba „%1$s“ sa nenašla a preskočí sa</string>
+    <string name="peek_ratings_search_failed">Skladbu „%1$s“ sa teraz nedá načítať. Skúste to znova neskôr.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Prepojiť s Music Companion</string>
     <string name="peek_companion_pair_instructions">Otvorte Music Companion, prihláste sa a potvrďte tento kód:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Počítať aktívne zariadenia</string>
     <string name="peek_active_count_setting_description">Raz denne oznámi nášmu serveru, že bola aplikácia otvorená, spolu s platformou a verziou. Žiadny identifikátor, nič o vás ani vašej hudbe</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Komentáre</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Najlepšie</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Najnovšie</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Z hudobného videa</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Pripnuté</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Odpovede %1$s</string>
+    <string name="peek_comments_more_replies">Zobraziť ďalšie odpovede</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Páči sa mi to</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Označené srdiečkom od kanála</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Práve hrá: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Preložiť</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Zobraziť originál</string>
+    <string name="peek_comments_empty">Zatiaľ žiadne komentáre</string>
+    <string name="peek_comments_disabled">Komentáre sú pri tejto skladbe vypnuté</string>
+    <string name="peek_comments_failed">Komentáre sa nepodarilo načítať</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">Komentáre z YouTube</string>
+    <string name="peek_comments_setting_description">Čítajte komentáre z ponuky skladby a prehrávača. Načítajú sa, až keď ich otvoríte</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Zobraziť tlačidlo komentárov</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Umiestnenie obalu vo veľkom prehrávači</string>
+    <string name="peek_cover_position_above">Nad ovládacími prvkami</string>
+    <string name="peek_cover_position_beside">Vedľa ovládacích prvkov</string>
 </resources>

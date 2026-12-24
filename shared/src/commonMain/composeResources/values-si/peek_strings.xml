@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">තවම ශ්‍රේණිගත නොකළ</string>
     <string name="peek_rating_playlist_unrated_description">ඔබ නිතර වාදනය කරන නමුත් Music Companion හි තවම ශ්‍රේණිගත කර නැති සිංදු</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">මගේ ශ්‍රේණිගත කිරීම්</string>
+    <string name="peek_ratings_description">Music Companion හි ඔබ ශ්‍රේණිගත කළ සියල්ල</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">සාමාන්‍යය %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">ශ්‍රේණිගත කිරීම %1$d: %2$d</string>
+    <string name="peek_ratings_search">ඔබගේ ශ්‍රේණිගත කිරීම් තුළ සොයන්න</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">ශ්‍රේණිගත කිරීම</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">මෑතකදී ශ්‍රේණිගත කළ</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">සාමාන්‍යය</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">ශ්‍රේණිගත කළ සිංදු</string>
+    <string name="peek_ratings_empty">ඔබ තවම Music Companion හි කිසිදු සිංදුවක් ශ්‍රේණිගත කර නැත.</string>
+    <string name="peek_ratings_no_results">ගැළපෙන ශ්‍රේණිගත කළ සිංදු නැත</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">“%1$s” හමු නොවීය</string>
+    <string name="peek_ratings_skipped">“%1$s” හමු නොවූ බැවින් මඟ හරිනු ලැබේ</string>
+    <string name="peek_ratings_search_failed">“%1$s” දැන් පූරණය කළ නොහැක. පසුව නැවත උත්සාහ කරන්න.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Music Companion වෙත සම්බන්ධ වන්න</string>
     <string name="peek_companion_pair_instructions">Music Companion විවෘත කර, පිවිස, මෙම කේතය තහවුරු කරන්න:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">සක්‍රිය උපාංග ගණන් කරන්න</string>
     <string name="peek_active_count_setting_description">යෙදුම විවෘත කළ බව වේදිකාව සහ අනුවාදය සමඟ දිනකට වරක් අපගේ සේවාදායකයට දන්වයි. හැඳුනුම් අංකයක් නැත, ඔබ ගැන හෝ ඔබගේ සංගීතය ගැන කිසිවක් නැත</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">අදහස්</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">ජනප්‍රිය</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">නවතම</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">සංගීත වීඩියෝවෙන්</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">අමුණා ඇත</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">පිළිතුරු %1$s</string>
+    <string name="peek_comments_more_replies">තවත් පිළිතුරු පෙන්වන්න</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">කැමැත්ත පළ කිරීම්</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">නාලිකාව හදවතක් ලබා දුන්නේය</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">දැන් වාදනය වේ: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">පරිවර්තනය කරන්න</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">මුල් පිටපත පෙන්වන්න</string>
+    <string name="peek_comments_empty">තවම අදහස් නැත</string>
+    <string name="peek_comments_disabled">මෙම සිංදුව සඳහා අදහස් අක්‍රියයි</string>
+    <string name="peek_comments_failed">අදහස් පූරණය කළ නොහැකි විය</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube අදහස්</string>
+    <string name="peek_comments_setting_description">සිංදු සහ ධාවක මෙනු වලින් අදහස් කියවන්න. ඔබ විවෘත කළ විට පමණක් ඒවා පූරණය වේ</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">අදහස් බොත්තම පෙන්වන්න</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">සම්පූර්ණ ධාවකයේ කවරයේ ස්ථානය</string>
+    <string name="peek_cover_position_above">පාලනවලට ඉහළින්</string>
+    <string name="peek_cover_position_beside">පාලන අසලින්</string>
 </resources>

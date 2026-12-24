@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Értékelésre várnak</string>
     <string name="peek_rating_playlist_unrated_description">Dalok, amelyeket gyakran hallgatsz, de még nem értékeltél a Music Companionon</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Értékeléseim</string>
+    <string name="peek_ratings_description">Minden, amit a Music Companionon értékeltél</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Átlag: %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Értékelés: %1$d, %2$d dal</string>
+    <string name="peek_ratings_search">Keresés az értékeléseid között</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Értékelés</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Nemrég értékelt</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Átlag</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Értékelt dalok</string>
+    <string name="peek_ratings_empty">Még nem értékeltél dalokat a Music Companionon.</string>
+    <string name="peek_ratings_no_results">Nincs egyező értékelt dal</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">A(z) „%1$s” nem található</string>
+    <string name="peek_ratings_skipped">A(z) „%1$s” nem található, ezért kimarad</string>
+    <string name="peek_ratings_search_failed">A(z) „%1$s” most nem tölthető be. Próbáld újra később.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Csatlakozás a Music Companionhoz</string>
     <string name="peek_companion_pair_instructions">Nyisd meg a Music Companiont, jelentkezz be, és erősítsd meg ezt a kódot:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Aktív eszközök számlálása</string>
     <string name="peek_active_count_setting_description">Naponta egyszer jelzi a szerverünknek, hogy az alkalmazást megnyitották, a platformmal és a verzióval együtt. Nincs azonosító, és semmi rólad vagy a zenédről</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Hozzászólások</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Népszerű</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Legújabb</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">A videoklipből</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Kitűzve</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Válaszok: %1$s</string>
+    <string name="peek_comments_more_replies">További válaszok megjelenítése</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Kedvelések</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">A csatorna szívvel jelölte</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Most szól: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Fordítás</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Eredeti megjelenítése</string>
+    <string name="peek_comments_empty">Még nincsenek hozzászólások</string>
+    <string name="peek_comments_disabled">Ennél a dalnál ki vannak kapcsolva a hozzászólások</string>
+    <string name="peek_comments_failed">A hozzászólásokat nem sikerült betölteni</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube-hozzászólások</string>
+    <string name="peek_comments_setting_description">Olvass hozzászólásokat a dal és a lejátszó menüjéből. Csak akkor töltődnek be, amikor megnyitod őket</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Hozzászólások gomb megjelenítése</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">A borító helye a nagy lejátszóban</string>
+    <string name="peek_cover_position_above">A vezérlők felett</string>
+    <string name="peek_cover_position_beside">A vezérlők mellett</string>
 </resources>

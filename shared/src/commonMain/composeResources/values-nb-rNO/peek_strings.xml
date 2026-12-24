@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Venter på vurdering</string>
     <string name="peek_rating_playlist_unrated_description">Sanger du spiller stadig vekk, men ikke har vurdert på Music Companion ennå</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Mine vurderinger</string>
+    <string name="peek_ratings_description">Alt du har vurdert på Music Companion</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Snitt %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Vurdering %1$d: %2$d</string>
+    <string name="peek_ratings_search">Søk i vurderingene dine</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Vurdering</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Nylig vurdert</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Snitt</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Vurderte låter</string>
+    <string name="peek_ratings_empty">Du har ikke vurdert noen låter på Music Companion ennå.</string>
+    <string name="peek_ratings_no_results">Ingen vurderte låter passer</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">«%1$s» ble ikke funnet</string>
+    <string name="peek_ratings_skipped">«%1$s» ble ikke funnet og hoppes over</string>
+    <string name="peek_ratings_search_failed">«%1$s» kan ikke lastes inn akkurat nå. Prøv igjen senere.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Koble til Music Companion</string>
     <string name="peek_companion_pair_instructions">Åpne Music Companion, logg på og bekreft denne koden:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Tell aktive enheter</string>
     <string name="peek_active_count_setting_description">Forteller serveren vår én gang om dagen at appen er blitt åpnet, med plattform og versjon. Ingen ID, ingenting om deg eller musikken din</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Kommentarer</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Populære</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Nyeste</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Fra musikkvideoen</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Festet</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Svar %1$s</string>
+    <string name="peek_comments_more_replies">Vis flere svar</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Likerklikk</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Fikk et hjerte av kanalen</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Spilles nå: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Oversett</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Vis original</string>
+    <string name="peek_comments_empty">Ingen kommentarer ennå</string>
+    <string name="peek_comments_disabled">Kommentarer er slått av for denne låten</string>
+    <string name="peek_comments_failed">Kommentarene kunne ikke lastes inn</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube-kommentarer</string>
+    <string name="peek_comments_setting_description">Les kommentarer fra låt- og spillermenyen. De lastes først inn når du åpner dem</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Vis kommentarknapp</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Plassering av omslaget i den store spilleren</string>
+    <string name="peek_cover_position_above">Over kontrollene</string>
+    <string name="peek_cover_position_beside">Ved siden av kontrollene</string>
 </resources>

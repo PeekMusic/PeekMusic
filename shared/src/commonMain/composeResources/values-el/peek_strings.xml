@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Ακόμα χωρίς βαθμό</string>
     <string name="peek_rating_playlist_unrated_description">Τραγούδια που ακούτε συχνά αλλά δεν έχετε βαθμολογήσει ακόμα στο Music Companion</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Οι βαθμολογίες μου</string>
+    <string name="peek_ratings_description">Όλα όσα έχετε βαθμολογήσει στο Music Companion</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Μέσος όρος %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Βαθμολογία %1$d: %2$d</string>
+    <string name="peek_ratings_search">Αναζήτηση στις βαθμολογίες σας</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Βαθμολογία</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Βαθμολογήθηκαν πρόσφατα</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Μέσος όρος</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Βαθμολογημένα τραγούδια</string>
+    <string name="peek_ratings_empty">Δεν έχετε βαθμολογήσει ακόμα τραγούδια στο Music Companion.</string>
+    <string name="peek_ratings_no_results">Δεν ταιριάζει κανένα βαθμολογημένο τραγούδι</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">Το «%1$s» δεν βρέθηκε</string>
+    <string name="peek_ratings_skipped">Το «%1$s» δεν βρέθηκε και παραλείπεται</string>
+    <string name="peek_ratings_search_failed">Το «%1$s» δεν μπορεί να φορτωθεί αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Σύνδεση με το Music Companion</string>
     <string name="peek_companion_pair_instructions">Ανοίξτε το Music Companion, συνδεθείτε και επιβεβαιώστε αυτόν τον κωδικό:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Καταμέτρηση ενεργών συσκευών</string>
     <string name="peek_active_count_setting_description">Ενημερώνει τον διακομιστή μας μία φορά την ημέρα ότι ανοίχτηκε η εφαρμογή, με πλατφόρμα και έκδοση. Χωρίς αναγνωριστικό, τίποτα για εσάς ή τη μουσική σας</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Σχόλια</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Κορυφαία</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Νεότερα</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Από το μουσικό βίντεο</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Καρφιτσωμένο</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Απαντήσεις %1$s</string>
+    <string name="peek_comments_more_replies">Εμφάνιση περισσότερων απαντήσεων</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">Μου αρέσει</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Το κανάλι έδωσε καρδιά</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">Παίζει τώρα: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Μετάφραση</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Εμφάνιση πρωτοτύπου</string>
+    <string name="peek_comments_empty">Δεν υπάρχουν σχόλια ακόμα</string>
+    <string name="peek_comments_disabled">Τα σχόλια είναι απενεργοποιημένα για αυτό το τραγούδι</string>
+    <string name="peek_comments_failed">Δεν ήταν δυνατή η φόρτωση των σχολίων</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">Σχόλια YouTube</string>
+    <string name="peek_comments_setting_description">Διαβάστε σχόλια από τα μενού του τραγουδιού και του προγράμματος αναπαραγωγής. Φορτώνονται μόνο όταν τα ανοίγετε</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Εμφάνιση κουμπιού σχολίων</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Θέση εξωφύλλου στην πλήρη προβολή αναπαραγωγής</string>
+    <string name="peek_cover_position_above">Πάνω από τα χειριστήρια</string>
+    <string name="peek_cover_position_beside">Δίπλα στα χειριστήρια</string>
 </resources>

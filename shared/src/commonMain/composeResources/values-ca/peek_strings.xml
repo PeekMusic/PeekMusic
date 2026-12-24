@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">Encara sense valorar</string>
     <string name="peek_rating_playlist_unrated_description">Cançons que escoltes sovint però que encara no has valorat a Music Companion</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">Les meves valoracions</string>
+    <string name="peek_ratings_description">Tot el que has valorat a Music Companion</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">Mitjana %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">Valoració %1$d: %2$d</string>
+    <string name="peek_ratings_search">Cerca a les teves valoracions</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">Valoració</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">Valorades fa poc</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">Mitjana</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">Cançons valorades</string>
+    <string name="peek_ratings_empty">Encara no has valorat cap cançó a Music Companion.</string>
+    <string name="peek_ratings_no_results">Cap cançó valorada coincideix</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">No s'ha trobat «%1$s»</string>
+    <string name="peek_ratings_skipped">No s'ha trobat «%1$s» i s'omet</string>
+    <string name="peek_ratings_search_failed">Ara mateix no es pot carregar «%1$s». Torna-ho a provar més tard.</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Connecta amb Music Companion</string>
     <string name="peek_companion_pair_instructions">Obre Music Companion, inicia sessió i confirma aquest codi:</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">Compta els dispositius actius</string>
     <string name="peek_active_count_setting_description">Comunica al nostre servidor un cop al dia que s'ha obert l'aplicació, amb la plataforma i la versió. Cap identificador ni res sobre tu o la teva música</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">Comentaris</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">Destacats</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">Més recents</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">Del videoclip</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">Fixat</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">Respostes %1$s</string>
+    <string name="peek_comments_more_replies">Mostra més respostes</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">M'agrada</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">Amb un cor del canal</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">S'està reproduint: %1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">Tradueix</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">Mostra l'original</string>
+    <string name="peek_comments_empty">Encara no hi ha comentaris</string>
+    <string name="peek_comments_disabled">Els comentaris estan desactivats per a aquesta cançó</string>
+    <string name="peek_comments_failed">No s'han pogut carregar els comentaris</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">Comentaris de YouTube</string>
+    <string name="peek_comments_setting_description">Llegeix els comentaris des dels menús de la cançó i del reproductor. Només es carreguen quan els obres</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">Mostra el botó de comentaris</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">Posició de la portada al reproductor complet</string>
+    <string name="peek_cover_position_above">A sobre dels controls</string>
+    <string name="peek_cover_position_beside">Al costat dels controls</string>
 </resources>

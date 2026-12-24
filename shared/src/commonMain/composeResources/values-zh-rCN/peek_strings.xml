@@ -215,6 +215,28 @@
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
     <string name="peek_rating_playlist_unrated">还没评分</string>
     <string name="peek_rating_playlist_unrated_description">你经常播放，但还没在 Music Companion 上评分的歌曲</string>
+    <!-- Translators: Library entry and page with every song the user rated on Music Companion. -->
+    <string name="peek_ratings_title">我的评分</string>
+    <string name="peek_ratings_description">你在 Music Companion 上评过分的所有内容</string>
+    <!-- Translators: %1$s is the average rating from 0 to 10, such as 7.4. -->
+    <string name="peek_ratings_average">平均 %1$s</string>
+    <!-- Translators: Describes a bar of the rating chart to screen readers. %1$d is the rating from 0 to 10, %2$d the number of songs. -->
+    <string name="peek_ratings_bar_description">评分 %1$d：%2$d 首</string>
+    <string name="peek_ratings_search">搜索你的评分</string>
+    <!-- Translators: Sort option: by the rating the user gave. -->
+    <string name="peek_ratings_sort_rating">评分</string>
+    <!-- Translators: Sort option: by when the user rated the song. -->
+    <string name="peek_ratings_sort_recent">最近评分</string>
+    <!-- Translators: Sort option for artists and albums by the average of their ratings. -->
+    <string name="peek_ratings_sort_average">平均分</string>
+    <!-- Translators: Sort option for artists and albums by how many of their songs are rated. -->
+    <string name="peek_ratings_sort_count">已评分歌曲</string>
+    <string name="peek_ratings_empty">你还没有在 Music Companion 上为歌曲评分。</string>
+    <string name="peek_ratings_no_results">没有匹配的已评分歌曲</string>
+    <!-- Translators: Short messages about a rated song. %1$s is the song title. -->
+    <string name="peek_ratings_not_found">未找到“%1$s”</string>
+    <string name="peek_ratings_skipped">未找到“%1$s”，已跳过</string>
+    <string name="peek_ratings_search_failed">目前无法加载“%1$s”。请稍后重试。</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">关联 Music Companion</string>
     <string name="peek_companion_pair_instructions">打开 Music Companion，登录并确认此代码：</string>
@@ -269,4 +291,39 @@
     <!-- Translators: Privacy switch for the anonymous daily count of active devices. -->
     <string name="peek_active_count_setting">统计活跃设备</string>
     <string name="peek_active_count_setting_description">每天向我们的服务器报告一次应用已被打开，并附上平台和版本。不含 ID，也不含任何与你或你的音乐有关的信息</string>
+    <!-- Translators: YouTube comments about a song. Menu entry, button and title of the list. -->
+    <string name="peek_comments">评论</string>
+    <!-- Translators: Order of the comments, the most popular first. -->
+    <string name="peek_comments_top">热门</string>
+    <!-- Translators: Order of the comments, the latest first. -->
+    <string name="peek_comments_newest">最新</string>
+    <!-- Translators: Stands after the song title when the comments were written under its music video. -->
+    <string name="peek_comments_from_video">来自音乐视频</string>
+    <!-- Translators: Marks a comment the channel put at the top. -->
+    <string name="peek_comments_pinned">已置顶</string>
+    <!-- Translators: Button that opens the replies to a comment. %1$s is their number, such as 12 or 1.2K. -->
+    <string name="peek_comments_replies">回复 %1$s</string>
+    <string name="peek_comments_more_replies">显示更多回复</string>
+    <!-- Translators: Read by screen readers before the number of likes of a comment. -->
+    <string name="peek_comments_likes">赞</string>
+    <!-- Translators: Read by screen readers for the heart the channel gave a comment. -->
+    <string name="peek_comments_hearted">频道送出了爱心</string>
+    <!-- Translators: Button shown when another song started while the comments are open. %1$s is the title of the song playing now. -->
+    <string name="peek_comments_next_song">正在播放：%1$s</string>
+    <!-- Translators: Button below a comment in another language. It asks Google Translate for a translation. -->
+    <string name="peek_comments_translate">翻译</string>
+    <!-- Translators: Button below a translated comment that brings back its original text. -->
+    <string name="peek_comments_show_original">显示原文</string>
+    <string name="peek_comments_empty">还没有评论</string>
+    <string name="peek_comments_disabled">这首歌已关闭评论</string>
+    <string name="peek_comments_failed">无法加载评论</string>
+    <!-- Translators: Switch in the player settings. -->
+    <string name="peek_comments_setting">YouTube 评论</string>
+    <string name="peek_comments_setting_description">从歌曲菜单和播放器菜单阅读评论。只有在你打开时才会加载</string>
+    <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
+    <string name="peek_show_comments_button">显示评论按钮</string>
+    <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
+    <string name="peek_cover_position">全屏播放器中的封面位置</string>
+    <string name="peek_cover_position_above">控件上方</string>
+    <string name="peek_cover_position_beside">控件旁边</string>
 </resources>
