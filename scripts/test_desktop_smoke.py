@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADER = "[2026-11-10 12:00:00.000]"
 
 
+# PeekMusic: only app and folder names differ.
 class DesktopSmokeTest(unittest.TestCase):
     def test_profile_uses_real_settings_and_log_paths_on_every_platform(self):
         with tempfile.TemporaryDirectory() as directory:

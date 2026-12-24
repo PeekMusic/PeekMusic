@@ -140,6 +140,7 @@ internal fun getWideCardArtworkBitmap(bitmap: Bitmap): Bitmap {
     return output
 }
 
+// PeekMusic: placeholder in the widget's colors while nothing plays, upstream shows the app icon.
 internal fun createThemedPlaceholderBitmap(
     context: Context,
     width: Int,

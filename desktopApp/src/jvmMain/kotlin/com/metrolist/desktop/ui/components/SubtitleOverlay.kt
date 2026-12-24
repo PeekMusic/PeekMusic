@@ -10,6 +10,7 @@ import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.peek.PeekSubtitleOverlay
 
+// PeekMusic: same look and timing as the Peek, so this only passes the player state on.
 @Composable
 fun SubtitleOverlay(
     offset: IntOffset,

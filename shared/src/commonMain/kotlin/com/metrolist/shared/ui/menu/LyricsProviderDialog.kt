@@ -127,6 +127,7 @@ fun LyricsProviderDialog(
                         }
                     }
                     visibleGroups.forEachIndexed { index, group ->
+                        // PeekMusic: PeekLyrics results are grouped by their source, so the provider alone is not a unique key.
                         key(group.key) {
                             GroupedListItem(index, visibleGroups.size) {
                                 Column {
@@ -291,6 +292,7 @@ private fun ProviderLoadingRows() {
     }
 }
 
+// PeekMusic: names the source PeekLyrics got the lyrics from.
 @Composable
 private fun groupTitle(group: LyricsProviderGroup): String {
     val subprovider = group.subprovider?.trim()?.takeIf(String::isNotBlank)
@@ -310,6 +312,7 @@ private fun groupTitle(group: LyricsProviderGroup): String {
     return lyricsProviderName(group.provider)
 }
 
+// PeekMusic: our service uses the Lyprio slot.
 @Composable
 internal fun lyricsProviderName(provider: LyricsProvider): String =
     stringResource(

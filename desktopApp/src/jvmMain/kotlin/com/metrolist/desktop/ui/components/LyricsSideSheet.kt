@@ -186,6 +186,7 @@ internal fun DesktopLyricsContent(
                             color = headerTextColor,
                             modifier = Modifier.weight(1f),
                         )
+                        // PeekMusic: only a close button here, upstream's lyrics menu moved to the lyrics button of the player.
                         IconButton(
                             onClick = {
                                 LyricsState.showLyricsOffsetEditor = false

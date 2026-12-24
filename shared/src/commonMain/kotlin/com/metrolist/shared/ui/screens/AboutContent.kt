@@ -244,6 +244,7 @@ data class AboutCommunityLink(
     val url: String,
 )
 
+// PeekMusic: our repository, no links to Metrolist's chats.
 val aboutCommunityLinks: List<AboutCommunityLink> =
     listOf(
         AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, PeekFork.REPOSITORY_URL),

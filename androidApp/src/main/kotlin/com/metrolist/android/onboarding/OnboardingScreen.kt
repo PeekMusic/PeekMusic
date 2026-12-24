@@ -98,6 +98,7 @@ internal fun OnboardingScreen(
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION_COMPLETE)
                 if (isAndroidCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.NOTIFICATIONS)
+                // PeekMusic: own feature and closing pages instead of upstream's lyrics and playback pages.
                 addAll(PeekOnboarding.featurePages)
                 addAll(PeekOnboarding.closingPages)
                 add(OnboardingPage.FINISH)
@@ -166,6 +167,7 @@ internal fun OnboardingScreen(
     fun pageContent(index: Int): OnboardingPageContent {
         val page = pages[index]
         val pageError = error.takeIf { index == safePageIndex }
+        // PeekMusic: these pages bring their own title, text and icon.
         if (page in PeekOnboarding.featurePages) {
             return OnboardingPageContent(
                 page = page,
@@ -417,6 +419,7 @@ internal fun OnboardingScreen(
             content = content,
             previousContent = previousContent,
             preferences = { targetPage ->
+                // PeekMusic: content of the own pages.
                 if (targetPage in PeekOnboarding.featurePages) {
                     PeekOnboardingFeature(
                         targetPage,

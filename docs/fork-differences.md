@@ -116,21 +116,15 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 | The IPA is packed without directory entries | Our extra text files pushed it over upstream's 32 KiB limit for the file index | `build_ios.sh` | Keep |
 | Website and party server live in this repository | One place for everything public | `website/`, `server/` | Not part of upstream |
 
-## Still without a marker
-
-These upstream files have larger changes of ours but no `PeekMusic:` comment yet. Be careful when they conflict, and add the comment when you touch them.
-
-`YouTubeSubtitleLyricsProvider.kt`, `VideoFullscreenOverlay.kt`, `OnboardingScreen.kt`, `EditorialOnboarding.kt`, `FullscreenPlayer.kt` (shared), `SubtitleOverlay.kt`, `LyricsProviderDialog.kt`, `LyricsSideSheet.kt`, `WidgetPrimitives.kt`, `PlaylistWidgetManager.kt`, `DesktopWindow.kt`, `iosApp.swift`, `AboutContent.kt`, `AppUpdateManager.kt`, `YouTubeUrlParsing.kt`, `MobileAnimatedCoverVideo.ios.kt`, `SystemCountry.ios.kt`, `reusable-ios-build.yml`
-
-About 80 more files differ only in a few lines, mostly the app name, folder names or IDs.
-
 ## Checking for gaps
 
-List every file that differs from upstream, without translations and our own folders:
+`scripts/check_fork_markers.py` lists upstream files that we changed by more than a few lines without a `PeekMusic:` comment. Run it before opening a PR and after a merge:
 
 ```bash
 git fetch upstream
-git diff --no-renames --name-status upstream/main...HEAD -- . ':!*/values-*' ':!server' ':!website' ':!windows-installer'
+python3 scripts/check_fork_markers.py
 ```
 
-After a merge, every `M` or `D` in that list should be explained on this page or by a marker in the file.
+It ignores translations, our own folders and files that cannot hold a comment. Small changes such as the app name, folder names or IDs are not reported. `--all` lists them too.
+
+After a merge, everything it reports needs a marker in the file or a line on this page.

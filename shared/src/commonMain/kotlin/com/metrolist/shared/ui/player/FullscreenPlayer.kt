@@ -123,6 +123,7 @@ fun FullscreenPlayerContent(
     onToggleFullscreen: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onShowSleepTimer: () -> Unit,
+    // PeekMusic: one lyrics menu, a video button and the offset editor replace the share, sleep timer, subtitle and cast buttons.
     onShowLyricsMenu: () -> Unit = {},
     showLyricsOffsetEditor: Boolean = false,
     onLyricsOffsetChange: (Int) -> Unit = {},
@@ -254,6 +255,7 @@ fun FullscreenPlayerContent(
                     onVisibilityChange = { controlsVisible = it },
                     viewModel = viewModel,
                 )
+                // PeekMusic: PeekSubtitleOverlay replaces upstream's SubtitleOverlay. Podcasts have their own caption setting.
                 val isPodcast = uiState.currentSong?.isPodcast == true
                 val showSubtitles = if (isPodcast) Settings.shared.peekPodcastCaptionsEnabled else uiState.isSubtitleActive
                 if (showSubtitles && !uiState.isLyricsVisible) {
@@ -572,6 +574,7 @@ private fun FullscreenControlsOverlay(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
+                            // PeekMusic: like and comments instead of like and share.
                             PeekFullscreenLikeButton(
                                 isLiked = isLiked,
                                 onLikeClick = onToggleLike,

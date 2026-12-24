@@ -167,6 +167,7 @@ internal fun DesktopWindow(
     val taoAppScope = LocalTaoApplicationScope.current
     if (taoAppScope != null) {
         val compositionLocalContext = currentCompositionLocalContext
+        // PeekMusic: Escape as back under Wayland, see onKeyEvent below. Remove once upstream or Tao handles it.
         val backInput = remember { DirectNavigationEventInput() }
         taoAppScope.DecoratedWindow(
             onCloseRequest = onCloseRequest,

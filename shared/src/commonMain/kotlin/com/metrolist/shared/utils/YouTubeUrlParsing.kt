@@ -9,6 +9,7 @@ private val listenTogetherRoomCode = Regex("^[A-Za-z0-9]{8}$")
 private val partyCodePattern = Regex("^[A-Za-z0-9_-]{1,64}$")
 
 fun normalizeMetrolistShareUrl(text: String): String {
+    // PeekMusic: our links are rewritten to upstream's form first, the rest stays unchanged.
     val trimmed = PeekLinks.toUpstream(text.trim())
     if (trimmed.startsWith("metrolist://", ignoreCase = true)) {
         val afterScheme = trimmed.substring("metrolist://".length).trimStart('/')

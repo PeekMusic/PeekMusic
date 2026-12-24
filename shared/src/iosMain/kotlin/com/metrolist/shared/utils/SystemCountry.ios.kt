@@ -10,6 +10,7 @@ import platform.Foundation.preferredLanguages
 
 internal actual fun systemCountryCode(): String = NSLocale.currentLocale.countryCode.orEmpty()
 
+// PeekMusic: both are for DirectCanvasProvider, which runs on iOS here.
 internal actual fun systemLanguageTag(): String =
     ((NSLocale.preferredLanguages.firstOrNull() as? String)?.takeIf(String::isNotBlank) ?: NSLocale.currentLocale.localeIdentifier)
         .replace('_', '-')

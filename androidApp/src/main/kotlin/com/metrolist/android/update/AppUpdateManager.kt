@@ -79,6 +79,7 @@ data class GitHubRelease(
                         BLOCKED_APK_MARKERS.none { marker -> asset.name.contains(marker, ignoreCase = true) }
                 }
             val preferredNames =
+                // PeekMusic: our APK name first.
                 listOf(PeekFork.releaseApkName(version)) + PREFERRED_APK_NAMES +
                     listOf("metrolist-android-$version.apk", "metrolist-android-$version-universal.apk")
             return preferredNames.firstNotNullOfOrNull { preferred ->
@@ -132,6 +133,8 @@ enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
+
+    // PeekMusic: updates come from our releases, and the cache has its own name.
     private const val RELEASES_URL = "${PeekFork.RELEASES_API_URL}?per_page=50"
     private const val NIGHTLY_RELEASE_URL = "${PeekFork.RELEASES_API_URL}/tags/$NIGHTLY_TAG"
     private const val NOTIFICATION_ID = 1400
