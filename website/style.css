@@ -138,6 +138,7 @@ a:focus-visible, .btn:focus-visible, .seg a:focus-visible {
 }
 .btn svg { width: 22px; height: 22px; fill: currentColor; }
 .btn:hover { transform: translateY(-2px); }
+a[aria-busy] { opacity: 0.6; cursor: progress; }
 .btn:active { border-radius: 16px; transform: scale(0.97); }
 .btn-filled { background: var(--primary); color: var(--on-primary); }
 .btn-tonal { background: var(--secondary-container); color: var(--on-secondary-container); }

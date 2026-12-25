@@ -12,19 +12,13 @@ Static site served by Caddy on the PeekParty server (`peekserver`, 2.31.21.150) 
 - `.well-known/assetlinks.json`: Android App Links verification for `listen.peekmusic.org` (release and local debug signing certificate). Update it if the signing key changes.
 - `fonts/roboto-flex-latin.woff2`: Roboto Flex (SIL Open Font License), self-hosted so visitors never load anything from Google.
 
-The site loads nothing from other hosts. Keep it that way; the privacy policy depends on it.
+The site loads nothing from other hosts until someone clicks a download. Keep it that way; the privacy policy depends on it.
 
 Update the privacy policy whenever the app starts or stops talking to a service, or the server changes what it stores or logs.
 
 ## Downloads
 
-The files stay on GitHub, the page only links to them. The links contain the version, because the page may not ask GitHub for it. After publishing a release, run this and deploy `index.html`:
-
-```sh
-python3 scripts/update_website_downloads.py 2.6.0
-```
-
-It fails while the release is still a draft. Do not deploy the page then, the links would lead nowhere.
+The files stay on GitHub. A click on a download asks the GitHub API for the newest release and starts the file whose name ends with the link's `data-file`, so nothing needs updating after a release. If GitHub does not answer or a file is missing, the release page opens instead.
 
 ## Deploy
 
