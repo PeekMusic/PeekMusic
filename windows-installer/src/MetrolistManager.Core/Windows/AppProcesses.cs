@@ -9,7 +9,8 @@ namespace MetrolistManager.Core.Windows;
 [SupportedOSPlatform("windows")]
 public static class AppProcesses
 {
-    private const string TokenProvider = "bgutil-ytdlp-pot-provider-rs";
+    // The token provider came with PeekMusic up to 2.5.2; an update from there can still meet it.
+    private static readonly string[] Helpers = ["bgutil-ytdlp-pot-provider-rs", "metro-wv2-helper"];
 
     public static IReadOnlyList<uint> FindRunning(string root)
     {
@@ -121,13 +122,13 @@ public static class AppProcesses
     }
 
     /// <summary>
-    /// PeekMusic: stops the app's token provider when it outlived the app. It loads the C runtime from the app
-    /// directory, so Windows refuses to delete that directory while it runs.
+    /// PeekMusic: stops the app's token provider and login window when they outlived the app. They load files from the
+    /// app directory, so Windows refuses to delete that directory while they run.
     /// </summary>
     public static void StopHelpers(string root)
     {
         var appDirectory = Path.Combine(Path.GetFullPath(root), Installer.AppDirectoryName) + Path.DirectorySeparatorChar;
-        foreach (var process in Process.GetProcessesByName(TokenProvider))
+        foreach (var process in Helpers.SelectMany(name => Process.GetProcessesByName(name)))
         {
             using (process)
             {
