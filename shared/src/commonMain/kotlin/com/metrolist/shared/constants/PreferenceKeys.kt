@@ -91,6 +91,7 @@ val ShowLyricsOnPlayerKey = "showLyricsOnPlayer"
 val PeekPodcastCaptionsEnabledKey = "peekPodcastCaptionsEnabled"
 val PeekFriendsCodeKey = "peekFriendsCode"
 val PeekFriendsOfflineKey = "peekFriendsOffline"
+val PeekShareListeningKey = "peekShareListening"
 val PeekMonochromeByClassicKey = "peekMonochromeByClassic"
 
 // PeekMusic: pairing with Music Companion (device token, account, granted scopes, last uploaded history event)
