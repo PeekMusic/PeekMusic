@@ -110,17 +110,22 @@ import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.theme.currentAppLocaleList
 import com.metrolist.shared.ui.utils.toLinkSegments
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.utils.openUrl
+import com.metrolist.shared.utils.tryOpenUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val COLLAPSED_LINES = 6
+
+/** So many pages in a row may bring nothing new before the list ends. */
+private const val MAX_EMPTY_PAGES = 3
 
 /** "1:23" or "1:02:03", not as part of a longer number. */
 private val TIMESTAMP = Regex("""(?<![\d:])(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?![\d:])""")
@@ -216,6 +221,7 @@ private class CommentList(
     /** Only comments in another language have one. */
     val translations = mutableMapOf<String, CommentTranslation>()
     private var job: Job? = null
+    private var emptyPages = 0
 
     fun loadMore() {
         val token = nextToken ?: return
@@ -231,8 +237,10 @@ private class CommentList(
                     page.comments.filter { it.id in foreign && it.id !in translations }.forEach {
                         translations[it.id] = CommentTranslation(scope, it)
                     }
-                    comments = (comments + page.comments).distinctBy { it.id }
-                    nextToken = page.nextToken.takeIf { it != token }
+                    val grown = (comments + page.comments).distinctBy { it.id }
+                    emptyPages = if (grown.size > comments.size) 0 else emptyPages + 1
+                    comments = grown
+                    nextToken = page.nextToken.takeIf { it != token && emptyPages < MAX_EMPTY_PAGES }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
@@ -477,11 +485,14 @@ private fun NextSongButton(
     song: SongItem,
     playback: PlaybackController,
 ) {
-    val wasPlaying =
-        remember {
-            playback.state.value.currentSong
-                ?.id == song.id
-        }
+    // Android reports no song at all until someone observes the state
+    var wasPlaying by remember { mutableStateOf(false) }
+    LaunchedEffect(playback) {
+        wasPlaying = playback.state
+            .mapNotNull { it.currentSong }
+            .first()
+            .id == song.id
+    }
     val current by remember(playback) {
         playback.state.map { it.currentSong }.distinctUntilChanged { old, new -> old?.id == new?.id }
     }.collectAsState(null)
@@ -671,7 +682,7 @@ private fun commentText(
             val url = segment?.url
             val part = segment?.text ?: text
             if (url != null) {
-                withLink(LinkAnnotation.Clickable("link", linkStyles) { openUrl(url) }) { append(part) }
+                withLink(LinkAnnotation.Clickable("link", linkStyles) { tryOpenUrl(url) {} }) { append(part) }
                 return@forEach
             }
             var end = 0

@@ -84,6 +84,9 @@ class DesktopPlaybackController(
             state.copy(isLoading = isLoading)
         }.combine(snapshotFlow { PlayerState.isReconnecting }) { state, reconnecting ->
             state.copy(isReconnecting = reconnecting)
+        }.combine(PlayerState.player.currentPlaybackResource) { state, resource ->
+            // PeekMusic: the comments need the video that is playing for their timestamps.
+            state.copy(playbackResource = resource)
         }.stateIn(scope, SharingStarted.Eagerly, PlaybackUiState())
 
     // Keep synchronous snapshots current without copying the full state on unobserved position samples.
