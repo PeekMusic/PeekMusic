@@ -159,10 +159,6 @@ func (s *Server) peekSendFriendListening(friend string, info *pb.FriendListening
 
 // peekRefreshListening runs in the presence loop and sends friends what changed for codes, everyone online.
 func (s *Server) peekRefreshListening(store *peekStore, codes []string) {
-	s.peek.mu.Lock()
-	previous := s.peek.shown
-	s.peek.mu.Unlock()
-	shown := make(map[string]string, len(codes))
 	for _, code := range codes {
 		info := s.peekFriendListening(code)
 		signature := ""
@@ -172,18 +168,23 @@ func (s *Server) peekRefreshListening(store *peekStore, codes []string) {
 				continue
 			}
 			signature = string(data)
-			shown[code] = signature
 		}
-		if previous[code] == signature {
+		s.peek.mu.Lock()
+		changed := s.peek.shown[code] != signature && len(s.peek.byCode[code]) > 0
+		if changed {
+			if s.peek.shown == nil {
+				s.peek.shown = map[string]string{}
+			}
+			s.peek.shown[code] = signature
+		}
+		s.peek.mu.Unlock()
+		if !changed {
 			continue
 		}
 		for _, friend := range store.friends(code) {
 			s.peekSendFriendListening(friend, info)
 		}
 	}
-	s.peek.mu.Lock()
-	s.peek.shown = shown
-	s.peek.mu.Unlock()
 }
 
 // peekRequestListen lets c listen in on a friend who allows it, without asking them.
