@@ -95,7 +95,7 @@ func (s *Server) peekListenRoom(code string) (roomCode string, busy bool) {
 		if room == nil {
 			continue
 		}
-		if room.PeekKind == pb.RoomKind_ROOM_KIND_LISTEN && s.peekHostCode(room) == code {
+		if room.peekKind() == pb.RoomKind_ROOM_KIND_LISTEN && s.peekHostCode(room) == code {
 			roomCode = room.Code
 		} else {
 			busy = true

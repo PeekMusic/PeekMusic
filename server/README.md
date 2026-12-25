@@ -38,7 +38,7 @@ recognised, so after the first kick in a party the host approves people without 
 
 ### Listening in
 
-All of this runs on the friends connection and needs `peek_party_v1`. What people play is kept in memory only;
+Unless noted, this runs on the friends connection. It needs `peek_party_v1`. What people play is kept in memory only;
 a listening room is stored like any other room until it closes.
 
 - `listening_status` (app): what the user plays, sent only while they let friends listen in. `allowed = false` or no
@@ -48,6 +48,9 @@ a listening room is stored like any other room until it closes.
 - `request_listen` (app): listen in on a friend. If the friend has no listening room yet, their app gets
   `listen_request` and opens one with `create_party_room`. The server then sends `listen_ready` with the code to join.
   An empty code means it is not possible right now. No answer within 30 seconds means the friend's app did not react.
+- `request_party` (listener, on the party connection): ask the host to make it a party. The host gets `party_request`
+  and answers with `answer_party_request`. If they agree, the same room becomes a party for everyone in it and all get
+  `party_state`; otherwise the listener gets `party_declined`. The host can also start the party without being asked.
 
 ### Friends messages
 

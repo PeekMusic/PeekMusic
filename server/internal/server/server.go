@@ -48,8 +48,10 @@ type Room struct {
 	TrackRevision uint64
 	// PendingNotices holds suggestion outcomes for disconnected guests.
 	PendingNotices map[string][]pendingNotice
-	// PeekKind is fixed when the room is created. PeekMusic: PeekParty room kinds (peek_party.go)
+	// PeekKind changes only from listening in to party. PeekMusic: PeekParty room kinds (peek_party.go)
 	PeekKind peekpb.RoomKind
+	// PeekPartyAsks holds when each listener last asked to turn this into a party. PeekMusic
+	PeekPartyAsks map[string]time.Time
 	// PeekBanned holds the friend codes of people the host kicked, PeekKicked whether anyone was. PeekMusic
 	PeekBanned map[string]struct{}
 	PeekKicked bool
