@@ -12,6 +12,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -22,11 +23,16 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [34])
 class LegacyMigrationRecoveryTest {
+    // PeekMusic: opening the database reads whether the fetched lyrics still have to go (PeekLyricsReset).
+    @Before
+    fun useTestSettings() {
+        Settings.replaceSharedForTest(Settings(MapSettings()))
+    }
+
     @Test
     fun unsupportedLegacyLibraryReopensRecoveryAfterCompletedSetup() =
         runBlocking {
             val context = RuntimeEnvironment.getApplication()
-            Settings.replaceSharedForTest(Settings(MapSettings()))
             val original = context.getDatabasePath("song.db")
             val recoveryRoot = File(context.filesDir, "legacy-library-recovery")
             try {
@@ -94,7 +100,6 @@ class LegacyMigrationRecoveryTest {
     fun unreadableLibraryCanBePreservedWhileSetupContinuesWithAnEmptyDatabase() =
         runBlocking {
             val context = RuntimeEnvironment.getApplication()
-            Settings.replaceSharedForTest(Settings(MapSettings()))
             val original = context.getDatabasePath("song.db")
             val recoveryRoot = File(context.filesDir, "legacy-library-recovery")
             try {

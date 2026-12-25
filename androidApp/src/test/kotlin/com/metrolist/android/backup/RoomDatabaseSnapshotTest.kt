@@ -5,12 +5,15 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.execSQL
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.settings.Settings
+import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -21,6 +24,12 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [24, 29, 34])
 class RoomDatabaseSnapshotTest {
+    // PeekMusic: opening the database reads whether the fetched lyrics still have to go (PeekLyricsReset).
+    @Before
+    fun useTestSettings() {
+        Settings.replaceSharedForTest(Settings(MapSettings()))
+    }
+
     @Test
     fun failedRoomValidationRestoresOriginalDatabaseBytes() =
         runBlocking {
