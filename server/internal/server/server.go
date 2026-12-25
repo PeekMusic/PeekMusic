@@ -25,7 +25,8 @@ type Session struct {
 	RoomCode     string
 	IsHost       bool
 	DisconnectAt time.Time
-	claimed      bool // a reconnect is restoring this session; guarded by Server.mu
+	PeekCode     string `json:",omitempty"` // PeekMusic: friend code, so an offline member can be banned
+	claimed      bool   // a reconnect is restoring this session; guarded by Server.mu
 }
 
 type Room struct {
@@ -49,8 +50,11 @@ type Room struct {
 	PendingNotices map[string][]pendingNotice
 	// PeekKind is fixed when the room is created. PeekMusic: PeekParty room kinds (peek_party.go)
 	PeekKind peekpb.RoomKind
-	syncMu   sync.Mutex // Serializes playback snapshots and their delivery.
-	mu       sync.RWMutex
+	// PeekBanned holds the friend codes of people the host kicked, PeekKicked whether anyone was. PeekMusic
+	PeekBanned map[string]struct{}
+	PeekKicked bool
+	syncMu     sync.Mutex // Serializes playback snapshots and their delivery.
+	mu         sync.RWMutex
 }
 
 type pendingNotice struct {

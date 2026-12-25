@@ -156,3 +156,87 @@ func TestPeekRoomKindSurvivesRestart(t *testing.T) {
 	peekJoin(t, restored, guest, room.Code)
 	peekNext(t, guest, MsgTypeJoinApproved, nil)
 }
+
+// peekPartyGuest signs a party connection in like the app does, before it joins.
+func peekPartyGuest(t *testing.T, server *Server, id, token string) *Client {
+	t.Helper()
+	client := withFeatures(newClient(id, nil), FeaturePeekFriends, FeaturePeekParty)
+	if token != "" {
+		peekSend(t, server, client, MsgTypeAuthenticate, &pb.AuthenticatePayload{AuthToken: token, CurrentUsername: id, PresenceOnly: true})
+	}
+	return client
+}
+
+func TestPeekKickedPeopleStayOut(t *testing.T) {
+	const ninaToken, tomToken = "nina-token-0123456789", "tom-token-01234567890"
+	server := peekTestServer(t)
+	hostFriends := withFeatures(newClient("host-friends", nil), FeaturePeekFriends)
+	hostCode := peekAuth(t, server, hostFriends, "host-token-0123456789", "Mira")
+	ninaFriends := withFeatures(newClient("nina-friends", nil), FeaturePeekFriends)
+	ninaCode := peekAuth(t, server, ninaFriends, ninaToken, "Nina")
+	befriend(t, server, hostCode, ninaCode)
+	host := peekPartyGuest(t, server, "host", "host-token-0123456789")
+	room := peekNewRoom(t, server, host, pb.RoomKind_ROOM_KIND_PARTY)
+	kick := func(id string) {
+		server.handleKickUser(host, encodeTestPayload(t, MsgTypeKickUser, &KickUserPayload{UserID: id}))
+	}
+	mustBeOut := func(server *Server, id, token string) {
+		t.Helper()
+		client := peekPartyGuest(t, server, id, token)
+		peekJoin(t, server, client, room.Code)
+		if types := drainTypes(t, client); !hasType(types, MsgTypeJoinRejected) || client.currentRoom() != nil || client.currentPendingRoom() != nil {
+			t.Fatalf("%s got back in: %v", id, types)
+		}
+	}
+
+	// Kicked while connected, with an unused invite from before the kick.
+	nina := peekPartyGuest(t, server, "nina", ninaToken)
+	peekSend(t, server, hostFriends, MsgTypeInviteFriend, &pb.FriendCodePayload{FriendCode: ninaCode})
+	peekJoin(t, server, nina, room.Code)
+	kick("nina")
+	mustBeOut(server, "nina-2", ninaToken)
+
+	// Kicked while their connection was down.
+	tom := peekPartyGuest(t, server, "tom", tomToken)
+	peekJoin(t, server, tom, room.Code)
+	server.removeClient(tom)
+	kick("tom")
+	mustBeOut(server, "tom-2", tomToken)
+
+	// Someone else still gets in; without a friend code only the host can tell.
+	drainTypes(t, host)
+	other := peekPartyGuest(t, server, "other", "other-token-012345678")
+	peekJoin(t, server, other, room.Code)
+	if other.currentRoom() != room {
+		t.Fatal("a kick locked other people out")
+	}
+	unknown := newClient("unknown", nil)
+	peekJoin(t, server, unknown, room.Code)
+	if unknown.currentRoom() != nil || !hasType(drainTypes(t, host), MsgTypeJoinRequest) {
+		t.Fatal("the host was not asked about someone without a friend code")
+	}
+
+	// A restart keeps the list, also for a member who is only kicked afterwards.
+	if err := server.FlushState(); err != nil {
+		t.Fatal(err)
+	}
+	restored := testServer()
+	defer restored.Close()
+	restored.database = server.database
+	if err := restored.LoadState(); err != nil {
+		t.Fatal(err)
+	}
+	mustBeOut(restored, "nina-3", ninaToken)
+	back := peekPartyGuest(t, restored, "host-back", "host-token-0123456789")
+	restored.handleReconnect(back, encodeTestPayload(t, MsgTypeReconnect, &ReconnectPayload{SessionToken: host.session()}))
+	restored.handleKickUser(back, encodeTestPayload(t, MsgTypeKickUser, &KickUserPayload{UserID: "other"}))
+	mustBeOut(restored, "other-2", "other-token-012345678")
+
+	// The host can change their mind by inviting them.
+	peekSend(t, server, hostFriends, MsgTypeInviteFriend, &pb.FriendCodePayload{FriendCode: ninaCode})
+	again := peekPartyGuest(t, server, "nina-4", ninaToken)
+	peekJoin(t, server, again, room.Code)
+	if again.currentRoom() != room {
+		t.Fatal("the host's new invite did not lift the ban")
+	}
+}

@@ -507,8 +507,8 @@ func (s *Server) handleJoinRoom(c *Client, payload []byte) {
 	room.mu.Unlock()
 	s.mu.RUnlock()
 
-	// PeekMusic: a party's code or link is enough to get in.
-	if s.peekAdmitToParty(room, c) {
+	// PeekMusic: a party's code or link is enough to get in, unless the host kicked you.
+	if s.peekAnswerJoin(room, c) {
 		return
 	}
 
@@ -753,6 +753,7 @@ func (s *Server) handleKickUser(c *Client, payload []byte) {
 	}
 
 	kickedUsername := ""
+	s.peekBanLocked(room, targetClient, disconnectedSession) // PeekMusic: PeekParty ban list
 	if targetClient != nil {
 		kickedUsername = targetClient.userName()
 		// Queue the notice before releasing the membership so it cannot follow

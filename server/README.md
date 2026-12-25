@@ -9,7 +9,7 @@ top. It runs at `wss://listen.peekmusic.org/ws` (see `website/README.md` for the
   (vendored from metroproto at the commit the app's submodule uses). The 1.3.0 field numbers must not change.
 - `internal/server/peek_friends*.go`: accounts (a random app token, stored only as its SHA-256), friend codes,
   friend requests, presence, party invites and account deletion.
-- `peekproto/peek_party.proto` and `internal/server/peek_party.go`: room kinds, see below.
+- `peekproto/peek_party.proto` and `internal/server/peek_party.go`: room kinds and kicked people, see below.
 - Upstream code only calls into these files from places marked `PeekMusic:`.
 - `authenticate` with `presence_only`: the party connection signs in so friends see which party you are in, but
   gets no friend messages; the app keeps a separate friends connection for those.
@@ -25,9 +25,15 @@ Apps with the feature `peek_party_v1` create rooms with `create_party_room` and 
 |---|---|---|---|
 | Classic (`create_room`: Metrolist, PeekMusic up to 2.6.0) | the host approves | the host approves | passes to any app that may host |
 | Listen | the host approves | refused (`suggestions_disabled`) | the room closes |
-| Party | at once, even while the host reconnects | the host approves | passes only to apps with `peek_party_v1` |
+| Party | at once, even while the host reconnects (exception: [kicked people](#kicked-people)) | the host approves | passes only to apps with `peek_party_v1` |
 
 Older apps can join every kind and get no `party_state`. Friends do not see listening rooms as a party.
+
+### Kicked people
+
+Party and listening rooms remember the friend code of everyone the host kicks, stored with the room. They are
+rejected with `join_rejected` until the host invites them again. Someone who reports no friend code cannot be
+recognised, so after the first kick the host approves people without one. A new friends account gets around the ban.
 
 ### Friends messages
 

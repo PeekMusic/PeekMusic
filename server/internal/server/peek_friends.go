@@ -501,6 +501,7 @@ func (s *Server) peekInvite(c *Client, payload []byte) {
 	}
 	s.peek.invites[roomCode+"\x00"+friend+"\x00"+me] = peekInvite{inviter: me, expires: now.Add(peekInviteLifetime)}
 	s.peek.mu.Unlock()
+	s.peekUnban(roomCode, me, friend)
 	invite := &pb.FriendInvitePayload{From: s.peekInfo(store, me), RoomCode: roomCode}
 	for _, t := range targets {
 		if t.hasFeature(FeaturePeekFriends) {

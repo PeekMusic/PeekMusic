@@ -183,7 +183,6 @@ func (s *Server) removeClient(c *Client) {
 	delete(s.clients, c)
 	s.mu.Unlock()
 	c.closeSend()
-	s.peekClientGone(c) // PeekMusic: PeekParty friends
 
 	if c.currentRoom() != nil {
 		s.handleClientDisconnect(c)
@@ -193,6 +192,7 @@ func (s *Server) removeClient(c *Client) {
 			s.handleClientDisconnect(c)
 		}
 	}
+	s.peekClientGone(c) // PeekMusic: PeekParty friends, after the room noted the friend code
 
 	s.logger.Info("Client disconnected", zap.String("client_id", c.clientID()))
 }
@@ -248,6 +248,7 @@ func (s *Server) handleClientDisconnect(c *Client) {
 		RoomCode:     room.Code,
 		IsHost:       wasHost,
 		DisconnectAt: now,
+		PeekCode:     s.peekMemberCode(room, c), // PeekMusic
 	}
 
 	// Remove from active clients but add to disconnected users

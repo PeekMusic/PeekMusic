@@ -14,7 +14,7 @@ import (
 const (
 	MsgTypeCreatePartyRoom = "create_party_room"
 	MsgTypePartyState      = "party_state"
-	FeaturePeekParty       = "peek_party_v1" // room kinds
+	FeaturePeekParty       = "peek_party_v1" // room kinds, ban list
 )
 
 func (s *Server) peekCreatePartyRoom(c *Client, payload []byte) {
@@ -43,15 +43,72 @@ func (s *Server) peekSendPartyState(c *Client, room *Room) {
 	c.sendMessage(s.logger, MsgTypePartyState, &pb.PartyStatePayload{Kind: room.PeekKind})
 }
 
-// peekAdmitToParty lets joiner, who is already pending, into a party without asking the host, even while the host
-// is reconnecting. It reports whether it handled the request.
-func (s *Server) peekAdmitToParty(room *Room, joiner *Client) bool {
-	if room.PeekKind != pb.RoomKind_ROOM_KIND_PARTY {
+// peekAnswerJoin decides about joiner, who is already pending, without asking the host: people the host kicked stay
+// out, everyone else gets into a party at once, even while the host is reconnecting. After a kick, someone without a
+// friend code could be the kicked person, so the host is asked. It reports whether it handled the request.
+func (s *Server) peekAnswerJoin(room *Room, joiner *Client) bool {
+	code := s.peekCode(joiner)
+	room.mu.RLock()
+	_, banned := room.PeekBanned[code]
+	kicked := room.PeekKicked
+	room.mu.RUnlock()
+	if banned {
+		// Queued before releasing the affiliation, like every rejection.
+		joiner.sendMessage(s.logger, MsgTypeJoinRejected, JoinRejectedPayload{Reason: "The host removed you from this party"})
+		s.removePendingJoin(joiner)
+		return true
+	}
+	if room.PeekKind != pb.RoomKind_ROOM_KIND_PARTY || (kicked && code == "") {
 		return false
 	}
 	s.admitJoin(joiner, room, joiner.clientID(), false)
 	s.removePendingJoin(joiner) // only still pending when the room filled up in between
 	return true
+}
+
+// peekBanLocked remembers whom the host kicks: target if connected, otherwise session. In classic rooms the host
+// approves everyone anyway. Caller holds room.mu; s.peek.mu is always taken last.
+func (s *Server) peekBanLocked(room *Room, target *Client, session *Session) {
+	if room.PeekKind == pb.RoomKind_ROOM_KIND_CLASSIC {
+		return
+	}
+	room.PeekKicked = true
+	code := ""
+	if target != nil {
+		code = s.peekCode(target)
+	} else if session != nil {
+		code = session.PeekCode
+	}
+	if code == "" || code == s.peekCode(room.Host) { // the host may drop their own second device
+		return
+	}
+	if room.PeekBanned == nil {
+		room.PeekBanned = make(map[string]struct{})
+	}
+	room.PeekBanned[code] = struct{}{}
+}
+
+// peekMemberCode is the friend code to remember for c as a member of room; classic rooms do not need it.
+func (s *Server) peekMemberCode(room *Room, c *Client) string {
+	if room.PeekKind == pb.RoomKind_ROOM_KIND_CLASSIC {
+		return ""
+	}
+	return s.peekCode(c)
+}
+
+// peekUnban lets friend back into the room when its host, inviter, invites them again.
+func (s *Server) peekUnban(roomCode, inviter, friend string) {
+	s.mu.RLock()
+	room := s.rooms[roomCode]
+	s.mu.RUnlock()
+	if room == nil {
+		return
+	}
+	room.mu.Lock()
+	defer room.mu.Unlock()
+	if room.Host != nil && s.peekCode(room.Host) == inviter {
+		delete(room.PeekBanned, friend)
+	}
 }
 
 // peekMayHost reports whether the host role of room may pass to c. Listening in is about one person, so there it
