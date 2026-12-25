@@ -42,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,6 +52,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -154,12 +156,25 @@ fun PeekCommentsHost(platform: SettingsPlatform) {
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.padding(24.dp).widthIn(max = 640.dp).fillMaxHeight(0.9f),
             ) {
-                key(song.id) { Comments(song, onClose = PeekComments::close) }
+                key(song.id) { Comments(song, onClose = PeekComments::close, onShowVideo = PeekComments::close) }
             }
         }
     } else {
-        ModalBottomSheet(onDismissRequest = PeekComments::close) {
-            key(song.id) { Comments(song, onClose = null) }
+        val sheet = rememberModalBottomSheetState()
+        val scope = rememberCoroutineScope()
+        ModalBottomSheet(onDismissRequest = PeekComments::close, sheetState = sheet) {
+            key(song.id) {
+                Comments(
+                    song,
+                    onClose = null,
+                    onShowVideo = {
+                        scope.launch {
+                            sheet.hide()
+                            PeekComments.close()
+                        }
+                    },
+                )
+            }
         }
     }
 }
@@ -273,6 +288,7 @@ private sealed interface SectionState {
 private fun Comments(
     song: SongItem,
     onClose: (() -> Unit)?,
+    onShowVideo: () -> Unit,
 ) {
     val playback = LocalPlaybackController.current
     val scope = rememberCoroutineScope()
@@ -301,7 +317,7 @@ private fun Comments(
         if (list?.comments?.isEmpty() == true) list.loadMore()
     }
     val replies = remember(section) { mutableStateMapOf<String, CommentList>() }
-    val seek = rememberTimestampSeek(playback, section?.videoId)
+    val seek = rememberTimestampSeek(playback, section?.videoId, onShowVideo)
 
     // The full height at any time, so that the sheet keeps its size while a list loads
     Column(if (state == SectionState.Disabled) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
@@ -699,12 +715,14 @@ private fun commentText(
         }
     }
 
-/** Seeks in what is playing, null while that is not the video of the comments. */
+/** Seeks in what is playing and uncovers the video if one is shown; null while that is not the video of the comments. */
 @Composable
 private fun rememberTimestampSeek(
     playback: PlaybackController,
     videoId: String?,
+    onShowVideo: () -> Unit,
 ): ((Long) -> Unit)? {
+    val showVideo by rememberUpdatedState(onShowVideo)
     val playingVideo by remember(playback) {
         playback.state.map { it.playingVideoId() }.distinctUntilChanged()
     }.collectAsState(null)
@@ -713,8 +731,11 @@ private fun rememberTimestampSeek(
             null
         } else {
             { positionMs ->
-                val durationMs = playback.state.value.durationMs
-                if (durationMs <= 0 || positionMs < durationMs) playback.seekTo(positionMs, PlaybackSeekSource("comment"))
+                val current = playback.state.value
+                if (current.durationMs <= 0 || positionMs < current.durationMs) {
+                    playback.seekTo(positionMs, PlaybackSeekSource("comment"))
+                    if (current.isVideoModeActive) showVideo()
+                }
             }
         }
     }
