@@ -103,11 +103,13 @@ import com.metrolist.shared.peek.PeekCommentSection
 import com.metrolist.shared.peek.PeekComments
 import com.metrolist.shared.peek.playingVideoId
 import com.metrolist.shared.peek.rememberPeekPressSource
+import com.metrolist.shared.peek.shownVideoOf
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.PlaybackController
+import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.theme.currentAppLocaleList
 import com.metrolist.shared.ui.utils.toLinkSegments
@@ -116,6 +118,7 @@ import com.metrolist.shared.utils.tryOpenUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -123,11 +126,16 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeSource
 
 private const val COLLAPSED_LINES = 6
 
 /** So many pages in a row may bring nothing new before the list ends. */
 private const val MAX_EMPTY_PAGES = 3
+
+/** So long closed comments can be opened again without loading them. */
+private val KEEP_FOR = 30.minutes
 
 /** "1:23" or "1:02:03", not as part of a longer number. */
 private val TIMESTAMP = Regex("""(?<![\d:])(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?![\d:])""")
@@ -148,7 +156,22 @@ fun peekCommentsMenuAction(
 /** Shows the comments wherever they were opened from; each app has it once at its root. */
 @Composable
 fun PeekCommentsHost(platform: SettingsPlatform) {
+    val playback = LocalPlaybackController.current
+    val keptScope = rememberCoroutineScope()
+    val kept = remember { KeptComments() }
     val song = PeekComments.song.collectAsState().value ?: return
+    val languageTag = currentAppLocaleList()[0].toLanguageTag()
+    val opened =
+        remember(song.id, languageTag) {
+            kept.last?.takeIf { it.canReopen(song, languageTag, playback.state.value) }
+                ?: OpenComments(song, languageTag, keptScope).also {
+                    kept.last?.cancel()
+                    kept.last = it
+                }
+        }
+    LaunchedEffect(opened) {
+        if (opened.state == SectionState.Loading) opened.load(playback)
+    }
     if (platform == SettingsPlatform.DESKTOP) {
         Dialog(onDismissRequest = PeekComments::close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(
@@ -156,16 +179,17 @@ fun PeekCommentsHost(platform: SettingsPlatform) {
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.padding(24.dp).widthIn(max = 640.dp).fillMaxHeight(0.9f),
             ) {
-                key(song.id) { Comments(song, onClose = PeekComments::close, onShowVideo = PeekComments::close) }
+                key(opened) { Comments(opened, playback, onClose = PeekComments::close, onShowVideo = PeekComments::close) }
             }
         }
     } else {
         val sheet = rememberModalBottomSheetState()
         val scope = rememberCoroutineScope()
         ModalBottomSheet(onDismissRequest = PeekComments::close, sheetState = sheet) {
-            key(song.id) {
+            key(opened) {
                 Comments(
-                    song,
+                    opened,
+                    playback,
                     onClose = null,
                     onShowVideo = {
                         scope.launch {
@@ -235,6 +259,9 @@ private class CommentList(
 
     /** Only comments in another language have one. */
     val translations = mutableMapOf<String, CommentTranslation>()
+
+    /** The long comments shown in full. */
+    val expanded = mutableStateMapOf<String, Boolean>()
     private var job: Job? = null
     private var emptyPages = 0
 
@@ -284,39 +311,86 @@ private sealed interface SectionState {
     ) : SectionState
 }
 
-@Composable
-private fun Comments(
-    song: SongItem,
-    onClose: (() -> Unit)?,
-    onShowVideo: () -> Unit,
+/** The comments last opened. */
+private class KeptComments {
+    var last: OpenComments? = null
+}
+
+/** The comments of one song. They outlive the sheet, so that opening them again goes on where they were left. */
+private class OpenComments(
+    val song: SongItem,
+    private val languageTag: String,
+    parent: CoroutineScope,
 ) {
-    val playback = LocalPlaybackController.current
-    val scope = rememberCoroutineScope()
-    val languageTag = currentAppLocaleList()[0].toLanguageTag()
-    var attempt by remember { mutableStateOf(0) }
-    var state by remember { mutableStateOf<SectionState>(SectionState.Loading) }
-    var newest by remember { mutableStateOf(false) }
-    LaunchedEffect(attempt) {
+    private val job = SupervisorJob(parent.coroutineContext[Job])
+    private val scope = CoroutineScope(parent.coroutineContext + job)
+    private val openedAt = TimeSource.Monotonic.markNow()
+    private var loading: Job? = null
+    var state by mutableStateOf<SectionState>(SectionState.Loading)
+        private set
+    var newest by mutableStateOf(false)
+    var topList by mutableStateOf<CommentList?>(null)
+        private set
+    var newestList by mutableStateOf<CommentList?>(null)
+        private set
+    val replies = mutableStateMapOf<String, CommentList>()
+
+    /** Not after a failure, when another video plays by now, or when YouTube may no longer know the pages. */
+    fun canReopen(
+        song: SongItem,
+        languageTag: String,
+        playback: PlaybackUiState,
+    ): Boolean {
+        if (song.id != this.song.id || languageTag != this.languageTag || openedAt.elapsedNow() > KEEP_FOR) return false
+        val shownVideo = playback.shownVideoOf(song)
+        return when (val state = state) {
+            SectionState.Loading -> true
+            is SectionState.Loaded -> shownVideo == null || shownVideo == state.section.videoId
+            SectionState.Disabled, SectionState.Failed -> false
+        }
+    }
+
+    fun load(playback: PlaybackController) {
+        if (loading?.isActive == true) return
         state = SectionState.Loading
-        state =
-            try {
-                PeekComments.section(song, playback.state.value, languageTag)?.let { SectionState.Loaded(it) } ?: SectionState.Disabled
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Logger.w("PeekComments", "Opening the comments failed: ${error.message}")
-                SectionState.Failed
+        loading =
+            scope.launch {
+                state =
+                    try {
+                        val section = PeekComments.section(song, playback.state.value, languageTag)
+                        topList = section?.let { CommentList(scope, languageTag, it.topToken) }
+                        newestList = section?.newestToken?.let { CommentList(scope, languageTag, it) }
+                        section?.let { SectionState.Loaded(it) } ?: SectionState.Disabled
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Logger.w("PeekComments", "Opening the comments failed: ${error.message}")
+                        SectionState.Failed
+                    }
             }
     }
 
+    fun openReplies(comment: PeekComment) {
+        replies[comment.id] = CommentList(scope, languageTag, comment.repliesToken).also { it.loadMore() }
+    }
+
+    fun cancel() = job.cancel()
+}
+
+@Composable
+private fun Comments(
+    opened: OpenComments,
+    playback: PlaybackController,
+    onClose: (() -> Unit)?,
+    onShowVideo: () -> Unit,
+) {
+    val song = opened.song
+    val state = opened.state
     val section = (state as? SectionState.Loaded)?.section
-    val topList = remember(section) { section?.let { CommentList(scope, languageTag, it.topToken) } }
-    val newestList = remember(section) { section?.newestToken?.let { CommentList(scope, languageTag, it) } }
-    val list = if (newest) newestList else topList
+    val list = if (opened.newest) opened.newestList else opened.topList
     LaunchedEffect(list) {
         if (list?.comments?.isEmpty() == true) list.loadMore()
     }
-    val replies = remember(section) { mutableStateMapOf<String, CommentList>() }
     val seek = rememberTimestampSeek(playback, section?.videoId, onShowVideo)
 
     // The full height at any time, so that the sheet keeps its size while a list loads
@@ -325,10 +399,10 @@ private fun Comments(
         NextSongButton(song, playback)
         if (section?.newestToken != null) {
             SortPicker(
-                newest = newest,
+                newest = opened.newest,
                 onSelect = {
-                    newest = it
-                    (if (it) newestList else topList)?.scroll?.requestScrollToItem(0)
+                    opened.newest = it
+                    (if (it) opened.newestList else opened.topList)?.scroll?.requestScrollToItem(0)
                 },
             )
         }
@@ -348,17 +422,15 @@ private fun Comments(
                 }
 
                 SectionState.Failed -> {
-                    item { Failure { attempt++ } }
+                    item { Failure { opened.load(playback) } }
                 }
 
                 is SectionState.Loaded -> {
                     if (list != null) {
                         comments(
                             list = list,
-                            replies = replies,
-                            onOpenReplies = { comment ->
-                                replies[comment.id] = CommentList(scope, languageTag, comment.repliesToken).also { it.loadMore() }
-                            },
+                            replies = opened.replies,
+                            onOpenReplies = opened::openReplies,
                             onSeek = seek,
                         )
                     }
@@ -376,7 +448,7 @@ private fun LazyListScope.comments(
 ) {
     items(list.comments, key = { it.id }) { comment ->
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CommentRow(comment, list.translations[comment.id], onSeek)
+            CommentRow(comment, list, onSeek)
             if (comment.repliesToken != null) {
                 val opened = replies[comment.id]
                 TextButton(
@@ -431,7 +503,7 @@ private fun Replies(
     onSeek: ((Long) -> Unit)?,
 ) {
     Column(Modifier.padding(start = 48.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        list.comments.forEach { key(it.id) { CommentRow(it, list.translations[it.id], onSeek, avatarSize = 24) } }
+        list.comments.forEach { key(it.id) { CommentRow(it, list, onSeek, avatarSize = 24) } }
         when {
             list.failed -> {
                 Failure(list::loadMore)
@@ -554,10 +626,11 @@ private fun SortPicker(
 @Composable
 private fun CommentRow(
     comment: PeekComment,
-    translation: CommentTranslation?,
+    list: CommentList,
     onSeek: ((Long) -> Unit)?,
     avatarSize: Int = 36,
 ) {
+    val translation = list.translations[comment.id]
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         AsyncImage(
             model = comment.authorImageUrl,
@@ -602,7 +675,12 @@ private fun CommentRow(
                     modifier = Modifier.padding(start = 4.dp),
                 )
             }
-            CommentText(translation?.text ?: comment.text, onSeek)
+            CommentText(
+                translation?.text ?: comment.text,
+                expanded = list.expanded[comment.id] == true,
+                onExpand = { list.expanded[comment.id] = it },
+                onSeek = onSeek,
+            )
             if (comment.likes != null || comment.isHearted || translation != null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -659,9 +737,10 @@ private fun TranslateButton(translation: CommentTranslation) {
 @Composable
 private fun CommentText(
     text: String,
+    expanded: Boolean,
+    onExpand: (Boolean) -> Unit,
     onSeek: ((Long) -> Unit)?,
 ) {
-    var expanded by remember(text) { mutableStateOf(false) }
     var overflows by remember(text) { mutableStateOf(false) }
     val linkColor = MaterialTheme.colorScheme.primary
     val styled =
@@ -676,9 +755,9 @@ private fun CommentText(
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
         )
-        if (overflows) {
+        if (overflows || expanded) {
             TextButton(
-                onClick = { expanded = !expanded },
+                onClick = { onExpand(!expanded) },
                 shapes = ButtonDefaults.shapes(),
                 contentPadding = PaddingValues(horizontal = 8.dp),
             ) {

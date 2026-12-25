@@ -85,7 +85,7 @@ object PeekComments {
         playback: PlaybackUiState,
         languageTag: String,
     ): PeekCommentSection? {
-        val shownVideo = playback.playingVideoId().takeIf { playback.currentSong?.id == song.id && it != song.id }
+        val shownVideo = playback.shownVideoOf(song)
         // Null when nobody answered in time
         val lookup =
             if (shownVideo == null) {
@@ -224,6 +224,9 @@ object PeekComments {
     /** After this the song's own comments are shown. */
     private val VIDEO_LOOKUP_TIMEOUT = 8.seconds
 }
+
+/** The music video of [song] while it is shown. */
+internal fun PlaybackUiState.shownVideoOf(song: SongItem): String? = playingVideoId().takeIf { currentSong?.id == song.id && it != song.id }
 
 /** The video whose timeline is playing: the music video while it is shown, otherwise the song. */
 internal fun PlaybackUiState.playingVideoId(): String? {
