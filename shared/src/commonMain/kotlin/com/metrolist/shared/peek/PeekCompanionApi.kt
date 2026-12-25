@@ -112,7 +112,10 @@ class PeekCompanionApi internal constructor(
         val imageUrl: String? = null,
         val durationMs: Long? = null,
         val rating: Double,
+        /** Last change of the rating */
         val ratedAt: Instant? = null,
+        /** Missing on a Music Companion that does not keep the rating history yet */
+        val firstRatedAt: Instant? = null,
         val lastListenedAt: Instant? = null,
         val videoId: String? = null,
     )
