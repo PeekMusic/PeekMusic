@@ -3084,7 +3084,7 @@ object PlayerState {
                     protocol = castProtocol,
                     hints = song.toContentHints(wantVideo = false),
                     audioQuality = playbackAudioQuality(),
-                    workDirectory = File(XdgUtils.getXdgCacheHome(), "metrolist/cast"),
+                    workDirectory = File(XdgUtils.getXdgCacheHome(), "peekmusic/cast"),
                     storedResources = {
                         listOf(
                             player.currentPlaybackResource.value,

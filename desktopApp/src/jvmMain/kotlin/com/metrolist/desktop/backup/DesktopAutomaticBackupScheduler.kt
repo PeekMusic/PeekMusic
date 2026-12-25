@@ -43,7 +43,7 @@ object DesktopAutomaticBackupScheduler {
                 while (true) {
                     snapshotFlow { settings.credentialsPending }.first { !it }
                     if (pruningPending) {
-                        val directory = File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
+                        val directory = File(XdgUtils.getXdgDataHome(), BACKUP_DIRECTORY)
                         val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(directory) } }
                         pruningPending = pruneResult.isFailure
                         if (pruneResult.isFailure) {
@@ -55,7 +55,7 @@ object DesktopAutomaticBackupScheduler {
                     }
                     val now = System.currentTimeMillis()
                     if (isAutoBackupDue(settings.autoBackupLastSuccessEpochMillis, now, frequency)) {
-                        val directory = File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
+                        val directory = File(XdgUtils.getXdgDataHome(), BACKUP_DIRECTORY)
                         val destination = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
                         val result =
                             withContext(Dispatchers.IO + NonCancellable) {
@@ -93,11 +93,15 @@ object DesktopAutomaticBackupScheduler {
             }
     }
 
+    // PeekMusic: versions up to 2.5.2 saved into Metrolist's folder. Those can still be restored, but nothing is deleted there.
     fun listBackups(): List<File> =
-        File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
-            .listFiles { file -> file.isFile && file.extension == "zip" }
-            .orEmpty()
-            .sortedByDescending(File::lastModified)
+        listOf(BACKUP_DIRECTORY, "metrolist/automatic-backups")
+            .flatMap { directory ->
+                File(XdgUtils.getXdgDataHome(), directory)
+                    .listFiles { file -> file.isFile && file.extension == "zip" }
+                    .orEmpty()
+                    .asList()
+            }.sortedByDescending(File::lastModified)
 
     private fun pruneBackups(directory: File) =
         DesktopBackupRestoreManager.backupLock.withLock {
@@ -112,6 +116,7 @@ object DesktopAutomaticBackupScheduler {
                 .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
         }
 
+    private const val BACKUP_DIRECTORY = "peekmusic/automatic-backups"
     private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L
     private const val MAX_RETAINED_BACKUPS = 10
