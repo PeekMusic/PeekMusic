@@ -179,6 +179,8 @@ import com.metrolist.desktop.window.asComposeFrameWindowScope
 import com.metrolist.desktop.window.desktopApplication
 import com.metrolist.desktop.window.findRenderApi
 import com.metrolist.desktop.window.findSkiaLayer
+import com.metrolist.desktop.window.jna.User32Extend
+import com.metrolist.desktop.window.jna.primaryDisplayAdapterName
 import com.metrolist.desktop.window.restoreWindowPosition
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.desktop.window.setWindowPlacement
@@ -240,6 +242,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.coreModule
+import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -756,7 +759,7 @@ private fun DesktopWindowScope.ThemeWindowBackground(color: Color) {
     // macOS needs the same layer background so a clipped corner never reveals the stock light layer.
     if (!OsUtil.isWindows && !OsUtil.isMac) return
     val window = awtWindow as? ComposeWindow ?: return
-    SideEffect {
+    LaunchedEffect(window, color) {
         val background = color.toAwtColor()
         window.background = background
         window.contentPane.background = background
@@ -865,6 +868,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 val _ = runCatching { AppState.release() }
                 val _ = runCatching { PlayerState.player.release() }
                 val _ = runCatching { DesktopImageLoader.release() }
+                val _ = runCatching { DesktopAnimatedArtworkCache.shutdownIfInitialized() }
                 val _ = runCatching { SentryManager.shutdown() }
                 deviceConnectRelease.join()
             }
@@ -1107,6 +1111,7 @@ private fun runDesktopApp(args: Array<String>) {
         osArch = System.getProperty("os.arch"),
         environment = System.getenv("SKIKO_RENDER_API"),
         property = System.getProperty("skiko.renderApi"),
+        primaryAdapterName = { User32Extend.instance?.primaryDisplayAdapterName() },
     )?.let { System.setProperty("skiko.renderApi", it) }
     if (OsUtil.isMac) {
         System.setProperty("apple.awt.enableTemplateImages", "true")
@@ -1234,6 +1239,11 @@ private fun runDesktopApp(args: Array<String>) {
             applicationScope.launch(Dispatchers.IO) {
                 runCatching { HistoryRepository.clearQueuedScrobbles() }
                     .onFailure { AppLogger.warning("Main", "Failed to clear legacy queued scrobbles", it) }
+                // Versions up to 2.5.2 downloaded a 50 MB PO token helper here. Nothing uses it now.
+                // Deletes by name, because deleteRecursively() would follow a linked directory.
+                val helperDirectory = File(XdgUtils.getXdgCacheHome(), "peekmusic/bgutil-pot-provider")
+                helperDirectory.listFiles { file -> file.name.startsWith("bgutil-") }?.forEach(File::delete)
+                helperDirectory.delete()
             }
 
             // Load independent HTTP/scrobble, storage index, playback, Home, and session state concurrently on IO.

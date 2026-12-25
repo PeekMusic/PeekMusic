@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -43,6 +44,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.LayoutBoundsHolder
+import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.peek.DesktopCanvasBackground
@@ -117,6 +120,7 @@ fun FullscreenContentLayout(
             val lyricsReplaceArtwork = LocalFullscreenArtworkIsStacked.current
             val coverWidth = bleedingArtworkWidth(maxWidth, availableHeight)
             val sideScale = sideBySidePlayerScale(maxWidth, availableHeight)
+            val lyricsPaneWidth = maxWidth / 2f
             Box(
                 modifier =
                     Modifier
@@ -170,6 +174,7 @@ fun FullscreenContentLayout(
                         }
 
                         if (lyricsFraction > 0.001f) {
+                            val lyricsScale = fullscreenPlayerScale(lyricsPaneWidth, availableHeight)
                             Box(
                                 modifier =
                                     Modifier
@@ -186,23 +191,27 @@ fun FullscreenContentLayout(
                                     modifier =
                                         Modifier
                                             .fillMaxHeight()
+                                            .wrapContentWidth(align = Alignment.Start, unbounded = true)
+                                            .width(minOf(lyricsPaneWidth, 800.dp * lyricsScale))
                                             .padding(
-                                                top = 78.dp * scale,
-                                                bottom = 62.dp * scale,
-                                                start = 50.dp * scale,
-                                                end = 50.dp * scale,
-                                            ).width(700.dp * scale),
+                                                top = 78.dp * lyricsScale,
+                                                bottom = 62.dp * lyricsScale,
+                                                start = 50.dp * lyricsScale,
+                                                end = 50.dp * lyricsScale,
+                                            ),
                                 ) {
-                                    LyricsSection(textSizeMultiplier = 1.45f * scale.coerceAtLeast(0.8f))
+                                    LyricsSection(textSizeMultiplier = 1.45f * lyricsScale.coerceAtLeast(0.8f))
                                 }
                             }
                         }
                     }
                 } else {
+                    val viewport = remember { LayoutBoundsHolder() }
                     Column(
                         modifier =
                             Modifier
                                 .fillMaxSize()
+                                .layoutBounds(viewport)
                                 .verticalScrollWithDrag(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -233,6 +242,7 @@ fun FullscreenContentLayout(
                             availableHeight = (availableHeight - 144.dp).coerceAtLeast(0.dp),
                             scale = scale,
                             toggleWindowFullscreen = toggleWindowFullscreen,
+                            titleViewport = viewport,
                             lyrics =
                                 if (lyricsReplaceArtwork && lyricsFraction > 0.001f) {
                                     {

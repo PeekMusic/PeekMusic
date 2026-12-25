@@ -83,7 +83,6 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.theme.appearanceDensity
-import com.metrolist.shared.youtube.playback.AndroidTokenProvider
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CancellationException
@@ -206,6 +205,9 @@ class MainActivity : ComponentActivity() {
         val pendingIntent =
             if (savedInstanceState?.containsKey("incomingIntent") == true) {
                 savedInstanceState.getParcelable<Intent>("incomingIntent")
+            } else if (intent.isRecognitionRelaunchedFromHistory()) {
+                // Recents replays the intent that first opened the task, which would turn the microphone on again.
+                null
             } else {
                 intent
             }
@@ -260,7 +262,7 @@ class MainActivity : ComponentActivity() {
         if (!(application as App).onboardingManager.isComplete) return
         val destination = incomingIntentState.value?.toIncomingDestination() as? IncomingDestination.PlayVideo ?: return
         lifecycleScope.launch {
-            (get<TokenProvider>() as? AndroidTokenProvider)?.prewarm()
+            get<TokenProvider>().prewarm()
         }
         get<PlayerConnection>().ensureConnected()
         incomingPlaybackSong =
@@ -428,3 +430,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private fun Intent.isRecognitionRelaunchedFromHistory(): Boolean =
+    action == MainActivity.ACTION_RECOGNITION && (flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0

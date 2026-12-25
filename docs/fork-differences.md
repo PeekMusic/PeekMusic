@@ -77,7 +77,7 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 | Fewer buttons over fullscreen music videos | Less clutter | `VideoFullscreenOverlay.kt`, `FullscreenPlayer.kt` | Adapt |
 | Upcoming songs can be cached ahead | Playback goes on without a connection | `PeekUpcomingPreCache.kt`, `DesktopUpcomingPreCache.kt`, `PeekIosUpcomingPreCache.kt`, `AudioCacheManager.kt` | Adapt |
 | Shuffle keeps only songs that were really played in front | Starting in the middle of a playlist shuffled only the rest | `MusicQueue.kt` | Adapt |
-| Crossfade also works on the playing device of a connected session | See [device-connect.md](device-connect.md) | `AndroidQueueTransitions.kt`, `PlayerState.kt` | Adapt |
+| Crossfade also works on a desktop that plays for a connected session | Upstream added it on Android only, see [device-connect.md](device-connect.md) | `PlayerState.kt`, repeat check in `AndroidQueueCoordinator.kt` | Android: upstream plus the repeat check. Desktop: adapt |
 | Home: one shelf for new releases, no podcasts in Speed Dial | Keeps music on top | `HomeShelfBuilder.kt`, `SpeedDialPolicy.kt` | Adapt |
 
 ## Features only PeekMusic has
@@ -98,7 +98,6 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 | Android: right colors for Samsung's preset palettes | Samsung reports a wrong base color | `SystemDynamicColorScheme.kt`, `Theme.kt` | Keep |
 | Windows records no dynamic start archive | The first start took 28 instead of 2.5 seconds ([#82](https://github.com/PeekMusic/PeekMusic/pull/82)) | `desktopApp/build.gradle.kts`, `packaging-integrity.gradle.kts` | Keep |
 | Desktop has more memory for compiled code | Upstream's 12 MB made the app stutter ([#78](https://github.com/PeekMusic/PeekMusic/pull/78)) | `desktopApp/build.gradle.kts` | Keep, unless upstream raises it |
-| Windows: the token helper ends with the app | It kept files open and blocked updates | `WindowsChildProcesses.kt`, `DesktopTokenProvider.kt` | Keep |
 | Linux: Escape closes menus and dialogs under Wayland | Missing in the window library | `DesktopWindow.kt` | Drop ours once upstream fixes it |
 | iOS: music videos play with their own sound | Picture and sound stay in step, as on Android | `IosPlaybackController.kt`, `IosMusicVideoSurfacePlayer.kt` | Adapt |
 | iOS: Spotify Canvas, so its code moved to `commonMain` | It was JVM only | `meow/nyx/spotlib/`, `DirectCanvasProvider.kt` | Upstream still edits these files under `jvmSharedMain`. Carry each change over by hand and replace JVM-only classes, for example with `kotlinx.io.IOException` and `kotlin.time.Clock` |

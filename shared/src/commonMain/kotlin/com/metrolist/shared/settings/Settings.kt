@@ -171,6 +171,7 @@ import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
+import com.metrolist.shared.constants.MusicMembershipKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
@@ -400,6 +401,9 @@ class Settings(
     var delegatedSessionId by preference(DelegatedSessionIdKey, "")
     var delegatedSessionDataSyncId by preference(DelegatedSessionDataSyncIdKey, "")
     var innerTubeAuthUser by preference("0")
+
+    // "<session fingerprint>:<MusicMembership>". Read it through InnerTube.SessionSnapshot.musicMembership().
+    var musicMembership by preference(MusicMembershipKey, "")
     var accountName by preference("")
     var accountEmail by preference("")
     var accountChannelHandle by preference("")
@@ -448,6 +452,9 @@ class Settings(
     var iosCustomFontRevision by preference(IosCustomFontRevisionKey, 0L)
     var animatedGradient by preference(true)
     var appIcon by preference(AppIconKey, "ORIGINAL")
+    internal val hasSavedAppIcon: Boolean
+        get() = settings.hasKey(AppIconKey)
+
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
 
     var appLayout by preference(AppLayout.EXPRESS)

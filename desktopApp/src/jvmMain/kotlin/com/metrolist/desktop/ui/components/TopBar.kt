@@ -76,6 +76,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -368,7 +369,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                             Row(
                                 modifier = Modifier.width(if (isWindowTight) 128.dp else 280.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
+                                horizontalArrangement = Arrangement.Absolute.Center,
                             ) {
                                 if (!isWindowTight) {
                                     IconButton(
@@ -726,64 +727,67 @@ private fun TitleBarLayout(
     val captionInsets = LocalCaptionBarInsets.current
     val trafficLightInset =
         if (OsUtil.isMac && !Settings.shared.enableSystemWindowFrame && !UiState.isNativeFullscreen) 78.dp else 0.dp
-    Layout(
-        contents =
-            listOf(
-                {
-                    Row(
-                        modifier = Modifier.fillMaxHeight(),
-                        horizontalArrangement = Arrangement.spacedBy(startSpacing),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = start,
-                    )
-                },
-                { Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) { center() } },
-                {
-                    Row(
-                        modifier = Modifier.fillMaxHeight(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = end,
-                    )
-                },
-            ),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(DesktopTitleBarHeight)
-                .background(background),
-    ) { (startMeasurables, centerMeasurables, endMeasurables), constraints ->
-        val width = constraints.maxWidth
-        val height = constraints.maxHeight
-        val edgePadding = 8.dp.roundToPx()
-        val leftInset = trafficLightInset.roundToPx() + edgePadding
-        val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
-        val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
-        // The start buttons cannot shrink, so in a narrow window the center gives up space to them. The end
-        // group keeps up to a quarter of the width and also gets whatever the center leaves unused.
-        val startPlaceable =
-            startMeasurables.first().measure(Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height))
-        val endReserve = endMeasurables.first().maxIntrinsicWidth(height).coerceAtMost(usableWidth / 4)
-        val centerMaxWidth = (usableWidth - startPlaceable.width - endReserve).coerceAtMost(usableWidth / 2)
-        val centerPlaceable =
-            centerMeasurables.first().measure(Constraints(maxWidth = centerMaxWidth, minHeight = height, maxHeight = height))
-        val endMaxWidth = usableWidth - startPlaceable.width - centerPlaceable.width
-        val endPlaceable =
-            endMeasurables.first().measure(Constraints(maxWidth = endMaxWidth, minHeight = height, maxHeight = height))
-        // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
-        val isRtl = layoutDirection == LayoutDirection.Rtl
-        val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
-        val rightPlaceable = if (isRtl) startPlaceable else endPlaceable
-        val leftEdge = leftInset + leftPlaceable.width
-        val rightEdge = width - rightInset - rightPlaceable.width
-        val centerX =
-            ((width - centerPlaceable.width) / 2)
-                .coerceAtMost(rightEdge - centerPlaceable.width)
-                .coerceAtLeast(leftEdge)
+    // The title bar draws its own background, so provide the content color a Material surface would.
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        Layout(
+            contents =
+                listOf(
+                    {
+                        Row(
+                            modifier = Modifier.fillMaxHeight(),
+                            horizontalArrangement = Arrangement.spacedBy(startSpacing),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = start,
+                        )
+                    },
+                    { Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) { center() } },
+                    {
+                        Row(
+                            modifier = Modifier.fillMaxHeight(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = end,
+                        )
+                    },
+                ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(DesktopTitleBarHeight)
+                    .background(background),
+        ) { (startMeasurables, centerMeasurables, endMeasurables), constraints ->
+            val width = constraints.maxWidth
+            val height = constraints.maxHeight
+            val edgePadding = 8.dp.roundToPx()
+            val leftInset = trafficLightInset.roundToPx() + edgePadding
+            val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
+            val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
+            // The start buttons cannot shrink, so in a narrow window the center gives up space to them. The end
+            // group keeps up to a quarter of the width and also gets whatever the center leaves unused.
+            val startPlaceable =
+                startMeasurables.first().measure(Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height))
+            val endReserve = endMeasurables.first().maxIntrinsicWidth(height).coerceAtMost(usableWidth / 4)
+            val centerMaxWidth = (usableWidth - startPlaceable.width - endReserve).coerceAtMost(usableWidth / 2)
+            val centerPlaceable =
+                centerMeasurables.first().measure(Constraints(maxWidth = centerMaxWidth, minHeight = height, maxHeight = height))
+            val endMaxWidth = usableWidth - startPlaceable.width - centerPlaceable.width
+            val endPlaceable =
+                endMeasurables.first().measure(Constraints(maxWidth = endMaxWidth, minHeight = height, maxHeight = height))
+            // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
+            val isRtl = layoutDirection == LayoutDirection.Rtl
+            val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
+            val rightPlaceable = if (isRtl) startPlaceable else endPlaceable
+            val leftEdge = leftInset + leftPlaceable.width
+            val rightEdge = width - rightInset - rightPlaceable.width
+            val centerX =
+                ((width - centerPlaceable.width) / 2)
+                    .coerceAtMost(rightEdge - centerPlaceable.width)
+                    .coerceAtLeast(leftEdge)
 
-        layout(width, height) {
-            leftPlaceable.place(leftInset, 0)
-            rightPlaceable.place(rightEdge, 0)
-            centerPlaceable.place(centerX, 0)
+            layout(width, height) {
+                leftPlaceable.place(leftInset, 0)
+                rightPlaceable.place(rightEdge, 0)
+                centerPlaceable.place(centerX, 0)
+            }
         }
     }
 }
@@ -1530,7 +1534,6 @@ private fun TopBarPlaybackProgress(color: Color) {
         drawRect(color.copy(alpha = 0.2f))
         drawRect(
             color,
-            topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width * (1f - progress) else 0f, 0f),
             size = Size(size.width * progress, size.height),
         )
     }
