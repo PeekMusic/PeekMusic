@@ -79,6 +79,21 @@ func TestPeekFriendsSeeTheSongOnlyWhenAllowed(t *testing.T) {
 	if f := got.Friends[0]; f.Track != nil || f.CanListen {
 		t.Fatalf("Nina still sees %v after Mira switched it off", f)
 	}
+
+	// Apps drop the song of a friend who goes offline, so the same song has to arrive again after a short break.
+	server.peekClientGone(party)
+	peekPlays(t, server, mira, "One")
+	server.peekRefreshPresence(store)
+	server.peekClientGone(mira)
+	peekDrain(nina)
+	again := withFeatures(newClient("mira-again", nil), FeaturePeekFriends, FeaturePeekParty)
+	peekAuth(t, server, again, peekMiraToken, "Mira")
+	peekPlays(t, server, again, "One")
+	server.peekRefreshPresence(store)
+	peekNext(t, nina, MsgTypeFriendsListening, &got)
+	if f := got.Friends[0]; f.Track.GetTitle() != "One" || !f.CanListen {
+		t.Fatalf("Nina sees %v after Mira came back", f)
+	}
 }
 
 func TestPeekListenIn(t *testing.T) {

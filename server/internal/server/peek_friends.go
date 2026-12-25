@@ -55,7 +55,7 @@ type peekState struct {
 	once    sync.Once
 	migrate sync.Once
 	waiting map[string]map[*Client]time.Time // listen requests by the friend they wait for (peek_listen.go)
-	shown   map[string]string                // last friends_listening per friend code; never changed in place
+	shown   map[string]string                // last friends_listening per friend code while it is online
 }
 
 type peekInvite struct {
@@ -337,6 +337,7 @@ func (s *Server) peekClientGone(c *Client) {
 		delete(s.peek.byCode[pc.code], c)
 		if len(s.peek.byCode[pc.code]) == 0 {
 			delete(s.peek.byCode, pc.code)
+			delete(s.peek.shown, pc.code) // friends forget it too when they see the code offline
 		}
 	}
 	s.peek.mu.Unlock()
