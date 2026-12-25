@@ -5,7 +5,9 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
+	"slices"
 	"sort"
 	"time"
 
@@ -48,6 +50,8 @@ type PersistentRoom struct {
 	PendingSuggestions []PersistentSuggestion `json:"pending_suggestions"`
 	HostDisconnectedAt *time.Time             `json:"host_disconnected_at,omitempty"`
 	PeekKind           peekpb.RoomKind        `json:"peek_kind,omitempty"` // PeekMusic: PeekParty room kinds
+	PeekBanned         []string               `json:"peek_banned,omitempty"`
+	PeekKicked         bool                   `json:"peek_kicked,omitempty"`
 }
 
 // PersistentSuggestion is a serializable version of Suggestion
@@ -140,7 +144,7 @@ func persistRoomLocked(s *Server, room *Room, sessions []PersistentSession) (roo
 			client.setSessionToken(token)
 		}
 		isHost := room.State.HostID == userID
-		disconnectedUsers[userID] = &Session{UserID: userID, Username: client.userName(), RoomCode: room.Code, IsHost: isHost}
+		disconnectedUsers[userID] = &Session{UserID: userID, Username: client.userName(), RoomCode: room.Code, IsHost: isHost, PeekCode: s.peekMemberCode(room, client)}
 		sessions = append(sessions, PersistentSession{
 			Token:    token,
 			UserID:   userID,
@@ -176,6 +180,8 @@ func persistRoomLocked(s *Server, room *Room, sessions []PersistentSession) (roo
 			PendingSuggestions: pendingSuggestions,
 			HostDisconnectedAt: room.HostDisconnectedAt,
 			PeekKind:           room.PeekKind,
+			PeekBanned:         slices.Sorted(maps.Keys(room.PeekBanned)),
+			PeekKicked:         room.PeekKicked,
 		},
 		Sessions: sessions,
 	}, true
@@ -489,6 +495,11 @@ func (s *Server) restoreRoomLocked(record roomRecord, flushedAt time.Time, offli
 		OwnerID:            persistentRoom.OwnerID,
 		TrackRevision:      persistentRoom.TrackRevision,
 		PeekKind:           persistentRoom.PeekKind,
+		PeekBanned:         make(map[string]struct{}),
+		PeekKicked:         persistentRoom.PeekKicked,
+	}
+	for _, code := range persistentRoom.PeekBanned {
+		room.PeekBanned[code] = struct{}{}
 	}
 	for _, ps := range persistentRoom.PendingSuggestions {
 		room.PendingSuggestions[ps.ID] = &Suggestion{
