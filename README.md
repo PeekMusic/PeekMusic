@@ -123,7 +123,7 @@ Discord, Last.fm and ListenBrainz are still there. They stay off until you turn 
 
 ## Download
 
-All builds are on [GitHub Releases](https://github.com/PeekMusic/PeekMusic/releases/latest).
+Get the newest version from [peekmusic.org](https://peekmusic.org/#download). All builds are also on [GitHub Releases](https://github.com/PeekMusic/PeekMusic/releases/latest).
 
 - **Android** (Android 7+): the APK, or [add it to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/PeekMusic/PeekMusic/).
 - **Windows** (x64): the installer, or the portable ZIP.
