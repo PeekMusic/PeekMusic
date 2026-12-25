@@ -171,7 +171,7 @@ object ListenTogetherState {
     }
 
     private fun migrateLegacySettings() {
-        val legacyFile = File(XdgUtils.getXdgConfigHome(), "metrolist/listen_together.properties")
+        val legacyFile = File(XdgUtils.getXdgConfigHome(), "peekmusic/listen_together.properties")
         val migratedFile = File(legacyFile.parentFile, "${legacyFile.name}.migrated")
         if (!legacyFile.isFile || migratedFile.exists()) return
         val properties = Properties().apply { legacyFile.inputStream().use { load(it) } }
