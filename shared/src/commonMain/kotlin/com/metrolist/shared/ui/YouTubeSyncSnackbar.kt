@@ -11,12 +11,15 @@ import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.youtube_sync_failed
+import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+
+private const val PLAYLIST_REFRESH = "playlist-membership"
 
 @Composable
 fun YouTubeSyncSnackbar(snackbarHostState: SnackbarHostState) {
@@ -25,11 +28,14 @@ fun YouTubeSyncSnackbar(snackbarHostState: SnackbarHostState) {
         var dismissedFailure: YouTubeSyncState.Failure? = null
         YouTubeSyncState.failures
             .combine(PlaybackNetworkStateStore.state) { failures, network ->
-                if (network.connected) failures.values.firstOrNull() else null
+                // PeekMusic: refreshing saved playlists in the background keeps their songs and is tried again with the
+                // library, so a failure there is nothing the user has to act on.
+                if (network.connected) failures.values.firstOrNull { it.operation != PLAYLIST_REFRESH } else null
             }.distinctUntilChanged()
             .collectLatest { current ->
                 val failure = current ?: return@collectLatest
                 if (failure === dismissedFailure || YouTubeSessionState.showExpiredSessionNotice.value) return@collectLatest
+                YtLogger.w("LibrarySync", "Reporting a failed sync operation=${failure.operation.substringBefore(':')}")
                 val result =
                     snackbarHostState.showSnackbar(
                         message = getString(Res.string.youtube_sync_failed),
