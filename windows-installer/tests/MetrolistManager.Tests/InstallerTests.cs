@@ -87,6 +87,32 @@ public sealed class InstallerTests
     }
 
     [Fact]
+    public void Apply_keeps_the_existing_app_when_extraction_fails()
+    {
+        using var temp = new TempDirectory();
+        var root = temp.Combine("PeekMusic");
+        InstallOld(temp, root);
+        var archivePath = TestFiles.WriteStoredPayload(temp.Path, "14.0.2");
+        using (var archive = PayloadArchive.Open(archivePath, "14.0.2", TargetArchitectures.Current))
+        {
+            archive.Verify(TestContext.Current.CancellationToken);
+            // The file changes after verification, so extraction must catch it.
+            TestFiles.CorruptLauncher(archivePath);
+            Assert.Throws<ManagerException>(() => Installer.Apply(new ApplyRequest
+            {
+                Archive = archive,
+                InstallRoot = root,
+                ManagerSource = TestFiles.WriteManager(temp.Path),
+                ExpectedVersion = "14.0.2",
+            }));
+        }
+        Assert.True(File.Exists(Installer.LauncherPath(root)));
+        Assert.Equal("old", File.ReadAllText(Path.Combine(root, Installer.AppDirectoryName, "old.txt")));
+        Assert.Equal("14.0.1", Installer.ReadMarker(root).Version);
+        Assert.False(Directory.Exists(Path.Combine(root, Installer.StagingDirectoryName)));
+    }
+
+    [Fact]
     public void A_failed_fresh_install_stays_retryable()
     {
         using var temp = new TempDirectory();

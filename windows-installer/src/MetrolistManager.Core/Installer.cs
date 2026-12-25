@@ -24,6 +24,8 @@ public sealed class ApplyRequest
 public static class Installer
 {
     public const string AppDirectoryName = "app";
+    /// <summary>PeekMusic: the new version is extracted here first and only then takes the place of <c>app</c>.</summary>
+    public const string StagingDirectoryName = "app.new";
     public const string ManagerDirectoryName = "manager";
     public const string ManagerExecutable = "PeekMusicManager.exe";
     private const string MarkerName = "install.json";
@@ -99,8 +101,24 @@ public static class Installer
         var managerDestination = Path.Combine(managerDirectory, ManagerExecutable);
         using var managerSource = OpenManagerSource(request.ManagerSource, managerDestination);
         var appDirectory = Path.Combine(root, AppDirectoryName);
+        var stagingDirectory = Path.Combine(root, StagingDirectoryName);
         try
         {
+            // PeekMusic: a full disk or a broken download must not cost the version that is installed.
+            try
+            {
+                FileSystem.RemoveAll(stagingDirectory);
+                Directory.CreateDirectory(stagingDirectory);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                throw ManagerException.Wrap("Prepare the new version", error);
+            }
+            archive.Extract(stagingDirectory);
+            if (!File.Exists(Path.Combine(stagingDirectory, PayloadArchive.Launcher)))
+            {
+                throw new ManagerException("The extracted payload does not contain a regular PeekMusic.exe launcher");
+            }
             try
             {
                 RemoveLauncherForReplacement(root);
@@ -116,24 +134,11 @@ public static class Installer
                     AppProcesses.StopHelpers(root);
                 }
                 FileSystem.RemoveAll(appDirectory);
-                Directory.CreateDirectory(appDirectory);
+                MoveIntoPlace(stagingDirectory, appDirectory);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
                 throw ManagerException.Wrap("Replace the existing application", error);
-            }
-            try
-            {
-                archive.Extract(appDirectory);
-                if (!File.Exists(LauncherPath(root)))
-                {
-                    throw new ManagerException("The extracted payload does not contain a regular PeekMusic.exe launcher");
-                }
-            }
-            catch
-            {
-                TryRemove(appDirectory);
-                throw;
             }
             Directory.CreateDirectory(managerDirectory);
             if (managerSource is not null)
@@ -148,7 +153,31 @@ public static class Installer
             // A failed fresh install leaves an empty directory so that a retry passes the ownership check.
             throw ManagerException.Join(error, TryRemove(appDirectory), TryRemove(managerDirectory));
         }
+        finally
+        {
+            TryRemove(stagingDirectory);
+        }
     }
+
+    /// <summary>Renames the extracted version. A virus scanner can hold new files for a moment, so this tries for a while.</summary>
+    private static void MoveIntoPlace(string source, string destination)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                Directory.Move(source, destination);
+                return;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException && attempt < MoveAttempts)
+            {
+                Thread.Sleep(MoveRetryDelay);
+            }
+        }
+    }
+
+    private const int MoveAttempts = 40;
+    private static readonly TimeSpan MoveRetryDelay = TimeSpan.FromMilliseconds(250);
 
     private const int LauncherRemovalAttempts = 20;
     private static readonly TimeSpan LauncherRemovalRetryDelay = TimeSpan.FromMilliseconds(100);

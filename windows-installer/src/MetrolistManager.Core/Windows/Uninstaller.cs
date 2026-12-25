@@ -83,6 +83,7 @@ public static class Uninstaller
             {
                 AppProcesses.StopHelpers(root);
                 FileSystem.RemoveAll(Path.Combine(root, Installer.AppDirectoryName));
+                FileSystem.RemoveAll(Path.Combine(root, Installer.StagingDirectoryName));
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {

@@ -111,6 +111,7 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 | AI model list is updated by hand only | Upstream's schedule uses paid runners and commits to `main` | `update-ai-models.yml` | Keep |
 | Android release is the `standard` flavor, built and signed locally | The `foss` flavor has no updater and no PeekLyrics | `androidApp/build.gradle.kts`, `AppUpdateManager.kt` | Keep the file name in `PeekFork.releaseApkName`, older versions look for it |
 | Own copy of the Windows installer | It installs PeekMusic, not Metrolist | `windows-installer/` (git subtree), `reusable-windows-manager.yml` | Update with `git subtree pull --squash`, then merge with a merge commit |
+| The Windows installer extracts the new version before it removes the old one | A full disk or a broken extraction left no app at all | `Installer.cs`, `AppProcesses.cs`, `Uninstaller.cs` | Keep |
 | `.deb`, `.rpm`, AUR recipe, AppImage update file, SideStore source | More ways to install | `packaging/`, `build_linux_packages.sh`, `generate_peek_sidestore_source.py` | Keep |
 | The IPA is packed without directory entries | Our extra text files pushed it over upstream's 32 KiB limit for the file index | `build_ios.sh` | Keep |
 | Website and party server live in this repository | One place for everything public | `website/`, `server/` | Not part of upstream |
