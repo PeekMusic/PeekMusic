@@ -1,0 +1,27 @@
+// PeekMusic: PeekParty rooms. Like peek_friends.proto these are only payloads for upstream's envelope; clients
+// announce them with the "peek_party_v1" feature. Never renumber released fields.
+syntax = "proto3";
+
+package peekparty;
+
+option go_package = "github.com/MetrolistGroup/metroserver/proto/peek";
+
+enum RoomKind {
+  // A room from upstream's create_room (Metrolist, PeekMusic up to 2.6.0): the host approves everyone.
+  ROOM_KIND_CLASSIC = 0;
+  // Friends listen in on one person. They cannot suggest songs, and the room ends when that person leaves.
+  ROOM_KIND_LISTEN = 1;
+  // A shared party. The code or link lets people in without asking the host.
+  ROOM_KIND_PARTY = 2;
+}
+
+// Client -> server, "create_party_room". Answered like create_room, with "room_created" and then "party_state".
+message CreatePartyRoomPayload {
+  string username = 1;
+  RoomKind kind = 2; // ROOM_KIND_LISTEN or ROOM_KIND_PARTY
+}
+
+// Server -> client, "party_state": sent after room_created, join_approved and reconnected. Classic rooms send none.
+message PartyStatePayload {
+  RoomKind kind = 1;
+}

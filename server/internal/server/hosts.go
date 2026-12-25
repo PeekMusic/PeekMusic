@@ -3,6 +3,7 @@ package server
 import (
 	"time"
 
+	peekpb "github.com/MetrolistGroup/metroserver/proto/peek"
 	"go.uber.org/zap"
 )
 
@@ -92,12 +93,12 @@ func (s *Server) replayHostWork(host *Client, joins []JoinRequestPayload, sugges
 // pickDeputy chooses the eligible connected client with the lowest measured
 // round trip, so control lands on the best-connected listener. Clients
 // without a measurement rank last; ties break on user ID for determinism.
-func pickDeputy(clients map[string]*Client) *Client {
+func pickDeputy(room *Room) *Client {
 	var best *Client
 	var bestRTT int64
 	var bestID string
-	for id, client := range clients {
-		if !canHostClient(client) || client.isClosed() {
+	for id, client := range room.Clients {
+		if !peekMayHost(room, client) || client.isClosed() { // PeekMusic: PeekParty room kinds
 			continue
 		}
 		rtt := client.roundTripMs()
@@ -114,6 +115,9 @@ func pickDeputy(clients map[string]*Client) *Client {
 // hostlessDeadLocked reports whether a room without a host can never get one:
 // nobody connected may host and nobody disconnected may come back.
 func hostlessDeadLocked(room *Room) bool {
+	if room.PeekKind == peekpb.RoomKind_ROOM_KIND_LISTEN { // PeekMusic: listening in ends with its host
+		return room.State.HostID == ""
+	}
 	return room.State.HostID == "" && len(room.Clients) > 0 && len(room.DisconnectedUsers) == 0
 }
 
@@ -178,7 +182,7 @@ func (s *Server) failoverHostsOnce(now time.Time) {
 			room.syncMu.Unlock()
 			continue
 		}
-		deputy := pickDeputy(room.Clients)
+		deputy := pickDeputy(room)
 		if deputy == nil {
 			room.mu.Unlock()
 			room.syncMu.Unlock()
