@@ -10,6 +10,7 @@ top. It runs at `wss://listen.peekmusic.org/ws` (see `website/README.md` for the
 - `internal/server/peek_friends*.go`: accounts (a random app token, stored only as its SHA-256), friend codes,
   friend requests, presence, party invites and account deletion.
 - `peekproto/peek_party.proto` and `internal/server/peek_party.go`: room kinds and kicked people, see below.
+- `internal/server/peek_listen.go`: what friends play and listening in, see below.
 - Upstream code only calls into these files from places marked `PeekMusic:`.
 - `authenticate` with `presence_only`: the party connection signs in so friends see which party you are in, but
   gets no friend messages; the app keeps a separate friends connection for those.
@@ -24,7 +25,7 @@ Apps with the feature `peek_party_v1` create rooms with `create_party_room` and 
 | Kind | Joining by code or link | Suggestions | When the host leaves |
 |---|---|---|---|
 | Classic (`create_room`: Metrolist, PeekMusic up to 2.6.0) | the host approves | the host approves | passes to any app that may host |
-| Listen | the host approves | refused (`suggestions_disabled`) | the room closes |
+| Listen | friends of the host at once, nobody else | refused (`suggestions_disabled`) | the room closes |
 | Party | at once, even while the host reconnects (exception: [kicked people](#kicked-people)) | the host approves | passes only to apps with `peek_party_v1` |
 
 Older apps can join every kind and get no `party_state`. Friends do not see listening rooms as a party.
@@ -32,8 +33,21 @@ Older apps can join every kind and get no `party_state`. Friends do not see list
 ### Kicked people
 
 Party and listening rooms remember the friend code of everyone the host kicks, stored with the room. They are
-rejected with `join_rejected` until the host invites them again. Someone who reports no friend code cannot be
-recognised, so after the first kick the host approves people without one. A new friends account gets around the ban.
+rejected with `join_rejected` until the host invites them to the party again. Someone who reports no friend code cannot be
+recognised, so after the first kick in a party the host approves people without one. A new friends account gets around the ban.
+
+### Listening in
+
+All of this runs on the friends connection and needs `peek_party_v1`. What people play is kept in memory only;
+a listening room is stored like any other room until it closes.
+
+- `listening_status` (app): what the user plays, sent only while they let friends listen in. `allowed = false` or no
+  track clears it.
+- `friends_listening` (server): what friends play, after `friends_status` and then at most every two seconds for
+  friends that changed. `can_listen` is false while the friend is in a party or listens in on someone.
+- `request_listen` (app): listen in on a friend. If the friend has no listening room yet, their app gets
+  `listen_request` and opens one with `create_party_room`. The server then sends `listen_ready` with the code to join.
+  An empty code means it is not possible right now. No answer within 30 seconds means the friend's app did not react.
 
 ### Friends messages
 

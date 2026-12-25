@@ -54,6 +54,8 @@ type peekState struct {
 	clients map[*Client]*peekClient
 	once    sync.Once
 	migrate sync.Once
+	waiting map[string]map[*Client]time.Time // listen requests by the friend they wait for (peek_listen.go)
+	shown   map[string]string                // last friends_listening per friend code; never changed in place
 }
 
 type peekInvite struct {
@@ -69,6 +71,9 @@ type peekClient struct {
 	presence string // last presence sent to friends: name + room
 	adds     []time.Time
 	invites  []time.Time
+	listens  []time.Time
+	// listening is what this connection shows friends; nil while it does not let them listen in.
+	listening *peekListening
 }
 
 func (s *Server) handlePeekMessage(c *Client, msgType string, payload []byte) bool {
@@ -89,6 +94,10 @@ func (s *Server) handlePeekMessage(c *Client, msgType string, payload []byte) bo
 		s.peekDeleteAccount(c)
 	case MsgTypeCreatePartyRoom:
 		s.peekCreatePartyRoom(c, payload)
+	case MsgTypeListeningStatus:
+		s.peekListeningStatus(c, payload)
+	case MsgTypeRequestListen:
+		s.peekRequestListen(c, payload)
 	default:
 		return false
 	}
@@ -256,6 +265,7 @@ func (s *Server) peekSendStatus(store *peekStore, c *Client, code string) {
 		}
 	}
 	c.sendMessage(s.logger, MsgTypeFriendsStatus, status)
+	s.peekSendListening(store, c, code)
 }
 
 // peekBroadcastPresence tells code's online friends how code looks now.
@@ -291,6 +301,8 @@ func (s *Server) peekRefreshPresence(store *peekStore) {
 		codes = append(codes, code)
 	}
 	s.peek.mu.Unlock()
+	s.peekDropWaiting(time.Now())
+	s.peekRefreshListening(store, codes)
 	for _, code := range codes {
 		info := s.peekInfo(store, code)
 		signature := info.Username + "\x00" + info.ActiveRoomCode
@@ -412,6 +424,8 @@ func (s *Server) peekAddFriend(c *Client, payload []byte) {
 		c.reply(s.logger, MsgTypeFriendAdded, &pb.FriendAddedPayload{FriendCode: target, Success: true, Username: targetName})
 		c.sendMessage(s.logger, MsgTypeFriendPresenceUpdate, &pb.FriendPresenceUpdatePayload{Friend: s.peekInfo(store, target)})
 		sendToAll(s, s.peekOnline(target), MsgTypeFriendPresenceUpdate, &pb.FriendPresenceUpdatePayload{Friend: s.peekInfo(store, me)})
+		s.peekSendListeningTo(me, target)
+		s.peekSendListeningTo(target, me)
 	}
 }
 
@@ -435,6 +449,8 @@ func (s *Server) peekAccept(c *Client, payload []byte) {
 	}
 	sendToAll(s, s.peekOnline(me), MsgTypeFriendPresenceUpdate, &pb.FriendPresenceUpdatePayload{Friend: s.peekInfo(store, from)})
 	sendToAll(s, s.peekOnline(from), MsgTypeFriendPresenceUpdate, &pb.FriendPresenceUpdatePayload{Friend: s.peekInfo(store, me)})
+	s.peekSendListeningTo(me, from)
+	s.peekSendListeningTo(from, me)
 }
 
 // peekRemove ends a friendship, withdraws my request or declines theirs. Both sides hear friend_removed.
