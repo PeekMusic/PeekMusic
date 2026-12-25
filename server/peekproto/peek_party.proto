@@ -25,3 +25,47 @@ message CreatePartyRoomPayload {
 message PartyStatePayload {
   RoomKind kind = 1;
 }
+
+message ListeningTrack {
+  string id = 1;
+  string title = 2;
+  string artist = 3;
+  string thumbnail = 4;
+}
+
+// Client -> server on the friends connection, "listening_status": sent while the user lets friends listen in, on every
+// track or play/pause change, and once with allowed = false when they switch it off. Kept in memory only.
+message ListeningStatusPayload {
+  bool allowed = 1;
+  ListeningTrack track = 2; // unset when nothing is loaded
+  bool is_playing = 3;
+}
+
+message FriendListening {
+  string friend_code = 1;
+  ListeningTrack track = 2; // unset = shows nothing (any more)
+  bool is_playing = 3;
+  // False while the friend is in a party or listens in on someone; the track is still shown.
+  bool can_listen = 4;
+}
+
+// Server -> client on the friends connection, "friends_listening": after friends_status every friend who shows a track,
+// possibly in several messages, later only friends that changed. A friend who goes offline sends no extra message.
+message FriendsListeningPayload {
+  repeated FriendListening friends = 1;
+}
+
+// "request_listen" (client -> server): listen in on this friend. Answered with "listen_ready", which can take a moment
+// while the friend's app opens a room; the app gives up by itself after a timeout.
+// "listen_request" (server -> client): a friend wants to listen in. The app creates a ROOM_KIND_LISTEN room on its
+// party connection without asking, and leaves it when nobody listens any more. friend_code is who asks.
+message ListenRequestPayload {
+  string friend_code = 1;
+}
+
+// Server -> client, "listen_ready": join room_code with join_room. An empty room_code means listening in is not
+// possible right now.
+message ListenReadyPayload {
+  string friend_code = 1;
+  string room_code = 2;
+}

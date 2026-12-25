@@ -14,7 +14,7 @@ import (
 const (
 	MsgTypeCreatePartyRoom = "create_party_room"
 	MsgTypePartyState      = "party_state"
-	FeaturePeekParty       = "peek_party_v1" // room kinds, ban list
+	FeaturePeekParty       = "peek_party_v1" // room kinds, ban list, listening in
 )
 
 func (s *Server) peekCreatePartyRoom(c *Client, payload []byte) {
@@ -33,6 +33,9 @@ func (s *Server) peekCreatePartyRoom(c *Client, payload []byte) {
 		return
 	}
 	s.createRoom(c, create, p.Kind)
+	if room := c.currentRoom(); room != nil && p.Kind == pb.RoomKind_ROOM_KIND_LISTEN && room.PeekKind == p.Kind {
+		s.peekListenRoomOpened(c, room)
+	}
 }
 
 // peekSendPartyState tells c what kind of room it is in. Classic rooms and older apps get nothing.
@@ -45,21 +48,35 @@ func (s *Server) peekSendPartyState(c *Client, room *Room) {
 
 // peekAnswerJoin decides about joiner, who is already pending, without asking the host: people the host kicked stay
 // out, everyone else gets into a party at once, even while the host is reconnecting. After a kick, someone without a
-// friend code could be the kicked person, so the host is asked. It reports whether it handled the request.
+// friend code could be the kicked person, so the host is asked. Only the host's friends can listen in. It reports
+// whether it handled the request.
 func (s *Server) peekAnswerJoin(room *Room, joiner *Client) bool {
 	code := s.peekCode(joiner)
 	room.mu.RLock()
 	_, banned := room.PeekBanned[code]
 	kicked := room.PeekKicked
 	room.mu.RUnlock()
-	if banned {
+	reject := func(reason string) bool {
 		// Queued before releasing the affiliation, like every rejection.
-		joiner.sendMessage(s.logger, MsgTypeJoinRejected, JoinRejectedPayload{Reason: "The host removed you from this party"})
+		joiner.sendMessage(s.logger, MsgTypeJoinRejected, JoinRejectedPayload{Reason: reason})
 		s.removePendingJoin(joiner)
 		return true
 	}
-	if room.PeekKind != pb.RoomKind_ROOM_KIND_PARTY || (kicked && code == "") {
+	if banned {
+		return reject("The host removed you from this party")
+	}
+	switch room.PeekKind {
+	case pb.RoomKind_ROOM_KIND_CLASSIC:
 		return false
+	case pb.RoomKind_ROOM_KIND_LISTEN:
+		store, ok := s.peekReady()
+		if !ok || code == "" || !store.areFriends(s.peekHostCode(room), code) {
+			return reject("Only friends can listen in")
+		}
+	default:
+		if kicked && code == "" {
+			return false
+		}
 	}
 	s.admitJoin(joiner, room, joiner.clientID(), false)
 	s.removePendingJoin(joiner) // only still pending when the room filled up in between

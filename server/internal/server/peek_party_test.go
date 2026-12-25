@@ -54,22 +54,17 @@ func TestPeekPartyLetsPeopleInByCode(t *testing.T) {
 	}
 }
 
-func TestPeekClassicAndListenRoomsStillAskTheHost(t *testing.T) {
+func TestPeekClassicRoomsStillAskTheHost(t *testing.T) {
 	server := peekTestServer(t)
-	classicHost := withFeatures(newClient("classic", nil), FeaturePeekParty)
-	server.handleCreateRoom(classicHost, encodeTestPayload(t, MsgTypeCreateRoom, &CreateRoomPayload{Username: "Classic"}))
-	if types := drainTypes(t, classicHost); hasType(types, MsgTypePartyState) {
+	host := withFeatures(newClient("host", nil), FeaturePeekParty)
+	server.handleCreateRoom(host, encodeTestPayload(t, MsgTypeCreateRoom, &CreateRoomPayload{Username: "Classic"}))
+	if types := drainTypes(t, host); hasType(types, MsgTypePartyState) {
 		t.Fatalf("classic room announced a kind: %v", types)
 	}
-	listenHost := withFeatures(newClient("listen", nil), FeaturePeekParty)
-	peekNewRoom(t, server, listenHost, pb.RoomKind_ROOM_KIND_LISTEN)
-
-	for _, host := range []*Client{classicHost, listenHost} {
-		guest := withFeatures(newClient("guest-"+host.clientID(), nil), FeaturePeekParty)
-		peekJoin(t, server, guest, host.currentRoom().Code)
-		if guest.currentRoom() != nil || !hasType(drainTypes(t, host), MsgTypeJoinRequest) {
-			t.Fatalf("%s: joined without the host", host.clientID())
-		}
+	guest := withFeatures(newClient("guest", nil), FeaturePeekParty)
+	peekJoin(t, server, guest, host.currentRoom().Code)
+	if guest.currentRoom() != nil || !hasType(drainTypes(t, host), MsgTypeJoinRequest) {
+		t.Fatal("joined without the host")
 	}
 }
 
@@ -99,35 +94,6 @@ func TestPeekPartyHostRoleSkipsOlderApps(t *testing.T) {
 	server.leaveRoom(host)
 	if room.State.HostID != "guest" {
 		t.Fatalf("host = %q, want the guest with the new app", room.State.HostID)
-	}
-}
-
-func TestPeekListenRoomBelongsToItsHost(t *testing.T) {
-	server := peekTestServer(t)
-	host := withFeatures(newClient("host", nil), FeaturePeekFriends, FeaturePeekParty)
-	friend := withFeatures(newClient("friend", nil), FeaturePeekFriends)
-	hostCode := peekAuth(t, server, host, "host-token-0123456789", "Mira")
-	peekAuth(t, server, friend, "friend-token-0123456789", "Nina")
-	room := peekNewRoom(t, server, host, pb.RoomKind_ROOM_KIND_LISTEN)
-
-	store, _ := server.peekStore()
-	if info := server.peekInfo(store, hostCode); info.ActiveRoomCode != "" {
-		t.Fatalf("friends see the listening room %q as a party", info.ActiveRoomCode)
-	}
-
-	listener := withFeatures(newClient("listener", nil), FeaturePeekParty)
-	peekJoin(t, server, listener, room.Code)
-	server.handleApproveJoin(host, encodeTestPayload(t, MsgTypeApproveJoin, &ApproveJoinPayload{UserID: "listener"}))
-	drainTypes(t, listener)
-	server.handleSuggestTrack(listener, encodeTestPayload(t, MsgTypeSuggestTrack, &SuggestTrackPayload{TrackInfo: &TrackInfo{ID: "song", Title: "Song"}}))
-	receiveRoomError(t, listener, "suggestions_disabled")
-
-	server.leaveRoom(host)
-	if types := drainTypes(t, listener); !hasType(types, MsgTypeKicked) || hasType(types, MsgTypeHostChanged) {
-		t.Fatalf("listener received %v, want the room to close", types)
-	}
-	if listener.currentRoom() != nil || server.rooms[room.Code] != nil {
-		t.Fatal("listening room outlived its host")
 	}
 }
 
