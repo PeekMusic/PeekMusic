@@ -98,6 +98,10 @@ func (s *Server) handlePeekMessage(c *Client, msgType string, payload []byte) bo
 		s.peekListeningStatus(c, payload)
 	case MsgTypeRequestListen:
 		s.peekRequestListen(c, payload)
+	case MsgTypeRequestParty:
+		s.peekRequestParty(c)
+	case MsgTypeAnswerPartyRequest:
+		s.peekAnswerPartyRequest(c, payload)
 	default:
 		return false
 	}
@@ -158,7 +162,7 @@ func (s *Server) peekInfo(store *peekStore, code string) *pb.FriendInfo {
 		if name := c.userName(); name != "" {
 			info.Username = name
 		}
-		if room := c.currentRoom(); room != nil && room.PeekKind != pb.RoomKind_ROOM_KIND_LISTEN && info.ActiveRoomCode == "" {
+		if room := c.currentRoom(); room != nil && room.peekKind() != pb.RoomKind_ROOM_KIND_LISTEN && info.ActiveRoomCode == "" {
 			info.ActiveRoomCode = room.Code
 		}
 	}

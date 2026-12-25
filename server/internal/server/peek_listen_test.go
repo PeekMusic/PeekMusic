@@ -147,3 +147,64 @@ func TestPeekListenIn(t *testing.T) {
 		t.Fatal("listening room outlived its host")
 	}
 }
+
+func TestPeekListeningBecomesPartyWhenHostAgrees(t *testing.T) {
+	server, _, _, miraCode, _ := peekListenFixture(t)
+	host := peekPartyGuest(t, server, "mira-party", peekMiraToken)
+	room := peekNewRoom(t, server, host, pb.RoomKind_ROOM_KIND_LISTEN)
+	nina := peekPartyGuest(t, server, "nina-party", peekNinaToken)
+	peekJoin(t, server, nina, room.Code)
+	drainTypes(t, nina)
+	room.State.IsPlaying, room.State.CurrentTrack = true, &TrackInfo{ID: "song", Title: "Song"}
+	ask := func() {
+		t.Helper()
+		peekSend(t, server, nina, MsgTypeRequestParty, &pb.PartyDeclinedPayload{})
+	}
+	answer := func(from *Client, accept bool) {
+		t.Helper()
+		peekSend(t, server, from, MsgTypeAnswerPartyRequest, &pb.AnswerPartyRequestPayload{UserId: "nina-party", Accept: accept})
+	}
+
+	answer(nina, true)
+	receiveRoomError(t, nina, "not_host")
+	drainTypes(t, host)
+	answer(host, true)
+	receiveRoomError(t, host, "party_request_not_found")
+
+	ask()
+	var request pb.PartyRequestPayload
+	peekNext(t, host, MsgTypePartyRequest, &request)
+	if request.UserId != "nina-party" || request.Username != "nina-party" {
+		t.Fatalf("request = %v", &request)
+	}
+	answer(host, false)
+	if types := drainTypes(t, nina); !hasType(types, MsgTypePartyDeclined) || room.peekKind() != pb.RoomKind_ROOM_KIND_LISTEN {
+		t.Fatalf("after declining: %v, kind %v", types, room.peekKind())
+	}
+	ask()
+	receiveRoomError(t, nina, "rate_limited")
+
+	answer(host, true)
+	for _, member := range []*Client{host, nina} {
+		var state pb.PartyStatePayload
+		peekNext(t, member, MsgTypePartyState, &state)
+		if state.Kind != pb.RoomKind_ROOM_KIND_PARTY {
+			t.Fatalf("%s sees kind %v", member.clientID(), state.Kind)
+		}
+	}
+	if !room.State.IsPlaying || room.State.CurrentTrack.ID != "song" || nina.currentRoom() != room {
+		t.Fatal("the switch interrupted the music")
+	}
+
+	// It now is a party in every way: visible, open by code, and it goes on without its first host.
+	store, _ := server.peekStore()
+	if info := server.peekInfo(store, miraCode); info.ActiveRoomCode != room.Code {
+		t.Fatalf("friends see party %q, want %q", info.ActiveRoomCode, room.Code)
+	}
+	stranger := peekPartyGuest(t, server, "stranger", "stranger-token-012345")
+	peekJoin(t, server, stranger, room.Code)
+	server.leaveRoom(host)
+	if stranger.currentRoom() != room || room.State.HostID == "" {
+		t.Fatal("the room still behaves like listening in")
+	}
+}

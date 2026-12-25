@@ -69,3 +69,25 @@ message ListenReadyPayload {
   string friend_code = 1;
   string room_code = 2;
 }
+
+// Listening in can become a party when the host agrees. The room stays the same, so the music keeps playing and
+// everyone who listens is in the party. All of these run on the party connection.
+//
+// "request_party" (client -> server) has no payload: a listener asks the host. Refused with the errors
+// "host_unavailable" while the host reconnects and "rate_limited" within 30 seconds of the last request.
+
+// Server -> host, "party_request".
+message PartyRequestPayload {
+  string user_id = 1;
+  string username = 2;
+}
+
+// Host -> server, "answer_party_request". Accepting sends everyone "party_state" with ROOM_KIND_PARTY, declining sends
+// the listener "party_declined" (no payload). Accepting with an empty user_id starts the party without a request.
+message AnswerPartyRequestPayload {
+  string user_id = 1;
+  bool accept = 2;
+}
+
+// Server -> client, "party_declined".
+message PartyDeclinedPayload {}
