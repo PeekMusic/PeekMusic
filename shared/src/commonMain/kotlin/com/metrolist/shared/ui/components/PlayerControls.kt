@@ -317,12 +317,23 @@ internal fun isLightPlayerAppTheme(): Boolean {
 
 val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
 
+/** Draw-phase alpha for player controls, avoiding an ancestor offscreen layer that breaks [BlendMode.Screen]. */
+val LocalPlayerControlAlpha = staticCompositionLocalOf<(() -> Float)?> { null }
+
+@Composable
+fun Modifier.playerControlAlpha(): Modifier {
+    val alphaProvider = LocalPlayerControlAlpha.current ?: return this
+    return graphicsLayer { alpha = alphaProvider() }
+}
+
 @Composable
 fun Modifier.playerControlBlend(): Modifier {
     val playerBackground = Settings.shared.playerBackgroundStyle
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val blendMode = LocalPlayerControlBlendMode.current
+    val alphaProvider = LocalPlayerControlAlpha.current
     return graphicsLayer {
+        if (alphaProvider != null) alpha = alphaProvider()
         this.blendMode =
             blendMode ?: if (playerBackground != PlayerBackgroundStyle.SOLID && darkTheme) BlendMode.Screen else BlendMode.SrcOver
         compositingStrategy = CompositingStrategy.Offscreen
@@ -499,6 +510,7 @@ fun PlayerPrimaryControls(
                     Modifier
                         .height(buttonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
+                        .playerControlAlpha()
                         .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
                         .then(
                             if (playPauseFocusRequester != null) {
@@ -603,7 +615,8 @@ fun PlayerPrimaryControls(
             layout(space + spacing * 2, height) {
                 var x = 0
                 placeables.forEach {
-                    it.placeRelative(x, (height - it.height) / 2)
+                    // Transport buttons keep their left-to-right order in RTL languages.
+                    it.place(x, (height - it.height) / 2)
                     x += it.width + spacing
                 }
             }

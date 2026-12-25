@@ -1303,17 +1303,19 @@ internal class AndroidQueueCoordinator(
     suspend fun advanceQueueAfterCurrent(completedPlaybackInstanceId: Long? = null) {
         if (transitions.consumeCrossfadeCompletion(completedPlaybackInstanceId) || transitions.isCrossfading) return
         if (completedPlaybackInstanceId != null && completedPlaybackInstanceId != player.currentPlaybackInstanceId) return
-        if (AndroidDeviceConnect.manager.remote.isActive) {
-            // PeekMusic: a prepared next song starts without a gap; the session picks up the song change by itself.
-            val startsPreparedNext =
-                completedPlaybackInstanceId != null &&
+        val remote = AndroidDeviceConnect.manager.remote
+        if (remote.isActive) {
+            // The session publishes a target's own track change, so a prepared track needs no reload through it.
+            val consumed =
+                !remote.isFollowing && completedPlaybackInstanceId != null &&
+                    // PeekMusic: repeating wins over a prepared song, as without a session.
                     repeatedQueueIndex(
                         repeatMode = repeatMode.value,
                         currentIndex = player.currentMediaItemIndex.value,
                         lastIndex = player.songQueue.value.lastIndex,
                         hasMore = playlistPage?.hasMore == true,
                     ) == null && transitions.consumePreloadedNext(completedPlaybackInstanceId)
-            if (!startsPreparedNext) AndroidDeviceConnect.manager.remote.playbackEnded()
+            if (!consumed) remote.playbackEnded()
             return
         }
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return

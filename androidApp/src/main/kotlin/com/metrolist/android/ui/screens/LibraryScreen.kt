@@ -799,7 +799,7 @@ fun LibraryScreen(
             loadSongs = {
                 if (item is PlaylistItem && !item.isLocal) {
                     GlobalYouTubeRepository.instance
-                        .getPlaylistResult(item.id)
+                        .getPlaylistResult(item.id, useLocalCache = true)
                         .getOrThrow()
                         .playlistSongs()
                 } else {

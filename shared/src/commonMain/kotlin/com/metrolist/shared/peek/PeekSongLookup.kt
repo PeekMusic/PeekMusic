@@ -29,12 +29,12 @@ internal class PeekSongLookup(
     suspend fun find(song: PeekCompanionApi.RatedSong): Result<SongItem?> =
         try {
             val stored = song.videoId?.let { database.dao().getSongById(it) }
+            val track = song.toImportTrack()
             Result.success(
                 stored?.toSongItem()
-                    ?: importer
-                        .resolveImportTracks(listOf(song.toImportTrack()), destination = null, provider = ImportSourceType.SPOTIFY)
-                        .firstOrNull()
-                        ?.second,
+                    ?: resolve(track)
+                    // The importer never replaces a video that is gone, but a rated song may play from another one
+                    ?: track.videoId?.let { resolve(track.copy(videoId = null)) },
             )
         } catch (error: CancellationException) {
             throw error
@@ -42,6 +42,12 @@ internal class PeekSongLookup(
             Logger.w("PeekSongLookup", "Looking up a rated song failed: ${error.cause?.message ?: error.message}")
             Result.failure(error)
         }
+
+    private suspend fun resolve(track: PlaylistImportManager.CsvTrack): SongItem? {
+        val resolution = importer.resolveImportTracks(listOf(track), destination = null, provider = ImportSourceType.SPOTIFY)
+        check(!resolution.hasFailures) { "YouTube Music did not answer" }
+        return resolution.matches.firstOrNull()?.second
+    }
 
     /**
      * The songs of [album] as they are on this very album, by catalogue song. YouTube Music has a video for each version

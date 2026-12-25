@@ -1135,6 +1135,28 @@ class PlayerViewModel(
             )
     }
 
+    /** Gradient colors for a neighboring track, so its swipe preview can show its own colors instead of the current ones. */
+    suspend fun adjacentGradientColors(
+        songId: String,
+        thumbnailUrl: String,
+    ): List<Color>? {
+        gradientColorsCache.remove(thumbnailUrl)?.let {
+            gradientColorsCache[thumbnailUrl] = it
+            return it.gradient
+        }
+        val colors =
+            try {
+                platform.extractArtworkColors(songId, thumbnailUrl)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null
+            } ?: return null
+        gradientColorsCache[thumbnailUrl] = colors
+        while (gradientColorsCache.size > 32) gradientColorsCache.remove(gradientColorsCache.keys.first())
+        return colors.gradient
+    }
+
     private fun createDefaultGradient(color: Color): List<Color> =
         listOf(
             color,
@@ -2460,6 +2482,7 @@ class PlayerViewModel(
         val musicVideoType: String? = null,
         val isPodcast: Boolean = false,
         val checkAiLabel: Boolean = false,
+        val song: SongItem? = null,
     )
 
     private suspend fun SongItem.toQueueItemUiModel(isSuggested: Boolean): QueueItemUiModel =
@@ -2478,6 +2501,7 @@ class PlayerViewModel(
                 musicVideoType = musicVideoType,
                 isPodcast = this@toQueueItemUiModel.isPodcast,
                 checkAiLabel = !isLocal && !isUploaded && !isPodcast && !isUnavailable,
+                song = this,
             )
         }
 
