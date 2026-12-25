@@ -227,19 +227,17 @@ a:focus-visible, .btn:focus-visible, .seg a:focus-visible {
 .shape.s svg.bg { fill: color-mix(in srgb, var(--primary) 22%, var(--secondary-container)); } .shape.s svg.ic { fill: var(--on-secondary-container); }
 .shape.t svg.bg { fill: var(--tertiary-container); } .shape.t svg.ic { fill: var(--on-tertiary-container); }
 
-/* Call to action */
-.cta {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-  border-radius: var(--r-2xl);
-  padding: clamp(32px, 6vw, 64px);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 24px;
-  align-items: center;
-}
-.cta h2 { margin: 0 0 8px; }
-.cta p { margin: 0; font-size: 1.125rem; opacity: 0.85; }
+/* Downloads */
+#download { scroll-margin-top: 80px; }
+.downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.download { background: var(--surface-container); border-radius: var(--r-xl); padding: 28px; }
+.download:first-child { background: var(--primary-container); color: var(--on-primary-container); }
+.download h3 { margin: 0; font-size: 1.5rem; font-weight: 700; font-stretch: 108%; }
+.download p { margin: 0 0 20px; }
+.download .more { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; }
+.download .more a { color: inherit; padding-block: 4px; }
+.download .note { margin: 16px 0 0; font-size: 0.9375rem; opacity: 0.85; }
+.download code { overflow-wrap: anywhere; user-select: all; }
 
 /* Footer */
 footer { padding-block: 40px 56px; color: var(--on-surface-variant); font-size: 0.9375rem; }
@@ -313,10 +311,9 @@ td:first-child { font-weight: 600; min-width: 11em; }
   .hero .wrap { grid-template-columns: 1fr; }
   .hero-art { max-width: 340px; order: -1; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cta { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .cards { grid-template-columns: 1fr; }
+  .cards, .downloads { grid-template-columns: 1fr; }
   .topbar nav a { padding: 10px 12px; }
   .brand span { display: none; }
   .peek-line { left: 0; }

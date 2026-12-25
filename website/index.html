@@ -34,7 +34,7 @@
         <h1>Lyrics, right <em>in your player.</em></h1>
         <p class="lead">A YouTube Music client with less noise: the line being sung under the cover, translations, ratings with Music Companion, and listening together with friends.</p>
         <div class="actions">
-          <a class="btn btn-filled btn-large" href="https://github.com/PeekMusic/PeekMusic/releases/latest"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Download</a>
+          <a class="btn btn-filled btn-large" id="get" href="#download"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg><span>Download</span></a>
           <a class="btn btn-tonal btn-large" href="https://github.com/PeekMusic/PeekMusic"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="m193-479 155 155q11 11 11 28t-11 28q-11 11-28 11t-28-11L108-452q-6-6-8.5-13T97-480q0-8 2.5-15t8.5-13l184-184q12-12 28.5-12t28.5 12q12 12 12 28.5T349-635L193-479Zm574-2L612-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L668-268q-12 12-28 11.5T612-269q-12-12-12-28.5t12-28.5l155-155Z"/></svg>Source code</a>
         </div>
       </div>
@@ -121,14 +121,37 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="download">
     <div class="wrap">
-      <div class="cta">
-        <div>
-          <h2>Get PeekMusic</h2>
-          <p>Download the APK from GitHub Releases. New versions show up right in the app.</p>
-        </div>
-        <a class="btn btn-filled btn-large" href="https://github.com/PeekMusic/PeekMusic/releases/latest"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Download APK</a>
+      <h2>Get PeekMusic</h2>
+      <p class="sub">Version <span data-version>2.6.0</span>, free and without an account. <a href="https://github.com/PeekMusic/PeekMusic/releases/latest">What’s new and older versions</a></p>
+      <div class="downloads">
+        <article class="download" data-os="android">
+          <h3>Android</h3>
+          <p>Android 7 or newer</p>
+          <a class="btn btn-filled" href="https://github.com/PeekMusic/PeekMusic/releases/download/v2.6.0/PeekMusic-2.6.0-fossRelease.apk"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Download APK</a>
+          <p class="note">New versions show up right in the app.</p>
+        </article>
+        <article class="download" data-os="ios">
+          <h3>iPhone</h3>
+          <p>iOS 15 or newer</p>
+          <a class="btn btn-filled" href="https://github.com/PeekMusic/PeekMusic/releases/download/v2.6.0/PeekMusic-2.6.0.ipa"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Download IPA</a>
+          <p class="note">Install it with SideStore or AltStore. For updates, add this source there: <code>https://github.com/PeekMusic/PeekMusic/releases/latest/download/peekmusic-altstore.json</code></p>
+        </article>
+        <article class="download" data-os="windows">
+          <h3>Windows</h3>
+          <p>64-bit</p>
+          <a class="btn btn-filled" href="https://github.com/PeekMusic/PeekMusic/releases/download/v2.6.0/peekmusic-installer-windows-x64-2.6.0.exe"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Download installer</a>
+          <p class="more"><a href="https://github.com/PeekMusic/PeekMusic/releases/download/v2.6.0/PeekMusic-Desktop-windows.zip">Portable ZIP</a></p>
+          <p class="note">Windows may warn you before the first start, because the app is not signed.</p>
+        </article>
+        <article class="download" data-os="linux">
+          <h3>Linux</h3>
+          <p>64-bit</p>
+          <a class="btn btn-filled" href="https://github.com/PeekMusic/PeekMusic/releases/download/v2.6.0/peekmusic-desktop-linux-x64-2.6.0.AppImage"><svg class="" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Download AppImage</a>
+          <p class="more"><a href="https://github.com/PeekMusic/PeekMusic/releases/download/v2.6.0/peekmusic_2.6.0_amd64.deb">.deb for Debian, Ubuntu</a><a href="https://github.com/PeekMusic/PeekMusic/releases/download/v2.6.0/peekmusic-2.6.0-1.x86_64.rpm">.rpm for Fedora, openSUSE</a></p>
+          <p class="note">The AppImage runs on most distributions without installing.</p>
+        </article>
       </div>
     </div>
   </section>
@@ -145,5 +168,14 @@
   </div>
 </footer>
 <script>document.querySelector(".theme-toggle").addEventListener("click",function(){var d=document.documentElement,cur=d.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),next=cur==="dark"?"light":"dark";d.dataset.theme=next;try{localStorage.setItem("theme",next)}catch(e){}});</script>
+<script>(function(){
+var u=navigator.userAgent,os=/android/i.test(u)?"android":/iphone|ipad/i.test(u)?"ios":/windows/i.test(u)?"windows":/linux/i.test(u)&&!/cros/i.test(u)?"linux":null;
+var card=os&&document.querySelector('.download[data-os="'+os+'"]');
+if(!card)return;
+card.parentNode.prepend(card);
+var get=document.getElementById("get");
+get.querySelector("span").textContent="Download for "+card.querySelector("h3").textContent;
+if(os!=="ios")get.href=card.querySelector(".btn").href;
+})();</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 Static site served by Caddy on the PeekParty server (`peekserver`, 2.31.21.150) from `/var/www/peekmusic`.
 
-- `index.html`: landing page
+- `index.html`: landing page with direct links to the files of the newest GitHub release
 - `privacy/index.html`: privacy policy (German and English). The app links to it through `PeekFork.PRIVACY_URL`.
 - `style.css`: shared Material 3 Expressive styles, colors derived from the app's indigo (#1F1E73), light and dark.
 - `screens/`: app screenshots for the landing page (540×1260 WebP, from the Android release build).
@@ -15,6 +15,16 @@ Static site served by Caddy on the PeekParty server (`peekserver`, 2.31.21.150) 
 The site loads nothing from other hosts. Keep it that way; the privacy policy depends on it.
 
 Update the privacy policy whenever the app starts or stops talking to a service, or the server changes what it stores or logs.
+
+## Downloads
+
+The files stay on GitHub, the page only links to them. The links contain the version, because the page may not ask GitHub for it. After publishing a release, run this and deploy `index.html`:
+
+```sh
+python3 scripts/update_website_downloads.py 2.6.0
+```
+
+It fails while the release is still a draft. Do not deploy the page then, the links would lead nowhere.
 
 ## Deploy
 
