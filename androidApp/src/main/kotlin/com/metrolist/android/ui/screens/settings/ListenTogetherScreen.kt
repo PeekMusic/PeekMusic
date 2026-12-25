@@ -40,6 +40,7 @@ fun ListenTogetherScreen(
     onNavigateToServer: () -> Unit = onNavigateToSettings,
     onNavigateToBlockedUsers: () -> Unit = onNavigateToSettings,
     onNavigateToLogs: () -> Unit = onNavigateToSettings,
+    onInvitationHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val manager = LocalListenTogetherManager.current
@@ -58,6 +59,7 @@ fun ListenTogetherScreen(
         onNavigateToServer = onNavigateToServer,
         onNavigateToBlockedUsers = onNavigateToBlockedUsers,
         onNavigateToLogs = onNavigateToLogs,
+        onInvitationHandled = onInvitationHandled,
         onCopyText = { label, text -> context.copyToClipboard(label, text, copiedMessage) },
         // PeekMusic: the room link opens the system share sheet instead of only copying it.
         onShareText = { link -> context.shareText(link) },

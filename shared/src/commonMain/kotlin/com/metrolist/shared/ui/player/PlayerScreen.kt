@@ -281,6 +281,9 @@ import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.PeekPlayerListening
+import com.metrolist.shared.ui.listentogether.belowPeekPlayerListening
+import com.metrolist.shared.ui.listentogether.rememberPeekPlayerListeningState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.ComponentShapes
@@ -2104,10 +2107,19 @@ fun PlayerScreen(
                         }
                     }
 
+                    // PeekMusic: who listens in, above every player layout
+                    val peekListening = rememberPeekPlayerListeningState()
+                    if (!isFullscreen && !queueCoversPlayer) {
+                        PeekPlayerListening(
+                            peekListening,
+                            Modifier.padding(end = if (landscapeQueueVisible) queuePanelWidth else 0.dp),
+                        )
+                    }
                     SharedTransitionLayout(
                         modifier =
                             Modifier
                                 .fillMaxSize()
+                                .belowPeekPlayerListening(peekListening)
                                 .padding(end = if (landscapeQueueVisible) queuePanelWidth else 0.dp)
                                 .then(
                                     if (landscapeQueueVisible) {

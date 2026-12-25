@@ -118,18 +118,6 @@ object AndroidPeekFriends {
         context: Context,
         event: PeekFriendsEvent,
     ) {
-        if (ProcessLifecycleOwner
-                .get()
-                .lifecycle.currentState
-                .isAtLeast(Lifecycle.State.STARTED)
-        ) {
-            return
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
         val inviterCode = (event as? PeekFriendsEvent.InviteReceived)?.from?.code
         val (tag, title, text, intent, roomCode) =
             when (event) {
@@ -158,6 +146,54 @@ object AndroidPeekFriends {
                     return
                 }
             }
+        postInBackground(context, tag, title, text, intent) {
+            if (roomCode == null) return@postInBackground
+            val join =
+                Intent(context, MainActivity::class.java)
+                    .setAction(ACTION_JOIN)
+                    .putExtra(EXTRA_ROOM, roomCode)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            addAction(
+                0,
+                context.getString(R.string.peek_friends_invite_decline),
+                PendingIntent.getBroadcast(
+                    context,
+                    1,
+                    Intent(context, PeekFriendInviteReceiver::class.java)
+                        .setAction(ACTION_DECLINE)
+                        .putExtra(EXTRA_INVITER, inviterCode),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
+            addAction(
+                0,
+                context.getString(R.string.peek_friends_join),
+                PendingIntent.getActivity(context, 2, join, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+            )
+        }
+    }
+
+    /** Nothing while the app is in front, where dialogs and messages take over. */
+    internal fun postInBackground(
+        context: Context,
+        tag: String,
+        title: String,
+        text: String,
+        intent: Intent,
+        actions: NotificationCompat.Builder.() -> Unit = {},
+    ) {
+        if (ProcessLifecycleOwner
+                .get()
+                .lifecycle.currentState
+                .isAtLeast(Lifecycle.State.STARTED)
+        ) {
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val notifications = NotificationManagerCompat.from(context)
         notifications.createNotificationChannel(
             NotificationChannelCompat
@@ -180,32 +216,8 @@ object AndroidPeekFriends {
                         intent,
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                     ),
-                ).apply {
-                    if (roomCode != null) {
-                        val join =
-                            Intent(context, MainActivity::class.java)
-                                .setAction(ACTION_JOIN)
-                                .putExtra(EXTRA_ROOM, roomCode)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        addAction(
-                            0,
-                            context.getString(R.string.peek_friends_invite_decline),
-                            PendingIntent.getBroadcast(
-                                context,
-                                1,
-                                Intent(context, PeekFriendInviteReceiver::class.java)
-                                    .setAction(ACTION_DECLINE)
-                                    .putExtra(EXTRA_INVITER, inviterCode),
-                                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                            ),
-                        )
-                        addAction(
-                            0,
-                            context.getString(R.string.peek_friends_join),
-                            PendingIntent.getActivity(context, 2, join, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
-                        )
-                    }
-                }.build()
+                ).apply(actions)
+                .build()
         try {
             notifications.notify(tag, 0, notification)
         } catch (_: SecurityException) {

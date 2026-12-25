@@ -231,6 +231,7 @@ import com.metrolist.shared.generated.resources.peek_friends_delete
 import com.metrolist.shared.generated.resources.peek_friends_delete_desc
 import com.metrolist.shared.generated.resources.peek_friends_title
 import com.metrolist.shared.generated.resources.peek_party_rooms
+import com.metrolist.shared.generated.resources.peek_party_switch_message
 import com.metrolist.shared.generated.resources.reject
 import com.metrolist.shared.generated.resources.remove_server
 import com.metrolist.shared.generated.resources.replace
@@ -268,6 +269,7 @@ import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.listentogether.network.UserInfo
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.peek.friends.PeekFriendsManager
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
@@ -320,6 +322,7 @@ fun ListenTogetherScreen(
     onNavigateToServer: () -> Unit = onNavigateToSettings,
     onNavigateToBlockedUsers: () -> Unit = onNavigateToSettings,
     onNavigateToLogs: () -> Unit = onNavigateToSettings,
+    onInvitationHandled: () -> Unit = {}, // PeekMusic: an invitation joins once, not again after leaving
 ) {
     if (!Settings.shared.listenTogetherEnabled) {
         LaunchedEffect(Unit) { onNavigateBack?.invoke() }
@@ -351,7 +354,19 @@ fun ListenTogetherScreen(
 
     ListenTogetherEvents(manager, onEventMessage)
 
-    if (isInRoom && roomState != null) {
+    // PeekMusic: listening in stays on the start page, and servers without PeekParty's room kinds keep this one.
+    val peekParty = LocalPeekParty.current
+    val peekFriends = LocalPeekFriends.current
+    val peekRoomKind by manager.peekRoomKind.collectAsState()
+    val listeningIn = peekRoomKind == PeekRoomKind.LISTEN
+    val usesPeekParty = peekParty != null && peekFriends != null && peekPartyAvailable(peekFriends, serverUrl)
+    if (usesPeekParty) {
+        LaunchedEffect(roomState?.roomCode, initialRoomCode) {
+            if (initialRoomCode != null && initialRoomCode.equals(roomState?.roomCode, ignoreCase = true)) onInvitationHandled()
+        }
+    }
+
+    if (isInRoom && roomState != null && !listeningIn) {
         ListenTogetherRoomScreen(
             manager = manager,
             roomState = roomState!!,
@@ -363,6 +378,20 @@ fun ListenTogetherScreen(
             onNavigateToSettings = onNavigateToSettings,
             onCopyText = onCopyText,
             onShareText = onShareText,
+            bottomInset = bottomInset,
+        )
+    } else if (peekParty != null && peekFriends != null && (usesPeekParty || listeningIn)) {
+        PeekPartyStartPage(
+            manager = manager,
+            party = peekParty,
+            friends = peekFriends,
+            invitationCode = initialRoomCode,
+            onInvitationHandled = onInvitationHandled,
+            onNavigateBack = onNavigateBack,
+            onNavigateToSettings = onNavigateToSettings,
+            onCopyText = onCopyText,
+            onShareText = onShareText,
+            onDebugUpload = onDebugUpload,
             bottomInset = bottomInset,
         )
     } else {
@@ -418,14 +447,23 @@ fun ListenTogetherScreen(
 
     val currentRoomCode = roomState?.roomCode
     if (
-        isInRoom && currentRoomCode != null && !initialRoomCode.isNullOrBlank() &&
+        isInRoom && !listeningIn && currentRoomCode != null && !initialRoomCode.isNullOrBlank() &&
         !initialRoomCode.equals(currentRoomCode, ignoreCase = true) && !invitationHandled
     ) {
         AlertDialog(
-            onDismissRequest = { invitationHandled = true },
+            onDismissRequest = {
+                invitationHandled = true
+                if (usesPeekParty) onInvitationHandled()
+            },
             title = { Text(stringResource(Res.string.join_room)) },
             text = {
-                Text(stringResource(Res.string.listen_together_invitation_leave_message, currentRoomCode, initialRoomCode))
+                Text(
+                    if (usesPeekParty) {
+                        stringResource(Res.string.peek_party_switch_message, initialRoomCode)
+                    } else {
+                        stringResource(Res.string.listen_together_invitation_leave_message, currentRoomCode, initialRoomCode)
+                    },
+                )
             },
             confirmButton = {
                 TextButton(
@@ -437,7 +475,13 @@ fun ListenTogetherScreen(
                 ) { Text(stringResource(Res.string.listen_together_leave)) }
             },
             dismissButton = {
-                TextButton(onClick = { invitationHandled = true }, shapes = ButtonDefaults.shapes()) {
+                TextButton(
+                    onClick = {
+                        invitationHandled = true
+                        if (usesPeekParty) onInvitationHandled()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(Res.string.cancel))
                 }
             },
@@ -1325,9 +1369,10 @@ private fun ExpressiveOutlinedButton(
 }
 
 @Composable
-private fun HeroHeader(
+internal fun HeroHeader(
     compact: Boolean,
     onIconDoubleTap: (() -> Unit)?,
+    subtitle: String = stringResource(Res.string.listen_together_entry_subtitle), // PeekMusic
 ) {
     val cookie = MaterialShapes.Cookie9Sided.toPolygonShape()
     val currentDoubleTap by rememberUpdatedState(onIconDoubleTap)
@@ -1347,7 +1392,7 @@ private fun HeroHeader(
                 lineHeight = if (compact) 30.sp else 36.sp,
             )
             Text(
-                text = stringResource(Res.string.listen_together_entry_subtitle),
+                text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2089,7 +2134,7 @@ private fun LeaveRoomButton(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ListenTogetherScaffold(
+internal fun ListenTogetherScaffold(
     onNavigateBack: (() -> Unit)?,
     title: String,
     actions: (@Composable RowScope.() -> Unit)? = null,

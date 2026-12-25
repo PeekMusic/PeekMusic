@@ -36,6 +36,7 @@ import com.metrolist.shared.model.editSongMetadata
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.resetSongMetadata
 import com.metrolist.shared.peek.PEEK_SONG_MENU_REFETCH
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -169,10 +170,11 @@ fun SongMenu(
                     clipboard?.setPrimaryClip(ClipData.newPlainText("Metrolist", ShareUrls.song(song.id)))
                     Unit
                 },
-            onSuggestToHost = {
-                AndroidListenTogetherManager.suggestTrack(song)
-                Toast.makeText(context, suggestedToHostText, Toast.LENGTH_SHORT).show()
-            },
+            onSuggestToHost =
+                {
+                    AndroidListenTogetherManager.suggestTrack(song)
+                    Toast.makeText(context, suggestedToHostText, Toast.LENGTH_SHORT).show()
+                }.takeUnless { listenTogetherManager?.peekRoomKind?.value == PeekRoomKind.LISTEN },
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
             onTogglePin = speedDialToggle.toggle,

@@ -1,0 +1,280 @@
+/*
+ * PeekMusic, a fork of Metrolist (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ */
+
+package com.metrolist.shared.ui.listentogether
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.peek_party_ask
+import com.metrolist.shared.generated.resources.peek_party_ask_failed
+import com.metrolist.shared.generated.resources.peek_party_ask_hint
+import com.metrolist.shared.generated.resources.peek_party_asked
+import com.metrolist.shared.generated.resources.peek_party_declined
+import com.metrolist.shared.generated.resources.peek_party_failed
+import com.metrolist.shared.generated.resources.peek_party_is_party_now
+import com.metrolist.shared.generated.resources.peek_party_listen_failed
+import com.metrolist.shared.generated.resources.peek_party_listeners
+import com.metrolist.shared.generated.resources.peek_party_listeners_hint
+import com.metrolist.shared.generated.resources.peek_party_listening_ended
+import com.metrolist.shared.generated.resources.peek_party_listening_to
+import com.metrolist.shared.generated.resources.peek_party_not_now
+import com.metrolist.shared.generated.resources.peek_party_request_text
+import com.metrolist.shared.generated.resources.peek_party_request_title
+import com.metrolist.shared.generated.resources.peek_party_start
+import com.metrolist.shared.generated.resources.peek_party_stop_listening
+import com.metrolist.shared.listentogether.ListenTogetherManager
+import com.metrolist.shared.listentogether.ListenTogetherRoomRole
+import com.metrolist.shared.peek.friends.PeekFriendsManager
+import com.metrolist.shared.peek.friends.displayName
+import com.metrolist.shared.peek.party.PeekPartyEvent
+import com.metrolist.shared.peek.party.PeekPartyManager
+import com.metrolist.shared.peek.party.PeekRoomKind
+import com.metrolist.shared.peek.party.peekHostName
+import com.metrolist.shared.peek.party.peekListeners
+import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+
+/** False for a host whose room is open but whom nobody hears. */
+@Composable
+internal fun peekListeningVisible(manager: ListenTogetherManager): Boolean {
+    val inRoom by manager.isInRoom.collectAsState()
+    val kind by manager.peekRoomKind.collectAsState()
+    val role by manager.role.collectAsState()
+    val room by manager.roomState.collectAsState()
+    if (!inRoom || kind != PeekRoomKind.LISTEN || room == null) return false
+    return role == ListenTogetherRoomRole.GUEST || manager.peekListeners().isNotEmpty()
+}
+
+/** Whom the user listens in on, or who listens in on the user; nothing while neither happens. */
+@Composable
+internal fun PeekListeningCard(
+    manager: ListenTogetherManager,
+    party: PeekPartyManager,
+    modifier: Modifier = Modifier,
+) {
+    if (!peekListeningVisible(manager)) return
+    val role by manager.role.collectAsState()
+    if (role == ListenTogetherRoomRole.HOST) {
+        val listeners = manager.peekListeners()
+        PeekListeningRow(
+            title = stringResource(Res.string.peek_party_listeners, listeners.joinToString(", ") { it.username }),
+            hint = stringResource(Res.string.peek_party_listeners_hint),
+            modifier = modifier,
+        ) {
+            Button(onClick = { party.startParty() }, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.peek_party_start))
+            }
+        }
+    } else {
+        val asked by party.askedForParty.collectAsState()
+        PeekListeningRow(
+            title = stringResource(Res.string.peek_party_listening_to, manager.peekHostName()),
+            hint =
+                if (asked) {
+                    stringResource(Res.string.peek_party_asked, manager.peekHostName())
+                } else {
+                    stringResource(Res.string.peek_party_ask_hint)
+                },
+            modifier = modifier,
+        ) {
+            if (!asked) {
+                Button(onClick = party::askForParty, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.peek_party_ask))
+                }
+            }
+            IconButton(onClick = manager::leaveRoom, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                    MetrolistIcons.AutoMirrored.Outlined.Logout,
+                    contentDescription = stringResource(Res.string.peek_party_stop_listening),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PeekListeningRow(
+    title: String,
+    hint: String,
+    modifier: Modifier,
+    actions: @Composable () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        ) {
+            Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(hint, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            actions()
+        }
+    }
+}
+
+/** How much room [PeekPlayerListening] takes above the player. */
+@Stable
+class PeekPlayerListeningState {
+    internal var height by mutableIntStateOf(0)
+}
+
+@Composable
+fun rememberPeekPlayerListeningState(): PeekPlayerListeningState = remember { PeekPlayerListeningState() }
+
+/** Moves the player below [PeekPlayerListening], which already keeps clear of the status bar. */
+@Composable
+fun Modifier.belowPeekPlayerListening(state: PeekPlayerListeningState): Modifier =
+    if (state.height == 0) {
+        this
+    } else {
+        padding(top = with(LocalDensity.current) { state.height.toDp() })
+            .consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+    }
+
+/** [PeekListeningCard] at the top of the player, in every layout. */
+@Composable
+fun PeekPlayerListening(
+    state: PeekPlayerListeningState,
+    modifier: Modifier = Modifier,
+) {
+    val party = LocalPeekParty.current ?: return
+    val room by party.rooms.collectAsState()
+    val manager = room ?: return
+    if (!peekListeningVisible(manager)) return
+    DisposableEffect(state) { onDispose { state.height = 0 } }
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .onSizeChanged { state.height = it.height }
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        PeekListeningCard(manager, party, Modifier.widthIn(max = 640.dp))
+    }
+}
+
+/** Messages about listening in, and a listener's wish for a party, anywhere in the app. */
+@Composable
+fun PeekPartyGlobalEvents(
+    party: PeekPartyManager,
+    friends: PeekFriendsManager,
+    onMessage: suspend (String) -> Unit,
+) {
+    val requests by party.partyRequests.collectAsState()
+    val currentOnMessage by rememberUpdatedState(onMessage)
+    LaunchedEffect(party) {
+        party.events.collect { event ->
+            currentOnMessage(
+                when (event) {
+                    is PeekPartyEvent.ListenFailed -> {
+                        val name =
+                            friends.friends.value
+                                .firstOrNull { it.code == event.friendCode }
+                                ?.displayName ?: event.friendCode
+                        getString(Res.string.peek_party_listen_failed, name)
+                    }
+
+                    is PeekPartyEvent.ListeningEnded -> {
+                        getString(Res.string.peek_party_listening_ended, event.hostName)
+                    }
+
+                    is PeekPartyEvent.PartyDeclined -> {
+                        getString(Res.string.peek_party_declined, event.hostName)
+                    }
+
+                    is PeekPartyEvent.PartyAskFailed -> {
+                        getString(Res.string.peek_party_ask_failed, event.hostName)
+                    }
+
+                    PeekPartyEvent.BecameParty -> {
+                        getString(Res.string.peek_party_is_party_now)
+                    }
+
+                    PeekPartyEvent.Failed -> {
+                        getString(Res.string.peek_party_failed)
+                    }
+                },
+            )
+        }
+    }
+    PopupContent(requests.firstOrNull()) { request ->
+        AlertDialog(
+            onDismissRequest = { party.answerPartyRequest(request.userId, accept = false) },
+            title = { Text(stringResource(Res.string.peek_party_request_title, request.username)) },
+            text = { Text(stringResource(Res.string.peek_party_request_text)) },
+            confirmButton = {
+                Button(
+                    onClick = { party.answerPartyRequest(request.userId, accept = true) },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.peek_party_start)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { party.answerPartyRequest(request.userId, accept = false) },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.peek_party_not_now)) }
+            },
+        )
+    }
+}
