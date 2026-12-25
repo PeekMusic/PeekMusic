@@ -13,6 +13,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.abs
@@ -44,8 +45,17 @@ internal class PeekSongLookup(
         }
 
     private suspend fun resolve(track: PlaylistImportManager.CsvTrack): SongItem? {
-        val resolution = importer.resolveImportTracks(listOf(track), destination = null, provider = ImportSourceType.SPOTIFY)
-        check(!resolution.hasFailures) { "YouTube Music did not answer" }
+        // An import waits for minutes while YouTube refuses searches, also behind another import. Here a song is to play.
+        val resolution =
+            withTimeoutOrNull(LOOKUP_TIMEOUT) {
+                importer.resolveImportTracks(
+                    listOf(track),
+                    destination = null,
+                    provider = ImportSourceType.SPOTIFY,
+                    onSearchPaused = { paused -> check(!paused) { "YouTube Music refuses searches" } },
+                )
+            }
+        check(resolution?.hasFailures == false) { "YouTube Music did not answer" }
         return resolution.matches.firstOrNull()?.second
     }
 
@@ -129,6 +139,7 @@ internal class PeekSongLookup(
     companion object {
         private const val MAX_CANDIDATES = 5
         private const val DURATION_TOLERANCE_SECONDS = 3
+        private val LOOKUP_TIMEOUT = 20.seconds
         private val GUESTS = Regex("""[(\[](feat|ft|with)\b[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
 
         /** Between two lookups, because YouTube blocks a connection that searches too much. */

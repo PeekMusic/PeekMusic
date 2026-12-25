@@ -3065,8 +3065,10 @@ class YouTubeRepository(
                 try {
                     requireCurrentSession(session)
                     val response = innerTube.getQueue(YouTubeClient.WEB_REMIX, videoIds = ids, playlistId = null)
-                    if (!response.status.isSuccess()) YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
-                    check(response.status.isSuccess())
+                    if (!response.status.isSuccess()) {
+                        YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
+                        throw InnerTubeHttpException("song queue metadata", response.status)
+                    }
                     val songs =
                         response
                             .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)

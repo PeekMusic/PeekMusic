@@ -3,10 +3,12 @@ package com.metrolist.desktop.window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
@@ -28,6 +30,7 @@ import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import com.metrolist.desktop.crash.WaylandFailure
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.utils.OsUtil
 import dev.nucleusframework.window.tao.DecoratedDialog
@@ -169,6 +172,12 @@ internal fun DesktopWindow(
         val compositionLocalContext = currentCompositionLocalContext
         // PeekMusic: Escape as back under Wayland, see onKeyEvent below. Remove once upstream or Tao handles it.
         val backInput = remember { DirectNavigationEventInput() }
+        // Runs before DecoratedWindow creates the native window. A hidden window has nothing to open yet.
+        val _ =
+            remember(visible) {
+                if (visible) WaylandFailure.windowOpening()
+                visible
+            }
         taoAppScope.DecoratedWindow(
             onCloseRequest = onCloseRequest,
             state = state,
@@ -206,6 +215,12 @@ internal fun DesktopWindow(
                         override fun requestFocus() = tao.focus()
                     }
                 }
+            LaunchedEffect(visible) {
+                if (!visible) return@LaunchedEffect
+                // The second frame starts only after the driver has presented the first one.
+                repeat(2) { withFrameNanos {} }
+                WaylandFailure.windowSettled()
+            }
             scope.content()
         }
         return
