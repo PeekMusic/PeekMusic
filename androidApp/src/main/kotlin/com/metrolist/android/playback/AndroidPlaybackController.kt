@@ -71,6 +71,9 @@ class AndroidPlaybackController(
             state.copy(castState = castState, castDevices = castDevices, isLoading = isLoading)
         }.combine(connection.isReconnecting) { state, reconnecting ->
             state.copy(isReconnecting = reconnecting)
+        }.combine(connection.currentPlaybackResource) { state, resource ->
+            // PeekMusic: the comments need the video that is playing for their timestamps.
+            state.copy(playbackResource = resource)
         }.flowOn(Dispatchers.Default)
             .stateIn(scope, SharingStarted.WhileSubscribed(0), PlaybackUiState())
 

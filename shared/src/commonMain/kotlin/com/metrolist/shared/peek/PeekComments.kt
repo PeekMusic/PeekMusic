@@ -85,15 +85,22 @@ object PeekComments {
         playback: PlaybackUiState,
         languageTag: String,
     ): PeekCommentSection? {
-        val shownVideo = playback.playingVideoId().takeIf { playback.currentSong?.id == song.id && it != song.id }
-        val video = shownVideo ?: musicVideoOf(song)
-        return video?.let { section(it, languageTag) }?.copy(isFromMusicVideo = true) ?: section(song.id, languageTag)
+        val shownVideo = playback.shownVideoOf(song)
+        // Null when nobody answered in time
+        val lookup =
+            if (shownVideo == null) {
+                withTimeoutOrNull(VIDEO_LOOKUP_TIMEOUT) { KoinPlatform.getKoin().get<MusicVideoResolver>().resolveMusicVideo(song) }
+            } else {
+                null
+            }
+        val video = shownVideo ?: (lookup as? MusicVideoResult.Found)?.videoId?.takeIf { it != song.id }
+        val section = video?.let { section(it, languageTag) }?.copy(isFromMusicVideo = true) ?: section(song.id, languageTag)
+        // The song has none itself, but its music video may: that is not the same as turned off
+        check(section != null || shownVideo != null || (lookup != null && lookup != MusicVideoResult.Error)) {
+            "The music video could not be looked up"
+        }
+        return section
     }
-
-    private suspend fun musicVideoOf(song: SongItem): String? =
-        withTimeoutOrNull(VIDEO_LOOKUP_TIMEOUT) {
-            (KoinPlatform.getKoin().get<MusicVideoResolver>().resolveMusicVideo(song) as? MusicVideoResult.Found)?.videoId
-        }?.takeIf { it != song.id }
 
     private suspend fun section(
         videoId: String,
@@ -217,6 +224,9 @@ object PeekComments {
     /** After this the song's own comments are shown. */
     private val VIDEO_LOOKUP_TIMEOUT = 8.seconds
 }
+
+/** The music video of [song] while it is shown. */
+internal fun PlaybackUiState.shownVideoOf(song: SongItem): String? = playingVideoId().takeIf { currentSong?.id == song.id && it != song.id }
 
 /** The video whose timeline is playing: the music video while it is shown, otherwise the song. */
 internal fun PlaybackUiState.playingVideoId(): String? {
