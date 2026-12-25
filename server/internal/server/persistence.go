@@ -9,6 +9,7 @@ import (
 	"sort"
 	"time"
 
+	peekpb "github.com/MetrolistGroup/metroserver/proto/peek"
 	"go.etcd.io/bbolt"
 	"go.uber.org/zap"
 )
@@ -46,6 +47,7 @@ type PersistentRoom struct {
 	DisconnectedUsers  map[string]*Session    `json:"disconnected_users"`
 	PendingSuggestions []PersistentSuggestion `json:"pending_suggestions"`
 	HostDisconnectedAt *time.Time             `json:"host_disconnected_at,omitempty"`
+	PeekKind           peekpb.RoomKind        `json:"peek_kind,omitempty"` // PeekMusic: PeekParty room kinds
 }
 
 // PersistentSuggestion is a serializable version of Suggestion
@@ -173,6 +175,7 @@ func persistRoomLocked(s *Server, room *Room, sessions []PersistentSession) (roo
 			DisconnectedUsers:  disconnectedUsers,
 			PendingSuggestions: pendingSuggestions,
 			HostDisconnectedAt: room.HostDisconnectedAt,
+			PeekKind:           room.PeekKind,
 		},
 		Sessions: sessions,
 	}, true
@@ -485,6 +488,7 @@ func (s *Server) restoreRoomLocked(record roomRecord, flushedAt time.Time, offli
 		State:              state,
 		OwnerID:            persistentRoom.OwnerID,
 		TrackRevision:      persistentRoom.TrackRevision,
+		PeekKind:           persistentRoom.PeekKind,
 	}
 	for _, ps := range persistentRoom.PendingSuggestions {
 		room.PendingSuggestions[ps.ID] = &Suggestion{

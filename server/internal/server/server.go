@@ -14,6 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	peekpb "github.com/MetrolistGroup/metroserver/proto/peek"
 	"github.com/gorilla/websocket"
 	"go.uber.org/zap"
 )
@@ -46,8 +47,10 @@ type Room struct {
 	TrackRevision uint64
 	// PendingNotices holds suggestion outcomes for disconnected guests.
 	PendingNotices map[string][]pendingNotice
-	syncMu         sync.Mutex // Serializes playback snapshots and their delivery.
-	mu             sync.RWMutex
+	// PeekKind is fixed when the room is created. PeekMusic: PeekParty room kinds (peek_party.go)
+	PeekKind peekpb.RoomKind
+	syncMu   sync.Mutex // Serializes playback snapshots and their delivery.
+	mu       sync.RWMutex
 }
 
 type pendingNotice struct {

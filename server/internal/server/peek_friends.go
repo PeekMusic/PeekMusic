@@ -87,6 +87,8 @@ func (s *Server) handlePeekMessage(c *Client, msgType string, payload []byte) bo
 		s.peekDeclineInvite(c, payload)
 	case MsgTypeDeleteFriendAccount:
 		s.peekDeleteAccount(c)
+	case MsgTypeCreatePartyRoom:
+		s.peekCreatePartyRoom(c, payload)
 	default:
 		return false
 	}
@@ -139,7 +141,7 @@ func (s *Server) peekConnections(code string, includeSilent bool) []*Client {
 }
 
 // peekInfo is code's presence as its friends see it: online if any of its devices is connected, and the
-// party of the first device that is in one.
+// party of the first device that is in one. Rooms for listening in are not parties, so they stay hidden.
 func (s *Server) peekInfo(store *peekStore, code string) *pb.FriendInfo {
 	info := &pb.FriendInfo{FriendCode: code}
 	for _, c := range s.peekConnections(code, true) {
@@ -147,7 +149,7 @@ func (s *Server) peekInfo(store *peekStore, code string) *pb.FriendInfo {
 		if name := c.userName(); name != "" {
 			info.Username = name
 		}
-		if room := c.currentRoom(); room != nil && info.ActiveRoomCode == "" {
+		if room := c.currentRoom(); room != nil && room.PeekKind != pb.RoomKind_ROOM_KIND_LISTEN && info.ActiveRoomCode == "" {
 			info.ActiveRoomCode = room.Code
 		}
 	}

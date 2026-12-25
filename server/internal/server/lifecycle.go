@@ -77,7 +77,7 @@ func (s *Server) expireSession(room *Room, session *Session, pastRetention bool)
 
 	var change *hostChange
 	if room.State.HostID == session.UserID {
-		change = assignHostLocked(room, pickDeputy(room.Clients))
+		change = assignHostLocked(room, pickDeputy(room))
 	}
 
 	shouldDeleteRoom := len(room.Clients) == 0 && len(room.DisconnectedUsers) == 0 && pastRetention
@@ -435,7 +435,7 @@ func (s *Server) handleReconnect(c *Client, payload []byte) {
 	// or the room has no host at all.
 	var change *hostChange
 	reclaim := room.State.HostID == session.UserID || room.OwnerID == session.UserID
-	if canHostClient(c) && (reclaim || (room.Host == nil && room.State.HostID == "")) {
+	if canHostClient(c) && (reclaim || (room.Host == nil && room.State.HostID == "" && peekMayHost(room, c))) { // PeekMusic: PeekParty room kinds
 		change = assignHostLocked(room, c)
 		if room.OwnerID == session.UserID {
 			room.OwnerID = ""
@@ -462,6 +462,7 @@ func (s *Server) handleReconnect(c *Client, payload []byte) {
 		IsHost:   isHost,
 	})
 	s.sendPolicyQueueSnapshot(c, liveState)
+	s.peekSendPartyState(c, room) // PeekMusic: PeekParty room kinds
 	for _, notice := range notices {
 		c.sendMessage(s.logger, notice.MsgType, notice.Payload)
 	}

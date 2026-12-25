@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	peekpb "github.com/MetrolistGroup/metroserver/proto/peek"
 	"go.uber.org/zap"
 )
 
@@ -38,6 +39,13 @@ func (s *Server) handleSuggestTrack(c *Client, payload []byte) {
 	if room.Clients[clientID] != c {
 		room.mu.Unlock()
 		c.sendError(s.logger, "not_in_room", "You are not in a room")
+		return
+	}
+
+	// PeekMusic: whoever listens in leaves the other person's queue alone.
+	if room.PeekKind == peekpb.RoomKind_ROOM_KIND_LISTEN {
+		room.mu.Unlock()
+		c.sendError(s.logger, "suggestions_disabled", "You cannot suggest tracks while listening in")
 		return
 	}
 
@@ -262,6 +270,11 @@ func (s *Server) handleRejectSuggestion(c *Client, payload []byte) {
 }
 
 func (s *Server) handleCreateRoom(c *Client, payload []byte) {
+	s.createRoom(c, payload, peekpb.RoomKind_ROOM_KIND_CLASSIC)
+}
+
+// PeekMusic: split from handleCreateRoom so PeekParty can choose the room kind.
+func (s *Server) createRoom(c *Client, payload []byte, kind peekpb.RoomKind) {
 	if !canHostClient(c) {
 		c.sendError(s.logger, "host_not_allowed", "This client is not allowed to host rooms")
 		return
@@ -337,6 +350,7 @@ func (s *Server) handleCreateRoom(c *Client, payload []byte) {
 		Clients:           make(map[string]*Client),
 		PendingJoins:      make(map[string]*Client),
 		DisconnectedUsers: make(map[string]*Session),
+		PeekKind:          kind,
 		State: &RoomState{
 			RoomCode:   code,
 			HostID:     clientID,
@@ -385,6 +399,7 @@ func (s *Server) handleCreateRoom(c *Client, payload []byte) {
 		UserID:       clientID,
 		SessionToken: sessionToken,
 	})
+	s.peekSendPartyState(c, room) // PeekMusic: PeekParty room kinds
 
 	s.logger.Info("Room created",
 		zap.String("room_code", code),
@@ -492,6 +507,11 @@ func (s *Server) handleJoinRoom(c *Client, payload []byte) {
 	room.mu.Unlock()
 	s.mu.RUnlock()
 
+	// PeekMusic: a party's code or link is enough to get in.
+	if s.peekAdmitToParty(room, c) {
+		return
+	}
+
 	// PeekMusic: a friend the host invited to this party gets in without asking again.
 	if hostConnected && s.peekAdmitInvited(room, host, c) {
 		return
@@ -533,18 +553,23 @@ func (s *Server) handleApproveJoin(c *Client, payload []byte) {
 		c.sendError(s.logger, "not_in_room", "You are not in a room")
 		return
 	}
+	s.admitJoin(c, room, p.UserID, true)
+}
 
+// admitJoin moves a pending user into room; errors go to c. PeekMusic: split from handleApproveJoin so a party
+// can admit people itself (needsHost false).
+func (s *Server) admitJoin(c *Client, room *Room, userID string, needsHost bool) {
 	room.syncMu.Lock()
 	defer room.syncMu.Unlock()
 	room.mu.Lock()
 
-	if room.Host == nil || room.Host != c || room.HostDisconnectedAt != nil {
+	if needsHost && (room.Host == nil || room.Host != c || room.HostDisconnectedAt != nil) {
 		room.mu.Unlock()
 		c.sendError(s.logger, "not_host", "Only the host can approve join requests")
 		return
 	}
 
-	joiningClient, exists := room.PendingJoins[p.UserID]
+	joiningClient, exists := room.PendingJoins[userID]
 	if !exists {
 		room.mu.Unlock()
 		c.sendError(s.logger, "join_request_not_found", "Join request not found")
@@ -553,7 +578,7 @@ func (s *Server) handleApproveJoin(c *Client, payload []byte) {
 
 	// Verify joining client is still valid
 	if joiningClient == nil || joiningClient.isClosed() {
-		delete(room.PendingJoins, p.UserID)
+		delete(room.PendingJoins, userID)
 		if joiningClient != nil {
 			joiningClient.clearPendingRoom(room)
 		}
@@ -567,7 +592,7 @@ func (s *Server) handleApproveJoin(c *Client, payload []byte) {
 		return
 	}
 	if !joiningClient.trySetRoom(room) {
-		delete(room.PendingJoins, p.UserID)
+		delete(room.PendingJoins, userID)
 		joiningClient.clearPendingRoom(room)
 		room.mu.Unlock()
 		c.sendError(s.logger, "user_unavailable", "User already joined another room")
@@ -579,7 +604,7 @@ func (s *Server) handleApproveJoin(c *Client, payload []byte) {
 	joiningToken := s.generateSessionToken()
 
 	// Remove from pending and add to room
-	delete(room.PendingJoins, p.UserID)
+	delete(room.PendingJoins, userID)
 	joiningClient.clearPendingRoom(room)
 	room.Clients[joiningID] = joiningClient
 	joiningClient.setSessionToken(joiningToken)
@@ -613,6 +638,7 @@ func (s *Server) handleApproveJoin(c *Client, payload []byte) {
 
 	joiningClient.sendMessage(s.logger, MsgTypeJoinApproved, approval)
 	s.sendPolicyQueueSnapshot(joiningClient, approval.State)
+	s.peekSendPartyState(joiningClient, room) // PeekMusic: PeekParty room kinds
 	sendMessageToClients(s.logger, clientsToNotify, MsgTypeUserJoined, UserJoinedPayload{
 		UserID: joiningID, Username: joiningUsername,
 	})
@@ -807,7 +833,7 @@ func (s *Server) handleTransferHost(c *Client, payload []byte) {
 		c.sendError(s.logger, "user_not_found", "Target user not found in room")
 		return
 	}
-	if !canHostClient(newHostClient) {
+	if !peekMayHost(room, newHostClient) { // PeekMusic: PeekParty room kinds
 		room.mu.Unlock()
 		c.sendError(s.logger, "host_not_allowed", "That user's client is not allowed to host rooms")
 		return
@@ -885,7 +911,7 @@ func (s *Server) leaveRoom(c *Client) {
 
 	var change *hostChange
 	if wasHost {
-		change = assignHostLocked(room, pickDeputy(room.Clients))
+		change = assignHostLocked(room, pickDeputy(room))
 	}
 	dead := hostlessDeadLocked(room)
 	clientsToNotify := roomClientsLocked(room)
