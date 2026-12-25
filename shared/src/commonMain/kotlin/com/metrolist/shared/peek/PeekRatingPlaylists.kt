@@ -365,11 +365,14 @@ internal class PeekRatingPlaylists(
                 weeklyOrder(rated, week).filter { it.missKey() !in misses }.take(WEEKLY_SONGS)
             }
 
+        /** Only the first rating counts, or a song would come back every time its rating changes. */
         fun freshSongs(rated: List<PeekCompanionApi.RatedSong>): List<PeekCompanionApi.RatedSong> {
             val since = Clock.System.now() - FRESH_FOR
             return rated
-                .filter { song -> song.rating >= HIGH_RATING && song.ratedAt?.let { it >= since } == true }
-                .sortedByDescending { it.ratedAt }
+                .mapNotNull { song -> (song.firstRatedAt ?: song.ratedAt)?.let { song to it } }
+                .filter { (song, firstRated) -> song.rating >= HIGH_RATING && firstRated >= since }
+                .sortedByDescending { (_, firstRated) -> firstRated }
+                .map { (song, _) -> song }
         }
 
         /** Rating a song means hearing it, so a recent rating counts as a play. */
