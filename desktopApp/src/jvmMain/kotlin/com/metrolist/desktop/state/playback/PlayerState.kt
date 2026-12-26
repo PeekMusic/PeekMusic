@@ -155,7 +155,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
@@ -3089,10 +3091,11 @@ object PlayerState {
 
     internal val mediaControls =
         combine(
-            // PeekMusic: a guest may be able to pause just this device.
+            // PeekMusic: a guest may be able to pause just this device. Read on collection only: ListenTogetherState needs a finished
+            // PlayerState to start, so both would wait for each other here.
             combine(
                 snapshotFlow { Triple(currentTrack, isPlaybackResolving, isListenTogetherGuest()) },
-                ListenTogetherState.listenTogetherManager.peekCanPauseHere,
+                flow { emitAll(ListenTogetherState.listenTogetherManager.peekCanPauseHere) },
                 ::Pair,
             ),
             queue.state,
