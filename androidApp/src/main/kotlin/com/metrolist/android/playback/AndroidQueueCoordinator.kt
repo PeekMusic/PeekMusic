@@ -425,6 +425,25 @@ internal class AndroidQueueCoordinator(
         onSave()
     }
 
+    /** PeekMusic: other songs than before follow in a party, so nothing the old queue would still load may join them. */
+    fun startPartyQueue(
+        title: String?,
+        extend: Boolean,
+    ) {
+        val songs = player.songQueue.value
+        synchronized(queueSessionLock) {
+            resetQueueSession(
+                seedSongId = songs.getOrNull(player.currentMediaItemIndex.value)?.id,
+                queueTitle = title,
+                finite = true,
+            )
+            queuedSongIds.clear()
+            queuedSongIds.addAll(songs.map(SongItem::id))
+            if (!extend) lockRecommendationsForSelectedSong()
+        }
+        onSave()
+    }
+
     fun replaceQueueSession(
         songs: List<SongItem>,
         startIndex: Int,

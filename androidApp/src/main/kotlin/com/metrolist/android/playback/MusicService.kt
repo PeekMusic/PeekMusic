@@ -542,6 +542,12 @@ class MusicService :
 
     internal fun setQueueTitleFromRemote(title: String?) = queueCoordinator.setTitle(title)
 
+    // PeekMusic
+    internal fun startPartyQueue(
+        title: String?,
+        extend: Boolean,
+    ) = queueCoordinator.startPartyQueue(title, extend)
+
     val queueChips: StateFlow<List<RadioQueueChip>> get() = queueCoordinator.queueChips
     val playlistPageState: StateFlow<PlaylistPage?> get() = queueCoordinator.playlistPageState
     private lateinit var videoMode: AndroidVideoModeController

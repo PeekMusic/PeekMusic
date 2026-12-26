@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /** What happened to songs the user added to the party. */
 sealed interface PeekPartySongResult {
@@ -72,6 +73,8 @@ internal class PeekPartyQueueKeeper(
     private var lockedId: String? = null
     private var startJob: Job? = null
     private var startOwnSong = false
+    private var onlyPicked = false
+    private var lastStart: Pair<String, TimeSource.Monotonic.ValueTimeMark>? = null
     private var arranged: Pair<List<String>, List<String>>? = null
 
     fun onPartyState(shared: Boolean) {
@@ -95,6 +98,8 @@ internal class PeekPartyQueueKeeper(
         startJob?.cancel()
         startJob = null
         startOwnSong = false
+        onlyPicked = false
+        lastStart = null
         arranged = null
     }
 
@@ -132,7 +137,7 @@ internal class PeekPartyQueueKeeper(
     ): Boolean {
         val entries = _queue.value?.entries ?: return false
         if (songs.isEmpty()) return true
-        val playable = songs.filterNot { it.isLocal || it.id.startsWith("local_") || it.isUnavailable }.distinctBy { it.id }
+        val playable = songs.filter { it.playsForOthers }.distinctBy { it.id }
         val voted = entries.filter { it.voted }.mapTo(mutableSetOf()) { it.track.id }
         val wanted = playable.filterNot { it.id in voted }.take(MAX_SONGS_AT_ONCE)
         when {
@@ -192,6 +197,36 @@ internal class PeekPartyQueueKeeper(
         if (entry.track.id != song?.id) send(PeekPartyMessages.REMOVE_PARTY_TRACK, PeekRemovePartyTrack(entry.id, played = true))
     }
 
+    /** Host: [songs] take the place of the own queue behind the party's songs. With [onlyPicked] nothing follows them. */
+    suspend fun setFiller(
+        songs: List<SongItem>,
+        title: String?,
+        onlyPicked: Boolean,
+    ) {
+        this.onlyPicked = onlyPicked
+        val playable = songs.filter { it.playsForOthers }
+        val filler = if (playback.currentQueueSnapshot().isShuffled) playable.shuffled() else playable
+        val target =
+            arrangePartyQueue(
+                filler,
+                _queue.value
+                    ?.entries
+                    .orEmpty()
+                    .map { it.track },
+                emptySet(),
+            )
+        arranged = null
+        if (playback.currentSong.value != null) {
+            playback.replaceUpcomingQueueFromRemote(target)
+            playback.startPartyQueue(title, extend = !onlyPicked)
+        } else if (target.isNotEmpty()) {
+            playFromStart(target, title)
+        } else if (onlyPicked) {
+            // A dismissed player keeps its queue.
+            playback.replaceUpcomingQueueFromRemote(emptyList())
+        }
+    }
+
     /** Host: puts the party's songs in front of the own ones, whatever changed the queue, and starts them when nothing plays. */
     suspend fun arrange() {
         val song = playback.currentSong.value
@@ -228,15 +263,27 @@ internal class PeekPartyQueueKeeper(
         startJob =
             scope.launch {
                 if (song == null) {
-                    if (playback.playQueueFromRemote(target, title = playback.currentQueueTitle()) == null) return@launch
+                    // The player reports a song it just loaded a little later, and loading it again would start over.
+                    lastStart?.let { (id, at) -> if (id == target.first().id) delay(START_AGAIN_AFTER - at.elapsedNow()) }
+                    if (playback.currentSong.value == null) playFromStart(target, playback.currentQueueTitle())
                 } else {
                     // Between two songs the player looks the same for a moment.
                     delay(START_AFTER)
                     if (playback.currentSong.value?.id != song.id || !nothingPlays(song, ownSong)) return@launch
                     playback.skipToNextFromRemote()
+                    playback.setPlayingFromRemote(true)
                 }
-                playback.setPlayingFromRemote(true)
             }
+    }
+
+    private suspend fun playFromStart(
+        songs: List<SongItem>,
+        title: String?,
+    ) {
+        lastStart = songs.first().id to TimeSource.Monotonic.markNow()
+        if (playback.playQueueFromRemote(songs, title = title) == null) return
+        if (onlyPicked) playback.startPartyQueue(title, extend = false)
+        playback.setPlayingFromRemote(true)
     }
 
     /** Settles the next song shortly before it starts, so a late vote never makes the player drop what it prepared. */
@@ -251,7 +298,8 @@ internal class PeekPartyQueueKeeper(
     private fun upcoming(song: SongItem?): List<SongItem> {
         val snapshot = playback.currentQueueSnapshot()
         val items = snapshot.displayedItems
-        if (song == null) return items
+        // A dismissed player keeps its queue, with the songs that already played.
+        if (song == null) return if (onlyPicked) emptyList() else items.drop(snapshot.currentIndex.coerceAtLeast(0))
         val index =
             snapshot.currentIndex.takeIf { items.getOrNull(it)?.id == song.id } ?: items.indexOfFirst { it.id == song.id }
         return items.drop(index + 1)
@@ -261,9 +309,12 @@ internal class PeekPartyQueueKeeper(
         /** More than one person may have waiting: the server takes what fits and reports the rest. */
         const val MAX_SONGS_AT_ONCE = 50
         val START_AFTER = 1.seconds
+        val START_AGAIN_AFTER = 10.seconds
         const val LOCK_BEFORE_END_MS = 15_000L
     }
 }
+
+private val SongItem.playsForOthers: Boolean get() = !isLocal && !id.startsWith("local_") && !isUnavailable
 
 /** [party] first, then what is left of [upcoming]: each song plays once, and [dropped] ones left the party's queue. */
 internal fun arrangePartyQueue(

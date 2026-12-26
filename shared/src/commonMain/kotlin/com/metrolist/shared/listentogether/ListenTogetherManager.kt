@@ -820,6 +820,16 @@ class ListenTogetherManager(
         _isInRoom.value &&
             peekQueue.add(songs, socket != null && authenticatedConnectionGeneration == connectionGeneration) { it.toTrackInfo() }
 
+    /** PeekMusic: the host's choice of what plays after the party's songs. With [onlyPicked] nothing else does. */
+    suspend fun setPartyFiller(
+        songs: List<SongItem>,
+        title: String?,
+        onlyPicked: Boolean,
+    ) {
+        if (_role.value != ListenTogetherRoomRole.HOST || _peekRoomKind.value != PeekRoomKind.PARTY) return
+        peekQueue.setFiller(songs, title, onlyPicked)
+    }
+
     /** PeekMusic: [vote] false takes the vote back. */
     fun voteInParty(
         entryId: String,
