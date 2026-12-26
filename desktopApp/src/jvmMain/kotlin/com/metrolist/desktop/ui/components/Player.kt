@@ -138,6 +138,8 @@ import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.PeekPartyControls
+import com.metrolist.shared.ui.listentogether.peekControlsRoom
 import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -745,7 +747,7 @@ fun StandardBottomPlayer(
                             iconSize = 18.dp,
                         )
 
-                        if (!isListenTogetherGuest) {
+                        if (!isListenTogetherGuest || peekControlsRoom() != null) { // PeekMusic
                             Spacer(Modifier.width(8.dp))
                             CompactPlayPauseButton(colorScheme)
                         }
@@ -1157,7 +1159,20 @@ private fun StandardBottomPlayerControls(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (swapControls) Arrangement.Start else Arrangement.Center,
     ) {
-        if (!isListenTogetherGuest) {
+        val peekRoom = peekControlsRoom()
+        if (peekRoom != null) {
+            // PeekMusic: in a party the others vote to skip, and everyone pauses just their device.
+            PeekPartyControls(
+                manager = peekRoom,
+                isPlaying = PlayerState.isPlaying,
+                isLoading = PlayerState.isPlaybackLoading,
+                onTogglePlay = PlayerState::togglePlay,
+                onSkipPrevious = PlayerState::skipPrevious,
+                onSkipNext = PlayerState::skipNext,
+                height = controlsButtonHeight,
+                modifier = Modifier.widthIn(max = if (isMedium) 260.dp else 340.dp),
+            )
+        } else if (!isListenTogetherGuest) {
             val isPlaying = PlayerState.isPlaying
             val isLoading = PlayerState.isPlaybackLoading
             val onSkipPrevious: (() -> Unit)? =

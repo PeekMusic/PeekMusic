@@ -8,6 +8,8 @@ package com.metrolist.desktop.state.playback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.metrolist.desktop.listentogether.DesktopListenTogetherPlayback
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.utils.AppLogger
@@ -51,6 +53,8 @@ import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.websocket.WebSockets
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -116,6 +120,7 @@ object ListenTogetherState {
         ListenTogetherManager(
             callerScope = AppState.scope,
             httpClientProvider = ::httpClient,
+            peekPartyRooms = true, // PeekMusic
             playback = DesktopListenTogetherPlayback(),
             resolver =
                 ListenTogetherTrackResolver { track ->
@@ -146,6 +151,23 @@ object ListenTogetherState {
                     }
                 },
         )
+
+    private var roomCrossfadeMs by mutableStateOf<Long?>(null)
+
+    /** PeekMusic: how long songs overlap, 0 for not at all. In a room everyone follows the host, see [ListenTogetherManager.peekCrossfadeMs]. */
+    val crossfadeMs: Long
+        get() =
+            roomCrossfadeMs ?: if (Settings.shared.crossfadeEnabled) (Settings.shared.crossfadeDuration * 1_000f).toLong() else 0L
+
+    init {
+        AppState.scope.launch {
+            combine(
+                listenTogetherManager.isInRoom,
+                listenTogetherManager.peekCrossfadeMs,
+            ) { inRoom, duration -> duration.takeIf { inRoom } }
+                .collect { roomCrossfadeMs = it }
+        }
+    }
 
     fun suggestTrack(song: SongItem) {
         listenTogetherManager.suggestTrack(song)

@@ -2518,7 +2518,7 @@ object PlayerState {
                 player.playbackStateChanges,
                 snapshotFlow {
                     Triple(
-                        crossfadeEnabled to crossfadeDuration,
+                        ListenTogetherState.crossfadeMs, // PeekMusic: the host's in a room
                         Settings.shared.crossfadeGapless to repeatMode,
                         Triple(sleepTimerStopAfterCurrentSong, sleepTimerFadeOut, deviceConnect.isFollowing),
                     )
@@ -2540,15 +2540,17 @@ object PlayerState {
                         player.setTransitionSampling(player.currentPlaybackInstanceId, null)
                         return@collectLatest
                     }
+                    // PeekMusic: a guest prepares for the host's crossfade; how the host treats albums is not known.
                     val gapless =
-                        Settings.shared.crossfadeGapless && songsShareAlbum(currentTrack, next)
+                        Settings.shared.crossfadeGapless && !isListenTogetherGuest() && songsShareAlbum(currentTrack, next)
+                    val crossfadeMs = ListenTogetherState.crossfadeMs
                     val threshold =
-                        if (crossfadeEnabled) {
+                        if (crossfadeMs > 0L) {
                             playbackCrossfadeDurationMs(
                                 enabled = true,
                                 preserveSameAlbumGapless = Settings.shared.crossfadeGapless,
                                 sameAlbum = gapless,
-                                configuredDurationMs = (crossfadeDuration * 1000f).toLong(),
+                                configuredDurationMs = crossfadeMs,
                                 outgoingDurationMs = (dur / speed).toLong(),
                                 incomingDurationMs = ((next.duration?.times(1000L) ?: dur) / speed).toLong(),
                             )
@@ -2935,6 +2937,8 @@ object PlayerState {
     internal fun setPlayingFromSync(playing: Boolean) {
         syncSession.setPlaying(playing)
         desiredPlayback.value = playing
+        // PeekMusic: the song that ended would start again while the next one still loads.
+        if (playing && isPlaybackResolving && player.currentPlaybackReachedEnd) return
         video.resetSeek()
         player.setPlaying(playing)
         if (playing) {
@@ -2942,6 +2946,25 @@ object PlayerState {
         } else {
             video.pause()
         }
+    }
+
+    /** PeekMusic: the last song of the queue ended and nothing follows. */
+    internal val hasPlaybackEnded: Boolean
+        get() = currentTrack != null && !isPlaybackResolving && player.currentPlaybackReachedEnd
+
+    /** PeekMusic: the queue now holds what the host chose for a party. Without [extend] nothing is added on its own. */
+    internal fun startPartyQueue(
+        title: String?,
+        extend: Boolean,
+    ) {
+        radio.reset()
+        syncSession.setPersistedQueueFlags(
+            finite = !extend,
+            explicitRadioQueue = false,
+            recommendationsLocked = !extend,
+            title = title,
+        )
+        persistPlaybackState()
     }
 
     internal fun currentQueueTitle(): String? = syncSession.title
@@ -3011,18 +3034,25 @@ object PlayerState {
 
     internal val mediaControls =
         combine(
-            snapshotFlow { Triple(currentTrack, isPlaybackResolving, isListenTogetherGuest()) },
+            // PeekMusic: a guest may be able to pause just this device.
+            combine(
+                snapshotFlow { Triple(currentTrack, isPlaybackResolving, isListenTogetherGuest()) },
+                ListenTogetherState.listenTogetherManager.peekCanPauseHere,
+                ::Pair,
+            ),
             queue.state,
             playbackPosition,
             snapshotFlow { repeatMode to Settings.shared.autoLoadMore },
             combine(player.currentSong, player.currentPlaybackResource) { song, resource ->
                 song?.isLive == true || resource?.isLive == true
             },
-        ) { (track, loading, guest), queueState, position, (repeat, autoplay), backendIsLive ->
+        ) { (player, pausesHere), queueState, position, (repeat, autoplay), backendIsLive ->
+            val (track, loading, guest) = player
             desktopMediaControls(
                 hasTrack = track != null,
                 loading = loading,
                 guest = guest,
+                pausesHere = pausesHere,
                 queueSize = queueState.entries.size,
                 currentIndex = queueState.currentIndex,
                 positionMs = position,
@@ -3166,6 +3196,24 @@ object PlayerState {
         queueChanged()
     }
 
+    /** PeekMusic: a guest goes on with the host, see [DesktopQueueTransitions.startFromRemote]. */
+    internal fun startPreloadedFromListenTogether(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+    ): Boolean {
+        if (castManager.state.value.isConnected) return false
+        val startPlaying = player.wantsPlayback || player.currentPlaybackReachedEnd
+        val started =
+            transitions.startFromRemote(trackId, positionMs, crossfadeMs) {
+                beginPlaybackTransition(preservePreparedNext = true)
+                desiredPlayback.value = startPlaying
+                stopVideo()
+            }
+        if (started) finishPromotedTransition()
+        return started
+    }
+
     internal fun addToQueueFromListenTogether(song: SongItem) {
         queue.addToQueue(song, Settings.shared.preventDuplicateTracksInQueue)
         queueChanged()
@@ -3209,6 +3257,16 @@ object PlayerState {
     }
 
     fun isListenTogetherGuest(): Boolean = ListenTogetherState.listenTogetherManager.isGuestPlaybackLocked
+
+    /** PeekMusic: a guest whose playback is locked can still pause just this device. */
+    private val canPauseHere: Boolean get() = ListenTogetherState.listenTogetherManager.peekCanPauseHere.value
+
+    /** PeekMusic: false for a guest whose picks go nowhere; in a party everyone's go to the shared queue. */
+    internal fun canPickSongs(): Boolean =
+        !isListenTogetherGuest() || ListenTogetherState.listenTogetherManager.peekPartyQueue.value != null
+
+    /** PeekMusic: in a party every song someone picks goes to the shared queue, the host's too. False anywhere else. */
+    private fun addToParty(songs: List<SongItem>): Boolean = ListenTogetherState.listenTogetherManager.addToParty(songs)
 
     fun playQueueOccurrence(
         key: Long,
@@ -3273,6 +3331,8 @@ object PlayerState {
             return
         }
         if (track.isUnavailable) return
+        // PeekMusic: a party takes the song that was picked, not the list it came from.
+        if (queueEntryKey == null && list !== queue.items.value && addToParty(listOf(track))) return
         if (list?.any { it.isUnavailable } == true) {
             val playableList = list.filterNot { it.isUnavailable }
             val playableStartIndex = startIndex?.let { list.take(it).count { song -> !song.isUnavailable } }
@@ -4044,6 +4104,9 @@ object PlayerState {
         }
         if (!fromEOF && !fromFailure && !fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
         if ((!fromEOF || fromFailure) && !fromListenTogether && isListenTogetherGuest()) return
+        // PeekMusic: in PeekParty a guest has the next song ready and waits for the host to start it.
+        if (fromEOF && canPauseHere) return
+        if (!fromEOF && !fromFailure && !fromListenTogether && ListenTogetherState.listenTogetherManager.endLastSong()) return
 
         if (fromEOF && sleepTimerStopAfterCurrentSong) {
             setPlaybackPlaying(false)
@@ -4069,19 +4132,7 @@ object PlayerState {
                 stopVideo()
             }
         ) {
-            isPlaybackResolving = false
-            playbackTransitions.finish(playbackTransitionGeneration)
-            val resource = player.currentPlaybackResource.value
-            val song = player.currentSong.value
-            if (resource?.hasVideo == true && song != null) {
-                val generation = playbackTransitionGeneration
-                playbackTransitionJob =
-                    scope.launch {
-                        if (isCurrentPlaybackTransition(generation)) onTrackPlaybackStarted(song, resource, generation)
-                    }
-            } else if (resource?.isSabr == true) {
-                markVideoUnavailable()
-            }
+            finishPromotedTransition()
             return
         }
         val generation = beginPlaybackTransition(preserveCast = true)
@@ -4205,7 +4256,26 @@ object PlayerState {
                 } else if (decision.action == PlaybackQueueAction.AUTOPLAY) {
                     tryLoadAndQueueRecommendations(startPlaying)
                 }
+                // PeekMusic: nothing followed the last song, so a party's guests must not wait for more of it.
+                if (fromEOF && isCurrentPlaybackTransition(generation) && player.currentPlaybackReachedEnd) desiredPlayback.value = false
             }
+    }
+
+    /** The prepared next song became the current one within a playback transition. */
+    private fun finishPromotedTransition() {
+        isPlaybackResolving = false
+        playbackTransitions.finish(playbackTransitionGeneration)
+        val resource = player.currentPlaybackResource.value
+        val song = player.currentSong.value
+        if (resource?.hasVideo == true && song != null) {
+            val generation = playbackTransitionGeneration
+            playbackTransitionJob =
+                scope.launch {
+                    if (isCurrentPlaybackTransition(generation)) onTrackPlaybackStarted(song, resource, generation)
+                }
+        } else if (resource?.isSabr == true) {
+            markVideoUnavailable()
+        }
     }
 
     internal fun skipNextFromListenTogether() {
@@ -4318,6 +4388,7 @@ object PlayerState {
         ) {
             return
         }
+        if (addToParty(songs)) return // PeekMusic
         val filteredSongs = BlockedContent.filterPlayableSongs(songs)
         if (advanceGeneration && !isListenTogetherGuest() && filteredSongs.isNotEmpty()) {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
@@ -4503,6 +4574,7 @@ object PlayerState {
         ) {
             return
         }
+        if (addToParty(songs)) return // PeekMusic
         val filteredSongs = BlockedContent.filterPlayableSongs(songs)
         if (advanceGeneration && !isListenTogetherGuest() && filteredSongs.isNotEmpty()) {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
@@ -4799,6 +4871,7 @@ object PlayerState {
         song: SongItem,
         startPlaying: Boolean = true,
     ) {
+        if (addToParty(listOf(song))) return // PeekMusic
         if (!isListenTogetherGuest() && !isSongBlocked(song)) {
             _playbackReplacementGeneration.incrementAndGet()
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
@@ -4946,8 +5019,9 @@ object PlayerState {
     }
 
     fun playFromId(videoId: String) {
-        if (isListenTogetherGuest()) return
-        if (deviceConnect.willStartRemotePlayback) {
+        if (!canPickSongs()) return // PeekMusic
+        val inParty = ListenTogetherState.listenTogetherManager.peekPartyQueue.value != null
+        if (deviceConnect.willStartRemotePlayback || inParty) {
             val generation = playbackTransitionGeneration
             scope.launch {
                 val song = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.getSongMetadata(videoId) }
@@ -5058,7 +5132,7 @@ object PlayerState {
     ) = library.fetchUserPlaylists(song, signedIn)
 
     fun togglePlay() {
-        if (isListenTogetherGuest()) return
+        if (isListenTogetherGuest()) return ListenTogetherState.listenTogetherManager.playHere(!wantsPlayback) // PeekMusic
         if (deviceConnect.isActive) {
             setPlaybackPlaying(!syncSession.desiredPlaying)
         } else {
@@ -5086,7 +5160,8 @@ object PlayerState {
 
     fun setPlaybackPlaying(playing: Boolean) {
         clearPendingResumePrompt()
-        if (!isListenTogetherGuest()) _explicitPlaybackGeneration.updateAndGet { it + 1 }
+        if (isListenTogetherGuest()) return ListenTogetherState.listenTogetherManager.playHere(playing) // PeekMusic
+        _explicitPlaybackGeneration.updateAndGet { it + 1 }
         if (deviceConnect.intercept(
                 DcPlaybackCommand(if (playing) DcPlaybackAction.PLAY else DcPlaybackAction.PAUSE),
                 expectedQueue = queue.snapshots.value,
@@ -5095,7 +5170,6 @@ object PlayerState {
             syncSession.requestPlaying(playing)
             return
         }
-        if (isListenTogetherGuest()) return
         playbackTransitions.setPlaying(playing)
         if (playing) playInternal() else pauseInternal()
     }

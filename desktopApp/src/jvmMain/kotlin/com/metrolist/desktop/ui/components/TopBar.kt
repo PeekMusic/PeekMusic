@@ -194,6 +194,7 @@ import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.peekControlsRoom
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -371,7 +372,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Absolute.Center,
                             ) {
-                                if (!isWindowTight) {
+                                if (!isWindowTight && !isListenTogetherGuest) {
                                     IconButton(
                                         onClick = { PlayerState.toggleShuffle() },
                                         modifier = Modifier.size(40.dp).semantics { stateDescription = shuffleStateDescription },
@@ -390,6 +391,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
                                 FilledTonalButton(
                                     onClick = { PlayerState.skipPrevious() },
+                                    enabled = !isListenTogetherGuest, // PeekMusic
                                     shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
                                     interactionSource = backInteractionSource,
                                     colors =
@@ -467,6 +469,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
                                 FilledTonalButton(
                                     onClick = { PlayerState.skipNext() },
+                                    enabled = !isListenTogetherGuest, // PeekMusic
                                     shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
                                     interactionSource = nextInteractionSource,
                                     colors =
@@ -480,7 +483,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                     Icon(MetrolistIcons.Rounded.SkipNext, stringResource(Res.string.next), modifier = Modifier.size(18.dp))
                                 }
 
-                                if (!isWindowTight) {
+                                if (!isWindowTight && !isListenTogetherGuest) {
                                     Spacer(Modifier.width(4.dp))
 
                                     IconButton(
@@ -673,12 +676,12 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
                         if (swapControls) {
                             songCard()
-                            if (!isListenTogetherGuest) {
+                            if (!isListenTogetherGuest || peekControlsRoom() != null) { // PeekMusic
                                 controlsRow()
                             }
                             actionButtons()
                         } else {
-                            if (!isListenTogetherGuest) {
+                            if (!isListenTogetherGuest || peekControlsRoom() != null) { // PeekMusic
                                 controlsRow()
                             }
                             songCard()

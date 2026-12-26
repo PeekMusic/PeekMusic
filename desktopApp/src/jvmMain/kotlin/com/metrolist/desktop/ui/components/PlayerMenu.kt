@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
+import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
@@ -69,6 +70,7 @@ import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.fullscreen
 import com.metrolist.shared.generated.resources.hide_lyrics
 import com.metrolist.shared.generated.resources.hide_queue
+import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.lyrics_offset
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
@@ -100,6 +102,7 @@ import com.metrolist.shared.peek.PeekBuiltInTranslations
 import com.metrolist.shared.peek.PeekLyricsView
 import com.metrolist.shared.peek.PeekLyricsViewChoice
 import com.metrolist.shared.peek.PeekPlayerMenu
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
@@ -130,6 +133,7 @@ import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
+import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.screens.peekCommentsMenuAction
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -632,6 +636,7 @@ fun PlayerMenuPanel(
     val artistAction = artistNavigationMenuAction(currentTrack?.artists.orEmpty(), ArtistState::fetchArtistData, onDismiss)
     val listenTogetherManager = ListenTogetherState.listenTogetherManager
     val isInListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
+    val roomKind by listenTogetherManager.peekRoomKind.collectAsState() // PeekMusic
     val listenTogetherRole by listenTogetherManager.role.collectAsState()
     val isListenTogetherGuest =
         PlayerState.isListenTogetherGuest() ||
@@ -718,7 +723,8 @@ fun PlayerMenuPanel(
         actionGroups =
             listOf(
                 listOfNotNull(
-                    currentTrack?.takeIf { isListenTogetherGuest }?.let { track ->
+                    // PeekMusic: PeekParty's rooms take no suggestions.
+                    currentTrack?.takeIf { isListenTogetherGuest && roomKind == PeekRoomKind.CLASSIC }?.let { track ->
                         suggestToHostMenuAction(onDismiss) { ListenTogetherState.suggestTrack(track) }
                     },
                 ),
@@ -755,7 +761,8 @@ fun PlayerMenuPanel(
                     },
                     // PeekMusic: Music Companion rating
                     peekCompanionRateMenuAction(currentTrack) { showCompanionRating = true },
-                    peekCommentsMenuAction(currentTrack, onDismiss),
+                    // PeekMusic: the player's own comments button is enough while it shows.
+                    peekCommentsMenuAction(currentTrack, onDismiss).takeUnless { peekShowsCommentsButton(currentTrack) },
                     onShowDetailsDialog?.let { action ->
                         PlayerMenuAction(
                             MetrolistIcons.Outlined.Info,
@@ -803,6 +810,15 @@ fun PlayerMenuPanel(
                             onDismiss()
                         }
                     },
+                ),
+                // PeekMusic
+                listOfNotNull(
+                    PlayerMenuAction(MetrolistIcons.Default.Groups, stringResource(Res.string.listen_together)) {
+                        onDismiss()
+                        PlayerState.closeFullscreenPlayer()
+                        UiState.showSettings = false
+                        DesktopNavigation.navigate(Screen.ListenTogether)
+                    }.takeIf { PeekPlayerMenu.SHOW_LISTEN_TOGETHER && Settings.shared.listenTogetherEnabled },
                 ),
                 listOfNotNull(
                     onToggleQueue?.let { toggle ->

@@ -11,6 +11,7 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.listentogether.ListenTogetherPlayback
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.MusicQueueSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -65,6 +66,8 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
         }
     }
 
+    override val ended: Boolean get() = PlayerState.hasPlaybackEnded // PeekMusic
+
     override fun currentPositionMs(): Long = PlayerState.player.currentPlaybackPositionMs()
 
     override fun playbackSpeed(): Float = PlayerState.player.playbackSpeed()
@@ -78,6 +81,8 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
     override fun currentQueueTitle(): String? = PlayerState.currentQueueTitle()
 
     override fun currentQueueIndex(): Int = PlayerState.queue.currentIndex.value
+
+    override fun currentQueueSnapshot(): MusicQueueSnapshot = PlayerState.queue.snapshots.value // PeekMusic: knows about shuffle
 
     override suspend fun playQueueFromRemote(
         songs: List<SongItem>,
@@ -117,6 +122,27 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
     override suspend fun replaceUpcomingQueueFromRemote(songs: List<SongItem>) {
         PlayerState.replaceUpcomingQueueFromListenTogether(songs)
         DesktopDeviceConnect.manager.remote.localStateChanged()
+    }
+
+    // PeekMusic
+    override fun startPartyQueue(
+        title: String?,
+        extend: Boolean,
+    ) {
+        PlayerState.startPartyQueue(title, extend)
+        DesktopDeviceConnect.manager.remote.localStateChanged()
+    }
+
+    // PeekMusic
+    override suspend fun startPreloadedFromRemote(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+    ): Boolean {
+        if (!PlayerState.startPreloadedFromListenTogether(trackId, positionMs, crossfadeMs)) return false
+        readiness.value = PlaybackReadiness.READY
+        DesktopDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
+        return true
     }
 
     override suspend fun addToQueueFromRemote(song: SongItem) {
