@@ -65,10 +65,12 @@ const (
 var serverFeatures = []string{
 	FeatureRequestID, FeatureOriginTag, FeatureDriftReport, FeatureDesyncCanary, FeatureServerRestarting,
 	FeatureSuggestionAck, FeatureReplaceQueue, FeatureHostSequence, FeatureTrackRevision, FeatureUpdateTrack,
-	FeaturePeekFriends, // PeekMusic: PeekParty friends
-	FeaturePeekParty,   // PeekMusic: PeekParty room kinds
-	FeaturePeekQueue,   // PeekMusic: PeekParty shared queue
-	FeaturePeekSkip,    // PeekMusic: PeekParty votes to skip
+	FeaturePeekFriends,   // PeekMusic: PeekParty friends
+	FeaturePeekParty,     // PeekMusic: PeekParty room kinds
+	FeaturePeekQueue,     // PeekMusic: PeekParty shared queue
+	FeaturePeekSkip,      // PeekMusic: PeekParty votes to skip
+	FeaturePeekCrossfade, // PeekMusic: PeekParty crossfade
+	FeaturePeekReactions, // PeekMusic: PeekParty reactions
 }
 
 // Playback actions
