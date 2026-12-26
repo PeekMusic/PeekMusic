@@ -32,6 +32,10 @@ object PeekPartyMessages {
     const val LOCK_PARTY_TRACK = "lock_party_track"
     const val VOTE_SKIP = "vote_skip"
     const val SKIP_VOTES = "skip_votes"
+    const val SET_CROSSFADE = "set_crossfade"
+    const val CROSSFADE = "crossfade"
+    const val REACT = "react"
+    const val REACTION = "reaction"
 
     /** Server feature: room kinds, kicked people and listening in. */
     const val FEATURE = "peek_party_v1"
@@ -42,9 +46,17 @@ object PeekPartyMessages {
     /** Server feature: a party votes on skipping the current song. */
     const val SKIP_FEATURE = "peek_party_skip_v1"
 
-    val features = listOf(FEATURE, QUEUE_FEATURE, SKIP_FEATURE)
+    /** Server feature: everyone changes songs with the host's crossfade. */
+    const val CROSSFADE_FEATURE = "peek_party_crossfade_v1"
 
-    val queueCommands = setOf(ADD_PARTY_TRACK, VOTE_PARTY_TRACK, REMOVE_PARTY_TRACK, LOCK_PARTY_TRACK, VOTE_SKIP)
+    /** Server feature: reactions in a party. */
+    const val REACTIONS_FEATURE = "peek_party_reactions_v1"
+
+    val features = listOf(FEATURE, QUEUE_FEATURE, SKIP_FEATURE, CROSSFADE_FEATURE, REACTIONS_FEATURE)
+
+    /** Commands whose errors never end the room. */
+    val partyCommands =
+        setOf(ADD_PARTY_TRACK, VOTE_PARTY_TRACK, REMOVE_PARTY_TRACK, LOCK_PARTY_TRACK, VOTE_SKIP, SET_CROSSFADE, REACT)
 
     val all =
         setOf(
@@ -61,7 +73,9 @@ object PeekPartyMessages {
             PARTY_DECLINED,
             PARTY_QUEUE,
             SKIP_VOTES,
-        ) + queueCommands
+            CROSSFADE,
+            REACTION,
+        ) + partyCommands
 
     private val payloadless = setOf(REQUEST_PARTY, PARTY_DECLINED)
 
@@ -125,6 +139,14 @@ object PeekPartyMessages {
                 }
             }
 
+            type == SET_CROSSFADE && payload is PeekCrossfade -> {
+                message { long(1, payload.durationMs) }
+            }
+
+            type == REACT && payload is PeekReact -> {
+                message { long(1, payload.reaction.wire) }
+            }
+
             type in payloadless && payload == null -> {
                 byteArrayOf()
             }
@@ -155,6 +177,9 @@ object PeekPartyMessages {
             LOCK_PARTY_TRACK -> PeekLockPartyTrack(f.string(1))
             VOTE_SKIP -> PeekVoteSkip(f.string(1), f.bool(2))
             SKIP_VOTES -> PeekSkipVotes(f.string(1), f.strings(2), f.long(3).toInt())
+            SET_CROSSFADE, CROSSFADE -> PeekCrossfade(f.long(1))
+            REACT -> PeekReact(requireNotNull(reaction(f.long(1))) { "Unknown PeekParty reaction" })
+            REACTION -> PeekReactionReceived(f.string(1), reaction(f.long(2)))
             in payloadless -> null
             else -> throw IllegalArgumentException("Unknown PeekParty message: $type")
         }
@@ -162,6 +187,8 @@ object PeekPartyMessages {
 
     private fun roomKind(wire: Long): PeekRoomKind =
         requireNotNull(PeekRoomKind.entries.firstOrNull { it.wire == wire }) { "Unknown PeekParty room kind" }
+
+    private fun reaction(wire: Long): PeekReaction? = PeekReaction.entries.firstOrNull { it.wire == wire }
 
     private fun encodeTrack(track: PeekListeningTrack) =
         message {
@@ -289,6 +316,31 @@ data class PeekSkipVotes(
 ) {
     val missing: Int get() = (needed - userIds.size).coerceAtLeast(0)
 }
+
+/** To the server: the host's setting. From the server: how long songs overlap in this room, 0 for not at all. */
+data class PeekCrossfade(
+    val durationMs: Long,
+)
+
+enum class PeekReaction(
+    internal val wire: Long,
+    val emoji: String,
+) {
+    FIRE(1, "\uD83D\uDD25"),
+    HEART(2, "\u2764\uFE0F"),
+    DANCE(3, "\uD83D\uDD7A"),
+    CRY(4, "\uD83D\uDE22"),
+}
+
+data class PeekReact(
+    val reaction: PeekReaction,
+)
+
+data class PeekReactionReceived(
+    val userId: String,
+    /** Null for one that only newer apps know. */
+    val reaction: PeekReaction?,
+)
 
 data class PeekListeningTrack(
     val id: String,

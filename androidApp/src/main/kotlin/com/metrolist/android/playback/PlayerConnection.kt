@@ -1998,6 +1998,13 @@ class PlayerConnection(
         musicService?.startPartyQueue(title, extend)
     }
 
+    /** PeekMusic: see [com.metrolist.shared.listentogether.ListenTogetherPlayback.startPreloadedFromRemote]. */
+    fun startPreloadedFromRemote(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+    ): Boolean = musicService?.startPreloadedFromRemote(trackId, positionMs, crossfadeMs) == true
+
     fun addToQueueFromRemote(song: SongItem) {
         addToLocalQueue(song, playNext = false)
     }

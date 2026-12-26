@@ -72,6 +72,17 @@ interface ListenTogetherPlayback {
         extend: Boolean,
     ) = setQueueTitleFromRemote(title)
 
+    /**
+     * PeekMusic: goes on to the next song at [positionMs] if that is [trackId] and it is prepared, or changes nothing and
+     * returns false. When [crossfadeMs] is not 0 and about that much is left of the current song, both overlap, and the
+     * next one is the current song a moment later.
+     */
+    suspend fun startPreloadedFromRemote(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+    ): Boolean = false
+
     suspend fun addToQueueFromRemote(song: SongItem)
 
     suspend fun skipToNextFromRemote()

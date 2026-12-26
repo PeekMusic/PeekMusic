@@ -238,11 +238,12 @@ fun driftCorrection(
     targetPositionMs: Long,
     isPlaying: Boolean,
     clockSynchronized: Boolean,
+    settling: Boolean = false, // PeekMusic: a song just started, so a faster correction is less noticeable than the difference
 ): DriftCorrection {
     val drift = targetPositionMs - currentPositionMs
     if (abs(drift) < 50L) return DriftCorrection.None
     if (!isPlaying || !clockSynchronized || abs(drift) > 750L) return DriftCorrection.Seek(targetPositionMs)
-    val speedDelta = (drift / 20_000f).coerceIn(-0.015f, 0.015f)
+    val speedDelta = if (settling) (drift / 5_000f).coerceIn(-0.03f, 0.03f) else (drift / 20_000f).coerceIn(-0.015f, 0.015f)
     val duration = (abs(drift) / abs(speedDelta).coerceAtLeast(0.001f)).toLong().coerceAtMost(60_000L)
     return DriftCorrection.Soft(1f + speedDelta, duration)
 }

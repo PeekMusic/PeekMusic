@@ -53,6 +53,7 @@ import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
 import com.metrolist.android.App
 import com.metrolist.android.BuildConfig
+import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
@@ -677,6 +678,7 @@ class ExoPlaybackPlayer(
     private var nextPlaylistSong: SongItem? = null
     private var nextPlaylistSourceSong: SongItem? = null
     private var nextPlaylistPreviousPositionMs: Long? = null
+    private var nextPlaylistStartMs = 0L // PeekMusic
     private var nextPlaylistFailure: ((Throwable) -> Unit)? = null
     private var nextAudioSource: SeekableMediaSource? = null
     private var nextVideoSource: SeekableMediaSource? = null
@@ -1140,7 +1142,7 @@ class ExoPlaybackPlayer(
             snapshotFlow {
                 Triple(
                     EqualizerProfiles.configuration,
-                    Settings.shared.skipSilence to Settings.shared.crossfadeEnabled,
+                    Settings.shared.skipSilence to (AndroidListenTogetherManager.crossfadeMs > 0L), // PeekMusic
                     Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
@@ -1179,7 +1181,8 @@ class ExoPlaybackPlayer(
                     _playbackSpeed,
                 ) { playing, wantsPlayback, state, visible, speed ->
                     Triple(shouldSamplePlaybackProgress(playing, wantsPlayback, state), visible, speed)
-                }.combine(snapshotFlow { Settings.shared.crossfadeEnabled to Settings.shared.crossfadeDuration }) { playback, crossfade ->
+                }.combine(snapshotFlow { AndroidListenTogetherManager.crossfadeMs }) { playback, crossfade ->
+                    // PeekMusic
                     playback to crossfade
                 }.combine(sleepingForOffloadState) { state, sleeping ->
                     state to sleeping
@@ -1207,8 +1210,8 @@ class ExoPlaybackPlayer(
                                 positionMs = positionMs,
                                 durationMs = exo.duration,
                                 playbackSpeed = speed,
-                                crossfadeEnabled = crossfade.first,
-                                crossfadeDurationMs = (crossfade.second * 1_000f).toLong().coerceAtLeast(1_000L),
+                                crossfadeEnabled = crossfade > 0L,
+                                crossfadeDurationMs = crossfade,
                                 urgentBackgroundCheck = urgentBackgroundCheck,
                             )
                         delay(pollIntervalMs.milliseconds)
@@ -2007,8 +2010,12 @@ class ExoPlaybackPlayer(
             if (startPaused && positionMs == 0L && !resource.hasVideo && !resource.isLive &&
                 currentResource?.hasVideo == false && currentResource?.isLive == false &&
                 (
-                    !Settings.shared.crossfadeEnabled ||
-                        (Settings.shared.crossfadeGapless && songsShareAlbum(queue.currentSong(), queue.peekNext()))
+                    AndroidListenTogetherManager.crossfadeMs == 0L ||
+                        // PeekMusic: the host decides about albums, so a guest stays ready to fade
+                        (
+                            Settings.shared.crossfadeGapless && !AndroidListenTogetherManager.isGuestPlaybackLocked &&
+                                songsShareAlbum(queue.currentSong(), queue.peekNext())
+                        )
                 )
             ) {
                 return@withContext try {
@@ -2068,7 +2075,7 @@ class ExoPlaybackPlayer(
                         },
                 )
             normalizationProcessors[candidate]?.resource = resource
-            if (startPaused && Settings.shared.crossfadeEnabled) {
+            if (startPaused && AndroidListenTogetherManager.crossfadeMs > 0L) {
                 silenceSupport.getValue(candidate).playoutTracker.waitingForStart = true
             }
             var candidateAudioSource: SeekableMediaSource? = null
@@ -2337,7 +2344,7 @@ class ExoPlaybackPlayer(
                     skipSilence = Settings.shared.skipSilence,
                     speed = parameters.speed,
                     pitch = parameters.pitch,
-                    crossfade = Settings.shared.crossfadeEnabled,
+                    crossfade = AndroidListenTogetherManager.crossfadeMs > 0L,
                     meterActive = AudioSpectrumMeter.hasConsumers.value,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
@@ -2455,6 +2462,19 @@ class ExoPlaybackPlayer(
         return true
     }
 
+    // PeekMusic
+    override fun seekNext(positionMs: Long) {
+        if (nextPlaylistIndex != C.INDEX_UNSET) {
+            nextPlaylistStartMs = positionMs
+            return
+        }
+        val candidate = nextPlayer ?: return
+        if (nextStarted) return
+        recordSeek(candidate, positionMs, PlaybackSeekSource("listen_together"), nextResource?.videoId)
+        nextAudioSource?.updatePlaybackPosition(positionMs)
+        candidate.seekTo(positionMs)
+    }
+
     override fun holdNextPlaybackAtStart() {
         val candidate = nextPlayer ?: return
         if (!nextStarted) return
@@ -2562,6 +2582,7 @@ class ExoPlaybackPlayer(
         nextPlaylistSong = null
         nextPlaylistSourceSong = null
         nextPlaylistPreviousPositionMs = null
+        nextPlaylistStartMs = 0L
         nextPlaylistFailure = null
         if (playlistIndex in 0 until exo.mediaItemCount && !isPlayingPreload) exo.removeMediaItem(playlistIndex)
         val candidate = nextPlayer
@@ -2683,7 +2704,7 @@ class ExoPlaybackPlayer(
         val shouldPlay = previous.playWhenReady
         val keepOutgoingTail = fadeOutEndPositionMs != null && canFadeOutAfterPromotion && previous.isPlaying
         if (usesPlaylist) {
-            if (candidate.currentMediaItemIndex != playlistIndex) candidate.seekTo(playlistIndex, 0L)
+            if (candidate.currentMediaItemIndex != playlistIndex) candidate.seekTo(playlistIndex, nextPlaylistStartMs)
         } else {
             removeVideoSurface(previous, activeVideoSurface)
             detachPlayerListeners(previous)
@@ -2725,6 +2746,7 @@ class ExoPlaybackPlayer(
         nextPlaylistSong = null
         nextPlaylistSourceSong = null
         nextPlaylistPreviousPositionMs = null
+        nextPlaylistStartMs = 0L
         nextPlaylistFailure = null
         nextAudioSource = null
         nextVideoSource = null

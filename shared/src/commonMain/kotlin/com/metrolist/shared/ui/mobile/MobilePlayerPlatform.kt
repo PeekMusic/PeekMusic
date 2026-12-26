@@ -553,10 +553,13 @@ internal class MobilePlayerPlatform(
                         onDismiss()
                         onAddToPlaylist(listOf(song))
                     },
-                    // PeekMusic: no PeekParty entry in the queue menu, as in the player menu.
+                    // PeekMusic: no PeekParty entry in the queue menu.
                     additionalActions =
                         listOfNotNull(
-                            listenTogetherMenuAction(onDismiss, onNavigateToListenTogether.takeIf { PeekPlayerMenu.SHOW_LISTEN_TOGETHER }),
+                            listenTogetherMenuAction(
+                                onDismiss,
+                                onNavigateToListenTogether.takeIf { PeekPlayerMenu.SHOW_LISTEN_TOGETHER_IN_QUEUE },
+                            ),
                         ),
                 ),
         )

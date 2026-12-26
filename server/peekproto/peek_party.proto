@@ -188,9 +188,8 @@ enum Reaction {
   REACTION_UNSPECIFIED = 0;
   REACTION_FIRE = 1;
   REACTION_HEART = 2;
-  REACTION_LAUGH = 3;
-  REACTION_CELEBRATE = 4;
-  REACTION_CRY = 5;
+  REACTION_DANCE = 3;
+  REACTION_CRY = 4;
 }
 
 // "react". Too many in a row are dropped without an error.

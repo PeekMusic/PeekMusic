@@ -93,7 +93,7 @@ with such an app is connected, nobody crossfades.
 ### Reactions
 
 With `peek_party_reactions_v1`, in parties only: `react` (app) becomes `reaction` (server) for everyone else, with the user
-ID and one of five reactions. After 5 in a row one every 600 ms gets through, the rest is dropped without an error.
+ID and one of four reactions. After 5 in a row one every 600 ms gets through, the rest is dropped without an error.
 Reactions are neither stored nor logged.
 
 ### Friends messages

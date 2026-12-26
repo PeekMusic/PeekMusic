@@ -58,6 +58,9 @@ internal class AndroidQueueTransitions(
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
 ) {
     companion object {
+        // PeekMusic: a guest is a little behind or ahead of the host.
+        private const val REMOTE_FADE_MIN_MS = 500L
+        private const val REMOTE_FADE_SLACK_MS = 1_500L
         private const val TAG = "MusicService"
         private const val NEXT_RENDER_WAIT_TIMEOUT_MS = 5_000L
         private const val NEXT_TRACK_PRELOAD_MAX_ATTEMPTS = 3
@@ -176,12 +179,13 @@ internal class AndroidQueueTransitions(
                 val current = player.currentSong.value
                 val isGapless =
                     Settings.shared.crossfadeGapless && songsShareAlbum(current, next)
+                val configuredCrossfadeMs = AndroidListenTogetherManager.crossfadeMs // PeekMusic: the host's in a room
                 val crossfadeDurationMs =
                     playbackCrossfadeDurationMs(
-                        enabled = Settings.shared.crossfadeEnabled,
+                        enabled = configuredCrossfadeMs > 0L,
                         preserveSameAlbumGapless = Settings.shared.crossfadeGapless,
                         sameAlbum = isGapless,
-                        configuredDurationMs = (Settings.shared.crossfadeDuration * 1_000f).toLong().coerceAtLeast(1_000L),
+                        configuredDurationMs = configuredCrossfadeMs,
                         outgoingDurationMs = duration,
                         incomingDurationMs = next.duration?.takeIf { it > 0L }?.times(1_000L) ?: duration,
                     )
@@ -191,9 +195,8 @@ internal class AndroidQueueTransitions(
                         durationMs = duration,
                         crossfadeDurationMs = crossfadeDurationMs,
                         isPlaying = isPlaying,
-                        // PeekMusic: no crossfade in a PeekParty; guests would hear the old song while the host already plays the next.
-                        crossfadeEnabled =
-                            Settings.shared.crossfadeEnabled && AndroidListenTogetherManager.currentManager?.isInRoom?.value != true,
+                        // PeekMusic: a guest fades when the host does, see startFromRemote.
+                        crossfadeEnabled = configuredCrossfadeMs > 0L && !AndroidListenTogetherManager.isGuestPlaybackLocked,
                         // A new fade waits for the previous outgoing tail so it is not cut off.
                         isCrossfading = isCrossfading || player.fadingOutSongId.value != null,
                         repeatMode = queue.repeatMode.value,
@@ -236,8 +239,13 @@ internal class AndroidQueueTransitions(
         }
 
         scope.launch {
-            snapshotFlow { Triple(Settings.shared.videoViewerVisible, Settings.shared.crossfadeEnabled, Settings.shared.crossfadeGapless) }
-                .distinctUntilChanged()
+            snapshotFlow {
+                Triple(
+                    Settings.shared.videoViewerVisible,
+                    AndroidListenTogetherManager.crossfadeMs > 0L, // PeekMusic
+                    Settings.shared.crossfadeGapless,
+                )
+            }.distinctUntilChanged()
                 .collect { cancelNextTrackPreload() }
         }
 
@@ -361,7 +369,7 @@ internal class AndroidQueueTransitions(
 
     fun scheduleNextTrackPreload(trigger: NextTrackPreloadTrigger) {
         if (trigger.invalidationGeneration != nextTrackPreloadInvalidation.value) return
-        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestWithoutPreload) return
         val nextVideoId = trigger.nextVideoId ?: return
         val preloadToken = nextTrackPreloadToken
         if (
@@ -583,7 +591,7 @@ internal class AndroidQueueTransitions(
     }
 
     fun startAndroidCrossfade() {
-        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestWithoutPreload) return
         val token = nextTrackPreloadToken ?: return
         val resource = nextTrackPreloadResource ?: return
         val expectedInstanceId = nextTrackPreloadExpectedInstanceId
@@ -668,7 +676,7 @@ internal class AndroidQueueTransitions(
                     }
                 crossfadeFramesActive = true
                 runCrossfadeFrames(playbackActive) {
-                    if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) {
+                    if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestWithoutPreload) {
                         cancelAndroidCrossfade()
                         cancelNextTrackPreload()
                         return@launch
@@ -885,6 +893,38 @@ internal class AndroidQueueTransitions(
             cancelNextTrackPreload()
             return false
         }
+        return promotePreloadedNext(token, resource)
+    }
+
+    /**
+     * PeekMusic: a guest goes on to [trackId] at [positionMs] together with the host, if that song is prepared. Close enough to
+     * the end of the current song both overlap like the host's do.
+     */
+    fun startFromRemote(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+    ): Boolean {
+        val token = nextTrackPreloadToken?.takeIf { it.queueSongId == trackId } ?: return false
+        val resource = nextTrackPreloadResource ?: return false
+        if (isCrossfading || !isPreloadedPlaybackModeCurrent() || !player.isPreloadedPlaybackActive(token) ||
+            nextTrackPreloadExpectedInstanceId != player.currentPlaybackInstanceId
+        ) {
+            return false
+        }
+        player.seekNext(positionMs)
+        val remainingMs = player.duration.value - player.getRealtimePositionMs()
+        if (crossfadeMs > 0L && player.isPlaying.value && remainingMs in REMOTE_FADE_MIN_MS..crossfadeMs + REMOTE_FADE_SLACK_MS) {
+            startAndroidCrossfade()
+            return isCrossfading
+        }
+        return promotePreloadedNext(token, resource)
+    }
+
+    private fun promotePreloadedNext(
+        token: AndroidPlaybackPlayer.PlaybackPreloadToken,
+        resource: PlaybackResource,
+    ): Boolean {
         val swapped = player.swapToPreloadedQueueNext(token, resource, preloadedQueueSongForPromotion())
         nextTrackPreloadJob = null
         nextTrackPreloadToken = null
@@ -929,7 +969,7 @@ internal class AndroidQueueTransitions(
         wantVideo: Boolean,
     ): Boolean =
         !AndroidDeviceConnect.manager.remote.isFollowing &&
-            !AndroidListenTogetherManager.isGuestPlaybackLocked &&
+            !AndroidListenTogetherManager.isGuestWithoutPreload &&
             sessionId == queue.queueSessionId &&
             trigger.invalidationGeneration == nextTrackPreloadInvalidation.value &&
             player.currentPlaybackInstanceId == trigger.currentPlaybackInstanceId &&
