@@ -6,6 +6,7 @@
 package com.metrolist.shared.peek.party
 
 import com.metrolist.shared.listentogether.network.ProtoFields
+import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.listentogether.network.message
 
 /**
@@ -24,9 +25,19 @@ object PeekPartyMessages {
     const val PARTY_REQUEST = "party_request"
     const val ANSWER_PARTY_REQUEST = "answer_party_request"
     const val PARTY_DECLINED = "party_declined"
+    const val PARTY_QUEUE = "party_queue"
+    const val ADD_PARTY_TRACK = "add_party_track"
+    const val VOTE_PARTY_TRACK = "vote_party_track"
+    const val REMOVE_PARTY_TRACK = "remove_party_track"
+    const val LOCK_PARTY_TRACK = "lock_party_track"
 
     /** Server feature: room kinds, kicked people and listening in. */
     const val FEATURE = "peek_party_v1"
+
+    /** Server feature: the queue everyone in a party shares. */
+    const val QUEUE_FEATURE = "peek_party_queue_v1"
+
+    val queueCommands = setOf(ADD_PARTY_TRACK, VOTE_PARTY_TRACK, REMOVE_PARTY_TRACK, LOCK_PARTY_TRACK)
 
     val all =
         setOf(
@@ -41,7 +52,8 @@ object PeekPartyMessages {
             PARTY_REQUEST,
             ANSWER_PARTY_REQUEST,
             PARTY_DECLINED,
-        )
+            PARTY_QUEUE,
+        ) + queueCommands
 
     private val payloadless = setOf(REQUEST_PARTY, PARTY_DECLINED)
 
@@ -76,6 +88,28 @@ object PeekPartyMessages {
                 }
             }
 
+            type == ADD_PARTY_TRACK && payload is PeekAddPartyTracks -> {
+                message { payload.tracks.forEach { nested(1, encodeTrack(it)) } }
+            }
+
+            type == VOTE_PARTY_TRACK && payload is PeekVotePartyTrack -> {
+                message {
+                    string(1, payload.entryId)
+                    bool(2, payload.vote)
+                }
+            }
+
+            type == REMOVE_PARTY_TRACK && payload is PeekRemovePartyTrack -> {
+                message {
+                    string(1, payload.entryId)
+                    bool(2, payload.played)
+                }
+            }
+
+            type == LOCK_PARTY_TRACK && payload is PeekLockPartyTrack -> {
+                message { string(1, payload.entryId) }
+            }
+
             type in payloadless && payload == null -> {
                 byteArrayOf()
             }
@@ -92,13 +126,18 @@ object PeekPartyMessages {
         val f = ProtoFields(bytes)
         return when (type) {
             CREATE_PARTY_ROOM -> PeekCreatePartyRoom(f.string(1), roomKind(f.long(2)))
-            PARTY_STATE -> PeekPartyState(roomKind(f.long(1)))
+            PARTY_STATE -> PeekPartyState(roomKind(f.long(1)), sharedQueue = f.bool(2))
             LISTENING_STATUS -> PeekListeningStatus(f.bool(1), f.nested(2)?.track(), f.bool(3))
             FRIENDS_LISTENING -> PeekFriendsListening(f.repeated(1).map { it.friendListening() })
             REQUEST_LISTEN, LISTEN_REQUEST -> PeekListenRequest(f.string(1))
             LISTEN_READY -> PeekListenReady(f.string(1), f.optionalString(2))
             PARTY_REQUEST -> PeekPartyRequest(f.string(1), f.string(2))
             ANSWER_PARTY_REQUEST -> PeekAnswerPartyRequest(f.string(1), f.bool(2))
+            PARTY_QUEUE -> PeekPartyQueue(f.repeated(1).map { it.queueEntry() }, f.optionalString(2))
+            ADD_PARTY_TRACK -> PeekAddPartyTracks(f.repeated(1).map { it.partyTrack() })
+            VOTE_PARTY_TRACK -> PeekVotePartyTrack(f.string(1), f.bool(2))
+            REMOVE_PARTY_TRACK -> PeekRemovePartyTrack(f.string(1), f.bool(2))
+            LOCK_PARTY_TRACK -> PeekLockPartyTrack(f.string(1))
             in payloadless -> null
             else -> throw IllegalArgumentException("Unknown PeekParty message: $type")
         }
@@ -114,6 +153,36 @@ object PeekPartyMessages {
             string(3, track.artist)
             string(4, track.thumbnail)
         }
+
+    private fun encodeTrack(track: TrackInfo) =
+        message {
+            string(1, track.id)
+            string(2, track.title)
+            string(3, track.artist)
+            string(4, track.album)
+            long(5, track.duration)
+            string(6, track.thumbnail)
+        }
+
+    private fun ProtoFields.partyTrack() =
+        TrackInfo(
+            id = string(1),
+            title = string(2),
+            artist = string(3),
+            album = optionalString(4),
+            duration = long(5),
+            thumbnail = optionalString(6),
+        )
+
+    private fun ProtoFields.queueEntry() =
+        PeekPartyQueueEntry(
+            id = string(1),
+            track = requireNotNull(nested(2)) { "PeekParty queue entry without a track" }.partyTrack(),
+            userId = string(3),
+            username = string(4),
+            votes = long(5).toInt(),
+            voted = bool(6),
+        )
 
     private fun ProtoFields.track() = PeekListeningTrack(string(1), string(2), string(3), optionalString(4))
 
@@ -146,6 +215,45 @@ data class PeekCreatePartyRoom(
 
 data class PeekPartyState(
     val kind: PeekRoomKind,
+    /** Everyone can add songs and vote; [PeekPartyQueue] follows. */
+    val sharedQueue: Boolean = false,
+)
+
+/** The songs people added to a party, in playing order. The host's own queue comes after them. */
+data class PeekPartyQueue(
+    val entries: List<PeekPartyQueueEntry> = emptyList(),
+    /** The entry that is settled as the next one: votes no longer move it. */
+    val nextId: String? = null,
+)
+
+data class PeekPartyQueueEntry(
+    val id: String,
+    val track: TrackInfo,
+    /** Whoever added it, may have left. */
+    val userId: String,
+    val username: String,
+    val votes: Int,
+    /** Whether this user voted for it. */
+    val voted: Boolean,
+)
+
+data class PeekAddPartyTracks(
+    val tracks: List<TrackInfo>,
+)
+
+data class PeekVotePartyTrack(
+    val entryId: String,
+    val vote: Boolean,
+)
+
+data class PeekRemovePartyTrack(
+    val entryId: String,
+    /** From the host: it plays now, but under another ID, so the server cannot tell. */
+    val played: Boolean = false,
+)
+
+data class PeekLockPartyTrack(
+    val entryId: String,
 )
 
 data class PeekListeningTrack(

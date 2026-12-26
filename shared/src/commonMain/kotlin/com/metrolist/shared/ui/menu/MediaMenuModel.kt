@@ -41,6 +41,7 @@ import com.metrolist.shared.generated.resources.hide_from_library_local
 import com.metrolist.shared.generated.resources.monthly_audience_short
 import com.metrolist.shared.generated.resources.move_down
 import com.metrolist.shared.generated.resources.move_up
+import com.metrolist.shared.generated.resources.peek_party_menu_add
 import com.metrolist.shared.generated.resources.percent_symbol
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.play
@@ -94,6 +95,7 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.isInLibraryAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.peekSharedQueueRoom
 import com.metrolist.shared.ui.screens.peekCommentsMenuAction
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.monthlyAudienceText
@@ -286,8 +288,16 @@ fun songMediaMenuModel(
             )
         }
     val commentsAction = peekCommentsMenuAction(song, onDismiss) // PeekMusic
+    val partyRoom = peekSharedQueueRoom() // PeekMusic
     val queue =
-        if (isGuest) {
+        if (partyRoom != null) {
+            listOf(
+                PlayerMenuAction(MetrolistIcons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.peek_party_menu_add)) {
+                    onDismiss()
+                    partyRoom.addToParty(listOf(song))
+                },
+            )
+        } else if (isGuest) {
             listOfNotNull(
                 onSuggestToHost?.let {
                     suggestToHostMenuAction(onDismiss, it)

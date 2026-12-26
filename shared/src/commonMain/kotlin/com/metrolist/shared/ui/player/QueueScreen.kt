@@ -172,6 +172,8 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
+import com.metrolist.shared.ui.listentogether.PeekPartyQueueContent
+import com.metrolist.shared.ui.listentogether.peekSharedQueueRoom
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -1703,6 +1705,11 @@ fun QueueScreen(
     backHandlerEnabled: Boolean = true,
     handleDismissalBack: Boolean = true,
 ) {
+    // PeekMusic: in a party everyone sees and changes the same queue.
+    peekSharedQueueRoom()?.let { room ->
+        PeekPartyQueueContent(room, modifier, nestedScrollConnection)
+        return
+    }
     val uiState by viewModel.uiState.collectAsState()
     var selectedEntryKeys by session::selectedEntryKeys
     var reorderableTracks by session::reorderableTracks

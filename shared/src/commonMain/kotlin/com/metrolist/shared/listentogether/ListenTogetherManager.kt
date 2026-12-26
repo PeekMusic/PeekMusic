@@ -62,6 +62,8 @@ import com.metrolist.shared.peek.party.PeekAnswerPartyRequest
 import com.metrolist.shared.peek.party.PeekCreatePartyRoom
 import com.metrolist.shared.peek.party.PeekPartyMessage
 import com.metrolist.shared.peek.party.PeekPartyMessages
+import com.metrolist.shared.peek.party.PeekPartyQueue
+import com.metrolist.shared.peek.party.PeekPartyQueueKeeper
 import com.metrolist.shared.peek.party.PeekPartyRequest
 import com.metrolist.shared.peek.party.PeekPartyState
 import com.metrolist.shared.peek.party.PeekRoomKind
@@ -329,6 +331,16 @@ class ListenTogetherManager(
     val peekRoomKind: StateFlow<PeekRoomKind> = _peekRoomKind.asStateFlow()
     private val _peekPartyMessages = MutableSharedFlow<PeekPartyMessage>(extraBufferCapacity = 16)
     val peekPartyMessages: SharedFlow<PeekPartyMessage> = _peekPartyMessages.asSharedFlow()
+    private val peekQueue =
+        PeekPartyQueueKeeper(
+            scope = scope,
+            playback = playback,
+            send = { type, payload -> launchSend(type, payload) },
+            report = { _peekPartyMessages.tryEmit(PeekPartyMessage.Song(it)) },
+        )
+
+    /** The songs everyone in the party added; null in rooms without a shared queue. */
+    val peekPartyQueue: StateFlow<PeekPartyQueue?> = peekQueue.queue
 
     /** The user did not open this room, a friend listens in: its notices and errors stay in the log. */
     @Volatile
@@ -463,6 +475,10 @@ class ListenTogetherManager(
         startHostObserver()
         startGuestRecoveryObserver()
         scope.launch {
+            // PeekMusic: also while disconnected, so a party song never plays twice.
+            playback.currentSong.collect { if (canPublishHostPlayback) peekQueue.onSongStarted(it) }
+        }
+        scope.launch {
             delay(500.milliseconds)
             if (hasPersistedSession) connect()
         }
@@ -541,7 +557,9 @@ class ListenTogetherManager(
                                 supportsProtobuf = true,
                                 supportsCompression = true,
                                 clientVersion = BuildConfig.APP_VERSION,
-                                features = ProtocolFeatures.supported + listOfNotNull(PeekPartyMessages.FEATURE.takeIf { peekPartyRooms }),
+                                features =
+                                    ProtocolFeatures.supported +
+                                        listOf(PeekPartyMessages.FEATURE, PeekPartyMessages.QUEUE_FEATURE).filter { peekPartyRooms },
                             ),
                         )
                     session.send(Frame.Binary(true, capabilities))
@@ -797,8 +815,23 @@ class ListenTogetherManager(
         accept: Boolean,
     ) = launchSend(PeekPartyMessages.ANSWER_PARTY_REQUEST, PeekAnswerPartyRequest(userId, accept))
 
+    /** PeekMusic: adds songs to the party with this user's vote. False when the room has no shared queue. */
+    fun addToParty(songs: List<SongItem>): Boolean =
+        _isInRoom.value &&
+            peekQueue.add(songs, socket != null && authenticatedConnectionGeneration == connectionGeneration) { it.toTrackInfo() }
+
+    /** PeekMusic: [vote] false takes the vote back. */
+    fun voteInParty(
+        entryId: String,
+        vote: Boolean,
+    ) = peekQueue.vote(entryId, vote)
+
+    /** PeekMusic: for whoever added the song, and for the host. */
+    fun removeFromParty(entryId: String) = peekQueue.remove(entryId)
+
     fun suggestTrack(track: TrackInfo) {
         if (_role.value != ListenTogetherRoomRole.GUEST || !_isInRoom.value) return
+        if (addToParty(listOf(track.toSongItem()))) return // PeekMusic
         if (_peekRoomKind.value == PeekRoomKind.LISTEN) return // PeekMusic: listening in leaves the friend's queue alone
         // The server deduplicates pending suggestions and returns the existing ID, so a decision lost
         // in transit never blocks suggesting the track again.
@@ -866,7 +899,10 @@ class ListenTogetherManager(
         scope.launch {
             when (_role.value) {
                 ListenTogetherRoomRole.HOST -> pending.songs.forEach { playback.addToQueueFromRemote(it) }
-                ListenTogetherRoomRole.GUEST -> pending.songs.forEach(::suggestTrack)
+
+                ListenTogetherRoomRole.GUEST -> if (!addToParty(pending.songs)) pending.songs.forEach(::suggestTrack)
+
+                // PeekMusic
                 ListenTogetherRoomRole.NONE -> return@launch
             }
             _pendingQueueImport.update { if (it === pending) null else it }
@@ -1140,6 +1176,7 @@ class ListenTogetherManager(
                 return@withLock
             }
             if (abs(playback.playbackSpeed() - 1f) > 0.001f) playback.setPlaybackSpeedFromRemote(1f)
+            peekQueue.arrange() // PeekMusic: the party's songs come before the host's own
             val song = playback.currentSong.value
             val trackId = song?.id
             val instanceId = playback.playbackInstanceId()
@@ -1657,6 +1694,11 @@ class ListenTogetherManager(
                     if (requestType == PeekPartyMessages.REQUEST_PARTY) _peekPartyMessages.tryEmit(PeekPartyMessage.AskFailed)
                     return
                 }
+                if (requestType != null && requestType in PeekPartyMessages.queueCommands) {
+                    log(ListenTogetherLogLevel.WARNING, "$requestType rejected: ${error.code}")
+                    peekQueue.onError(requestType, error.code)
+                    return
+                }
                 if (decidedSuggestionId != null) {
                     synchronized(participationLock) { autoApprovingSuggestions.remove(decidedSuggestionId) }
                     if (error.code == "suggestion_not_found") {
@@ -1750,7 +1792,14 @@ class ListenTogetherManager(
             is PeekPartyState -> {
                 // Before the kind, whose observers read it.
                 peekSilentRoom = payload.kind == PeekRoomKind.LISTEN && _role.value == ListenTogetherRoomRole.HOST
+                peekQueue.onPartyState(payload.sharedQueue)
                 _peekRoomKind.value = payload.kind
+            }
+
+            is PeekPartyQueue -> {
+                val hosting = _role.value == ListenTogetherRoomRole.HOST
+                peekQueue.receive(payload, hosting)
+                if (hosting) scope.launch { publishHostPlayback() }
             }
 
             is PeekPartyRequest -> {
@@ -2698,6 +2747,7 @@ class ListenTogetherManager(
         cancelDrift()
         _roomState.value = null
         _peekRoomKind.value = PeekRoomKind.CLASSIC
+        peekQueue.clear()
         hostPlaybackReady = false
         _role.value = ListenTogetherRoomRole.NONE
         _userId.value = null

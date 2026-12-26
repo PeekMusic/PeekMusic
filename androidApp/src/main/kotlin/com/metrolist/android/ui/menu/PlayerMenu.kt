@@ -117,6 +117,7 @@ import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.peekSharedQueueRoom
 import com.metrolist.shared.ui.menu.ExpressiveMediaMenuHeader
 import com.metrolist.shared.ui.menu.PeekCompanionRatingDialog
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
@@ -165,6 +166,7 @@ fun PlayerMenu(
 ) {
     val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
     val suggestedToHostText = stringResource(Res.string.suggested_to_host)
+    val hasSharedQueue = peekSharedQueueRoom() != null
 
     val uiState by playerViewModel.uiState.collectAsState()
     val currentSong = uiState.currentSong
@@ -434,7 +436,8 @@ fun PlayerMenu(
                                 )
                             }
 
-                            if (isGuest && listenTogetherManager?.peekRoomKind?.value != PeekRoomKind.LISTEN) {
+                            // PeekMusic: a party with a shared queue takes no suggestions, and this song is already playing.
+                            if (isGuest && !hasSharedQueue && listenTogetherManager?.peekRoomKind?.value != PeekRoomKind.LISTEN) {
                                 item {
                                     PlayerMenuActionGroup(
                                         actions =

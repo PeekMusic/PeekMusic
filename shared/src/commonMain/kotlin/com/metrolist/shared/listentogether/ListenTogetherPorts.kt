@@ -27,6 +27,9 @@ interface ListenTogetherPlayback {
     val queue: StateFlow<List<SongItem>>
     val readiness: StateFlow<PlaybackReadiness>
 
+    /** PeekMusic: the last song of the queue ended, so a song added to the party has to be started. */
+    val ended: Boolean get() = false
+
     fun currentPositionMs(): Long = positionMs.value
 
     fun currentQueueTitle(): String?

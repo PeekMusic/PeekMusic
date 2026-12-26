@@ -6,6 +6,7 @@
 package com.metrolist.shared.peek.party
 
 import com.metrolist.shared.listentogether.network.PortableMessageCodec
+import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.peek.friends.PeekFriendsCodec
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -16,6 +17,8 @@ import kotlin.test.assertNull
 /** The hex payloads come from `protoc --encode` with `server/peekproto/peek_party.proto`. */
 class PeekPartyProtocolTest {
     private val codec = PeekFriendsCodec(PortableMessageCodec())
+    private val kiesel = TrackInfo("abc", "Kiesel", "Tiefblau", "Ufer", 215_000L, "https://i/1")
+    private val zelle = TrackInfo("def", "Zelle", "Umlauf", duration = 0L)
 
     private fun assertSent(
         expected: String,
@@ -47,11 +50,37 @@ class PeekPartyProtocolTest {
         assertSent("", PeekPartyMessages.REQUEST_PARTY, null)
         assertSent("0a0275311001", PeekPartyMessages.ANSWER_PARTY_REQUEST, PeekAnswerPartyRequest("u1", accept = true))
         assertSent("1001", PeekPartyMessages.ANSWER_PARTY_REQUEST, PeekAnswerPartyRequest("", accept = true))
+        assertSent(
+            "0a2e0a0361626312064b696573656c1a0854696566626c617522045566657228d88f0d320b68747470733a2f2f692f31" +
+                "0a140a0364656612055a656c6c651a06556d6c617566",
+            PeekPartyMessages.ADD_PARTY_TRACK,
+            PeekAddPartyTracks(listOf(kiesel, zelle)),
+        )
+        assertSent("0a0470715f321001", PeekPartyMessages.VOTE_PARTY_TRACK, PeekVotePartyTrack("pq_2", vote = true))
+        assertSent("0a0470715f321001", PeekPartyMessages.REMOVE_PARTY_TRACK, PeekRemovePartyTrack("pq_2", played = true))
+        assertSent("0a0470715f32", PeekPartyMessages.LOCK_PARTY_TRACK, PeekLockPartyTrack("pq_2"))
     }
 
     @Test
     fun decodesServerMessages() {
         assertEquals(PeekPartyState(PeekRoomKind.PARTY), received(PeekPartyMessages.PARTY_STATE, "0802"))
+        assertEquals(PeekPartyState(PeekRoomKind.PARTY, sharedQueue = true), received(PeekPartyMessages.PARTY_STATE, "08021001"))
+        assertEquals(
+            PeekPartyQueue(
+                listOf(
+                    PeekPartyQueueEntry("pq_2", kiesel, "u1", "Nina", votes = 2, voted = true),
+                    PeekPartyQueueEntry("pq_1", zelle, "u2", "Tom", votes = 1, voted = false),
+                ),
+                nextId = "pq_2",
+            ),
+            received(
+                PeekPartyMessages.PARTY_QUEUE,
+                "0a440a0470715f32122e0a0361626312064b696573656c1a0854696566626c617522045566657228d88f0d320b68747470733a2f2f692f31" +
+                    "1a02753122044e696e6128023001" +
+                    "0a270a0470715f3112140a0364656612055a656c6c651a06556d6c6175661a0275322203546f6d2801120470715f32",
+            ),
+        )
+        assertEquals(PeekPartyQueue(), received(PeekPartyMessages.PARTY_QUEUE, ""))
         assertEquals(
             PeekFriendsListening(
                 listOf(
