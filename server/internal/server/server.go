@@ -55,8 +55,10 @@ type Room struct {
 	// PeekBanned holds the friend codes of people the host kicked, PeekKicked whether anyone was. PeekMusic
 	PeekBanned map[string]struct{}
 	PeekKicked bool
-	syncMu     sync.Mutex // Serializes playback snapshots and their delivery.
-	mu         sync.RWMutex
+	// PeekQueue is the party's shared queue (peek_queue.go), nil when its host's app has none. PeekMusic
+	PeekQueue *peekQueue
+	syncMu    sync.Mutex // Serializes playback snapshots and their delivery.
+	mu        sync.RWMutex
 }
 
 type pendingNotice struct {

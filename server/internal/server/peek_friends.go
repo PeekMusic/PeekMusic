@@ -102,6 +102,14 @@ func (s *Server) handlePeekMessage(c *Client, msgType string, payload []byte) bo
 		s.peekRequestParty(c)
 	case MsgTypeAnswerPartyRequest:
 		s.peekAnswerPartyRequest(c, payload)
+	case MsgTypeAddPartyTrack:
+		s.peekAddPartyTrack(c, payload)
+	case MsgTypeVotePartyTrack:
+		s.peekVotePartyTrack(c, payload)
+	case MsgTypeRemovePartyTrack:
+		s.peekRemovePartyTrack(c, payload)
+	case MsgTypeLockPartyTrack:
+		s.peekLockPartyTrack(c, payload)
 	default:
 		return false
 	}

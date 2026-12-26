@@ -70,6 +70,7 @@ func (s *Server) expireSession(room *Room, session *Session, pastRetention bool)
 	delete(room.DisconnectedUsers, session.UserID)
 	delete(room.PendingNotices, session.UserID)
 	removeUserSuggestionsLocked(room, session.UserID)
+	queueChanged := peekQueueMemberGoneLocked(room, session.UserID, false) // PeekMusic: PeekParty shared queue
 	if room.OwnerID == session.UserID {
 		room.OwnerID = ""
 	}
@@ -96,6 +97,9 @@ func (s *Server) expireSession(room *Room, session *Session, pastRetention bool)
 		Username: session.Username,
 	})
 	s.deliverHostChange(remainingClients, change)
+	if queueChanged {
+		s.peekSendQueue(room)
+	}
 	if dead {
 		s.closeRoom(room, noHostLeftReason)
 	}

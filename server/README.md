@@ -11,6 +11,7 @@ top. It runs at `wss://listen.peekmusic.org/ws` (see `website/README.md` for the
   friend requests, presence, party invites and account deletion.
 - `peekproto/peek_party.proto` and `internal/server/peek_party.go`: room kinds and kicked people, see below.
 - `internal/server/peek_listen.go`: what friends play and listening in, see below.
+- `internal/server/peek_queue.go`: the shared queue of a party, see below.
 - Upstream code only calls into these files from places marked `PeekMusic:`.
 - `authenticate` with `presence_only`: the party connection signs in so friends see which party you are in, but
   gets no friend messages; the app keeps a separate friends connection for those.
@@ -26,7 +27,7 @@ Apps with the feature `peek_party_v1` create rooms with `create_party_room` and 
 |---|---|---|---|
 | Classic (`create_room`: Metrolist, PeekMusic up to 2.6.0) | the host approves | the host approves | passes to any app that may host |
 | Listen | friends of the host at once, nobody else | refused (`suggestions_disabled`) | the room closes |
-| Party | at once, even while the host reconnects (exception: [kicked people](#kicked-people)) | the host approves | passes only to apps with `peek_party_v1` |
+| Party | at once, even while the host reconnects (exception: [kicked people](#kicked-people)) | the host approves, or straight into the [shared queue](#shared-queue) | passes only to apps with `peek_party_v1`, and `peek_party_queue_v1` with a shared queue |
 
 Older apps can join every kind and get no `party_state`. Friends do not see listening rooms as a party.
 
@@ -51,6 +52,23 @@ a listening room is stored like any other room until it closes.
 - `request_party` (listener, on the party connection): ask the host to make it a party. The host gets `party_request`
   and answers with `answer_party_request`. If they agree, the same room becomes a party for everyone in it and all get
   `party_state`; otherwise the listener gets `party_declined`. The host can also start the party without being asked.
+
+### Shared queue
+
+A party has a shared queue if the app that started it has the feature `peek_party_queue_v1`; `party_state` says so with
+`shared_queue`. The server keeps the songs and their order, and stores them with the room. The host's app plays them
+before its own queue and publishes the result with `sync_queue` as always, so older apps follow without knowing.
+
+- `add_party_track`, `vote_party_track`, `remove_party_track` (own songs, the host any) from everyone;
+  `lock_party_track` from the host shortly before the current song ends, so votes no longer move the next one.
+- `party_queue` (server): the whole queue in playing order, after `party_state` and on every change. Most votes first.
+  With equal votes people take turns: whoever has waited longest for one of their songs is next.
+- Adding a song counts as a vote for it, and adding one that is already there only as a vote. 20 songs per person, 200 in
+  all, 60 changes per person and minute.
+- `change_track` to a queued song takes it out of the queue and marks the track with `suggested_by`. When the song plays
+  under another ID, the host sends `remove_party_track` with `played` instead.
+- Suggestions from apps without the feature go straight into the queue and are approved at once. These apps cannot vote.
+- The songs of someone who leaves stay, their votes go. Kicking someone removes their songs too.
 
 ### Friends messages
 
