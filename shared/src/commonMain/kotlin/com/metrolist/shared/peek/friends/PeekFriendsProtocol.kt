@@ -11,6 +11,7 @@ import com.metrolist.shared.listentogether.network.ProtoFields
 import com.metrolist.shared.listentogether.network.decompressListenTogetherPayload
 import com.metrolist.shared.listentogether.network.message
 import com.metrolist.shared.listentogether.network.orEmpty
+import com.metrolist.shared.peek.party.PeekPartyMessages
 
 /**
  * PeekParty friends on PeekMusic's server. Field numbers follow `server/peekproto/peek_friends.proto`; the envelope is
@@ -202,14 +203,15 @@ data class PeekFriendInvite(
 )
 
 /**
- * Wraps a Listen Together codec so it also carries friend messages. Friend envelopes are built and read here;
- * everything else goes to [inner] unchanged.
+ * Wraps a Listen Together codec so it also carries PeekParty's messages: friends and [PeekPartyMessages]. Their
+ * envelopes are built and read here; everything else goes to [inner] unchanged.
  */
 internal class PeekFriendsCodec(
     private val inner: ListenTogetherMessageCodec,
 ) : ListenTogetherMessageCodec {
     private companion object {
         const val MAX_PAYLOAD_BYTES = 256 * 1024
+        val ownMessages = PeekFriendMessages.all + PeekPartyMessages.all
     }
 
     override var compressionEnabled: Boolean
@@ -223,8 +225,12 @@ internal class PeekFriendsCodec(
         payload: Any?,
         requestId: Long,
     ): ByteArray {
-        if (msgType !in PeekFriendMessages.all) return inner.encode(msgType, payload, requestId)
-        val bytes = PeekFriendMessages.encodePayload(msgType, payload)
+        val bytes =
+            when (msgType) {
+                in PeekFriendMessages.all -> PeekFriendMessages.encodePayload(msgType, payload)
+                in PeekPartyMessages.all -> PeekPartyMessages.encodePayload(msgType, payload)
+                else -> return inner.encode(msgType, payload, requestId)
+            }
         return message {
             string(1, msgType)
             bytes(2, bytes)
@@ -234,11 +240,11 @@ internal class PeekFriendsCodec(
 
     override fun decodeEnvelope(data: ByteArray): ListenTogetherEnvelope {
         val type = runCatching { ProtoFields(data).string(1) }.getOrNull()
-        if (type == null || type !in PeekFriendMessages.all) return inner.decodeEnvelope(data)
+        if (type == null || type !in ownMessages) return inner.decodeEnvelope(data)
         val envelope = ProtoFields(data)
         val raw = envelope.bytes(2)
         val payload = if (envelope.bool(3)) decompressListenTogetherPayload(raw, MAX_PAYLOAD_BYTES) else raw
-        require(payload.size <= MAX_PAYLOAD_BYTES) { "PeekParty friends payload exceeds the size limit" }
+        require(payload.size <= MAX_PAYLOAD_BYTES) { "PeekParty payload exceeds the size limit" }
         return ListenTogetherEnvelope(type, payload, envelope.long(4))
     }
 
@@ -246,9 +252,9 @@ internal class PeekFriendsCodec(
         msgType: String,
         payloadBytes: ByteArray,
     ): Any? =
-        if (msgType in PeekFriendMessages.all) {
-            PeekFriendMessages.decodePayload(msgType, payloadBytes)
-        } else {
-            inner.decodePayload(msgType, payloadBytes)
+        when (msgType) {
+            in PeekFriendMessages.all -> PeekFriendMessages.decodePayload(msgType, payloadBytes)
+            in PeekPartyMessages.all -> PeekPartyMessages.decodePayload(msgType, payloadBytes)
+            else -> inner.decodePayload(msgType, payloadBytes)
         }
 }
