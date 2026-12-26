@@ -123,6 +123,9 @@ interface AndroidPlaybackPlayer {
 
     fun startNextPlayback(): Boolean
 
+    /** PeekMusic: where the prepared song starts, as long as it does not play yet. */
+    fun seekNext(positionMs: Long)
+
     fun holdNextPlaybackAtStart()
 
     fun resumeNextPlayback()

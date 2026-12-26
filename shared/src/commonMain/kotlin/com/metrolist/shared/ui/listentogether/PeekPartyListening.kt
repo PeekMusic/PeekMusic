@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.peek_party_ask
 import com.metrolist.shared.generated.resources.peek_party_ask_failed
@@ -234,6 +235,10 @@ fun PeekPlayerListening(
     ) {
         val width = Modifier.widthIn(max = 640.dp)
         if (inParty) PeekPartyBar(manager, party, width) else PeekListeningCard(manager, party, width)
+    }
+    if (inParty) {
+        val top = with(LocalDensity.current) { state.height.toDp() }
+        PeekReactions(manager, modifier.zIndex(1f).padding(top = top).padding(24.dp))
     }
 }
 

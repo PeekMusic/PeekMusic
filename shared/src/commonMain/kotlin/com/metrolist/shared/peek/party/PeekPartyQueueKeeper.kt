@@ -53,6 +53,7 @@ sealed interface PeekPartySongResult {
 internal class PeekPartyQueueKeeper(
     private val scope: CoroutineScope,
     private val playback: ListenTogetherPlayback,
+    private val crossfadeMs: () -> Long,
     private val send: (type: String, payload: Any) -> Unit,
     private val report: (PeekPartySongResult) -> Unit,
 ) {
@@ -296,7 +297,11 @@ internal class PeekPartyQueueKeeper(
     /** Settles the next song shortly before it starts, so a late vote never makes the player drop what it prepared. */
     private fun lockNext(next: PeekPartyQueueEntry) {
         val duration = playback.durationMs.value
-        if (!playback.playing.value || duration <= 0L || duration - playback.currentPositionMs() > LOCK_BEFORE_END_MS) return
+        if (!playback.playing.value || duration <= 0L ||
+            duration - playback.currentPositionMs() > LOCK_BEFORE_END_MS + crossfadeMs()
+        ) {
+            return
+        }
         if (next.id == _queue.value?.nextId || next.id == lockedId) return
         lockedId = next.id
         send(PeekPartyMessages.LOCK_PARTY_TRACK, PeekLockPartyTrack(next.id))

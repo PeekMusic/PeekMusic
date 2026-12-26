@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.ui.listentogether
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +62,7 @@ import com.metrolist.shared.generated.resources.peek_party_people
 import com.metrolist.shared.generated.resources.peek_party_people_show
 import com.metrolist.shared.generated.resources.peek_party_picked_by
 import com.metrolist.shared.generated.resources.peek_party_picked_by_you
+import com.metrolist.shared.generated.resources.peek_party_reactions
 import com.metrolist.shared.generated.resources.peek_party_skip_missing
 import com.metrolist.shared.generated.resources.peek_party_skipping
 import com.metrolist.shared.generated.resources.peek_party_you
@@ -187,51 +191,68 @@ internal fun PeekPartyBar(
     val showLabel = stringResource(Res.string.peek_party_people_show)
     var showPeople by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
+    var reacting by rememberSaveable { mutableStateOf(false) }
 
-    Surface(
-        onClick = { showPeople = true },
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = MaterialTheme.shapes.extraLarge,
-        modifier =
-            modifier.fillMaxWidth().semantics {
-                onClick(showLabel) {
-                    showPeople = true
-                    true
-                }
-            },
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+    Column(modifier.fillMaxWidth()) {
+        Surface(
+            onClick = { showPeople = true },
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            shape = MaterialTheme.shapes.extraLarge,
+            modifier =
+                Modifier.fillMaxWidth().semantics {
+                    onClick(showLabel) {
+                        showPeople = true
+                        true
+                    }
+                },
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
-                status.names.take(AVATARS_SHOWN).forEach { PeekInitial(it) }
-            }
-            Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
-                Text(
-                    status.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = if (status.text.isEmpty()) 2 else 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (status.text.isNotEmpty()) {
-                    Text(status.text, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
+                    status.names.take(AVATARS_SHOWN).forEach { PeekInitial(it) }
+                }
+                Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
+                    Text(
+                        status.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = if (status.text.isEmpty()) 2 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (status.text.isNotEmpty()) {
+                        Text(status.text, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (hostNote != null) {
+                    TextButton(
+                        onClick = manager::dismissPeekHostNote,
+                        colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(Res.string.ok)) }
+                } else {
+                    if (manager.peekCanReact) {
+                        IconToggleButton(
+                            checked = reacting,
+                            onCheckedChange = { reacting = it },
+                            shapes = IconButtonDefaults.toggleableShapes(),
+                        ) {
+                            Icon(MetrolistIcons.Outlined.AddReaction, contentDescription = stringResource(Res.string.peek_party_reactions))
+                        }
+                    }
+                }
+                if (hostNote == null && queue != null) {
+                    IconButton(onClick = { adding = true }, shapes = IconButtonDefaults.shapes()) {
+                        Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.peek_party_add_song))
+                    }
                 }
             }
-            if (hostNote != null) {
-                TextButton(
-                    onClick = manager::dismissPeekHostNote,
-                    colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.ok)) }
-            } else if (queue != null) {
-                IconButton(onClick = { adding = true }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.peek_party_add_song))
-                }
-            }
+        }
+        AnimatedVisibility(reacting && manager.peekCanReact) {
+            PeekReactionButtons(manager::react, Modifier.padding(top = 8.dp))
         }
     }
     if (showPeople) PeekPeopleSheet(manager) { showPeople = false }

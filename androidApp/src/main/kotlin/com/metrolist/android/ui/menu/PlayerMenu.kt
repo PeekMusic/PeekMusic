@@ -97,6 +97,7 @@ import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.peek.PeekPlayerMenu
 import com.metrolist.shared.peek.party.PeekRoomKind
+import com.metrolist.shared.peek.peekShowsCommentsButton
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
@@ -589,7 +590,10 @@ fun PlayerMenu(
                                                     }
                                                 }
                                             }?.let(::add)
-                                            peekCommentsMenuAction(companionSong, onDismiss)?.let(::add) // PeekMusic
+                                            // PeekMusic: the player's own comments button is enough while it shows.
+                                            if (!peekShowsCommentsButton(companionSong)) {
+                                                peekCommentsMenuAction(companionSong, onDismiss)?.let(::add)
+                                            }
                                             // PeekMusic: song details moved here from the artist/album group.
                                             add(
                                                 PlayerMenuAction(
@@ -602,7 +606,7 @@ fun PlayerMenu(
                                 )
                             }
 
-                            // PeekMusic: PeekParty is not about this song, see PeekPlayerMenu.
+                            // PeekMusic
                             if (PeekPlayerMenu.SHOW_LISTEN_TOGETHER && Settings.shared.listenTogetherEnabled) {
                                 item {
                                     PlayerMenuActionGroup(

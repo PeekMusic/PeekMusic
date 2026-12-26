@@ -60,6 +60,17 @@ internal class PeekOwnPause(
     override suspend fun seekToFromRemote(positionMs: Long) {
         if (!_paused.value) player.seekToFromRemote(positionMs)
     }
+
+    override suspend fun startPreloadedFromRemote(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+    ): Boolean =
+        if (_paused.value) {
+            player.startPreloadedFromRemote(trackId, positionMs = 0L, crossfadeMs = 0L)
+        } else {
+            player.startPreloadedFromRemote(trackId, positionMs, crossfadeMs)
+        }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

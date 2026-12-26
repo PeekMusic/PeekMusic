@@ -548,6 +548,13 @@ class MusicService :
         extend: Boolean,
     ) = queueCoordinator.startPartyQueue(title, extend)
 
+    // PeekMusic
+    internal fun startPreloadedFromRemote(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+    ): Boolean = queueCoordinator.transitions.startFromRemote(trackId, positionMs, crossfadeMs)
+
     val queueChips: StateFlow<List<RadioQueueChip>> get() = queueCoordinator.queueChips
     val playlistPageState: StateFlow<PlaylistPage?> get() = queueCoordinator.playlistPageState
     private lateinit var videoMode: AndroidVideoModeController

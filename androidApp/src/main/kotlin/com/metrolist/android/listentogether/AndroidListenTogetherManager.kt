@@ -3,6 +3,9 @@ package com.metrolist.android.listentogether
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.metrolist.android.R
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.playback.PlayerConnection
@@ -76,6 +79,19 @@ object AndroidListenTogetherManager {
         get() = _canPauseHere.value
 
     val currentManager: ListenTogetherManager? get() = sharedManager
+    private var roomCrossfadeMs by mutableStateOf<Long?>(null)
+
+    /** PeekMusic: how long songs overlap, 0 for not at all. In a room everyone follows the host, see [ListenTogetherManager.peekCrossfadeMs]. */
+    val crossfadeMs: Long
+        get() =
+            roomCrossfadeMs ?: if (Settings.shared.crossfadeEnabled) {
+                (Settings.shared.crossfadeDuration * 1_000f).toLong().coerceAtLeast(1_000L)
+            } else {
+                0L
+            }
+
+    /** PeekMusic: in PeekParty a guest has the next song ready too, and starts it when the host does. */
+    val isGuestWithoutPreload: Boolean get() = isGuestPlaybackLocked && !canPauseHere
 
     private val _playbackRequired = MutableStateFlow(false)
     val playbackRequired: StateFlow<Boolean> = _playbackRequired.asStateFlow()
@@ -100,6 +116,11 @@ object AndroidListenTogetherManager {
         _isGuestPlaybackLocked.value = manager.isGuestPlaybackLocked
         managerObserverJob =
             scope.launch {
+                // PeekMusic
+                launch {
+                    combine(manager.isInRoom, manager.peekCrossfadeMs) { inRoom, duration -> duration.takeIf { inRoom } }
+                        .collect { roomCrossfadeMs = it }
+                }
                 combine(
                     manager.role,
                     manager.isInRoom,
@@ -369,6 +390,17 @@ private class AndroidListenTogetherPlayback(
         extend: Boolean,
     ) {
         currentPlayer?.startPartyQueue(title, extend)
+    }
+
+    override suspend fun startPreloadedFromRemote(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+    ): Boolean {
+        val player = currentPlayer ?: return false
+        if (player.castState.value.isConnected || !player.startPreloadedFromRemote(trackId, positionMs, crossfadeMs)) return false
+        AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
+        return true
     }
 
     override suspend fun addToQueueFromRemote(song: SongItem) {

@@ -60,6 +60,7 @@ import com.metrolist.shared.peek.friends.PeekFriendsCodec
 import com.metrolist.shared.peek.friends.PeekFriendsManager
 import com.metrolist.shared.peek.party.PeekAnswerPartyRequest
 import com.metrolist.shared.peek.party.PeekCreatePartyRoom
+import com.metrolist.shared.peek.party.PeekCrossfade
 import com.metrolist.shared.peek.party.PeekHostNote
 import com.metrolist.shared.peek.party.PeekOwnPause
 import com.metrolist.shared.peek.party.PeekPartyMessage
@@ -70,9 +71,13 @@ import com.metrolist.shared.peek.party.PeekPartyQueueKeeper
 import com.metrolist.shared.peek.party.PeekPartyRequest
 import com.metrolist.shared.peek.party.PeekPartyState
 import com.metrolist.shared.peek.party.PeekPause
+import com.metrolist.shared.peek.party.PeekReact
+import com.metrolist.shared.peek.party.PeekReaction
+import com.metrolist.shared.peek.party.PeekReactionReceived
 import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.peek.party.PeekSkipVotes
 import com.metrolist.shared.peek.party.PeekSkipVoting
+import com.metrolist.shared.peek.party.PeekStartSync
 import com.metrolist.shared.peek.party.peekPause
 import com.metrolist.shared.settings.ContentUndoHints
 import com.metrolist.shared.settings.ContentUndoPage
@@ -202,6 +207,11 @@ class ListenTogetherManager(
 
         // A cold resolve waits for a PO token and can exceed 10 s; a load failure still ends the wait early.
         const val READY_TIMEOUT_MS = 30_000L
+
+        // PeekMusic
+        const val PRELOADED_START_TIMEOUT_MS = 5_000L
+        const val REACTION_INTERVAL_MS = 600L
+        const val REACTION_BURST_MS = 4 * REACTION_INTERVAL_MS
         const val BARRIER_TIMEOUT_MS = 25_000L
         const val MAX_TRACKED_REQUESTS = 128
         const val SYNC_RETRY_DELAY_MS = 1_100L
@@ -343,10 +353,22 @@ class ListenTogetherManager(
     val peekRoomKind: StateFlow<PeekRoomKind> = _peekRoomKind.asStateFlow()
     private val _peekPartyMessages = MutableSharedFlow<PeekPartyMessage>(extraBufferCapacity = 16)
     val peekPartyMessages: SharedFlow<PeekPartyMessage> = _peekPartyMessages.asSharedFlow()
+    private val _peekCrossfadeMs = MutableStateFlow(0L)
+
+    /** How long songs overlap in this room, for everyone; 0 while someone's app cannot do that. */
+    val peekCrossfadeMs: StateFlow<Long> = _peekCrossfadeMs.asStateFlow()
+    private val _peekReactions = MutableSharedFlow<PeekReactionReceived>(extraBufferCapacity = 16)
+
+    /** Reactions of everyone in the party, the user's own too. */
+    val peekReactions: SharedFlow<PeekReactionReceived> = _peekReactions.asSharedFlow()
+    private var peekReactedUntil = 0L
+    private val peekStart = PeekStartSync(monotonicClockMs)
+    private var peekStartJob: Job? = null
     private val peekQueue =
         PeekPartyQueueKeeper(
             scope = scope,
             playback = playback,
+            crossfadeMs = { _peekCrossfadeMs.value },
             send = { type, payload -> launchSend(type, payload) },
             report = { _peekPartyMessages.tryEmit(PeekPartyMessage.Song(it)) },
         )
@@ -908,6 +930,33 @@ class ListenTogetherManager(
         }
     }
 
+    /** PeekMusic: reactions work in parties on a server that knows them. */
+    val peekCanReact: Boolean
+        get() = _peekRoomKind.value == PeekRoomKind.PARTY && PeekPartyMessages.REACTIONS_FEATURE in serverFeatures
+
+    fun react(reaction: PeekReaction) {
+        // The server drops more than this, so the others would not see them.
+        val now = monotonicClockMs()
+        val usedUntil = maxOf(peekReactedUntil, now)
+        if (!peekCanReact || usedUntil - now > REACTION_BURST_MS) return
+        peekReactedUntil = usedUntil + REACTION_INTERVAL_MS
+        _peekReactions.tryEmit(PeekReactionReceived(_userId.value ?: return, reaction))
+        launchSend(PeekPartyMessages.REACT, PeekReact(reaction))
+    }
+
+    /** PeekMusic: the crossfade this user set for themself. */
+    private val ownPeekCrossfade: PeekCrossfade
+        get() {
+            val settings = Settings.shared
+            return PeekCrossfade(if (settings.crossfadeEnabled) (settings.crossfadeDuration * 1_000f).toLong() else 0L)
+        }
+
+    /** PeekMusic: the host's crossfade counts for everyone. The server forgets it with the host and with a restart. */
+    private fun announcePeekCrossfade() {
+        if (_role.value != ListenTogetherRoomRole.HOST || _peekRoomKind.value == PeekRoomKind.CLASSIC) return
+        if (PeekPartyMessages.CROSSFADE_FEATURE in serverFeatures) launchSend(PeekPartyMessages.SET_CROSSFADE, ownPeekCrossfade)
+    }
+
     fun dismissPeekHostNote() {
         _peekHostNote.value = null
     }
@@ -1156,6 +1205,10 @@ class ListenTogetherManager(
             snapshotFlow { Settings.shared.listenTogetherEnabled }.collect { enabled ->
                 if (!enabled) disconnectIntegration()
             }
+        }
+        // PeekMusic
+        scope.launch {
+            snapshotFlow { ownPeekCrossfade }.collect { announcePeekCrossfade() }
         }
     }
 
@@ -1780,7 +1833,7 @@ class ListenTogetherManager(
                     if (requestType == PeekPartyMessages.REQUEST_PARTY) _peekPartyMessages.tryEmit(PeekPartyMessage.AskFailed)
                     return
                 }
-                if (requestType != null && requestType in PeekPartyMessages.queueCommands) {
+                if (requestType != null && requestType in PeekPartyMessages.partyCommands) {
                     log(ListenTogetherLogLevel.WARNING, "$requestType rejected: ${error.code}")
                     peekQueue.onError(requestType, error.code)
                     return
@@ -1880,7 +1933,17 @@ class ListenTogetherManager(
                 peekSilentRoom = payload.kind == PeekRoomKind.LISTEN && _role.value == ListenTogetherRoomRole.HOST
                 peekQueue.onPartyState(payload.sharedQueue)
                 peekSkip.onPartyState(payload.skipVotes)
+                _peekCrossfadeMs.value = 0L
                 _peekRoomKind.value = payload.kind
+                announcePeekCrossfade()
+            }
+
+            is PeekCrossfade -> {
+                _peekCrossfadeMs.value = payload.durationMs
+            }
+
+            is PeekReactionReceived -> {
+                if (payload.reaction != null) _peekReactions.tryEmit(payload)
             }
 
             is PeekPartyQueue -> {
@@ -2002,6 +2065,7 @@ class ListenTogetherManager(
             }
         if (!becameHost) synchronized(participationLock) { autoApprovingSuggestions.clear() }
         _role.value = if (becameHost) ListenTogetherRoomRole.HOST else ListenTogetherRoomRole.GUEST
+        announcePeekCrossfade() // PeekMusic
         if (becameHost) {
             _roomState.value?.let { applyRoomState(it, barrier = false) }
         } else {
@@ -2079,8 +2143,7 @@ class ListenTogetherManager(
             PlaybackActions.PLAY -> {
                 if (updatePendingBarrier(payload, playing = true)) return
                 if (loadingTrackId == null && hasLoadedRoomTrack) {
-                    payload.position?.let { syncPosition(it, payload.serverTime, true) }
-                    playback.setPlayingFromRemote(true)
+                    playInSync(payload.position, payload.serverTime) // PeekMusic
                 }
             }
 
@@ -2103,6 +2166,7 @@ class ListenTogetherManager(
             PlaybackActions.CHANGE_TRACK -> {
                 payload.trackInfo?.let { track ->
                     latestTrackRevision = payload.revision
+                    if (startPreloadedSong(track, payload)) return@let // PeekMusic
                     if (
                         (track.id == playback.currentSong.value?.id && playback.readiness.value != PlaybackReadiness.FAILED) ||
                         track.id == loadingTrackId
@@ -2177,8 +2241,12 @@ class ListenTogetherManager(
         if (hasLoadedRoomTrack || loadingTrackId == track.id) {
             payload.queue?.let { applyCanonicalQueue(it) }
             if (!updatePendingBarrier(track.id, payload.position, payload.lastUpdate, payload.isPlaying) && loadingTrackId == null) {
-                syncPosition(payload.position, payload.lastUpdate, payload.isPlaying)
-                playback.setPlayingFromRemote(payload.isPlaying)
+                if (payload.isPlaying) {
+                    playInSync(payload.position, payload.lastUpdate) // PeekMusic
+                } else {
+                    syncPosition(payload.position, payload.lastUpdate, playing = false)
+                    playback.setPlayingFromRemote(false)
+                }
             }
         } else {
             startRemotePlayback(track, payload.queue, payload.position, payload.isPlaying, payload.lastUpdate, barrier = false)
@@ -2483,9 +2551,14 @@ class ListenTogetherManager(
                         loadingQueue = null
                         applyPendingCanonicalQueue()
                         if (superseded()) return@launch
-                        syncPosition(latestPosition, latestTime, latestPlaying)
-                        if (superseded()) return@launch
-                        playback.setPlayingFromRemote(latestPlaying)
+                        // PeekMusic: a guest starts together with the host
+                        if (latestPlaying && _role.value == ListenTogetherRoomRole.GUEST) {
+                            playInSync(latestPosition, latestTime)
+                        } else {
+                            syncPosition(latestPosition, latestTime, latestPlaying)
+                            if (superseded()) return@launch
+                            playback.setPlayingFromRemote(latestPlaying)
+                        }
                         if (superseded()) return@launch
                     }
                 } catch (cancelled: CancellationException) {
@@ -2632,12 +2705,12 @@ class ListenTogetherManager(
         readinessRecoveryJob = null
         pendingBarrier = null
         if (pending.playing) {
-            syncPosition(pending.position, pending.effectiveAtServerTime, true)
+            playInSync(pending.position, pending.effectiveAtServerTime) // PeekMusic
         } else {
             cancelDrift()
             playback.seekToFromRemote(adjustedPosition(pending.position, pending.effectiveAtServerTime, false))
+            playback.setPlayingFromRemote(false)
         }
-        playback.setPlayingFromRemote(pending.playing)
     }
 
     private suspend fun applyCanonicalQueue(queue: List<TrackInfo>) {
@@ -2713,6 +2786,7 @@ class ListenTogetherManager(
                     target,
                     playing,
                     effectiveAtServerTime != null && serverClock.serverTimeNow() != null,
+                    settling = _peekRoomKind.value != PeekRoomKind.CLASSIC && peekStart.settling, // PeekMusic
                 )
         ) {
             DriftCorrection.None -> {
@@ -2728,6 +2802,79 @@ class ListenTogetherManager(
                 startDrift(position, effectiveAtServerTime ?: return, correction)
             }
         }
+    }
+
+    /** PeekMusic: plays along with the host. In PeekParty a start aims at where the host is once it is heard. */
+    private suspend fun playInSync(
+        position: Long?,
+        effectiveAt: Long?,
+    ) {
+        val starting =
+            _peekRoomKind.value != PeekRoomKind.CLASSIC && !playback.playing.value && !peekOwnPause.paused.value &&
+                !peekStart.justStarted
+        if (!starting || position == null || effectiveAt == null || serverClock.serverTimeNow() == null) {
+            position?.let { syncPosition(it, effectiveAt, true) }
+            playback.setPlayingFromRemote(true)
+            return
+        }
+        cancelDrift()
+        playback.seekToFromRemote(adjustedPosition(position, effectiveAt, true) + peekStart.leadMs(preloaded = false))
+        playback.setPlayingFromRemote(true)
+        settleStart(preloaded = false)
+    }
+
+    /** PeekMusic: measures how well a start met the host, for this song and for the next start. */
+    private fun settleStart(preloaded: Boolean) {
+        peekStart.onStart(preloaded)
+        val generation = playbackGeneration
+        peekStartJob?.cancel()
+        peekStartJob =
+            scope.launch {
+                delay(PeekStartSync.MEASURE_AFTER_MS.milliseconds)
+                val room = _roomState.value ?: return@launch
+                if (generation != playbackGeneration || _role.value != ListenTogetherRoomRole.GUEST || loadingTrackId != null) return@launch
+                if (!room.isPlaying || !playback.playing.value || !hasLoadedRoomTrack || serverClock.serverTimeNow() == null) return@launch
+                peekStart.learn(adjustedPosition(room.position, room.lastUpdate, true) - playback.currentPositionMs())
+                syncPosition(room.position, room.lastUpdate, true)
+            }
+    }
+
+    /** PeekMusic: a guest in PeekParty has the next song ready, so it starts right with the host's instead of loading first. */
+    private suspend fun startPreloadedSong(
+        track: TrackInfo,
+        payload: PlaybackActionPayload,
+    ): Boolean {
+        if (_peekRoomKind.value == PeekRoomKind.CLASSIC || loadingTrackId != null) return false
+        // Without a gap between two songs the player may have moved on by itself already.
+        val alreadyOn = playback.currentSong.value?.id == track.id
+        if (alreadyOn && playback.readiness.value != PlaybackReadiness.READY) return false
+        if (!alreadyOn) {
+            val position = adjustedPosition(payload.position ?: 0L, payload.serverTime, true) + peekStart.leadMs(preloaded = true)
+            if (!playback.startPreloadedFromRemote(track.id, position, _peekCrossfadeMs.value)) return false
+        }
+        cancelRemotePlayback()
+        _failedRoomTrack.value = null
+        val generation = playbackGeneration
+        loadingTrackId = track.id
+        pendingCanonicalQueue = canonicalUpcomingQueue(_roomState.value?.queue.orEmpty())
+        remotePlaybackJob =
+            scope.launch {
+                val ready =
+                    withTimeoutOrNull(PRELOADED_START_TIMEOUT_MS.milliseconds) {
+                        awaitReady(track.id) { generation != playbackGeneration }
+                    } == true
+                if (generation != playbackGeneration) return@launch
+                val room = _roomState.value
+                loadingTrackId = null
+                if (!ready) {
+                    startRemotePlayback(track, room?.queue.orEmpty(), room?.position ?: 0L, false, room?.lastUpdate, barrier = true)
+                    return@launch
+                }
+                applyPendingCanonicalQueue()
+                settleStart(preloaded = true)
+                if (room?.isPlaying == true) playInSync(room.position, room.lastUpdate)
+            }
+        return true
     }
 
     private fun adjustedPosition(
@@ -2860,6 +3007,8 @@ class ListenTogetherManager(
         _peekRoomKind.value = PeekRoomKind.CLASSIC
         peekQueue.clear()
         peekSkip.onPartyState(voting = false)
+        _peekCrossfadeMs.value = 0L
+        peekStartJob?.cancel()
         peekOwnPause.end()
         _peekHostNote.value = null
         peekLastLeft = null

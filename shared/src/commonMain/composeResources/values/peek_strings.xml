@@ -188,6 +188,13 @@
     <string name="peek_party_unvote">Take back your vote for %1$s</string>
     <string name="peek_party_remove_song">Remove %1$s</string>
     <string name="peek_party_add_song">Add song</string>
+    <string name="peek_party_reactions">Reactions</string>
+    <string name="peek_party_reaction_fire">Fire</string>
+    <string name="peek_party_reaction_heart">Heart</string>
+    <string name="peek_party_reaction_laugh">Laughing</string>
+    <string name="peek_party_reaction_celebrate">Confetti</string>
+    <string name="peek_party_reaction_cry">Crying</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
     <string name="peek_party_skip_vote">Vote to skip this song</string>
     <string name="peek_party_skip_unvote">Take back your vote to skip</string>
     <plurals name="peek_party_skip_missing">
@@ -437,7 +444,7 @@
     <string name="peek_comments_failed">The comments could not be loaded</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube comments</string>
-    <string name="peek_comments_setting_description">Read comments from the song and player menus. They load only when you open them</string>
+    <string name="peek_comments_setting_description">Read comments in the player and from song menus. They load only when you open them</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Show comments button</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
