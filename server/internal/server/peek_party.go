@@ -49,6 +49,7 @@ func (s *Server) peekCreatePartyRoom(c *Client, payload []byte) {
 
 // peekSendPartyState tells c what kind of room it is in. Classic rooms and older apps get nothing.
 func (s *Server) peekSendPartyState(c *Client, room *Room) {
+	defer s.peekSendCrossfade(room, c) // an older app changes it for everyone
 	room.mu.RLock()
 	kind, shared := room.PeekKind, room.PeekQueue != nil && c.hasFeature(FeaturePeekQueue)
 	skipVotes := shared && room.PeekQueue.SkipVotes && c.hasFeature(FeaturePeekSkip)

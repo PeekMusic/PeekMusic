@@ -57,8 +57,12 @@ type Room struct {
 	PeekKicked bool
 	// PeekQueue is the party's shared queue (peek_queue.go), nil when its host's app has none. PeekMusic
 	PeekQueue *peekQueue
-	syncMu    sync.Mutex // Serializes playback snapshots and their delivery.
-	mu        sync.RWMutex
+	// PeekCrossfade is how long the host's songs overlap (peek_crossfade.go). PeekMusic
+	PeekCrossfade peekCrossfade
+	// PeekReactions limits how often each person reacts (peek_reactions.go). PeekMusic
+	PeekReactions map[string]time.Time
+	syncMu        sync.Mutex // Serializes playback snapshots and their delivery.
+	mu            sync.RWMutex
 }
 
 type pendingNotice struct {
