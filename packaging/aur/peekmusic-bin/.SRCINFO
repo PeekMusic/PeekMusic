@@ -1,6 +1,6 @@
 pkgbase = peekmusic-bin
 	pkgdesc = YouTube Music client with lyrics in the player, based on Metrolist (prebuilt release)
-	pkgver = 2.5.2
+	pkgver = 2.6.0
 	pkgrel = 1
 	url = https://github.com/PeekMusic/PeekMusic
 	arch = x86_64
@@ -18,10 +18,10 @@ pkgbase = peekmusic-bin
 	optdepends = webkit2gtk-4.1: in-app sign-in
 	provides = peekmusic
 	conflicts = peekmusic
-	noextract = peekmusic-desktop-linux-x64-2.5.2.AppImage
+	noextract = peekmusic-desktop-linux-x64-2.6.0.AppImage
 	options = !strip
 	options = !debug
-	source = peekmusic-desktop-linux-x64-2.5.2.AppImage::https://github.com/PeekMusic/PeekMusic/releases/download/v2.5.2/peekmusic-desktop-linux-x64-2.5.2.AppImage
-	sha256sums = 37c928609a23b36831f30f29b12e37a00b55c95f84b06d094eae72804e52bfd5
+	source = peekmusic-desktop-linux-x64-2.6.0.AppImage::https://github.com/PeekMusic/PeekMusic/releases/download/v2.6.0/peekmusic-desktop-linux-x64-2.6.0.AppImage
+	sha256sums = ee6ae45ea1f1249be13abfa5018ffeb90b4df082ccaa17d54636c6646cf1a493
 
 pkgname = peekmusic-bin
