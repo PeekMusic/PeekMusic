@@ -1292,7 +1292,7 @@ fun PlayerScreen(
             enabled = Settings.shared.swipeThumbnail,
             isTv = isTv,
             touchExplorationEnabled = platform.isTouchExplorationEnabled(),
-        ) && !isListenTogetherGuest && peekRoom == null
+        ) && !isListenTogetherGuest
     val shouldHideSystemBars =
         (isFullscreen && isPlayerContentVisible) ||
             (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded))
@@ -3348,6 +3348,7 @@ fun PlayerScreen(
                                                 isPlaying = isPlaying,
                                                 isLoading = isPlayerLoading && contentActive,
                                                 onTogglePlay = viewModel::togglePlayPause,
+                                                onSkipPrevious = viewModel::previous,
                                                 onSkipNext = viewModel::next,
                                                 height = primaryControlSize,
                                                 modifier = Modifier.fillMaxWidth(),

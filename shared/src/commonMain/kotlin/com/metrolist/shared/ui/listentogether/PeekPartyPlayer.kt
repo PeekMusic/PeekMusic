@@ -19,6 +19,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.ok
+import com.metrolist.shared.generated.resources.peek_party_add_song
 import com.metrolist.shared.generated.resources.peek_party_alone
 import com.metrolist.shared.generated.resources.peek_party_host_given
 import com.metrolist.shared.generated.resources.peek_party_host_left
@@ -61,10 +65,12 @@ import com.metrolist.shared.generated.resources.peek_party_you
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.peek.party.PeekHostNote
+import com.metrolist.shared.peek.party.PeekPartyManager
 import com.metrolist.shared.peek.party.PeekPause
 import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.peek.party.peekHostName
 import com.metrolist.shared.ui.components.ModalBottomSheet
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -172,12 +178,15 @@ internal val PeekHostNote.text: StringResource
 @Composable
 internal fun PeekPartyBar(
     manager: ListenTogetherManager,
+    party: PeekPartyManager,
     modifier: Modifier = Modifier,
 ) {
     val status = peekBarStatus(manager)
+    val queue by manager.peekPartyQueue.collectAsState()
     val hostNote by manager.peekHostNote.collectAsState()
     val showLabel = stringResource(Res.string.peek_party_people_show)
     var showPeople by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
 
     Surface(
         onClick = { showPeople = true },
@@ -218,10 +227,15 @@ internal fun PeekPartyBar(
                     colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.ok)) }
+            } else if (queue != null) {
+                IconButton(onClick = { adding = true }, shapes = IconButtonDefaults.shapes()) {
+                    Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.peek_party_add_song))
+                }
             }
         }
     }
     if (showPeople) PeekPeopleSheet(manager) { showPeople = false }
+    if (adding) PeekAddSongSheet(party, manager) { adding = false }
 }
 
 @Composable

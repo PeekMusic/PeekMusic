@@ -38,7 +38,7 @@ data class PeekHostNote(
     val left: Boolean,
 )
 
-/** The player of someone who can pause just this device: until that ends, it follows the room without playing. */
+/** The player of someone who can pause just this device: until that ends, it stands still and only takes the room's next songs. */
 internal class PeekOwnPause(
     private val player: ListenTogetherPlayback,
 ) : ListenTogetherPlayback by player {
@@ -55,6 +55,11 @@ internal class PeekOwnPause(
     }
 
     override suspend fun setPlayingFromRemote(playing: Boolean) = player.setPlayingFromRemote(playing && !_paused.value)
+
+    /** The host's position arrives every few seconds and would make the lyrics jump. Back to live asks for it again. */
+    override suspend fun seekToFromRemote(positionMs: Long) {
+        if (!_paused.value) player.seekToFromRemote(positionMs)
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -24,9 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -43,12 +40,12 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
-import com.metrolist.shared.generated.resources.peek_party_add_song
 import com.metrolist.shared.generated.resources.peek_party_back_to_live
 import com.metrolist.shared.generated.resources.peek_party_paused
 import com.metrolist.shared.generated.resources.peek_party_skip_unvote
 import com.metrolist.shared.generated.resources.peek_party_skip_vote
 import com.metrolist.shared.generated.resources.play
+import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.peek.party.PeekPause
@@ -90,7 +87,7 @@ internal fun peekSkipVotes(manager: ListenTogetherManager): PeekSkipVotes? {
     return votes?.let { if (it.trackId == room?.currentTrack?.id) it else PeekSkipVotes() }
 }
 
-/** Adding a song, pausing and the vote to skip: the same for everyone in a party, whatever the player looks like. */
+/** The player's buttons in a party: the host goes back and skips, everyone else votes to skip and pauses just their device. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PeekPartyControls(
@@ -98,35 +95,35 @@ fun PeekPartyControls(
     isPlaying: Boolean,
     isLoading: Boolean,
     onTogglePlay: () -> Unit,
+    onSkipPrevious: () -> Unit,
     onSkipNext: () -> Unit,
     height: Dp,
     modifier: Modifier = Modifier,
     playPauseFocusRequester: FocusRequester? = null,
 ) {
     val haptics = rememberMetrolistHaptics()
-    val queue by manager.peekPartyQueue.collectAsState()
+    val kind by manager.peekRoomKind.collectAsState()
     val role by manager.role.collectAsState()
     val userId by manager.userId.collectAsState()
     val pause by manager.peekPause.collectAsState()
     val votes = peekSkipVotes(manager)
-    val party = LocalPeekParty.current
     val isHost = role == ListenTogetherRoomRole.HOST
-    var adding by remember { mutableStateOf(false) }
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
-        if (queue != null && party != null) {
+        if (kind == PeekRoomKind.PARTY) {
             PeekSideButton(
-                description = stringResource(Res.string.peek_party_add_song),
+                description = stringResource(Res.string.previous),
                 height = height,
+                enabled = isHost,
                 onClick = {
                     haptics.perform(HapticEvent.PRESS)
-                    adding = true
+                    onSkipPrevious()
                 },
-            ) { Icon(MetrolistIcons.Default.Add, contentDescription = null, modifier = Modifier.size(28.dp)) }
+            ) { Icon(MetrolistIcons.Rounded.SkipPrevious, contentDescription = null, modifier = Modifier.size(28.dp)) }
         }
         val playShape = RoundedCornerShape(if (height < PEEK_COMPACT_HEIGHT) 14.dp else 22.dp)
         Button(
@@ -178,7 +175,16 @@ fun PeekPartyControls(
                 }
             }
         }
-        if (votes != null) {
+        if (isHost) {
+            PeekSideButton(
+                description = stringResource(Res.string.next),
+                height = height,
+                onClick = {
+                    haptics.perform(HapticEvent.PRESS)
+                    if (!manager.endLastSong()) onSkipNext()
+                },
+            ) { PeekSkipContent(votes) }
+        } else if (votes != null) {
             val voted = userId in votes.userIds
             PeekSideButton(
                 description = stringResource(if (voted) Res.string.peek_party_skip_unvote else Res.string.peek_party_skip_vote),
@@ -186,31 +192,23 @@ fun PeekPartyControls(
                 checked = voted,
                 onClick = {
                     haptics.toggle(!voted)
-                    if (!manager.toggleSkipVote() && isHost) onSkipNext()
+                    manager.toggleSkipVote()
                 },
-            ) {
-                Icon(MetrolistIcons.Rounded.SkipNext, contentDescription = null, modifier = Modifier.size(28.dp))
-                if (votes.userIds.isNotEmpty()) {
-                    Text(
-                        "${votes.userIds.size}/${votes.needed}",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                }
-            }
-        } else if (isHost) {
-            PeekSideButton(
-                description = stringResource(Res.string.next),
-                height = height,
-                onClick = {
-                    haptics.perform(HapticEvent.PRESS)
-                    onSkipNext()
-                },
-            ) { Icon(MetrolistIcons.Rounded.SkipNext, contentDescription = null, modifier = Modifier.size(28.dp)) }
+            ) { PeekSkipContent(votes) }
         }
     }
-    if (adding && party != null) PeekAddSongSheet(party, manager) { adding = false }
+}
+
+@Composable
+private fun PeekSkipContent(votes: PeekSkipVotes?) {
+    Icon(MetrolistIcons.Rounded.SkipNext, contentDescription = null, modifier = Modifier.size(28.dp))
+    if (votes == null || votes.userIds.isEmpty()) return
+    Text(
+        "${votes.userIds.size}/${votes.needed}",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+    )
 }
 
 @Composable
@@ -218,17 +216,21 @@ private fun PeekSideButton(
     description: String,
     height: Dp,
     onClick: () -> Unit,
+    enabled: Boolean = true,
     checked: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
     val highlighted = checked == true
     Button(
         onClick = onClick,
+        enabled = enabled,
         shapes = ButtonDefaults.shapes(shape = CircleShape),
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = if (highlighted) playerAccentContainerColor() else playerInactiveControlContainerColor(),
                 contentColor = if (highlighted) playerOnAccentContentColor() else playerControlContentColor(),
+                disabledContainerColor = playerInactiveControlContainerColor(),
+                disabledContentColor = playerControlContentColor().copy(alpha = 0.38f),
             ),
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier =

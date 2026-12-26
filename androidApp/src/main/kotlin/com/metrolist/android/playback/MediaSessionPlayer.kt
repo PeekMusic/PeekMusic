@@ -1039,8 +1039,6 @@ class MediaSessionPlayer(
             seekToPreviousMediaItemInternal()
             return
         }
-        // PeekMusic
-        if (AndroidListenTogetherManager.skipInParty(forward) { seekTo(getCurrentMediaItemIndex(), 0L, publishToRoom = true) }) return
         val action = if (forward) DcPlaybackAction.NEXT else DcPlaybackAction.PREVIOUS
         if (interceptDeviceConnect(DcPlaybackCommand(action))) return
         when {

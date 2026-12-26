@@ -11,59 +11,31 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Votes to skip the current song of a party. The server counts them; once enough people agree, the host's app skips and
- * publishes the next song as always, which starts a new vote.
+ * publishes the next song as always, which starts a new vote. The host can skip without waiting for that.
  */
 internal class PeekSkipVoting(
     private val send: (PeekVoteSkip) -> Unit,
-    private val report: (missing: Int) -> Unit,
 ) {
     private val _votes = MutableStateFlow<PeekSkipVotes?>(null)
 
     /** Null while the room does not vote on skipping. */
     val votes: StateFlow<PeekSkipVotes?> = _votes.asStateFlow()
-    private var reportOwnVote = false
     private var skipping = false
 
     fun onPartyState(voting: Boolean) {
-        reset()
+        skipping = false
         _votes.value = if (voting) PeekSkipVotes() else null
     }
 
     fun onTrackChanged() {
-        reset()
+        skipping = false
         if (_votes.value != null) _votes.value = PeekSkipVotes()
     }
 
-    private fun reset() {
-        reportOwnVote = false
-        skipping = false
-    }
-
-    fun receive(
-        update: PeekSkipVotes,
-        userId: String?,
-    ) {
+    fun receive(update: PeekSkipVotes) {
         if (_votes.value == null) return
         _votes.value = update
         if (update.missing > 0) skipping = false
-        if (reportOwnVote && userId in update.userIds) {
-            reportOwnVote = false
-            if (update.missing > 0) report(update.missing)
-        }
-    }
-
-    /** For "next" outside the player, where the votes are not in sight: says how many are still missing. */
-    fun voteAloud(
-        trackId: String,
-        userId: String?,
-    ) {
-        val current = _votes.value?.takeIf { it.trackId == trackId && userId in it.userIds }
-        if (current == null) {
-            reportOwnVote = true
-            send(PeekVoteSkip(trackId, vote = true))
-        } else if (current.missing > 0) {
-            report(current.missing)
-        }
     }
 
     fun toggle(

@@ -144,21 +144,6 @@ object AndroidListenTogetherManager {
         sharedManager?.playHere(playing)
     }
 
-    /**
-     * PeekMusic: in a party people vote on the next song, and nobody goes back to an earlier one, so "previous" only
-     * calls [restart]. False anywhere else.
-     */
-    fun skipInParty(
-        forward: Boolean,
-        restart: () -> Unit,
-    ): Boolean {
-        val manager = sharedManager ?: return false
-        if (forward) return manager.voteToSkip()
-        if (manager.peekSkipVotes.value == null) return false
-        restart()
-        return true
-    }
-
     suspend fun leaveRoomAndWait(): Boolean {
         sharedManager?.leaveRoomAndWait() ?: return false
         return withTimeoutOrNull(20_000L.milliseconds) {

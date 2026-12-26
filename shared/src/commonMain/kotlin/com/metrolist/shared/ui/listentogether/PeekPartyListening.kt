@@ -68,7 +68,6 @@ import com.metrolist.shared.generated.resources.peek_party_paused_here
 import com.metrolist.shared.generated.resources.peek_party_paused_here_listening
 import com.metrolist.shared.generated.resources.peek_party_request_text
 import com.metrolist.shared.generated.resources.peek_party_request_title
-import com.metrolist.shared.generated.resources.peek_party_skip_voted
 import com.metrolist.shared.generated.resources.peek_party_song_added
 import com.metrolist.shared.generated.resources.peek_party_song_failed
 import com.metrolist.shared.generated.resources.peek_party_song_full
@@ -234,7 +233,7 @@ fun PeekPlayerListening(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
         val width = Modifier.widthIn(max = 640.dp)
-        if (inParty) PeekPartyBar(manager, width) else PeekListeningCard(manager, party, width)
+        if (inParty) PeekPartyBar(manager, party, width) else PeekListeningCard(manager, party, width)
     }
 }
 
@@ -316,10 +315,6 @@ fun PeekPartyGlobalEvents(
 
                     is PeekPartyEvent.PlaylistFailed -> {
                         getString(Res.string.peek_party_filler_playlist_failed, event.title)
-                    }
-
-                    is PeekPartyEvent.SkipVoted -> {
-                        getPluralString(Res.plurals.peek_party_skip_voted, event.missing, event.missing)
                     }
 
                     is PeekPartyEvent.BecameHost -> {

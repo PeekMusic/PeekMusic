@@ -1360,8 +1360,6 @@ class PlayerConnection(
             val player = musicService?.player ?: return@playWhenConnected
             if (expectedSongId != null && player.currentSong.value?.id != expectedSongId) return@playWhenConnected
             podcastPresses.reset()
-            // PeekMusic: a song the user dislikes or cannot play is skipped without a vote
-            if (expectedSongId == null && AndroidListenTogetherManager.skipInParty(forward) { seekTo(0L) }) return@playWhenConnected
             if (!forward) {
                 skipPreviousTrack()
             } else if (!AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) {

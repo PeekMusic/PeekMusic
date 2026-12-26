@@ -195,10 +195,6 @@
         <item quantity="other">%1$d more votes to skip</item>
     </plurals>
     <string name="peek_party_skipping">Skipping this song</string>
-    <plurals name="peek_party_skip_voted">
-        <item quantity="one">You voted to skip. %1$d more vote is needed.</item>
-        <item quantity="other">You voted to skip. %1$d more votes are needed.</item>
-    </plurals>
     <string name="peek_party_paused_here">Paused only for you</string>
     <string name="peek_party_paused_here_party">The party goes on.</string>
     <string name="peek_party_paused_here_listening">Your friend’s music goes on.</string>

@@ -74,7 +74,7 @@ before its own queue and publishes the result with `sync_queue` as always, so ol
 
 If the app that started a party with a shared queue also has `peek_party_skip_v1`, skipping needs a vote; `party_state`
 says so with `skip_votes`. More than half of the people have to agree. Only people who are connected with an app that has
-the feature count.
+the feature count. The host can always skip: the server takes any `change_track` from the host.
 
 - `vote_skip` (app): for or against skipping the current song. It names the song, so a late vote never hits the next one.
 - `skip_votes` (server): who voted and how many votes are needed, on every change, also when someone comes or goes. With

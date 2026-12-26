@@ -354,10 +354,7 @@ class ListenTogetherManager(
     /** The songs everyone in the party added; null in rooms without a shared queue. */
     val peekPartyQueue: StateFlow<PeekPartyQueue?> = peekQueue.queue
     private val peekSkip =
-        PeekSkipVoting(
-            send = { launchSend(PeekPartyMessages.VOTE_SKIP, it) },
-            report = { _peekPartyMessages.tryEmit(PeekPartyMessage.SkipVoted(it)) },
-        )
+        PeekSkipVoting { launchSend(PeekPartyMessages.VOTE_SKIP, it) }
 
     /** Who wants to skip the current song; null in rooms that do not vote on it. */
     val peekSkipVotes: StateFlow<PeekSkipVotes?> = peekSkip.votes
@@ -876,27 +873,20 @@ class ListenTogetherManager(
     /** PeekMusic: for whoever added the song, and for the host. */
     fun removeFromParty(entryId: String) = peekQueue.remove(entryId)
 
-    /**
-     * PeekMusic: "next" anywhere but in the player. True when the party decides on skipping, so the caller must not skip.
-     * Without a connection nobody could vote, and the host goes on alone.
-     */
-    fun voteToSkip(): Boolean {
-        val trackId = peekSkipTrack() ?: return false
-        peekSkip.voteAloud(trackId, _userId.value)
-        return true
+    /** PeekMusic: votes for skipping the current song, or takes the vote back. The host skips without asking. */
+    fun toggleSkipVote() {
+        if (!_isInRoom.value || playback.ended) return
+        peekSkip.toggle(_roomState.value?.currentTrack?.id ?: return, _userId.value)
     }
 
-    /** PeekMusic: votes for skipping the current song, or takes the vote back. False when nobody can vote right now. */
-    fun toggleSkipVote(): Boolean {
-        val trackId = peekSkipTrack() ?: return false
-        peekSkip.toggle(trackId, _userId.value)
+    /** PeekMusic: the host skips in a party. Where nothing comes next this ends the song, and false leaves it to the player. */
+    fun endLastSong(): Boolean {
+        val queue = playback.currentQueueSnapshot()
+        val duration = playback.durationMs.value
+        if (_role.value != ListenTogetherRoomRole.HOST || _peekRoomKind.value != PeekRoomKind.PARTY) return false
+        if (queue.currentIndex < queue.displayedItems.lastIndex || duration <= 0L || playback.ended) return false
+        scope.launch { playback.seekToFromRemote(duration) }
         return true
-    }
-
-    private fun peekSkipTrack(): String? {
-        if (peekSkip.votes.value == null || !_isInRoom.value || playback.ended) return null
-        if (socket == null || authenticatedConnectionGeneration != connectionGeneration) return null
-        return _roomState.value?.currentTrack?.id
     }
 
     /** PeekMusic: the host's app skips once enough people in the party voted for it. */
@@ -904,16 +894,7 @@ class ListenTogetherManager(
         if (_role.value != ListenTogetherRoomRole.HOST || !hostPlaybackReady || playback.ended) return
         val trackId = playback.currentSong.value?.id ?: return
         if (!peekSkip.claimSkip(trackId)) return
-        scope.launch {
-            val queue = playback.currentQueueSnapshot()
-            val duration = playback.durationMs.value
-            if (queue.currentIndex < queue.displayedItems.lastIndex || duration <= 0L) {
-                playback.skipToNextFromRemote()
-            } else {
-                // Nothing comes next: as if the song had ended by itself.
-                playback.seekToFromRemote(duration)
-            }
-        }
+        if (!endLastSong()) scope.launch { playback.skipToNextFromRemote() }
     }
 
     /** PeekMusic: pauses only this guest's device, or goes back to what everyone hears. */
@@ -1909,7 +1890,7 @@ class ListenTogetherManager(
             }
 
             is PeekSkipVotes -> {
-                peekSkip.receive(payload, _userId.value)
+                peekSkip.receive(payload)
                 skipWhenAgreed()
             }
 
