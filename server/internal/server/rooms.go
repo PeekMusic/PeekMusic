@@ -49,6 +49,13 @@ func (s *Server) handleSuggestTrack(c *Client, payload []byte) {
 		return
 	}
 
+	// PeekMusic: a shared queue takes suggestions without asking the host.
+	if room.PeekQueue != nil {
+		room.mu.Unlock()
+		s.peekSuggest(c, room, p.TrackInfo)
+		return
+	}
+
 	// Host cannot suggest to themselves; ignore silently
 	if room.State.HostID == clientID {
 		room.mu.Unlock()
@@ -351,6 +358,7 @@ func (s *Server) createRoom(c *Client, payload []byte, kind peekpb.RoomKind) {
 		PendingJoins:      make(map[string]*Client),
 		DisconnectedUsers: make(map[string]*Session),
 		PeekKind:          kind,
+		PeekQueue:         peekNewQueue(kind, c),
 		State: &RoomState{
 			RoomCode:   code,
 			HostID:     clientID,
@@ -773,6 +781,7 @@ func (s *Server) handleKickUser(c *Client, payload []byte) {
 	}
 	delete(room.PendingNotices, p.UserID)
 	removeUserSuggestionsLocked(room, p.UserID)
+	queueChanged := peekQueueMemberGoneLocked(room, p.UserID, true) // PeekMusic: PeekParty shared queue
 	if room.OwnerID == p.UserID {
 		room.OwnerID = ""
 	}
@@ -785,6 +794,9 @@ func (s *Server) handleKickUser(c *Client, payload []byte) {
 		UserID:   p.UserID,
 		Username: kickedUsername,
 	})
+	if queueChanged {
+		s.peekSendQueue(room)
+	}
 
 	s.logger.Info("User kicked from room",
 		zap.String("username", kickedUsername),
@@ -885,6 +897,7 @@ func (s *Server) leaveRoom(c *Client) {
 	delete(room.DisconnectedUsers, clientID)
 	delete(room.PendingNotices, clientID)
 	removeUserSuggestionsLocked(room, clientID)
+	queueChanged := peekQueueMemberGoneLocked(room, clientID, false) // PeekMusic: PeekParty shared queue
 	if room.OwnerID == clientID {
 		room.OwnerID = ""
 	}
@@ -928,6 +941,9 @@ func (s *Server) leaveRoom(c *Client) {
 		Username: username,
 	})
 	s.deliverHostChange(clientsToNotify, change)
+	if queueChanged {
+		s.peekSendQueue(room)
+	}
 	if dead {
 		s.closeRoom(room, noHostLeftReason)
 	}

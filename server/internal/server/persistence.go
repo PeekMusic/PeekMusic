@@ -52,6 +52,7 @@ type PersistentRoom struct {
 	PeekKind           peekpb.RoomKind        `json:"peek_kind,omitempty"` // PeekMusic: PeekParty room kinds
 	PeekBanned         []string               `json:"peek_banned,omitempty"`
 	PeekKicked         bool                   `json:"peek_kicked,omitempty"`
+	PeekQueue          *peekQueue             `json:"peek_queue,omitempty"`
 }
 
 // PersistentSuggestion is a serializable version of Suggestion
@@ -182,6 +183,7 @@ func persistRoomLocked(s *Server, room *Room, sessions []PersistentSession) (roo
 			PeekKind:           room.PeekKind,
 			PeekBanned:         slices.Sorted(maps.Keys(room.PeekBanned)),
 			PeekKicked:         room.PeekKicked,
+			PeekQueue:          room.PeekQueue.clone(),
 		},
 		Sessions: sessions,
 	}, true
@@ -497,6 +499,7 @@ func (s *Server) restoreRoomLocked(record roomRecord, flushedAt time.Time, offli
 		PeekKind:           persistentRoom.PeekKind,
 		PeekBanned:         make(map[string]struct{}),
 		PeekKicked:         persistentRoom.PeekKicked,
+		PeekQueue:          persistentRoom.PeekQueue,
 	}
 	for _, code := range persistentRoom.PeekBanned {
 		room.PeekBanned[code] = struct{}{}

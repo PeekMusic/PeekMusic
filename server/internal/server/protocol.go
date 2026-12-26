@@ -67,6 +67,7 @@ var serverFeatures = []string{
 	FeatureSuggestionAck, FeatureReplaceQueue, FeatureHostSequence, FeatureTrackRevision, FeatureUpdateTrack,
 	FeaturePeekFriends, // PeekMusic: PeekParty friends
 	FeaturePeekParty,   // PeekMusic: PeekParty room kinds
+	FeaturePeekQueue,   // PeekMusic: PeekParty shared queue
 }
 
 // Playback actions

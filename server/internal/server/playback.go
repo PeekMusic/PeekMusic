@@ -181,6 +181,7 @@ func (s *Server) handlePlaybackAction(c *Client, payload []byte) {
 		room.LastHostSequence = p.HostSequence
 	}
 	rttMs := c.roundTripMs()
+	partyQueueChanged := false
 	switch p.Action {
 	case ActionPlay:
 		if room.State.CurrentTrack == nil {
@@ -257,6 +258,7 @@ func (s *Server) handlePlaybackAction(c *Client, payload []byte) {
 			c.sendError(s.logger, "queue_too_large", "Queue is too large")
 			return
 		}
+		partyQueueChanged = peekTrackStartedLocked(room, p.TrackInfo) // PeekMusic: PeekParty shared queue
 		room.State.Queue = queue
 		room.State.CurrentTrack = cloneTrackInfo(p.TrackInfo)
 		room.State.Position = 0
@@ -387,6 +389,9 @@ func (s *Server) handlePlaybackAction(c *Client, payload []byte) {
 	room.mu.Unlock()
 
 	sendMessageToClients(s.logger, clients, MsgTypeSyncPlayback, p)
+	if partyQueueChanged {
+		s.peekSendQueue(room)
+	}
 	s.logger.Debug("Playback action processed",
 		zap.String("action", p.Action),
 		zap.String("room_code", room.Code),
