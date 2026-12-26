@@ -109,11 +109,7 @@ internal fun SettingsUiRegistryBuilder.peekCompanionPage(
                     valueLabel = stringResource(Res.string.peek_companion_disconnect),
                     confirmationMessage = stringResource(Res.string.peek_companion_disconnect_confirm),
                 ) { PeekCompanion.unpair() }
-            }
-        }
-        if (connected != null) {
-            if (connected.canRate) {
-                group("peekCompanionPlaylists", "") {
+                if (connected.canRate) {
                     switch(
                         id = "peekRatingPlaylists",
                         title = stringResource(Res.string.peek_rating_playlists),
@@ -124,11 +120,9 @@ internal fun SettingsUiRegistryBuilder.peekCompanionPage(
                         PeekCompanion.refreshRatingPlaylists()
                     }
                 }
-            }
-            if (connected.seesFriends) {
-                val title = stringResource(Res.string.peek_companion_friend_link)
-                val unavailable = stringResource(Res.string.peek_companion_unavailable)
-                group("peekCompanionFriends", "") {
+                if (connected.seesFriends) {
+                    val title = stringResource(Res.string.peek_companion_friend_link)
+                    val unavailable = stringResource(Res.string.peek_companion_unavailable)
                     action(
                         id = "peekCompanionFriendLink",
                         title = title,
@@ -146,6 +140,8 @@ internal fun SettingsUiRegistryBuilder.peekCompanionPage(
                     }
                 }
             }
+        }
+        if (connected != null) {
             val allowed = stringResource(Res.string.peek_companion_permission_allowed)
             val notAllowed = stringResource(Res.string.peek_companion_permission_not_allowed)
             group("peekCompanionPermissions", stringResource(Res.string.peek_companion_permissions)) {
