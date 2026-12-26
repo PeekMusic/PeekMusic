@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.ui.listentogether
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -61,6 +63,7 @@ import com.metrolist.shared.generated.resources.peek_party_add_song_desc
 import com.metrolist.shared.generated.resources.peek_party_added
 import com.metrolist.shared.generated.resources.peek_party_host_queue
 import com.metrolist.shared.generated.resources.peek_party_playing_now
+import com.metrolist.shared.generated.resources.peek_party_plays_next
 import com.metrolist.shared.generated.resources.peek_party_queue_empty
 import com.metrolist.shared.generated.resources.peek_party_queue_party
 import com.metrolist.shared.generated.resources.peek_party_queue_party_desc
@@ -100,6 +103,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 private val SEARCH_DELAY = 400.milliseconds
+private const val SETTLED_ALPHA = 0.65f
 
 /** The room of a party whose queue everyone shares; null anywhere else. */
 @Composable
@@ -186,6 +190,7 @@ fun PeekPartyQueueContent(
                 entry = entry,
                 isOwn = entry.userId == userId,
                 canRemove = isHost || entry.userId == userId,
+                isSettled = entry.id == queue?.nextId,
                 shape = peekGroupShape(index, entries.size),
                 onVote = { vote ->
                     // Nobody wants the song any more once its only vote is taken back.
@@ -233,13 +238,28 @@ private fun PeekPartyEntryRow(
     entry: PeekPartyQueueEntry,
     isOwn: Boolean,
     canRemove: Boolean,
+    isSettled: Boolean,
     shape: Shape,
     onVote: (Boolean) -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val name = if (isOwn) stringResource(Res.string.peek_party_you) else entry.username
-    PeekSongRow(track = entry.track, detail = "$name · ${entry.track.artist}", shape = shape, modifier = modifier) {
+    val detail = "$name · ${entry.track.artist}"
+    val alpha by animateFloatAsState(if (isSettled) SETTLED_ALPHA else 1f)
+    PeekSongRow(
+        track = entry.track,
+        detail = if (isSettled) "${stringResource(Res.string.peek_party_plays_next)} · $detail" else detail,
+        shape = shape,
+        modifier = modifier.alpha(alpha),
+    ) {
+        // The song starts in a few seconds: nothing changes that any more.
+        if (isSettled) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp).padding(horizontal = 14.dp)) {
+                Icon(MetrolistIcons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(20.dp))
+            }
+            return@PeekSongRow
+        }
         val voteLabel =
             stringResource(if (entry.voted) Res.string.peek_party_unvote else Res.string.peek_party_vote, entry.track.title)
         ToggleButton(
