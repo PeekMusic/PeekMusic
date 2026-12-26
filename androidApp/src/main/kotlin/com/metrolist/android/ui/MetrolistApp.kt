@@ -175,6 +175,7 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.listentogether.AndroidPeekFriends
+import com.metrolist.android.listentogether.AndroidPeekParty
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.peek.PeekVideoMiniCard
 import com.metrolist.android.playback.AndroidPlaybackController
@@ -281,6 +282,8 @@ import com.metrolist.shared.generated.resources.menu_stop
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab_description
 import com.metrolist.shared.generated.resources.offline_mode
+import com.metrolist.shared.generated.resources.peek_party_guest_message
+import com.metrolist.shared.generated.resources.peek_party_guest_title
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.profile
 import com.metrolist.shared.generated.resources.search
@@ -300,6 +303,7 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
@@ -339,7 +343,9 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.metrolist.shared.ui.listentogether.LocalPeekFriends
+import com.metrolist.shared.ui.listentogether.LocalPeekParty
 import com.metrolist.shared.ui.listentogether.PeekFriendsGlobalEvents
+import com.metrolist.shared.ui.listentogether.PeekPartyGlobalEvents
 import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
 import com.metrolist.shared.ui.menu.LocalContextMenuAnchor
@@ -756,6 +762,10 @@ fun MetrolistApp(
                 listenTogetherManager = AndroidListenTogetherManager.initialize(context, playerConnection)
             }
         }
+        // PeekMusic: a friend who listens in opens the room before any screen needs the manager.
+        LaunchedEffect(playerConnection) {
+            AndroidListenTogetherManager.managers.collect { manager -> if (manager != null) listenTogetherManager = manager }
+        }
         val playerPlatform =
             remember(context, playerConnection, listenTogetherManager) {
                 AndroidPlayerPlatform(context.findActivity(), playerConnection, listenTogetherManager)
@@ -793,6 +803,11 @@ fun MetrolistApp(
             friends = AndroidPeekFriends.manager,
             onMessage = { snackbarHostState.showSnackbar(it) },
             onJoinInvite = joinFriendParty,
+        )
+        PeekPartyGlobalEvents(
+            party = AndroidPeekParty.manager,
+            friends = AndroidPeekFriends.manager,
+            onMessage = { snackbarHostState.showSnackbar(it) },
         )
         // Join from the invite notification's button.
         val notificationJoin by AndroidPeekFriends.pendingJoin.collectAsState()
@@ -1034,6 +1049,7 @@ fun MetrolistApp(
             LocalPlayerPlatform provides playerPlatform,
             LocalListenTogetherManager provides listenTogetherManager,
             LocalPeekFriends provides AndroidPeekFriends.manager,
+            LocalPeekParty provides AndroidPeekParty.manager,
             LocalIsTv provides isAndroidTv,
             LocalUseDesktopUi provides useDesktopUi,
             LocalContextMenuAnchor provides menuAnchor,
@@ -1814,6 +1830,7 @@ fun MetrolistApp(
                                                                 { pendingSearchQuery },
                                                                 { pendingSearchQuery = null },
                                                                 { pendingRoomCode },
+                                                                { pendingRoomCode = null },
                                                                 { pendingCancelAllDownloads },
                                                                 { pendingCancelAllDownloads = false },
                                                                 floatingActionsBottomInset,
@@ -2229,6 +2246,15 @@ private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnect
         playerConnection.listenTogetherPlaybackRequests.collect { request = it }
     }
 
+    // PeekMusic: whoever listens in leaves the friend's queue alone, so there is nothing to add to.
+    val listeningIn =
+        AndroidListenTogetherManager.managers
+            .collectAsState()
+            .value
+            ?.peekRoomKind
+            ?.collectAsState()
+            ?.value == PeekRoomKind.LISTEN
+
     PopupContent(request) { pending ->
         AlertDialog(
             onDismissRequest = { request = null },
@@ -2239,17 +2265,27 @@ private fun ListenTogetherPlaybackRequestHandler(playerConnection: PlayerConnect
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            title = { Text(stringResource(Res.string.listen_together_guest_choice_title)) },
-            text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
+            title = {
+                Text(stringResource(if (listeningIn) Res.string.peek_party_guest_title else Res.string.listen_together_guest_choice_title))
+            },
+            text = {
+                Text(
+                    stringResource(
+                        if (listeningIn) Res.string.peek_party_guest_message else Res.string.listen_together_guest_choice_message,
+                    ),
+                )
+            },
             confirmButton = {
-                Button(
-                    onClick = {
-                        AndroidListenTogetherManager.suggestTrack(pending.song)
-                        request = null
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(Res.string.listen_together_guest_queue))
+                if (!listeningIn) {
+                    Button(
+                        onClick = {
+                            AndroidListenTogetherManager.suggestTrack(pending.song)
+                            request = null
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(Res.string.listen_together_guest_queue))
+                    }
                 }
             },
             dismissButton = {
@@ -2690,6 +2726,7 @@ fun getEntryProvider(
     pendingSearchQuery: () -> String?,
     onSearchQueryConsumed: () -> Unit,
     pendingRoomCode: () -> String?,
+    onInvitationHandled: () -> Unit,
     pendingCancelAllDownloads: () -> Boolean,
     onCancelAllDownloadsPromptShown: () -> Unit,
     floatingActionsBottomInset: State<Dp>,
@@ -2994,6 +3031,7 @@ fun getEntryProvider(
         entry<Screen.ListenTogether>(metadata = navTabMetadata) {
             ListenTogetherScreen(
                 initialRoomCode = pendingRoomCode(),
+                onInvitationHandled = onInvitationHandled,
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToSettings = { navigator.navigate(Screen.ListenTogetherSettings) },
                 onNavigateToServer = { navigator.navigate(Screen.ListenTogetherServer) },

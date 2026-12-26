@@ -67,6 +67,8 @@ Listening in asks the friend's app and gives up after 30 seconds without a room 
 
 Whoever listens in can ask for a party. When the host agrees, or starts a party on their own, the same room changes its kind and the music keeps playing.
 
+`LocalPeekParty` switches the screens over. Where it is set and the server knows `peek_party_v1`, `PeekPartyStartPage` replaces the create and join form; listening in stays on that page, a party opens the room screen. The official server counts as supported until it answers, any other only after it did. Invitations join at once and only once; in a party the user is asked before leaving it. `PeekPlayerListening` shows above every player layout who listens in, and `PeekPartyGlobalEvents` asks for a party anywhere in the app. In the background that question is a notification.
+
 ## Integration setting
 
 Custom server addresses require `wss://` for public hosts. LAN IP addresses and loopback hosts also accept `ws://` after a warning and explicit confirmation when adding or selecting the server. Plain WebSockets expose room credentials and playback controls to anyone who can inspect or change the network traffic, so use them only on trusted networks. Canceling the warning preserves the entered address. Desktop legacy import preserves custom server entries but does not automatically select an unencrypted server. Invalid addresses keep the add-server dialog open and show an error.

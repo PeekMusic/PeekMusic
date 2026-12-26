@@ -96,6 +96,7 @@ import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.peek.PeekPlayerMenu
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
@@ -433,7 +434,7 @@ fun PlayerMenu(
                                 )
                             }
 
-                            if (isGuest) {
+                            if (isGuest && listenTogetherManager?.peekRoomKind?.value != PeekRoomKind.LISTEN) {
                                 item {
                                     PlayerMenuActionGroup(
                                         actions =

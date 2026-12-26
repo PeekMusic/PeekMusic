@@ -6,16 +6,22 @@
 package com.metrolist.android.listentogether
 
 import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationManagerCompat
+import com.metrolist.android.MainActivity
+import com.metrolist.android.R
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.peek.party.PeekNowPlaying
 import com.metrolist.shared.peek.party.PeekPartyManager
+import com.metrolist.shared.peek.party.PeekPartyRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import org.koin.core.context.GlobalContext
 
 /** PeekParty on Android: tells [PeekPartyManager] what plays here and opens rooms, also while the app is not in front. */
@@ -50,6 +56,26 @@ object AndroidPeekParty {
 
     fun start(context: Context) {
         application = context.applicationContext
-        manager
+        scope.launch { manager.partyRequests.collect { notifyPartyRequest(context.applicationContext, it.firstOrNull()) } }
     }
+
+    /** Tapping it opens the app, which asks the question. */
+    private fun notifyPartyRequest(
+        context: Context,
+        request: PeekPartyRequest?,
+    ) {
+        if (request == null) {
+            NotificationManagerCompat.from(context).cancel(PARTY_REQUEST_TAG, 0)
+            return
+        }
+        AndroidPeekFriends.postInBackground(
+            context,
+            PARTY_REQUEST_TAG,
+            context.getString(R.string.peek_party_request_title, request.username),
+            context.getString(R.string.peek_party_request_text),
+            Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_LISTEN_TOGETHER),
+        )
+    }
+
+    private const val PARTY_REQUEST_TAG = "peek-party-request"
 }

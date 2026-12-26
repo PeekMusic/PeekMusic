@@ -242,7 +242,7 @@ private val FriendCodeDashes =
     }
 
 @Composable
-private fun PeekIncomingRequests(friends: PeekFriendsManager) {
+internal fun PeekIncomingRequests(friends: PeekFriendsManager) {
     val incoming by friends.incomingRequests.collectAsState()
     if (incoming.isEmpty()) return
     SettingsSubScreenGroup(
@@ -366,7 +366,7 @@ private fun PeekOutgoingRequests(friends: PeekFriendsManager) {
 }
 
 @Composable
-private fun PeekFriendAvatar(friend: PeekFriend) {
+internal fun PeekFriendAvatar(friend: PeekFriend) {
     Box {
         Box(
             modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
