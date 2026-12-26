@@ -389,10 +389,6 @@ class ListenTogetherManager(
     val peekPause: StateFlow<PeekPause> =
         peekPause(peekOwnPause.paused, _roomState, _peekRoomKind, playback.readiness)
             .stateIn(scope, SharingStarted.Eagerly, PeekPause.NONE)
-    private val _peekHostNote = MutableStateFlow<PeekHostNote?>(null)
-
-    /** Set when the user became the party's host, until they saw it. */
-    val peekHostNote: StateFlow<PeekHostNote?> = _peekHostNote.asStateFlow()
     private var peekLastLeft: UserInfo? = null
 
     /** The user did not open this room, a friend listens in: its notices and errors stay in the log. */
@@ -955,10 +951,6 @@ class ListenTogetherManager(
     private fun announcePeekCrossfade() {
         if (_role.value != ListenTogetherRoomRole.HOST || _peekRoomKind.value == PeekRoomKind.CLASSIC) return
         if (PeekPartyMessages.CROSSFADE_FEATURE in serverFeatures) launchSend(PeekPartyMessages.SET_CROSSFADE, ownPeekCrossfade)
-    }
-
-    fun dismissPeekHostNote() {
-        _peekHostNote.value = null
     }
 
     fun suggestTrack(track: TrackInfo) {
@@ -2053,7 +2045,6 @@ class ListenTogetherManager(
         // PeekMusic: a pause for this device alone must not stop everyone once this user is the host.
         if (becameHost) peekOwnPause.end()
         val peekNote = if (becameHost && _peekRoomKind.value == PeekRoomKind.PARTY) peekHostNote() else null
-        _peekHostNote.value = peekNote
         if (becameHost || _role.value == ListenTogetherRoomRole.HOST) cancelRemotePlayback()
         hostPlaybackReady = false
         _roomState.value =
@@ -3010,7 +3001,6 @@ class ListenTogetherManager(
         _peekCrossfadeMs.value = 0L
         peekStartJob?.cancel()
         peekOwnPause.end()
-        _peekHostNote.value = null
         peekLastLeft = null
         hostPlaybackReady = false
         _role.value = ListenTogetherRoomRole.NONE
