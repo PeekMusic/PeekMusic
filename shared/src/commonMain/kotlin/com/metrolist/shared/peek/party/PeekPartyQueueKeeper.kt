@@ -221,6 +221,9 @@ internal class PeekPartyQueueKeeper(
             playback.startPartyQueue(title, extend = !onlyPicked)
         } else if (target.isNotEmpty()) {
             playFromStart(target, title)
+        } else if (onlyPicked) {
+            // A dismissed player keeps its queue.
+            playback.replaceUpcomingQueueFromRemote(emptyList())
         }
     }
 
@@ -295,7 +298,8 @@ internal class PeekPartyQueueKeeper(
     private fun upcoming(song: SongItem?): List<SongItem> {
         val snapshot = playback.currentQueueSnapshot()
         val items = snapshot.displayedItems
-        if (song == null) return items
+        // A dismissed player keeps its queue, with the songs that already played.
+        if (song == null) return if (onlyPicked) emptyList() else items.drop(snapshot.currentIndex.coerceAtLeast(0))
         val index =
             snapshot.currentIndex.takeIf { items.getOrNull(it)?.id == song.id } ?: items.indexOfFirst { it.id == song.id }
         return items.drop(index + 1)
