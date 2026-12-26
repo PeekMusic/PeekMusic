@@ -60,6 +60,8 @@ import com.metrolist.shared.peek.friends.PeekFriendsCodec
 import com.metrolist.shared.peek.friends.PeekFriendsManager
 import com.metrolist.shared.peek.party.PeekAnswerPartyRequest
 import com.metrolist.shared.peek.party.PeekCreatePartyRoom
+import com.metrolist.shared.peek.party.PeekHostNote
+import com.metrolist.shared.peek.party.PeekOwnPause
 import com.metrolist.shared.peek.party.PeekPartyMessage
 import com.metrolist.shared.peek.party.PeekPartyMessages
 import com.metrolist.shared.peek.party.PeekPartyQueue
@@ -67,7 +69,11 @@ import com.metrolist.shared.peek.party.PeekPartyQueueEntry
 import com.metrolist.shared.peek.party.PeekPartyQueueKeeper
 import com.metrolist.shared.peek.party.PeekPartyRequest
 import com.metrolist.shared.peek.party.PeekPartyState
+import com.metrolist.shared.peek.party.PeekPause
 import com.metrolist.shared.peek.party.PeekRoomKind
+import com.metrolist.shared.peek.party.PeekSkipVotes
+import com.metrolist.shared.peek.party.PeekSkipVoting
+import com.metrolist.shared.peek.party.peekPause
 import com.metrolist.shared.settings.ContentUndoHints
 import com.metrolist.shared.settings.ContentUndoPage
 import com.metrolist.shared.settings.Settings
@@ -102,6 +108,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -111,6 +118,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -132,7 +140,7 @@ private fun defaultListenTogetherReconnectDelayMillis(attempt: Int): Long {
 class ListenTogetherManager(
     private val callerScope: CoroutineScope,
     private val httpClientProvider: () -> HttpClient,
-    private val playback: ListenTogetherPlayback,
+    playback: ListenTogetherPlayback,
     private val resolver: ListenTogetherTrackResolver,
     private val monotonicClockMs: () -> Long,
     private val wallClockMs: () -> Long,
@@ -268,6 +276,9 @@ class ListenTogetherManager(
         val job: Job,
     )
 
+    // PeekMusic: a guest can pause just this device
+    private val peekOwnPause = PeekOwnPause(playback)
+    private val playback: ListenTogetherPlayback = peekOwnPause
     private val managerJob = SupervisorJob(callerScope.coroutineContext[Job])
     private val scope = CoroutineScope(callerScope.coroutineContext + managerJob)
     private val codec = PeekFriendsCodec(createListenTogetherMessageCodec()) // PeekMusic: also carries PeekParty friends
@@ -342,6 +353,28 @@ class ListenTogetherManager(
 
     /** The songs everyone in the party added; null in rooms without a shared queue. */
     val peekPartyQueue: StateFlow<PeekPartyQueue?> = peekQueue.queue
+    private val peekSkip =
+        PeekSkipVoting(
+            send = { launchSend(PeekPartyMessages.VOTE_SKIP, it) },
+            report = { _peekPartyMessages.tryEmit(PeekPartyMessage.SkipVoted(it)) },
+        )
+
+    /** Who wants to skip the current song; null in rooms that do not vote on it. */
+    val peekSkipVotes: StateFlow<PeekSkipVotes?> = peekSkip.votes
+
+    /** Whether this guest can pause just this device, see [playHere]. */
+    val peekCanPauseHere: StateFlow<Boolean> =
+        combine(_role, _isInRoom, _peekRoomKind) { role, inRoom, kind ->
+            role == ListenTogetherRoomRole.GUEST && inRoom && kind != PeekRoomKind.CLASSIC
+        }.stateIn(scope, SharingStarted.Eagerly, false)
+    val peekPause: StateFlow<PeekPause> =
+        peekPause(peekOwnPause.paused, _roomState, _peekRoomKind, playback.readiness)
+            .stateIn(scope, SharingStarted.Eagerly, PeekPause.NONE)
+    private val _peekHostNote = MutableStateFlow<PeekHostNote?>(null)
+
+    /** Set when the user became the party's host, until they saw it. */
+    val peekHostNote: StateFlow<PeekHostNote?> = _peekHostNote.asStateFlow()
+    private var peekLastLeft: UserInfo? = null
 
     /** The user did not open this room, a friend listens in: its notices and errors stay in the log. */
     @Volatile
@@ -560,7 +593,7 @@ class ListenTogetherManager(
                                 clientVersion = BuildConfig.APP_VERSION,
                                 features =
                                     ProtocolFeatures.supported +
-                                        listOf(PeekPartyMessages.FEATURE, PeekPartyMessages.QUEUE_FEATURE).filter { peekPartyRooms },
+                                        PeekPartyMessages.features.filter { peekPartyRooms },
                             ),
                         )
                     session.send(Frame.Binary(true, capabilities))
@@ -842,6 +875,61 @@ class ListenTogetherManager(
 
     /** PeekMusic: for whoever added the song, and for the host. */
     fun removeFromParty(entryId: String) = peekQueue.remove(entryId)
+
+    /**
+     * PeekMusic: "next" anywhere but in the player. True when the party decides on skipping, so the caller must not skip.
+     * Without a connection nobody could vote, and the host goes on alone.
+     */
+    fun voteToSkip(): Boolean {
+        val trackId = peekSkipTrack() ?: return false
+        peekSkip.voteAloud(trackId, _userId.value)
+        return true
+    }
+
+    /** PeekMusic: votes for skipping the current song, or takes the vote back. False when nobody can vote right now. */
+    fun toggleSkipVote(): Boolean {
+        val trackId = peekSkipTrack() ?: return false
+        peekSkip.toggle(trackId, _userId.value)
+        return true
+    }
+
+    private fun peekSkipTrack(): String? {
+        if (peekSkip.votes.value == null || !_isInRoom.value || playback.ended) return null
+        if (socket == null || authenticatedConnectionGeneration != connectionGeneration) return null
+        return _roomState.value?.currentTrack?.id
+    }
+
+    /** PeekMusic: the host's app skips once enough people in the party voted for it. */
+    private fun skipWhenAgreed() {
+        if (_role.value != ListenTogetherRoomRole.HOST || !hostPlaybackReady || playback.ended) return
+        val trackId = playback.currentSong.value?.id ?: return
+        if (!peekSkip.claimSkip(trackId)) return
+        scope.launch {
+            val queue = playback.currentQueueSnapshot()
+            val duration = playback.durationMs.value
+            if (queue.currentIndex < queue.displayedItems.lastIndex || duration <= 0L) {
+                playback.skipToNextFromRemote()
+            } else {
+                // Nothing comes next: as if the song had ended by itself.
+                playback.seekToFromRemote(duration)
+            }
+        }
+    }
+
+    /** PeekMusic: pauses only this guest's device, or goes back to what everyone hears. */
+    fun playHere(playing: Boolean) {
+        if (!peekCanPauseHere.value) return
+        if (playing) {
+            peekOwnPause.end()
+            requestSync()
+        } else {
+            scope.launch { peekOwnPause.pause() }
+        }
+    }
+
+    fun dismissPeekHostNote() {
+        _peekHostNote.value = null
+    }
 
     fun suggestTrack(track: TrackInfo) {
         if (_role.value != ListenTogetherRoomRole.GUEST || !_isInRoom.value) return
@@ -1234,6 +1322,7 @@ class ListenTogetherManager(
                         (forceTrackChange && instanceId == null)
                 )
             ) {
+                peekSkip.onTrackChanged() // PeekMusic
                 if (
                     sendPlaybackAction(
                         PlaybackActionPayload(
@@ -1390,7 +1479,9 @@ class ListenTogetherManager(
                 ping
             }
         val serverNow = serverClock.serverTimeNow()
-        val settled = loadingTrackId == null && pendingBarrier == null && hasLoadedRoomTrack && driftJob?.isActive != true
+        val settled =
+            loadingTrackId == null && pendingBarrier == null && hasLoadedRoomTrack && driftJob?.isActive != true &&
+                !peekOwnPause.paused.value // PeekMusic
         if (ProtocolFeatures.DRIFT_REPORT !in serverFeatures || serverNow == null || !settled || !state.isPlaying) return withCanary
         return withCanary.copy(
             hasPosition = true,
@@ -1807,6 +1898,7 @@ class ListenTogetherManager(
                 // Before the kind, whose observers read it.
                 peekSilentRoom = payload.kind == PeekRoomKind.LISTEN && _role.value == ListenTogetherRoomRole.HOST
                 peekQueue.onPartyState(payload.sharedQueue)
+                peekSkip.onPartyState(payload.skipVotes)
                 _peekRoomKind.value = payload.kind
             }
 
@@ -1814,6 +1906,11 @@ class ListenTogetherManager(
                 val hosting = _role.value == ListenTogetherRoomRole.HOST
                 peekQueue.receive(payload, hosting)
                 if (hosting) scope.launch { publishHostPlayback() }
+            }
+
+            is PeekSkipVotes -> {
+                peekSkip.receive(payload, _userId.value)
+                skipWhenAgreed()
             }
 
             is PeekPartyRequest -> {
@@ -1902,12 +1999,17 @@ class ListenTogetherManager(
     }
 
     private fun handleUserLeft(payload: UserLeftPayload) {
+        peekLastLeft = UserInfo(payload.userId, payload.username, false) // PeekMusic: the host's name for the next one
         _roomState.value = _roomState.value?.let { it.copy(users = it.users.filterNot { user -> user.userId == payload.userId }) }
         log(ListenTogetherLogLevel.INFO, presentationText.text(ListenTogetherText.USER_LEFT))
     }
 
     private suspend fun handleHostChanged(payload: HostChangedPayload) {
         val becameHost = _userId.value == payload.newHostId
+        // PeekMusic: a pause for this device alone must not stop everyone once this user is the host.
+        if (becameHost) peekOwnPause.end()
+        val peekNote = if (becameHost && _peekRoomKind.value == PeekRoomKind.PARTY) peekHostNote() else null
+        _peekHostNote.value = peekNote
         if (becameHost || _role.value == ListenTogetherRoomRole.HOST) cancelRemotePlayback()
         hostPlaybackReady = false
         _roomState.value =
@@ -1924,7 +2026,19 @@ class ListenTogetherManager(
         } else {
             persistSession()
         }
+        if (peekNote != null) {
+            _peekPartyMessages.tryEmit(PeekPartyMessage.BecameHost(peekNote))
+            return
+        }
         emitNotice(if (becameHost) ListenTogetherText.BECAME_HOST else ListenTogetherText.HOST_CHANGED)
+    }
+
+    /** PeekMusic: before the room knows its new host. */
+    private fun peekHostNote(): PeekHostNote {
+        val state = _roomState.value
+        val previous = state?.users?.firstOrNull { it.userId == state.hostId }
+        val left = previous?.isConnected != true
+        return PeekHostNote((previous ?: peekLastLeft?.takeIf { it.userId == state?.hostId })?.username.orEmpty(), left)
     }
 
     private suspend fun handlePlaybackAction(payload: PlaybackActionPayload) {
@@ -1979,6 +2093,7 @@ class ListenTogetherManager(
         }
         _roomState.value = _roomState.value?.let { ListenTogetherProtocolReducer.reduce(it, payload) }
         if (_role.value != ListenTogetherRoomRole.GUEST) return
+        if (payload.action == PlaybackActions.CHANGE_TRACK) peekSkip.onTrackChanged() // PeekMusic
         when (payload.action) {
             PlaybackActions.PLAY -> {
                 if (updatePendingBarrier(payload, playing = true)) return
@@ -2307,6 +2422,7 @@ class ListenTogetherManager(
         handoffSelection = null
         persistSession()
         publishHostPlaybackChange(trackChanged = false)
+        skipWhenAgreed() // PeekMusic: people may have voted in the meantime
     }
 
     private fun replacedByHost(): Boolean = handoffSelection != null && playback.playbackSelectionGeneration != handoffSelection
@@ -2762,6 +2878,10 @@ class ListenTogetherManager(
         _roomState.value = null
         _peekRoomKind.value = PeekRoomKind.CLASSIC
         peekQueue.clear()
+        peekSkip.onPartyState(voting = false)
+        peekOwnPause.end()
+        _peekHostNote.value = null
+        peekLastLeft = null
         hostPlaybackReady = false
         _role.value = ListenTogetherRoomRole.NONE
         _userId.value = null

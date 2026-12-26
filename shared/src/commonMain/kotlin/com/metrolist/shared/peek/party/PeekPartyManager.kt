@@ -79,6 +79,15 @@ sealed interface PeekPartyMessage {
     data class Song(
         val result: PeekPartySongResult,
     ) : PeekPartyMessage
+
+    /** The user voted to skip; [missing] more people have to agree. */
+    data class SkipVoted(
+        val missing: Int,
+    ) : PeekPartyMessage
+
+    data class BecameHost(
+        val note: PeekHostNote,
+    ) : PeekPartyMessage
 }
 
 /** Something to tell the user. */
@@ -106,6 +115,14 @@ sealed interface PeekPartyEvent {
 
     data class Song(
         val result: PeekPartySongResult,
+    ) : PeekPartyEvent
+
+    data class SkipVoted(
+        val missing: Int,
+    ) : PeekPartyEvent
+
+    data class BecameHost(
+        val note: PeekHostNote,
     ) : PeekPartyEvent
 
     /** The party runs with the host's own queue instead of this playlist. */
@@ -373,6 +390,14 @@ class PeekPartyManager(
 
             is PeekPartyMessage.Song -> {
                 _events.tryEmit(PeekPartyEvent.Song(message.result))
+            }
+
+            is PeekPartyMessage.SkipVoted -> {
+                _events.tryEmit(PeekPartyEvent.SkipVoted(message.missing))
+            }
+
+            is PeekPartyMessage.BecameHost -> {
+                _events.tryEmit(PeekPartyEvent.BecameHost(message.note))
             }
         }
     }

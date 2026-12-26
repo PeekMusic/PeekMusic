@@ -203,6 +203,8 @@ import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.PeekPartyControls
+import com.metrolist.shared.ui.listentogether.peekControlsRoom
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -272,6 +274,7 @@ internal fun TabletPlayerContent(
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
     val isTv = LocalIsTv.current
+    val peekRoom = peekControlsRoom() // PeekMusic
     val hapticManager = rememberMetrolistHaptics()
     val platform = LocalPlayerPlatform.current
     val playerConnection = LocalPlayerSession.current
@@ -626,7 +629,19 @@ internal fun TabletPlayerContent(
 
                                 Spacer(modifier = Modifier.height(if (compactHeight) 4.dp else 8.dp))
 
-                                if (!isListenTogetherGuest) {
+                                // PeekMusic: a party, and listening in, have controls of their own
+                                if (peekRoom != null) {
+                                    PeekPartyControls(
+                                        manager = peekRoom,
+                                        isPlaying = isPlaying,
+                                        isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
+                                        onTogglePlay = viewModel::togglePlayPause,
+                                        onSkipNext = viewModel::next,
+                                        height = primaryControlSize,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        playPauseFocusRequester = playPauseFocusRequester,
+                                    )
+                                } else if (!isListenTogetherGuest) {
                                     if (playerType == PlayerType.VINTAGE || playerType == PlayerType.CLASSIC) {
                                         VintagePlayerControls(
                                             playPauseFocusRequester = playPauseFocusRequester,
@@ -973,6 +988,7 @@ private fun LandscapePlayerCastButton(
 private val LandscapeRightPaneStartGap = 24.dp
 private val LandscapeRightPaneEndGap = 32.dp
 private val LandscapeOverlayTransportWidth = 160.dp
+private val LandscapeOverlayPartyWidth = 320.dp // PeekMusic
 private const val LANDSCAPE_CHROME_TIMEOUT_MS = 15_000L
 
 /** Hides neighboring landscape artwork; keep padding below the 32.dp pane gap. */
@@ -1036,6 +1052,7 @@ internal fun LandscapePlayerContent(
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
     val isTv = LocalIsTv.current
+    val peekRoom = peekControlsRoom() // PeekMusic
     val playerBackground = Settings.shared.playerBackgroundStyle
     val artworkBehindControls = playerBackground != PlayerBackgroundStyle.SOLID && currentSong?.displayThumbnail != null
     val liquidBehindControls =
@@ -1255,7 +1272,19 @@ internal fun LandscapePlayerContent(
                     color = Color.White.copy(alpha = 0.9f),
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).padding(vertical = 2.dp),
                 )
-                if (!isListenTogetherGuest && controlsVisible) {
+                // PeekMusic: a party, and listening in, have controls of their own
+                if (peekRoom != null && controlsVisible) {
+                    Spacer(Modifier.height(8.dp))
+                    PeekPartyControls(
+                        manager = peekRoom,
+                        isPlaying = isPlaying,
+                        isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
+                        onTogglePlay = viewModel::togglePlayPause,
+                        onSkipNext = viewModel::next,
+                        height = 40.dp,
+                        modifier = Modifier.widthIn(max = LandscapeOverlayPartyWidth).fillMaxWidth(),
+                    )
+                } else if (!isListenTogetherGuest && controlsVisible) {
                     Spacer(Modifier.height(8.dp))
                     PlayerPrimaryControls(
                         isPlaying = isPlaying,
@@ -1883,7 +1912,19 @@ internal fun LandscapePlayerContent(
                                 exit = shrinkVertically() + fadeOut(),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                if (!isListenTogetherGuest) {
+                                // PeekMusic: a party, and listening in, have controls of their own
+                                if (peekRoom != null) {
+                                    PeekPartyControls(
+                                        manager = peekRoom,
+                                        isPlaying = isPlaying,
+                                        isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
+                                        onTogglePlay = viewModel::togglePlayPause,
+                                        onSkipNext = viewModel::next,
+                                        height = primaryControlSize,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        playPauseFocusRequester = playPauseFocusRequester,
+                                    )
+                                } else if (!isListenTogetherGuest) {
                                     when {
                                         isClassic -> {
                                             VintageClassicControls(

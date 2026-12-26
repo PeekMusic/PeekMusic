@@ -281,8 +281,10 @@ import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.PeekPartyControls
 import com.metrolist.shared.ui.listentogether.PeekPlayerListening
 import com.metrolist.shared.ui.listentogether.belowPeekPlayerListening
+import com.metrolist.shared.ui.listentogether.peekControlsRoom
 import com.metrolist.shared.ui.listentogether.rememberPeekPlayerListeningState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -1274,6 +1276,7 @@ fun PlayerScreen(
     }
 
     val isTv = LocalIsTv.current
+    val peekRoom = peekControlsRoom() // PeekMusic
 
     LaunchedEffect(bottomSheetState.isCollapsed, bottomSheetState.isDismissed) {
         if ((bottomSheetState.isCollapsed || bottomSheetState.isDismissed) && uiState.isFullscreen) {
@@ -1289,7 +1292,7 @@ fun PlayerScreen(
             enabled = Settings.shared.swipeThumbnail,
             isTv = isTv,
             touchExplorationEnabled = platform.isTouchExplorationEnabled(),
-        ) && !isListenTogetherGuest
+        ) && !isListenTogetherGuest && peekRoom == null
     val shouldHideSystemBars =
         (isFullscreen && isPlayerContentVisible) ||
             (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded))
@@ -3337,7 +3340,20 @@ fun PlayerScreen(
                                     exit = lyricsControlsExit,
                                 ) {
                                     Column {
-                                        if (!isListenTogetherGuest) {
+                                        // PeekMusic: a party, and listening in, have controls of their own
+                                        if (peekRoom != null) {
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            PeekPartyControls(
+                                                manager = peekRoom,
+                                                isPlaying = isPlaying,
+                                                isLoading = isPlayerLoading && contentActive,
+                                                onTogglePlay = viewModel::togglePlayPause,
+                                                onSkipNext = viewModel::next,
+                                                height = primaryControlSize,
+                                                modifier = Modifier.fillMaxWidth(),
+                                                playPauseFocusRequester = playPauseFocusRequester,
+                                            )
+                                        } else if (!isListenTogetherGuest) {
                                             Spacer(modifier = Modifier.height(8.dp))
 
                                             when (playerType) {

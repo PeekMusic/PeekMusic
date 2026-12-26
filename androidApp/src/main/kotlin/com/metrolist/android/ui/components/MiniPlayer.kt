@@ -111,6 +111,7 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
+import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.theme.PlayerColorExtractor
@@ -205,7 +206,10 @@ fun MiniPlayer(
         ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
     val isInListenTogetherRoom by listenTogetherManager?.isInRoom?.collectAsState()
         ?: remember { mutableStateOf(false) }
-    val isListenTogetherGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
+    // PeekMusic: a guest in a party pauses just this device instead of muting it; skipping stays off in the player's state
+    val canPauseHere by AndroidListenTogetherManager.canPauseHereFlow.collectAsState()
+    val isListenTogetherGuest =
+        isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST && !canPauseHere
     val isMuted = volume <= 0.01f
     val isPlaybackLoading by playerConnection.isPlaybackLoading.collectAsState(initial = false)
     val playbackResource by playerConnection.currentPlaybackResource.collectAsState(initial = null)

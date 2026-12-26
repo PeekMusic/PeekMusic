@@ -188,6 +188,27 @@
     <string name="peek_party_unvote">Take back your vote for %1$s</string>
     <string name="peek_party_remove_song">Remove %1$s</string>
     <string name="peek_party_add_song">Add song</string>
+    <string name="peek_party_skip_vote">Vote to skip this song</string>
+    <string name="peek_party_skip_unvote">Take back your vote to skip</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">%1$d more vote to skip</item>
+        <item quantity="other">%1$d more votes to skip</item>
+    </plurals>
+    <string name="peek_party_skipping">Skipping this song</string>
+    <plurals name="peek_party_skip_voted">
+        <item quantity="one">You voted to skip. %1$d more vote is needed.</item>
+        <item quantity="other">You voted to skip. %1$d more votes are needed.</item>
+    </plurals>
+    <string name="peek_party_paused_here">Paused only for you</string>
+    <string name="peek_party_paused_here_party">The party goes on.</string>
+    <string name="peek_party_paused_here_listening">Your friend’s music goes on.</string>
+    <string name="peek_party_paused_all">%1$s paused for everyone</string>
+    <string name="peek_party_paused_all_you">You paused for everyone</string>
+    <string name="peek_party_paused">Paused</string>
+    <string name="peek_party_back_to_live">Back to live</string>
+    <string name="peek_party_host_left">%1$s left. You are the host now and can seek.</string>
+    <string name="peek_party_host_given">%1$s made you the host. You can seek now.</string>
+    <string name="peek_party_host_now">You are the host now and can seek.</string>
     <string name="peek_party_add_song_desc">It goes to “From the party” with your vote.</string>
     <string name="peek_party_add">Add</string>
     <string name="peek_party_added">Added</string>

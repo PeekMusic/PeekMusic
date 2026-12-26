@@ -589,7 +589,8 @@ class MediaSessionPlayer(
             }
         }
         scope.launch {
-            isPlaybackLockedFlow.collectLatest { isLocked ->
+            // PeekMusic: whether a guest can pause this device can change on its own
+            isPlaybackLockedFlow.combine(AndroidListenTogetherManager.canPauseHereFlow) { locked, _ -> locked }.collectLatest { isLocked ->
                 if (isLocked) musicPlayer.cancelNext()
                 listeners.forEach { it.onAvailableCommandsChanged(getAvailableCommands()) }
                 publishTimeline(Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE)
@@ -645,7 +646,7 @@ class MediaSessionPlayer(
     override fun prepare() { }
 
     override fun play() {
-        if (isPlaybackLockedProvider()) return
+        if (isPlaybackLockedProvider()) return AndroidListenTogetherManager.playHere(true) // PeekMusic
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PLAY), expectedQueue = musicPlayer.queueSnapshot())) return
         onExplicitPlay()
         setTerminalError(null)
@@ -657,7 +658,7 @@ class MediaSessionPlayer(
     }
 
     override fun pause() {
-        if (isPlaybackLockedProvider()) return
+        if (isPlaybackLockedProvider()) return AndroidListenTogetherManager.playHere(false) // PeekMusic
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PAUSE))) return
         if (remotePlaybackState?.value?.isConnected == true) onRemotePlaybackChange(false) else musicPlayer.pause()
         onExplicitPause()
@@ -1038,6 +1039,8 @@ class MediaSessionPlayer(
             seekToPreviousMediaItemInternal()
             return
         }
+        // PeekMusic
+        if (AndroidListenTogetherManager.skipInParty(forward) { seekTo(getCurrentMediaItemIndex(), 0L, publishToRoom = true) }) return
         val action = if (forward) DcPlaybackAction.NEXT else DcPlaybackAction.PREVIOUS
         if (interceptDeviceConnect(DcPlaybackCommand(action))) return
         when {
@@ -1144,6 +1147,8 @@ class MediaSessionPlayer(
                 Player.COMMAND_SET_MEDIA_ITEM,
                 Player.COMMAND_PREPARE,
             )
+        } else if (AndroidListenTogetherManager.canPauseHere) {
+            builder.addAll(Player.COMMAND_PLAY_PAUSE, Player.COMMAND_STOP) // PeekMusic
         }
         if (isCurrentMediaItemSeekable) {
             builder.addAll(
