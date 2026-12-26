@@ -77,7 +77,7 @@ In a party, and while listening in, guests on Android and desktop prepare the ne
 
 With `peek_party_crossfade_v1` everyone uses the host's crossfade (`peekCrossfadeMs`). The host's player fades as usual and publishes the next song when the fade starts, and a guest whose current song has about that much left starts its own fade then (`startFromRemote` in `AndroidQueueTransitions` and `DesktopQueueTransitions`). The server turns the crossfade off for everyone while someone with an app that cannot do this is connected, because that person would miss the end of every song. In classic rooms nobody crossfades.
 
-A party plays songs, not music videos: switching to one replaces the track for everyone and ends a running vote. `AndroidListenTogetherManager.hidesMusicVideo` hides the switch, a video that plays when a party starts turns back into its song, and later songs start without video. The user's own choice is kept for the time after the party. Listening in and classic rooms are unchanged.
+A party plays songs, not music videos: switching to one replaces the track for everyone and ends a running vote. `hidesMusicVideo` in `AndroidListenTogetherManager` and in the desktop's `ListenTogetherState` hides the switch, a video that plays when a party starts turns back into its song, and later songs start without video. The user's own choice is kept for the time after the party. Listening in and classic rooms are unchanged.
 
 With `peek_party_reactions_v1` people in a party send one of four reactions (`react`). They show over the player for a moment, next to the sender's name, and are gone after that. `PeekPartyBar` opens the row of buttons.
 
