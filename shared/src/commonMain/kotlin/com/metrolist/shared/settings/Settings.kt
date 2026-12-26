@@ -193,6 +193,7 @@ import com.metrolist.shared.constants.PeekNewsSeenKey
 import com.metrolist.shared.constants.PeekPodcastCaptionsEnabledKey
 import com.metrolist.shared.constants.PeekRatingPlaylistMissesKey
 import com.metrolist.shared.constants.PeekRatingPlaylistsEnabledKey
+import com.metrolist.shared.constants.PeekShareListeningKey
 import com.metrolist.shared.constants.PeekShowCanvasButtonKey
 import com.metrolist.shared.constants.PeekShowCommentsButtonKey
 import com.metrolist.shared.constants.PeekShowRatingButtonKey
@@ -964,6 +965,9 @@ class Settings(
     var peekFriendsCache by preference("")
     var peekFriendsCode by preference(PeekFriendsCodeKey, "")
     var peekFriendsOffline by preference(PeekFriendsOfflineKey, false)
+
+    // PeekMusic: friends see what plays and can listen in; off until the user turns it on
+    var peekShareListening by preference(PeekShareListeningKey, false)
 
     // PeekMusic: whether the Classic player turned monochrome controls on, so leaving Classic turns them off again
     var peekMonochromeByClassic by preference(PeekMonochromeByClassicKey, false)

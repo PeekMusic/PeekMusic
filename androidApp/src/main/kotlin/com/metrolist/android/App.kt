@@ -37,6 +37,7 @@ import com.metrolist.android.carlights.CarLights
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.di.appModule
 import com.metrolist.android.listentogether.AndroidPeekFriends
+import com.metrolist.android.listentogether.AndroidPeekParty
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.LegacyInstallMigration
 import com.metrolist.android.onboarding.OnboardingManager
@@ -395,6 +396,7 @@ class App :
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         AppLocale.sync(this)
         AndroidPeekFriends.start(this) // PeekMusic: PeekParty friends online while the app is open or music plays
+        AndroidPeekParty.start(this) // PeekMusic: friends can listen in
         applyTvContinuePlaybackDefault()
         setPlaybackServicesEnabled(onboardingManager.isComplete)
         if (onboardingManager.isComplete) SentryManager.initialize(this)

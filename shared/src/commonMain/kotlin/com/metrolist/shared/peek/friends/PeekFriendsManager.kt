@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.peek.friends
 
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.listentogether.network.ClientCapabilities
@@ -12,6 +13,12 @@ import com.metrolist.shared.listentogether.network.ErrorPayload
 import com.metrolist.shared.listentogether.network.MessageTypes
 import com.metrolist.shared.listentogether.network.ServerCapabilities
 import com.metrolist.shared.listentogether.network.createListenTogetherMessageCodec
+import com.metrolist.shared.peek.party.PeekFriendListening
+import com.metrolist.shared.peek.party.PeekFriendsListening
+import com.metrolist.shared.peek.party.PeekListenReady
+import com.metrolist.shared.peek.party.PeekListenRequest
+import com.metrolist.shared.peek.party.PeekListeningStatus
+import com.metrolist.shared.peek.party.PeekPartyMessages
 import com.metrolist.shared.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
@@ -31,6 +38,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -94,6 +103,8 @@ class PeekFriendsManager(
     private val serverUrl: () -> String = { Settings.shared.listenTogetherServerUrl },
     private val reconnectDelayMs: (attempt: Int) -> Long = { attempt -> (1_000L shl minOf(attempt, 6)).coerceAtMost(60_000L) },
     private val idleDisconnectMs: Long = 60_000L,
+    /** The platform handles listening in and PeekParty's room kinds. */
+    private val partyRooms: Boolean = false,
 ) {
     private val scope = CoroutineScope(callerScope.coroutineContext + SupervisorJob(callerScope.coroutineContext[Job]))
     private val codec = PeekFriendsCodec(createListenTogetherMessageCodec())
@@ -123,6 +134,22 @@ class PeekFriendsManager(
     private val _events = MutableSharedFlow<PeekFriendsEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<PeekFriendsEvent> = _events.asSharedFlow()
 
+    private val _friendsListening = MutableStateFlow<Map<String, PeekFriendListening>>(emptyMap())
+
+    /** What friends who let others listen in are playing, by friend code. */
+    val friendsListening: StateFlow<Map<String, PeekFriendListening>> = _friendsListening.asStateFlow()
+    private val _listenRequests = MutableSharedFlow<PeekListenRequest>(extraBufferCapacity = 16)
+
+    /** Friends who want to listen in while no listening room is open. */
+    val listenRequests: SharedFlow<PeekListenRequest> = _listenRequests.asSharedFlow()
+    private val _listenReady = MutableSharedFlow<PeekListenReady>(extraBufferCapacity = 16)
+    val listenReady: SharedFlow<PeekListenReady> = _listenReady.asSharedFlow()
+    private val _partySupport = MutableStateFlow<Pair<String, Boolean>?>(null)
+
+    /** The server this connection last reached, and whether it knows listening in and room kinds. */
+    val partySupport: StateFlow<Pair<String, Boolean>?> = _partySupport.asStateFlow()
+    private var listeningStatus = PeekListeningStatus(allowed = false)
+
     private var active = false
     private var connectionJob: Job? = null
     private var idleJob: Job? = null
@@ -130,6 +157,17 @@ class PeekFriendsManager(
 
     /** Cuts a reconnect wait short, e.g. when the app comes back to the front. */
     private val wake = Channel<Unit>(Channel.CONFLATED)
+
+    init {
+        // Friends live on the server chosen in the settings.
+        scope.launch {
+            snapshotFlow(serverUrl).distinctUntilChanged().drop(1).collect {
+                if (connectionJob?.isActive != true) return@collect
+                disconnect()
+                if (active && !_appearOffline.value) connectionJob = scope.launch { runConnection() }
+            }
+        }
+    }
 
     /** Online while true; after it turns false the connection stays a minute, so quick app switches don't flicker. */
     fun setActive(value: Boolean) {
@@ -203,6 +241,21 @@ class PeekFriendsManager(
 
     fun inviteToParty(code: String) = request(PeekFriendMessages.INVITE_FRIEND, code)
 
+    /** What friends may see and listen in on; sent again after every reconnect. */
+    suspend fun setListeningStatus(status: PeekListeningStatus) {
+        val wasAllowed = listeningStatus.allowed
+        listeningStatus = status
+        if (_connected.value && (status.allowed || wasAllowed)) sendListeningStatus()
+    }
+
+    private suspend fun sendListeningStatus() {
+        if (_partySupport.value?.second == true) send(PeekPartyMessages.LISTENING_STATUS, listeningStatus)
+    }
+
+    /** Asks to listen in on a friend; the answer arrives in [listenReady]. False when it could not be sent. */
+    suspend fun requestListen(friendCode: String): Boolean =
+        sendWhenConnected(PeekPartyMessages.REQUEST_LISTEN, PeekListenRequest(friendCode))
+
     fun openFriendLink(code: String) {
         _friendLink.value = code
     }
@@ -259,7 +312,8 @@ class PeekFriendsManager(
             }
             if (_appearOffline.value) break
             try {
-                val ws = httpClient.webSocketSession { url(serverUrl()) }
+                val server = serverUrl()
+                val ws = httpClient.webSocketSession { url(server) }
                 session = ws
                 ws.send(
                     Frame.Binary(
@@ -270,7 +324,8 @@ class PeekFriendsManager(
                                 supportsProtobuf = true,
                                 supportsCompression = false,
                                 clientVersion = BuildConfig.APP_VERSION,
-                                features = listOf(PeekFriendMessages.FEATURE),
+                                features =
+                                    listOfNotNull(PeekFriendMessages.FEATURE, PeekPartyMessages.FEATURE.takeIf { partyRooms }),
                             ),
                         ),
                     ),
@@ -281,6 +336,7 @@ class PeekFriendsManager(
                         val envelope = codec.decodeEnvelope(frame.data)
                         codec.decodePayload(envelope.type, envelope.payload) as? ServerCapabilities
                     }
+                if (capabilities != null) _partySupport.value = server to (PeekPartyMessages.FEATURE in capabilities.features)
                 if (capabilities == null || PeekFriendMessages.FEATURE !in capabilities.features) {
                     ws.close()
                     session = null
@@ -356,9 +412,11 @@ class PeekFriendsManager(
                 Settings.shared.peekFriendsCode = payload.friendCode
                 _friendCode.value = payload.friendCode
                 _connected.value = true
+                if (listeningStatus.allowed) scope.launch { sendListeningStatus() }
             }
 
             is PeekFriendsStatus -> {
+                _friendsListening.value = emptyMap() // sent anew after this
                 _friends.value = payload.friends.map { it.toFriend() }.sortedForList()
                 _incomingRequests.value = payload.incomingRequests.map { it.toFriend() }
                 _outgoingRequests.value = payload.outgoingRequests.map { it.toFriend() }
@@ -367,6 +425,7 @@ class PeekFriendsManager(
 
             is PeekFriendPresence -> {
                 val friend = payload.friend.toFriend()
+                if (!friend.online) _friendsListening.value -= friend.code
                 val wasOutgoing = _outgoingRequests.value.any { it.code == friend.code }
                 _outgoingRequests.value = _outgoingRequests.value.filterNot { it.code == friend.code }
                 _incomingRequests.value = _incomingRequests.value.filterNot { it.code == friend.code }
@@ -416,6 +475,19 @@ class PeekFriendsManager(
                 }
             }
 
+            is PeekFriendsListening -> {
+                val changed = payload.friends.associateBy { it.friendCode }
+                _friendsListening.value = (_friendsListening.value + changed).filterValues { it.track != null }
+            }
+
+            is PeekListenRequest -> {
+                if (type == PeekPartyMessages.LISTEN_REQUEST) _listenRequests.tryEmit(payload)
+            }
+
+            is PeekListenReady -> {
+                _listenReady.tryEmit(payload)
+            }
+
             is ErrorPayload -> {
                 _events.tryEmit(PeekFriendsEvent.Failed(payload.message))
             }
@@ -437,6 +509,7 @@ class PeekFriendsManager(
     }
 
     private fun markAllOffline() {
+        _friendsListening.value = emptyMap()
         _friends.value = _friends.value.map { it.copy(online = false, roomCode = null) }.sortedForList()
     }
 

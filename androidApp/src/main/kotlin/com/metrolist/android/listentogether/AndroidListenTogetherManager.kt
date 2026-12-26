@@ -56,6 +56,10 @@ object AndroidListenTogetherManager {
 
     @Volatile
     private var sharedManager: ListenTogetherManager? = null
+    private val _managers = MutableStateFlow<ListenTogetherManager?>(null)
+
+    /** PeekMusic: [currentManager] for PeekParty, which can open a room before any screen needs one. */
+    val managers: StateFlow<ListenTogetherManager?> = _managers.asStateFlow()
 
     private val _isGuestPlaybackLocked = MutableStateFlow(false)
     val isGuestPlaybackLockedFlow: StateFlow<Boolean> = _isGuestPlaybackLocked.asStateFlow()
@@ -101,6 +105,9 @@ object AndroidListenTogetherManager {
                             pending || (persistedSession && connection != ListenTogetherConnectionState.ERROR),
                             connection,
                         )
+                }.combine(manager.peekRoomKind) { (locked, required), _ ->
+                    // PeekMusic: a friend who listens in does not keep the music playing after the user closed the app.
+                    locked to (required && !manager.peekSilentRoom)
                 }.collect { (locked, required) ->
                     // PeekMusic: a guest may have muted the in-app volume; there is no slider to undo that later.
                     if (_isGuestPlaybackLocked.value && !locked) {
@@ -137,11 +144,13 @@ object AndroidListenTogetherManager {
             sharedManager ?: synchronized(this) {
                 sharedManager ?: createManager(applicationContext).also {
                     sharedManager = it
+                    _managers.value = it
                     bindManager(it)
                     notifications = ListenTogetherNotifications(applicationContext, it, scope)
                 }
             }
-        AndroidDeviceConnect.manager.remote.transferBlocked = { manager.hasActiveOrPendingRoom }
+        // PeekMusic: a room that only lets friends listen in never holds the user back; it closes on a transfer.
+        AndroidDeviceConnect.manager.remote.transferBlocked = { manager.hasActiveOrPendingRoom && !manager.peekSilentRoom }
         if (
             replacedPlayer &&
             manager.role.value == ListenTogetherRoomRole.GUEST &&
@@ -183,6 +192,7 @@ object AndroidListenTogetherManager {
                     metadata = { GlobalYouTubeRepository.instance.getSongMetadata(it) },
                     fallbackArtist = { getString(Res.string.unknown_artist) },
                 ),
+            peekPartyRooms = true,
             monotonicClockMs = SystemClock::elapsedRealtime,
             wallClockMs = System::currentTimeMillis,
             timestampFormatter = { formatter.format(Instant.ofEpochMilli(it)) },

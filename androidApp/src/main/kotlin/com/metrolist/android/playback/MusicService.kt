@@ -69,6 +69,7 @@ import com.metrolist.android.data.PlayHistoryRepository
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.listentogether.AndroidPeekFriends
+import com.metrolist.android.listentogether.AndroidPeekParty
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
 import com.metrolist.android.models.readPersistPlayerState
@@ -904,6 +905,7 @@ class MusicService :
         }
         // PeekMusic: PeekParty friends stay online while music plays.
         serviceScope.launch { player.isPlaying.collect(AndroidPeekFriends::setPlaying) }
+        serviceScope.launch { player.currentSong.collect(AndroidPeekParty::setCurrentSong) }
         serviceScope.launch {
             awaitPlaybackRestore()
             val localPlaybackRequired =
@@ -4121,6 +4123,7 @@ class MusicService :
         isDestroying = true
         isRunning = false
         AndroidPeekFriends.setPlaying(false) // PeekMusic
+        AndroidPeekParty.setCurrentSong(null) // PeekMusic
         peekWidgetManager.notifyServiceStopped() // PeekMusic:
         if (!::player.isInitialized) {
             podcastWriterScope.cancel()

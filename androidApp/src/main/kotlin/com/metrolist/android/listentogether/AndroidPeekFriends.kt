@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
  */
 object AndroidPeekFriends {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val playing = MutableStateFlow(false)
+    internal val playing = MutableStateFlow(false)
     private var started = false
 
     /** A party to join, from the invite notification's Join button; the app joins it and clears it. */
@@ -78,6 +78,7 @@ object AndroidPeekFriends {
     val manager: PeekFriendsManager by lazy {
         PeekFriendsManager(
             callerScope = scope,
+            partyRooms = true,
             httpClient =
                 HttpClient(CIO) {
                     install(HttpFailureLog)

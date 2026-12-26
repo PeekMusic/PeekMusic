@@ -58,6 +58,13 @@ import com.metrolist.shared.peek.PeekFork
 import com.metrolist.shared.peek.friends.PeekFriendMessages
 import com.metrolist.shared.peek.friends.PeekFriendsCodec
 import com.metrolist.shared.peek.friends.PeekFriendsManager
+import com.metrolist.shared.peek.party.PeekAnswerPartyRequest
+import com.metrolist.shared.peek.party.PeekCreatePartyRoom
+import com.metrolist.shared.peek.party.PeekPartyMessage
+import com.metrolist.shared.peek.party.PeekPartyMessages
+import com.metrolist.shared.peek.party.PeekPartyRequest
+import com.metrolist.shared.peek.party.PeekPartyState
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.settings.ContentUndoHints
 import com.metrolist.shared.settings.ContentUndoPage
 import com.metrolist.shared.settings.Settings
@@ -133,6 +140,7 @@ class ListenTogetherManager(
     private val reconnectDelayMillis: (attempt: Int) -> Long = ::defaultListenTogetherReconnectDelayMillis,
     private val roomRequestTimeoutMs: Long = ROOM_REQUEST_TIMEOUT_MS,
     private val codecDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val peekPartyRooms: Boolean = false, // PeekMusic: the platform handles PeekParty's room kinds
 ) {
     constructor(
         callerScope: CoroutineScope,
@@ -148,6 +156,7 @@ class ListenTogetherManager(
         reconnectDelayMillis: (attempt: Int) -> Long = ::defaultListenTogetherReconnectDelayMillis,
         roomRequestTimeoutMs: Long = ROOM_REQUEST_TIMEOUT_MS,
         codecDispatcher: CoroutineDispatcher = Dispatchers.Default,
+        peekPartyRooms: Boolean = false,
     ) : this(
         callerScope = callerScope,
         httpClientProvider = { httpClient },
@@ -162,6 +171,7 @@ class ListenTogetherManager(
         reconnectDelayMillis = reconnectDelayMillis,
         roomRequestTimeoutMs = roomRequestTimeoutMs,
         codecDispatcher = codecDispatcher,
+        peekPartyRooms = peekPartyRooms,
     )
 
     private companion object {
@@ -196,6 +206,11 @@ class ListenTogetherManager(
 
         data class Join(
             val roomCode: String,
+        ) : PendingAction
+
+        // PeekMusic: a listening room or a party
+        data class CreatePeekRoom(
+            val kind: PeekRoomKind,
         ) : PendingAction
     }
 
@@ -308,6 +323,19 @@ class ListenTogetherManager(
     val logs: StateFlow<List<ListenTogetherLogEntry>> = _logs.asStateFlow()
     private val _events = MutableSharedFlow<ListenTogetherEvent>(extraBufferCapacity = 32)
     val events: SharedFlow<ListenTogetherEvent> = _events.asSharedFlow()
+
+    // PeekMusic: PeekParty room kinds, see PeekPartyManager
+    private val _peekRoomKind = MutableStateFlow(PeekRoomKind.CLASSIC)
+    val peekRoomKind: StateFlow<PeekRoomKind> = _peekRoomKind.asStateFlow()
+    private val _peekPartyMessages = MutableSharedFlow<PeekPartyMessage>(extraBufferCapacity = 16)
+    val peekPartyMessages: SharedFlow<PeekPartyMessage> = _peekPartyMessages.asSharedFlow()
+
+    /** The user did not open this room, a friend listens in: its notices and errors stay in the log. */
+    @Volatile
+    var peekSilentRoom = false
+        private set
+    private var requestedPeekKind = PeekRoomKind.CLASSIC
+
     private val _servers = MutableStateFlow(buildServers())
     val servers: StateFlow<List<ListenTogetherServer>> = _servers.asStateFlow()
 
@@ -513,7 +541,7 @@ class ListenTogetherManager(
                                 supportsProtobuf = true,
                                 supportsCompression = true,
                                 clientVersion = BuildConfig.APP_VERSION,
-                                features = ProtocolFeatures.supported,
+                                features = ProtocolFeatures.supported + listOfNotNull(PeekPartyMessages.FEATURE.takeIf { peekPartyRooms }),
                             ),
                         )
                     session.send(Frame.Binary(true, capabilities))
@@ -583,14 +611,23 @@ class ListenTogetherManager(
             }
     }
 
-    fun createRoom(overrideUsername: String? = null): Boolean {
+    fun createRoom(overrideUsername: String? = null): Boolean = requestNewRoom(PendingAction.Create, overrideUsername)
+
+    /** PeekMusic: opens a listening room or a party. A server without room kinds makes the party a classic room. */
+    fun createPeekRoom(kind: PeekRoomKind): Boolean = requestNewRoom(PendingAction.CreatePeekRoom(kind))
+
+    private fun requestNewRoom(
+        action: PendingAction,
+        overrideUsername: String? = null,
+    ): Boolean {
         val username = overrideUsername?.trim() ?: _username.value
         val requestGeneration =
             synchronized(participationLock) {
                 if (!Settings.shared.listenTogetherEnabled) return false
                 if (!playbackParticipationAllowed || hasActiveOrPendingRoom || username.isBlank() || closed) return false
                 if (overrideUsername != null) setUsername(username)
-                pendingAction = PendingAction.Create
+                pendingAction = action
+                peekSilentRoom = action == PendingAction.CreatePeekRoom(PeekRoomKind.LISTEN)
                 awaitingRoomResponse = false
                 requestedRoomCode = null
                 ++roomRequestGeneration
@@ -613,6 +650,7 @@ class ListenTogetherManager(
                 if (code.isBlank()) return false
                 if (overrideUsername != null) setUsername(username)
                 pendingAction = PendingAction.Join(code)
+                peekSilentRoom = false
                 _joinRequestPending.value = true
                 awaitingRoomResponse = false
                 requestedRoomCode = code
@@ -750,8 +788,18 @@ class ListenTogetherManager(
         suggestTrack(song.toTrackInfo())
     }
 
+    /** PeekMusic: asks the host this user listens to for a party. */
+    fun askForParty() = launchSend(PeekPartyMessages.REQUEST_PARTY)
+
+    /** PeekMusic: an empty [userId] starts the party without having been asked. */
+    fun answerPartyRequest(
+        userId: String,
+        accept: Boolean,
+    ) = launchSend(PeekPartyMessages.ANSWER_PARTY_REQUEST, PeekAnswerPartyRequest(userId, accept))
+
     fun suggestTrack(track: TrackInfo) {
         if (_role.value != ListenTogetherRoomRole.GUEST || !_isInRoom.value) return
+        if (_peekRoomKind.value == PeekRoomKind.LISTEN) return // PeekMusic: listening in leaves the friend's queue alone
         // The server deduplicates pending suggestions and returns the existing ID, so a decision lost
         // in transit never blocks suggesting the track again.
         synchronized(participationLock) { outgoingSuggestions.getOrPut(track.id) { PendingSuggestion(track) } }
@@ -1305,12 +1353,39 @@ class ListenTogetherManager(
 
     private suspend fun sendPendingAction() {
         val action = pendingAction
+        val peekKind = (action as? PendingAction.CreatePeekRoom)?.kind ?: PeekRoomKind.CLASSIC
+        val knowsPeekKinds = PeekPartyMessages.FEATURE in serverFeatures
+        if (peekKind == PeekRoomKind.LISTEN && !knowsPeekKinds) {
+            clearRoomRequest()
+            disconnectIfIdle()
+            return
+        }
+        if (action != null) requestedPeekKind = if (knowsPeekKinds) peekKind else PeekRoomKind.CLASSIC
         val delivered =
             when {
-                action is PendingAction.Create -> send(MessageTypes.CREATE_ROOM, CreateRoomPayload(_username.value))
-                action is PendingAction.Join -> send(MessageTypes.JOIN_ROOM, JoinRoomPayload(action.roomCode, _username.value))
-                sessionToken != null -> send(MessageTypes.RECONNECT, ReconnectPayload(sessionToken!!))
-                else -> true
+                action is PendingAction.CreatePeekRoom && knowsPeekKinds -> {
+                    send(PeekPartyMessages.CREATE_PARTY_ROOM, PeekCreatePartyRoom(_username.value, peekKind))
+                }
+
+                action is PendingAction.CreatePeekRoom -> {
+                    send(MessageTypes.CREATE_ROOM, CreateRoomPayload(_username.value))
+                }
+
+                action is PendingAction.Create -> {
+                    send(MessageTypes.CREATE_ROOM, CreateRoomPayload(_username.value))
+                }
+
+                action is PendingAction.Join -> {
+                    send(MessageTypes.JOIN_ROOM, JoinRoomPayload(action.roomCode, _username.value))
+                }
+
+                sessionToken != null -> {
+                    send(MessageTypes.RECONNECT, ReconnectPayload(sessionToken!!))
+                }
+
+                else -> {
+                    true
+                }
             }
         if (delivered && pendingAction == action) {
             synchronized(participationLock) {
@@ -1437,6 +1512,7 @@ class ListenTogetherManager(
         val requestType = takeRequestType(decoded.requestId)
         val suggestedTrackId = synchronized(participationLock) { suggestionRequests.remove(decoded.requestId) }
         val decidedSuggestionId = synchronized(participationLock) { suggestionDecisionRequests.remove(decoded.requestId) }
+        if (type in PeekPartyMessages.all) return handlePeekParty(type, payload) // PeekMusic
         when (type) {
             MessageTypes.ACK -> {
                 if (decidedSuggestionId != null) {
@@ -1563,12 +1639,24 @@ class ListenTogetherManager(
 
             MessageTypes.KICKED -> {
                 val reason = (payload as? KickedPayload)?.reason
+                // PeekMusic: a listening room closes when its host stops, which is no kick for whoever listened.
+                val listening = _peekRoomKind.value == PeekRoomKind.LISTEN
                 cleanupRoom(clearSession = true)
-                emitFailure(ListenTogetherText.KICKED, reason)
+                if (listening) {
+                    log(ListenTogetherLogLevel.INFO, "Listening in ended: ${reason.orEmpty()}")
+                    if (!peekSilentRoom) _peekPartyMessages.tryEmit(PeekPartyMessage.ListeningEnded)
+                } else {
+                    emitFailure(ListenTogetherText.KICKED, reason)
+                }
             }
 
             MessageTypes.ERROR -> {
                 val error = payload as? ErrorPayload ?: return
+                if (requestType == PeekPartyMessages.REQUEST_PARTY || requestType == PeekPartyMessages.ANSWER_PARTY_REQUEST) {
+                    log(ListenTogetherLogLevel.WARNING, "$requestType rejected: ${error.code}")
+                    if (requestType == PeekPartyMessages.REQUEST_PARTY) _peekPartyMessages.tryEmit(PeekPartyMessage.AskFailed)
+                    return
+                }
                 if (decidedSuggestionId != null) {
                     synchronized(participationLock) { autoApprovingSuggestions.remove(decidedSuggestionId) }
                     if (error.code == "suggestion_not_found") {
@@ -1653,8 +1741,31 @@ class ListenTogetherManager(
         }
     }
 
+    /** PeekMusic: room kinds and the wish for a party. */
+    private fun handlePeekParty(
+        type: String,
+        payload: Any?,
+    ) {
+        when (payload) {
+            is PeekPartyState -> {
+                // Before the kind, whose observers read it.
+                peekSilentRoom = payload.kind == PeekRoomKind.LISTEN && _role.value == ListenTogetherRoomRole.HOST
+                _peekRoomKind.value = payload.kind
+            }
+
+            is PeekPartyRequest -> {
+                if (_role.value == ListenTogetherRoomRole.HOST) _peekPartyMessages.tryEmit(PeekPartyMessage.Requested(payload))
+            }
+
+            null -> {
+                if (type == PeekPartyMessages.PARTY_DECLINED) _peekPartyMessages.tryEmit(PeekPartyMessage.Declined)
+            }
+        }
+    }
+
     private fun handleRoomCreated(payload: RoomCreatedPayload) {
         if (!claimRoomRequest()) return
+        _peekRoomKind.value = requestedPeekKind
         sessionToken = payload.sessionToken
         _persistedRoomSession.value = !sessionToken.isNullOrBlank()
         restoredRoomCode = payload.roomCode
@@ -2586,6 +2697,7 @@ class ListenTogetherManager(
         activeQueueImport.getAndUpdate { null }?.job?.cancel()
         cancelDrift()
         _roomState.value = null
+        _peekRoomKind.value = PeekRoomKind.CLASSIC
         hostPlaybackReady = false
         _role.value = ListenTogetherRoomRole.NONE
         _userId.value = null
@@ -2836,7 +2948,7 @@ class ListenTogetherManager(
     }
 
     private fun emitNotice(key: ListenTogetherText) {
-        _events.tryEmit(ListenTogetherEvent.Notice(key))
+        if (!peekSilentRoom) _events.tryEmit(ListenTogetherEvent.Notice(key))
         log(ListenTogetherLogLevel.INFO, presentationText.text(key))
     }
 
@@ -2844,7 +2956,7 @@ class ListenTogetherManager(
         key: ListenTogetherText,
         reason: String? = null,
     ) {
-        _events.tryEmit(ListenTogetherEvent.Failure(key, reason))
+        if (!peekSilentRoom) _events.tryEmit(ListenTogetherEvent.Failure(key, reason))
         log(ListenTogetherLogLevel.ERROR, reason?.let { "${presentationText.text(key)}: $it" } ?: presentationText.text(key))
     }
 

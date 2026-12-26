@@ -55,6 +55,18 @@ Leaving unlocks local playback. Retry after connection exhaustion resumes transp
 
 If the server does not answer a tracked ping for 45 seconds, reconnect through the normal retry path and retain the room session. A matching pong confirms transport liveness even when its timing sample is unsuitable for clock calibration.
 
+## PeekParty (PeekMusic)
+
+Rooms and playback sync are the ones described above. `PeekPartyManager` in `shared/.../peek/party/` decides when to open, join and leave them; the server side is in [server/README.md](../server/README.md#room-kinds). Only platforms that pass `peekPartyRooms` and `partyRooms` announce `peek_party_v1`, currently Android. A server without it keeps classic rooms: starting a party then creates one, listening in is not offered.
+
+`ListenTogetherManager.peekRoomKind` is `CLASSIC`, `LISTEN` or `PARTY` and changes with every `party_state`. The payloads are encoded in `PeekPartyProtocol.kt`, which `PeekFriendsCodec` adds to both codecs.
+
+**Friends can listen in** is off until the user turns it on. While it is on, the friends connection reports the current song, except while the user appears offline or the music plays on another device through Device Connect. Songs from local files are reported as nothing. The first friend who wants to listen in makes the app open a listening room without asking (`peekSilentRoom`): its notices and errors go to the log only. It closes 30 seconds after the last listener left, when the switch goes off, or when its connection fails for good.
+
+Listening in asks the friend's app and gives up after 30 seconds without a room code. Starting or joining a party leaves a listening room first; leaving a party stays the user's decision. While listening in, the friend's queue is off limits, so suggestions are not sent. The host closing the room arrives as `kicked` and is shown as the end of listening in.
+
+Whoever listens in can ask for a party. When the host agrees, or starts a party on their own, the same room changes its kind and the music keeps playing.
+
 ## Integration setting
 
 Custom server addresses require `wss://` for public hosts. LAN IP addresses and loopback hosts also accept `ws://` after a warning and explicit confirmation when adding or selecting the server. Plain WebSockets expose room credentials and playback controls to anyone who can inspect or change the network traffic, so use them only on trusted networks. Canceling the warning preserves the entered address. Desktop legacy import preserves custom server entries but does not automatically select an unencrypted server. Invalid addresses keep the add-server dialog open and show an error.
