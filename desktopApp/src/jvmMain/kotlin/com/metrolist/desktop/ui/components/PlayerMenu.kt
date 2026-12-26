@@ -103,6 +103,7 @@ import com.metrolist.shared.peek.PeekLyricsView
 import com.metrolist.shared.peek.PeekLyricsViewChoice
 import com.metrolist.shared.peek.PeekPlayerMenu
 import com.metrolist.shared.peek.party.PeekRoomKind
+import com.metrolist.shared.peek.peekShowsCommentsButton
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
@@ -626,6 +627,7 @@ fun PlayerMenuPanel(
     isFullscreen: Boolean = false,
     onShowCastDialog: (() -> Unit)? = null,
     overflowActions: List<PlayerMenuAction> = emptyList(),
+    hasCommentsButton: Boolean = true, // PeekMusic
 ) {
     val currentTrack = PlayerState.currentTrack
     val playback = LocalPlaybackController.current
@@ -762,7 +764,10 @@ fun PlayerMenuPanel(
                     // PeekMusic: Music Companion rating
                     peekCompanionRateMenuAction(currentTrack) { showCompanionRating = true },
                     // PeekMusic: the player's own comments button is enough while it shows.
-                    peekCommentsMenuAction(currentTrack, onDismiss).takeUnless { peekShowsCommentsButton(currentTrack) },
+                    peekCommentsMenuAction(
+                        currentTrack,
+                        onDismiss,
+                    ).takeUnless { hasCommentsButton && peekShowsCommentsButton(currentTrack) },
                     onShowDetailsDialog?.let { action ->
                         PlayerMenuAction(
                             MetrolistIcons.Outlined.Info,

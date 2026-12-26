@@ -45,6 +45,7 @@ import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.WindowsTrustStore
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.XdgUtils
@@ -159,7 +160,16 @@ object ListenTogetherState {
         get() =
             roomCrossfadeMs ?: if (Settings.shared.crossfadeEnabled) (Settings.shared.crossfadeDuration * 1_000f).toLong() else 0L
 
+    /** PeekMusic: a party plays songs only. A music video is another track, so it would change the song for everyone. */
+    var hidesMusicVideo by mutableStateOf(false)
+        private set
+
     init {
+        AppState.scope.launch {
+            combine(listenTogetherManager.isInRoom, listenTogetherManager.peekRoomKind) { inRoom, kind ->
+                inRoom && kind == PeekRoomKind.PARTY
+            }.collect { hidesMusicVideo = it }
+        }
         AppState.scope.launch {
             combine(
                 listenTogetherManager.isInRoom,

@@ -794,6 +794,7 @@ fun StandardBottomPlayer(
                                 expanded = playerMenu.expanded,
                                 offset = playerMenu.offset,
                                 onDismiss = playerMenu::dismiss,
+                                hasCommentsButton = false, // PeekMusic: no room for it in the compact bar
                                 onShowAddToPlaylistDialog = {
                                     playerMenu.dismiss()
                                     PlayerState.currentTrack?.let { song ->
@@ -1245,6 +1246,7 @@ private fun StandardBottomPlayerControls(
 internal fun shouldShowVideoButton(): Boolean {
     val track = PlayerState.currentTrack
     if (PlayerState.isListenTogetherGuest()) return false
+    if (ListenTogetherState.hidesMusicVideo) return false // PeekMusic
     if (Settings.shared.hideVideoSongs || !Settings.shared.musicVideoPlaybackEnabled) return false
     if (track == null) return false
     if (track.id.startsWith("local_")) return false

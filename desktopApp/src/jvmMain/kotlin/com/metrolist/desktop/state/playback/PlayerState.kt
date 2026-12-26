@@ -1026,6 +1026,7 @@ object PlayerState {
 
     fun toggleVideoViewer() {
         if (deviceConnect.isFollowing || !Settings.shared.musicVideoPlaybackEnabled) return
+        if (ListenTogetherState.hidesMusicVideo && !UiState.showVideoViewer) return // PeekMusic
         if (UiState.showVideoViewer) {
             closeVideoViewer()
             return
@@ -1063,6 +1064,7 @@ object PlayerState {
 
     fun requestVideoMode() {
         if (deviceConnect.isFollowing || !Settings.shared.musicVideoPlaybackEnabled) return
+        if (ListenTogetherState.hidesMusicVideo) return // PeekMusic
         val song = currentTrack ?: return
         if (song.id.startsWith("local_")) return
         if (
@@ -1112,7 +1114,8 @@ object PlayerState {
         val requestId = ++videoModeRequestId
 
         fun isCurrentRequest(): Boolean =
-            Settings.shared.musicVideoPlaybackEnabled && requestId == videoModeRequestId && isCurrentPlaybackTransition(generation) &&
+            Settings.shared.musicVideoPlaybackEnabled && !ListenTogetherState.hidesMusicVideo && // PeekMusic
+                requestId == videoModeRequestId && isCurrentPlaybackTransition(generation) &&
                 sessionId == deviceConnect.state.value.sessionId
 
         fun isCurrentSource(): Boolean =
@@ -1190,6 +1193,7 @@ object PlayerState {
                                 )
                             }
                         if (!prepared || !isCurrentRequest()) return@launch
+                        videoModeSource = VideoModeSource(target.id, song, resolved.positionMap) // PeekMusic
                         queue.replaceCurrent(target)
                         queueChanged()
                         updateCurrentTrack(target, startArtworkFetch = true)
@@ -1211,6 +1215,52 @@ object PlayerState {
                     if (requestId == videoModeRequestId) video.setResolving(false)
                 }
             }
+    }
+
+    /** PeekMusic: the song whose place in the queue its music video [videoId] took. */
+    private class VideoModeSource(
+        val videoId: String,
+        val song: SongItem,
+        val positionMap: CounterpartPositionMap?,
+    )
+
+    private var videoModeSource: VideoModeSource? = null
+
+    /** PeekMusic: a music video that plays when a party starts turns back into its song, at the matching spot. */
+    private suspend fun leaveMusicVideoForParty() {
+        if (UiState.showVideoViewer || UiState.showVideoFullscreen || isVideoActive || isVideoResolving) closeVideoViewer()
+        val source = videoModeSource ?: return
+        videoModeSource = null
+        val playbackInstanceId = player.currentPlaybackInstanceId
+
+        fun isCurrent(): Boolean =
+            currentTrack?.id == source.videoId && player.currentPlaybackInstanceId == playbackInstanceId && !isListenTogetherGuest()
+
+        if (!isCurrent()) return
+        val resource =
+            withContext(Dispatchers.IO) {
+                fetchPlaybackResource(source.song.id, source.song.toContentHints().copy(wantVideo = false), song = source.song)
+            } ?: return
+        if (!isCurrent()) return
+        val playing = player.wantsPlayback
+        val position = player.currentPlaybackPositionMs()
+        val prepared =
+            withContext(Dispatchers.IO) {
+                player.playRecovered(
+                    song = source.song,
+                    resource = resource,
+                    positionMs = source.positionMap?.reversed()?.mapPosition(position) ?: position,
+                    resumePlayback = playing,
+                    shouldCommit = ::isCurrent,
+                    replaceCurrentQueueItem = true,
+                )
+            }
+        if (!prepared) return
+        queue.replaceCurrent(source.song)
+        queueChanged()
+        updateCurrentTrack(source.song, startArtworkFetch = true)
+        desiredPlayback.value = playing
+        ListenTogetherState.listenTogetherManager.publishHostPlaybackChange(trackChanged = true)
     }
 
     fun closeVideoViewer() {
@@ -1277,6 +1327,7 @@ object PlayerState {
     }
 
     fun toggleFullscreenVideo() {
+        if (ListenTogetherState.hidesMusicVideo && !UiState.showVideoFullscreen) return // PeekMusic
         UiState.playerPresentation.toggleFullscreenVideo()
         UiState.isPlayerExpanded = isExpanded
         if (UiState.showVideoFullscreen) {
@@ -1549,6 +1600,10 @@ object PlayerState {
         UiState.showVideoViewer
         scope.launch {
             snapshotFlow { isVideoPresented }.collect { video.updateVisibility() }
+        }
+        // PeekMusic
+        scope.launch {
+            snapshotFlow { ListenTogetherState.hidesMusicVideo }.collectLatest { if (it) leaveMusicVideoForParty() }
         }
         scope.launch {
             snapshotFlow {
