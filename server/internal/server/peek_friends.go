@@ -112,6 +112,10 @@ func (s *Server) handlePeekMessage(c *Client, msgType string, payload []byte) bo
 		s.peekLockPartyTrack(c, payload)
 	case MsgTypeVoteSkip:
 		s.peekVoteSkip(c, payload)
+	case MsgTypeSetCrossfade:
+		s.peekSetCrossfade(c, payload)
+	case MsgTypeReact:
+		s.peekReact(c, payload)
 	default:
 		return false
 	}

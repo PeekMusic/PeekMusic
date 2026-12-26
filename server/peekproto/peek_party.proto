@@ -167,3 +167,39 @@ message SkipVotesPayload {
   repeated string user_ids = 2; // in the order they voted
   int32 needed = 3;
 }
+
+// Everyone in a room from create_party_room changes songs the way the host does, with apps that have
+// "peek_party_crossfade_v1". Someone with an older app would miss the end of every song, so with one of them in the room
+// nobody crossfades.
+
+// "set_crossfade", host only: how long the host's songs overlap. Every new host sends it again.
+message SetCrossfadePayload {
+  int32 duration_ms = 1; // 0 = off
+}
+
+// Server -> client, "crossfade": how long songs overlap in this room right now. Off until it arrives.
+message CrossfadePayload {
+  int32 duration_ms = 1;
+}
+
+// Reactions need "peek_party_reactions_v1". They work in parties only, are passed on once and never stored.
+
+enum Reaction {
+  REACTION_UNSPECIFIED = 0;
+  REACTION_FIRE = 1;
+  REACTION_HEART = 2;
+  REACTION_LAUGH = 3;
+  REACTION_CELEBRATE = 4;
+  REACTION_CRY = 5;
+}
+
+// "react". Too many in a row are dropped without an error.
+message ReactPayload {
+  Reaction reaction = 1;
+}
+
+// Server -> client, "reaction": someone else in the party reacted.
+message ReactionPayload {
+  string user_id = 1;
+  Reaction reaction = 2;
+}

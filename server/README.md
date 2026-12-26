@@ -80,6 +80,22 @@ the feature count. The host can always skip: the server takes any `change_track`
 - `skip_votes` (server): who voted and how many votes are needed, on every change, also when someone comes or goes. With
   enough votes the host's app skips and sends `change_track`, which clears the votes. They are not stored.
 
+### Crossfade
+
+With `peek_party_crossfade_v1` everyone in a party, or listening in, changes songs the way the host does. The host sends
+`change_track` when the fade starts, so an app without the feature would miss the end of every song. As long as someone
+with such an app is connected, nobody crossfades.
+
+- `set_crossfade` (host's app): how long the host's songs overlap, 0 for not at all, at most 30 seconds. It ends with the
+  host role and is not stored, so every new host and every reconnected host sends it.
+- `crossfade` (server): how long songs overlap right now. Sent on every change, and to newcomers unless it is 0.
+
+### Reactions
+
+With `peek_party_reactions_v1`, in parties only: `react` (app) becomes `reaction` (server) for everyone else, with the user
+ID and one of five reactions. After 5 in a row one every 600 ms gets through, the rest is dropped without an error.
+Reactions are neither stored nor logged.
+
 ### Friends messages
 
 Message types: `authenticate`, `add_friend`, `remove_friend` (also withdraws or declines a request), `decline_invite`,

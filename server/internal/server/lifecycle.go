@@ -290,7 +290,7 @@ func (s *Server) handleClientDisconnect(c *Client) {
 		UserID:   clientID,
 		Username: username,
 	})
-	s.peekSendSkipVotes(room) // PeekMusic: PeekParty votes to skip
+	s.peekMembersChanged(room) // PeekMusic: PeekParty votes to skip and crossfade
 
 	s.logger.Info("User temporarily disconnected",
 		zap.String("username", username),

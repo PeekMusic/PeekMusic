@@ -797,7 +797,7 @@ func (s *Server) handleKickUser(c *Client, payload []byte) {
 	if queueChanged {
 		s.peekSendQueue(room)
 	}
-	s.peekSendSkipVotes(room) // PeekMusic: PeekParty votes to skip
+	s.peekMembersChanged(room) // PeekMusic: PeekParty votes to skip and crossfade
 
 	s.logger.Info("User kicked from room",
 		zap.String("username", kickedUsername),
@@ -945,7 +945,7 @@ func (s *Server) leaveRoom(c *Client) {
 	if queueChanged {
 		s.peekSendQueue(room)
 	}
-	s.peekSendSkipVotes(room) // PeekMusic: PeekParty votes to skip
+	s.peekMembersChanged(room) // PeekMusic: PeekParty votes to skip and crossfade
 	if dead {
 		s.closeRoom(room, noHostLeftReason)
 	}
