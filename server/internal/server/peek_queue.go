@@ -43,7 +43,11 @@ type peekQueue struct {
 	Seq     int64             `json:"seq,omitempty"`   // last entry ID
 	Turn    int64             `json:"turn,omitempty"`  // songs played so far
 	Turns   map[string]int64  `json:"turns,omitempty"` // Turn when a song of this person last played
-	changes map[string][]time.Time
+	// SkipVotes: skipping needs a vote (peek_skip.go). It lasts for one song, so the votes are not stored.
+	SkipVotes bool `json:"skip_votes,omitempty"`
+	skip      []string
+	skipSent  string // what everyone was told last, "" = no votes
+	changes   map[string][]time.Time
 }
 
 // peekNewQueue returns the queue for a new party of host, or nil when their app cannot play one.
@@ -51,7 +55,7 @@ func peekNewQueue(kind pb.RoomKind, host *Client) *peekQueue {
 	if kind != pb.RoomKind_ROOM_KIND_PARTY || !host.hasFeature(FeaturePeekQueue) {
 		return nil
 	}
-	return &peekQueue{}
+	return &peekQueue{SkipVotes: host.hasFeature(FeaturePeekSkip)}
 }
 
 // clone is a copy the state flusher can encode without the room lock.
@@ -59,7 +63,7 @@ func (q *peekQueue) clone() *peekQueue {
 	if q == nil {
 		return nil
 	}
-	c := &peekQueue{Next: q.Next, Seq: q.Seq, Turn: q.Turn, Turns: maps.Clone(q.Turns)}
+	c := &peekQueue{Next: q.Next, Seq: q.Seq, Turn: q.Turn, Turns: maps.Clone(q.Turns), SkipVotes: q.SkipVotes}
 	for _, e := range q.Entries {
 		entry := *e
 		entry.Votes = slices.Clone(e.Votes)
@@ -192,6 +196,7 @@ func (s *Server) peekQueueCommand(c *Client, change func(room *Room, q *peekQueu
 	if changed {
 		s.peekSendQueue(room)
 	}
+	s.peekSendSkipVotes(room)
 	if code != "" {
 		c.sendError(s.logger, code, message)
 	}
@@ -328,12 +333,13 @@ func (s *Server) peekSuggest(c *Client, room *Room, track *TrackInfo) {
 }
 
 // peekTrackStartedLocked takes a song out of the shared queue when the host starts it, and notes whose it was. It
-// reports whether the queue changed. Caller holds room.mu.
+// reports whether the queue changed. Votes to skip were for the song before. Caller holds room.mu.
 func peekTrackStartedLocked(room *Room, track *TrackInfo) bool {
 	q := room.PeekQueue
 	if q == nil {
 		return false
 	}
+	q.skip = nil
 	i := q.indexTrack(track.ID)
 	if i < 0 {
 		return false

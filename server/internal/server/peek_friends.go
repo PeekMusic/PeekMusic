@@ -110,6 +110,8 @@ func (s *Server) handlePeekMessage(c *Client, msgType string, payload []byte) bo
 		s.peekRemovePartyTrack(c, payload)
 	case MsgTypeLockPartyTrack:
 		s.peekLockPartyTrack(c, payload)
+	case MsgTypeVoteSkip:
+		s.peekVoteSkip(c, payload)
 	default:
 		return false
 	}

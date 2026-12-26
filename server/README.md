@@ -27,7 +27,7 @@ Apps with the feature `peek_party_v1` create rooms with `create_party_room` and 
 |---|---|---|---|
 | Classic (`create_room`: Metrolist, PeekMusic up to 2.6.0) | the host approves | the host approves | passes to any app that may host |
 | Listen | friends of the host at once, nobody else | refused (`suggestions_disabled`) | the room closes |
-| Party | at once, even while the host reconnects (exception: [kicked people](#kicked-people)) | the host approves, or straight into the [shared queue](#shared-queue) | passes only to apps with `peek_party_v1`, and `peek_party_queue_v1` with a shared queue |
+| Party | at once, even while the host reconnects (exception: [kicked people](#kicked-people)) | the host approves, or straight into the [shared queue](#shared-queue) | passes only to apps with `peek_party_v1`, and `peek_party_queue_v1` with a shared queue, `peek_party_skip_v1` with [votes to skip](#votes-to-skip) |
 
 Older apps can join every kind and get no `party_state`. Friends do not see listening rooms as a party.
 
@@ -69,6 +69,16 @@ before its own queue and publishes the result with `sync_queue` as always, so ol
   under another ID, the host sends `remove_party_track` with `played` instead.
 - Suggestions from apps without the feature go straight into the queue and are approved at once. These apps cannot vote.
 - The songs of someone who leaves stay, their votes go. Kicking someone removes their songs too.
+
+### Votes to skip
+
+If the app that started a party with a shared queue also has `peek_party_skip_v1`, skipping needs a vote; `party_state`
+says so with `skip_votes`. More than half of the people have to agree. Only people who are connected with an app that has
+the feature count.
+
+- `vote_skip` (app): for or against skipping the current song. It names the song, so a late vote never hits the next one.
+- `skip_votes` (server): who voted and how many votes are needed, on every change, also when someone comes or goes. With
+  enough votes the host's app skips and sends `change_track`, which clears the votes. They are not stored.
 
 ### Friends messages
 

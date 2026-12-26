@@ -25,6 +25,7 @@ message CreatePartyRoomPayload {
 message PartyStatePayload {
   RoomKind kind = 1;
   bool shared_queue = 2; // the party has a shared queue, "party_queue" follows
+  bool skip_votes = 3; // skipping needs a vote, "vote_skip"
 }
 
 message ListeningTrack {
@@ -146,4 +147,23 @@ message RemovePartyTrackPayload {
 // ends when the entry plays or is removed.
 message LockPartyTrackPayload {
   string entry_id = 1;
+}
+
+// Skipping in a party with a shared queue needs a vote when the app that started it announces "peek_party_skip_v1"; the
+// host role then only passes to such apps. More than half of the people whose app can vote have to agree. The server
+// counts, the host's app skips.
+
+// "vote_skip": for or against skipping the current song. Answers with "stale_track" when another song plays by now.
+message VoteSkipPayload {
+  string track_id = 1;
+  bool vote = 2; // false takes the vote back
+}
+
+// Server -> client, "skip_votes": who wants to skip the current song, sent on every change of the votes or of how many
+// are needed, and once without votes when there are none any more. The host's app skips the song as soon as there are
+// enough votes.
+message SkipVotesPayload {
+  string track_id = 1;
+  repeated string user_ids = 2; // in the order they voted
+  int32 needed = 3;
 }
