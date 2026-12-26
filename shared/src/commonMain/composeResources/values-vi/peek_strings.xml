@@ -113,8 +113,114 @@
     <string name="peek_friends_delete_confirm">Mã bạn bè, bạn bè và lời mời đang chờ sẽ bị xóa khỏi máy chủ. Sau đó bạn sẽ nhận mã mới.</string>
     <string name="peek_friends_deleted">Đã xóa dữ liệu PeekParty</string>
     <string name="peek_party_rooms">Phòng</string>
+    <string name="peek_party_intro">Nghe cùng bạn bè hoặc mở tiệc cùng nhau.</string>
+    <string name="peek_party_start">Mở buổi tiệc</string>
+    <string name="peek_party_start_desc">Mọi người đều có thể thêm bài hát và bình chọn.</string>
+    <string name="peek_party_who">Bạn muốn mời ai?</string>
+    <string name="peek_party_filler">Phát gì khi không ai chọn bài?</string>
+    <string name="peek_party_filler_own">Hàng đợi của tôi</string>
+    <string name="peek_party_filler_playlist">Một danh sách phát</string>
+    <string name="peek_party_filler_playlist_desc">Chọn một danh sách phát của bạn</string>
+    <string name="peek_party_filler_playlist_none">Bạn chưa có danh sách phát nào có bài hát</string>
+    <string name="peek_party_filler_playlist_failed">Không tải được danh sách phát “%1$s”. Hàng đợi của bạn sẽ được phát thay thế.</string>
+    <string name="peek_party_filler_nothing">Không phát gì</string>
+    <string name="peek_party_filler_nothing_desc">Chỉ những bài các bạn chọn</string>
+    <string name="peek_party_later">Người khác có thể tham gia sau bằng liên kết.</string>
+    <string name="peek_party_start_action">Bắt đầu thôi</string>
+    <string name="peek_party_running">Đang diễn ra</string>
+    <string name="peek_party_friend_hears">Đang nghe “%1$s”</string>
+    <string name="peek_party_listen_in">Nghe cùng</string>
+    <string name="peek_party_code_title">Tham gia bằng mã hoặc liên kết</string>
+    <string name="peek_party_code_hint">Không cần phải là bạn bè</string>
+    <string name="peek_party_code_field">Mã hoặc liên kết</string>
+    <string name="peek_party_manage_friends">Thêm và quản lý bạn bè</string>
+    <string name="peek_party_share_listening">Bạn bè có thể nghe cùng</string>
+    <string name="peek_party_share_listening_desc">Họ cũng thấy bạn đang phát gì.</string>
+    <string name="peek_party_share_listening_offline">Không dùng được khi bạn hiển thị ngoại tuyến</string>
+    <string name="peek_party_waiting_for">Đang chờ %1$s…</string>
+    <string name="peek_party_listening_to">Đang nghe cùng %1$s</string>
+    <string name="peek_party_listeners">Đang nghe cùng: %1$s</string>
+    <string name="peek_party_listeners_hint">Họ nghe những gì bạn phát.</string>
+    <string name="peek_party_ask">Rủ mở tiệc</string>
+    <string name="peek_party_ask_hint">Bạn cũng muốn chọn bài?</string>
+    <string name="peek_party_asked">Bạn đã rủ %1$s mở tiệc.</string>
+    <string name="peek_party_stop_listening">Ngừng nghe cùng</string>
+    <string name="peek_party_request_title">%1$s muốn mở tiệc cùng bạn</string>
+    <string name="peek_party_request_text">Khi đó, mọi người đang nghe cùng đều có thể thêm bài hát và bình chọn. Hàng đợi của bạn vẫn còn và sẽ phát sau các bài đó.</string>
+    <string name="peek_party_not_now">Để sau</string>
+    <string name="peek_party_is_party_now">Các bạn đang trong buổi tiệc</string>
+    <string name="peek_party_declined">%1$s hiện không muốn mở tiệc</string>
+    <string name="peek_party_ask_failed">Hiện không thể rủ %1$s. Hãy thử lại sau giây lát.</string>
+    <string name="peek_party_listen_failed">Hiện bạn không thể nghe cùng %1$s</string>
+    <string name="peek_party_listening_ended">%1$s đã ngừng chia sẻ. Bạn lại đang nghe một mình.</string>
+    <string name="peek_party_failed">Không thực hiện được. Hãy thử lại.</string>
+    <string name="peek_party_switch_message">Bạn đang trong một buổi tiệc. Rời đi và tham gia cùng %1$s?</string>
+    <string name="peek_party_guest_title">Ngừng nghe cùng?</string>
+    <string name="peek_party_guest_message">Bạn đang nghe những gì bạn bè phát. Để phát nhạc của riêng bạn, hãy ngừng nghe cùng.</string>
     <string name="peek_friends_invite_decline">Từ chối</string>
     <string name="peek_friends_invite_declined">%1$s đã từ chối lời mời</string>
+    <string name="peek_party_queue_party">Từ buổi tiệc</string>
+    <string name="peek_party_queue_party_desc">Luôn phát trước. Bài nhiều phiếu nhất ở trên cùng, nếu bằng phiếu thì các bạn luân phiên.</string>
+    <string name="peek_party_queue_empty">Chưa có bài hát nào. Nhấn vào một bài hát ở bất kỳ đâu trong ứng dụng để thêm vào đây.</string>
+    <string name="peek_party_queue_then">Sau đó tiếp tục với</string>
+    <string name="peek_party_queue_then_empty">Không còn bài nào đang chờ.</string>
+    <string name="peek_party_queue_sooner">Phát sớm hơn</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="other">%1$d bài hát từ buổi tiệc đang chờ</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Thêm bài hát và bình chọn</string>
+    <string name="peek_party_host_queue">Hàng đợi của %1$s</string>
+    <string name="peek_party_playing_now">Đang phát</string>
+    <string name="peek_party_plays_next">Phát tiếp theo</string>
+    <plurals name="peek_party_people">
+        <item quantity="other">%1$d người trong buổi tiệc</item>
+    </plurals>
+    <string name="peek_party_people_show">Xem ai đang trong buổi tiệc</string>
+    <string name="peek_party_alone">Chưa có ai khác ở đây</string>
+    <string name="peek_party_picked_by">%1$s đã chọn</string>
+    <string name="peek_party_picked_by_you">Bạn đã chọn</string>
+    <string name="peek_party_you">Bạn</string>
+    <string name="peek_party_vote">Bình chọn cho %1$s</string>
+    <string name="peek_party_unvote">Rút phiếu bình chọn cho %1$s</string>
+    <string name="peek_party_remove_song">Xóa %1$s</string>
+    <string name="peek_party_add_song">Thêm bài hát</string>
+    <string name="peek_party_reactions">Cảm xúc</string>
+    <string name="peek_party_reaction_fire">Lửa</string>
+    <string name="peek_party_reaction_heart">Trái tim</string>
+    <string name="peek_party_reaction_dance">Nhảy múa</string>
+    <string name="peek_party_reaction_cry">Khóc</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Bình chọn để bỏ qua bài này</string>
+    <string name="peek_party_skip_unvote">Rút phiếu bỏ qua</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="other">Cần thêm %1$d phiếu để bỏ qua</item>
+    </plurals>
+    <string name="peek_party_skipping">Đang bỏ qua bài này</string>
+    <string name="peek_party_paused_here">Chỉ tạm dừng ở phía bạn</string>
+    <string name="peek_party_paused_here_party">Buổi tiệc vẫn tiếp tục.</string>
+    <string name="peek_party_paused_here_listening">Nhạc của bạn bè vẫn tiếp tục.</string>
+    <string name="peek_party_paused_all">%1$s đã tạm dừng cho mọi người</string>
+    <string name="peek_party_paused_all_you">Bạn đã tạm dừng cho mọi người</string>
+    <string name="peek_party_paused">Đã tạm dừng</string>
+    <string name="peek_party_back_to_live">Quay lại trực tiếp</string>
+    <string name="peek_party_host_left">%1$s đã rời đi. Giờ bạn là chủ phòng và có thể tua.</string>
+    <string name="peek_party_host_given">%1$s đã chuyển quyền chủ phòng cho bạn. Giờ bạn có thể tua.</string>
+    <string name="peek_party_host_now">Giờ bạn là chủ phòng và có thể tua.</string>
+    <string name="peek_party_add_song_desc">Bài hát sẽ vào mục “Từ buổi tiệc” kèm phiếu của bạn.</string>
+    <string name="peek_party_add">Thêm</string>
+    <string name="peek_party_added">Đã thêm</string>
+    <string name="peek_party_search_failed">Không tìm kiếm được. Hãy thử lại.</string>
+    <string name="peek_party_menu_add">Thêm vào buổi tiệc</string>
+    <string name="peek_party_song_added">“%1$s” đã vào buổi tiệc</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="other">%1$d bài hát đã vào buổi tiệc</item>
+    </plurals>
+    <string name="peek_party_song_known">“%1$s” đã có sẵn trong buổi tiệc và có phiếu của bạn</string>
+    <string name="peek_party_song_playing">Bài hát đó đang phát</string>
+    <string name="peek_party_song_too_many">Bạn đang có nhiều bài hát chờ phát. Bạn có thể thêm nữa sau khi một số bài đã phát.</string>
+    <string name="peek_party_song_full">Buổi tiệc hiện không còn chỗ cho bài hát khác</string>
+    <string name="peek_party_song_only_here">Bài hát lưu trên thiết bị của bạn không thể phát trong buổi tiệc</string>
+    <string name="peek_party_song_failed">Không thể thêm bài hát. Hãy thử lại.</string>
     <string name="peek_party_based_on">Dựa trên Listen Together của Metrolist</string>
     <string name="peek_friends_share_link">Chia sẻ liên kết</string>
     <string name="peek_friends_link_title">Thêm bạn?</string>
@@ -189,9 +295,13 @@
     <string name="peek_companion_permissions">Quyền</string>
     <string name="peek_companion_permission_ratings">Xem và thay đổi điểm đánh giá</string>
     <string name="peek_companion_permission_history">Gửi lịch sử nghe</string>
+    <string name="peek_companion_permission_friends">Xem điểm đánh giá của bạn bè và cộng đồng</string>
     <string name="peek_companion_permission_allowed">Được phép</string>
     <string name="peek_companion_permission_not_allowed">Không được phép</string>
     <string name="peek_companion_permissions_hint">Để thay đổi quyền, hãy ngắt kết nối rồi kết nối lại</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Liên kết bạn bè của bạn</string>
+    <string name="peek_companion_friend_link_description">Người khác có thể dùng liên kết này để gửi lời mời kết bạn tới bạn trên Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Danh sách phát từ điểm bạn chấm</string>
     <string name="peek_rating_playlists_description">Giữ sẵn các danh sách phát trong thư viện của bạn, chẳng hạn như những bài điểm 10, một bản phối mới mỗi tuần và những bài yêu thích đã lâu bạn chưa nghe. Mỗi danh sách sẽ xuất hiện khi có ít nhất %1$d bài hát. Bài hát được tìm trên YouTube Music trong nền.</string>
@@ -206,6 +316,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">50 bài mới mỗi tuần</string>
     <string name="peek_rating_playlist_weekly_description">50 bài ngẫu nhiên từ 500 bài hát bạn chấm điểm cao nhất, làm mới vào thứ Hai hằng tuần</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Bạn bè mê tít</string>
+    <string name="peek_rating_playlist_loved_description">Những bài hát bạn bè chấm từ 8 điểm trở lên trên Music Companion mà bạn chưa chấm điểm</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Bài hay bị lãng quên</string>
     <string name="peek_rating_playlist_forgotten_description">Những bài hát bạn chấm từ 8 điểm trở lên nhưng đã 3 tháng chưa nghe</string>
@@ -273,6 +386,10 @@
     <string name="peek_companion_rating_desc_9">Sẽ thường xuyên tìm nghe</string>
     <string name="peek_companion_rating_desc_10">Sẽ chủ động tìm nghe rất nhiều lần, bài hát yêu thích trong một thời gian</string>
     <string name="peek_companion_rating_zero_note">Bài hát này sẽ không được tính vào điểm đánh giá và số lượng bài hát trên Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Người khác nghĩ gì</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Cộng đồng</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Giảm điểm</string>
     <string name="peek_companion_rating_increase">Tăng điểm</string>
@@ -319,7 +436,7 @@
     <string name="peek_comments_failed">Không tải được bình luận</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Bình luận YouTube</string>
-    <string name="peek_comments_setting_description">Đọc bình luận từ menu bài hát và trình phát. Bình luận chỉ được tải khi bạn mở</string>
+    <string name="peek_comments_setting_description">Đọc bình luận trong trình phát và từ menu bài hát. Bình luận chỉ được tải khi bạn mở</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Hiện nút bình luận</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

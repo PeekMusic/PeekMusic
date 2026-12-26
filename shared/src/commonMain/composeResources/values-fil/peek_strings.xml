@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">Buburahin sa server ang iyong friend code, mga kaibigan at nakabinbing request. Pagkatapos ay makakakuha ka ng bagong code.</string>
     <string name="peek_friends_deleted">Nabura ang data ng PeekParty</string>
     <string name="peek_party_rooms">Mga room</string>
+    <string name="peek_party_intro">Makisabay sa pakikinig ng mga kaibigan o mag-party nang magkakasama.</string>
+    <string name="peek_party_start">Magsimula ng party</string>
+    <string name="peek_party_start_desc">Puwedeng magdagdag ng kanta at bumoto ang lahat.</string>
+    <string name="peek_party_who">Sino ang gusto mong imbitahan?</string>
+    <string name="peek_party_filler">Ano ang tutugtog kapag walang pumipili?</string>
+    <string name="peek_party_filler_own">Ang queue ko</string>
+    <string name="peek_party_filler_playlist">Isang playlist</string>
+    <string name="peek_party_filler_playlist_desc">Pumili ng isa sa mga playlist mo</string>
+    <string name="peek_party_filler_playlist_none">Wala ka pang playlist na may mga kanta</string>
+    <string name="peek_party_filler_playlist_failed">Hindi ma-load ang playlist na “%1$s”. Ang queue mo muna ang tutugtog.</string>
+    <string name="peek_party_filler_nothing">Wala</string>
+    <string name="peek_party_filler_nothing_desc">Mga kantang pinili lang ninyo</string>
+    <string name="peek_party_later">Puwedeng sumali ang iba mamaya gamit ang link.</string>
+    <string name="peek_party_start_action">Tara na</string>
+    <string name="peek_party_running">Nangyayari ngayon</string>
+    <string name="peek_party_friend_hears">Nakikinig sa “%1$s”</string>
+    <string name="peek_party_listen_in">Makisabay</string>
+    <string name="peek_party_code_title">Sumali gamit ang code o link</string>
+    <string name="peek_party_code_hint">Hindi kailangang magkaibigan kayo</string>
+    <string name="peek_party_code_field">Code o link</string>
+    <string name="peek_party_manage_friends">Magdagdag at mamahala ng mga kaibigan</string>
+    <string name="peek_party_share_listening">Puwedeng makisabay ang mga kaibigan</string>
+    <string name="peek_party_share_listening_desc">Nakikita rin nila kung ano ang pinapatugtog mo.</string>
+    <string name="peek_party_share_listening_offline">Hindi puwede habang nagpapakita kang offline</string>
+    <string name="peek_party_waiting_for">Hinihintay si %1$s…</string>
+    <string name="peek_party_listening_to">Nakikisabay ka kay %1$s</string>
+    <string name="peek_party_listeners">Nakikisabay: %1$s</string>
+    <string name="peek_party_listeners_hint">Naririnig nila ang pinapatugtog mo.</string>
+    <string name="peek_party_ask">Magyaya ng party</string>
+    <string name="peek_party_ask_hint">Gusto mo ring pumili ng mga kanta?</string>
+    <string name="peek_party_asked">Niyaya mong mag-party si %1$s.</string>
+    <string name="peek_party_stop_listening">Itigil ang pakikisabay</string>
+    <string name="peek_party_request_title">Gustong makipag-party sa iyo ni %1$s</string>
+    <string name="peek_party_request_text">Makakapagdagdag na ng kanta at makakaboto ang lahat ng nakikisabay. Mananatili ang queue mo at tutugtog pagkatapos ng mga iyon.</string>
+    <string name="peek_party_not_now">Huwag muna</string>
+    <string name="peek_party_is_party_now">Nasa party na kayo ngayon</string>
+    <string name="peek_party_declined">Ayaw munang mag-party ni %1$s ngayon</string>
+    <string name="peek_party_ask_failed">Hindi mayaya si %1$s ngayon. Subukan ulit maya-maya.</string>
+    <string name="peek_party_listen_failed">Hindi ka makakasabay kay %1$s ngayon</string>
+    <string name="peek_party_listening_ended">Huminto na sa pag-share si %1$s. Mag-isa ka na ulit na nakikinig.</string>
+    <string name="peek_party_failed">Hindi iyon gumana. Subukan ulit.</string>
+    <string name="peek_party_switch_message">Nasa party ka. Umalis dito at sumali kay %1$s?</string>
+    <string name="peek_party_guest_title">Itigil ang pakikisabay?</string>
+    <string name="peek_party_guest_message">Naririnig mo ang pinapatugtog ng kaibigan mo. Para patugtugin ang sarili mong musika, itigil ang pakikisabay.</string>
     <string name="peek_friends_invite_decline">Tanggihan</string>
     <string name="peek_friends_invite_declined">Tinanggihan ni %1$s ang imbitasyon</string>
+    <string name="peek_party_queue_party">Mula sa party</string>
+    <string name="peek_party_queue_party_desc">Laging unang tumutugtog. Nasa itaas ang may pinakamaraming boto, at kapag tabla ay salitan kayo.</string>
+    <string name="peek_party_queue_empty">Wala pang kanta. Mag-tap ng kanta saanman sa app para idagdag ito rito.</string>
+    <string name="peek_party_queue_then">Pagkatapos, susunod ang</string>
+    <string name="peek_party_queue_then_empty">Wala nang ibang naghihintay.</string>
+    <string name="peek_party_queue_sooner">Patugtugin nang mas maaga</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d kanta mula sa party ang naghihintay</item>
+        <item quantity="other">%1$d na kanta mula sa party ang naghihintay</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Magdagdag ng mga kanta at bumoto</string>
+    <string name="peek_party_host_queue">Queue ni %1$s</string>
+    <string name="peek_party_playing_now">Tumutugtog ngayon</string>
+    <string name="peek_party_plays_next">Susunod na tutugtog</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d tao sa party</item>
+        <item quantity="other">%1$d na tao sa party</item>
+    </plurals>
+    <string name="peek_party_people_show">Ipakita kung sino ang nasa party</string>
+    <string name="peek_party_alone">Wala pang ibang tao rito</string>
+    <string name="peek_party_picked_by">Pinili ni %1$s</string>
+    <string name="peek_party_picked_by_you">Pinili mo</string>
+    <string name="peek_party_you">Ikaw</string>
+    <string name="peek_party_vote">Iboto ang %1$s</string>
+    <string name="peek_party_unvote">Bawiin ang boto mo sa %1$s</string>
+    <string name="peek_party_remove_song">Alisin ang %1$s</string>
+    <string name="peek_party_add_song">Magdagdag ng kanta</string>
+    <string name="peek_party_reactions">Mga reaksyon</string>
+    <string name="peek_party_reaction_fire">Apoy</string>
+    <string name="peek_party_reaction_heart">Puso</string>
+    <string name="peek_party_reaction_dance">Sumasayaw</string>
+    <string name="peek_party_reaction_cry">Umiiyak</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Bumoto para laktawan ang kantang ito</string>
+    <string name="peek_party_skip_unvote">Bawiin ang boto mong laktawan ito</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">%1$d boto pa para laktawan</item>
+        <item quantity="other">%1$d na boto pa para laktawan</item>
+    </plurals>
+    <string name="peek_party_skipping">Nilalaktawan ang kantang ito</string>
+    <string name="peek_party_paused_here">Naka-pause para sa iyo lang</string>
+    <string name="peek_party_paused_here_party">Tuloy ang party.</string>
+    <string name="peek_party_paused_here_listening">Tuloy ang musika ng kaibigan mo.</string>
+    <string name="peek_party_paused_all">Nag-pause si %1$s para sa lahat</string>
+    <string name="peek_party_paused_all_you">Nag-pause ka para sa lahat</string>
+    <string name="peek_party_paused">Naka-pause</string>
+    <string name="peek_party_back_to_live">Bumalik sa live</string>
+    <string name="peek_party_host_left">Umalis si %1$s. Ikaw na ang host at puwede ka nang lumipat ng bahagi sa kanta.</string>
+    <string name="peek_party_host_given">Ginawa kang host ni %1$s. Puwede ka nang lumipat ng bahagi sa kanta.</string>
+    <string name="peek_party_host_now">Ikaw na ang host at puwede ka nang lumipat ng bahagi sa kanta.</string>
+    <string name="peek_party_add_song_desc">Mapupunta ito sa “Mula sa party” kasama ang boto mo.</string>
+    <string name="peek_party_add">Idagdag</string>
+    <string name="peek_party_added">Naidagdag</string>
+    <string name="peek_party_search_failed">Hindi gumana ang paghahanap. Subukan ulit.</string>
+    <string name="peek_party_menu_add">Idagdag sa party</string>
+    <string name="peek_party_song_added">Nasa party na ang “%1$s”</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d kanta ang nasa party na</item>
+        <item quantity="other">%1$d na kanta ang nasa party na</item>
+    </plurals>
+    <string name="peek_party_song_known">Nasa party na ang “%1$s” at may boto mo na</string>
+    <string name="peek_party_song_playing">Tumutugtog na ngayon ang kantang iyan</string>
+    <string name="peek_party_song_too_many">Marami ka nang kantang naghihintay. Makakapagdagdag ka pa kapag tumugtog na ang ilan.</string>
+    <string name="peek_party_song_full">Wala nang lugar sa party para sa iba pang kanta ngayon</string>
+    <string name="peek_party_song_only_here">Hindi mapapatugtog sa party ang mga kantang naka-save sa iyong device</string>
+    <string name="peek_party_song_failed">Hindi maidagdag ang kanta. Subukan ulit.</string>
     <string name="peek_party_based_on">Batay sa Listen Together ng Metrolist</string>
     <string name="peek_friends_share_link">I-share ang link</string>
     <string name="peek_friends_link_title">Magdagdag ng kaibigan?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">Mga pahintulot</string>
     <string name="peek_companion_permission_ratings">Tingnan at baguhin ang mga rating</string>
     <string name="peek_companion_permission_history">Ipadala ang history ng pakikinig</string>
+    <string name="peek_companion_permission_friends">Tingnan ang mga rating ng mga kaibigan at ng komunidad</string>
     <string name="peek_companion_permission_allowed">Pinapayagan</string>
     <string name="peek_companion_permission_not_allowed">Hindi pinapayagan</string>
     <string name="peek_companion_permissions_hint">Para baguhin ang mga pahintulot, idiskonekta at ikonekta ulit</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Ang iyong friend link</string>
+    <string name="peek_companion_friend_link_description">Gamit ito, mapapadalhan ka ng iba ng friend request sa Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Mga playlist mula sa mga rating mo</string>
     <string name="peek_rating_playlists_description">Naglalagay ng mga playlist sa iyong library, gaya ng mga kantang binigyan mo ng 10, bagong mix bawat linggo at mga paboritong matagal mo nang hindi napapakinggan. Lumalabas ang bawat isa kapag may %1$d kanta na ito o higit pa. Hinahanap ang mga kanta sa YouTube Music sa background.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">50 Ngayong Linggo</string>
     <string name="peek_rating_playlist_weekly_description">50 random na kanta mula sa 500 na may pinakamataas mong rating, bago tuwing Lunes</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Patok sa mga Kaibigan</string>
+    <string name="peek_rating_playlist_loved_description">Mga kantang ni-rate ng mga kaibigan mo ng 8 o mas mataas sa Music Companion at hindi mo pa nare-rate</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Mga Nalimutang Hiyas</string>
     <string name="peek_rating_playlist_forgotten_description">Mga kantang ni-rate mo ng 8 o mas mataas at tatlong buwan nang hindi napapakinggan</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">Madalas kong hahanapin</string>
     <string name="peek_companion_rating_desc_10">Napakaraming beses kong hahanapin, paboritong kanta nang matagal-tagal</string>
     <string name="peek_companion_rating_zero_note">Hindi isasama ang kantang ito sa mga rating at bilang ng kanta sa Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Ano ang tingin ng iba</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Komunidad</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Babaan ang rating</string>
     <string name="peek_companion_rating_increase">Taasan ang rating</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">Hindi ma-load ang mga komento</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Mga komento sa YouTube</string>
-    <string name="peek_comments_setting_description">Basahin ang mga komento mula sa menu ng kanta at ng player. Naglo-load lang ang mga ito kapag binuksan mo</string>
+    <string name="peek_comments_setting_description">Basahin ang mga komento sa player at mula sa menu ng mga kanta. Naglo-load lang ang mga ito kapag binuksan mo</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Ipakita ang button ng mga komento</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

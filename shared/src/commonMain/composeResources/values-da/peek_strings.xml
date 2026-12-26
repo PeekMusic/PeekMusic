@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">Din vennekode, dine venner og ventende anmodninger slettes fra serveren. Bagefter får du en ny kode.</string>
     <string name="peek_friends_deleted">PeekParty-data er slettet</string>
     <string name="peek_party_rooms">Rum</string>
+    <string name="peek_party_intro">Lyt med hos dine venner, eller hold fest sammen.</string>
+    <string name="peek_party_start">Start en fest</string>
+    <string name="peek_party_start_desc">Alle kan tilføje numre og stemme.</string>
+    <string name="peek_party_who">Hvem vil du invitere?</string>
+    <string name="peek_party_filler">Hvad skal der spille, når ingen vælger noget?</string>
+    <string name="peek_party_filler_own">Min kø</string>
+    <string name="peek_party_filler_playlist">En playliste</string>
+    <string name="peek_party_filler_playlist_desc">Vælg en af dine playlister</string>
+    <string name="peek_party_filler_playlist_none">Du har ingen playlister med numre endnu</string>
+    <string name="peek_party_filler_playlist_failed">Playlisten “%1$s” kunne ikke indlæses. Din kø afspilles i stedet.</string>
+    <string name="peek_party_filler_nothing">Ingenting</string>
+    <string name="peek_party_filler_nothing_desc">Kun numre, I selv vælger</string>
+    <string name="peek_party_later">Andre kan deltage senere med et link.</string>
+    <string name="peek_party_start_action">Så kører vi</string>
+    <string name="peek_party_running">I gang nu</string>
+    <string name="peek_party_friend_hears">Lytter til “%1$s”</string>
+    <string name="peek_party_listen_in">Lyt med</string>
+    <string name="peek_party_code_title">Deltag med en kode eller et link</string>
+    <string name="peek_party_code_hint">I behøver ikke at være venner</string>
+    <string name="peek_party_code_field">Kode eller link</string>
+    <string name="peek_party_manage_friends">Tilføj og administrér venner</string>
+    <string name="peek_party_share_listening">Venner kan lytte med</string>
+    <string name="peek_party_share_listening_desc">De kan også se, hvad du afspiller.</string>
+    <string name="peek_party_share_listening_offline">Ikke mens du vises som offline</string>
+    <string name="peek_party_waiting_for">Venter på %1$s…</string>
+    <string name="peek_party_listening_to">Du lytter med hos %1$s</string>
+    <string name="peek_party_listeners">Lytter med: %1$s</string>
+    <string name="peek_party_listeners_hint">De hører det, du afspiller.</string>
+    <string name="peek_party_ask">Foreslå en fest</string>
+    <string name="peek_party_ask_hint">Vil du også vælge numre?</string>
+    <string name="peek_party_asked">Du har foreslået %1$s en fest.</string>
+    <string name="peek_party_stop_listening">Stop med at lytte med</string>
+    <string name="peek_party_request_title">%1$s vil gerne holde fest med dig</string>
+    <string name="peek_party_request_text">Alle, der lytter med, kan så tilføje numre og stemme. Din kø bliver, hvor den er, og fortsætter bagefter.</string>
+    <string name="peek_party_not_now">Ikke nu</string>
+    <string name="peek_party_is_party_now">I er til fest nu</string>
+    <string name="peek_party_declined">%1$s vil ikke holde fest lige nu</string>
+    <string name="peek_party_ask_failed">%1$s kan ikke spørges lige nu. Prøv igen om lidt.</string>
+    <string name="peek_party_listen_failed">Du kan ikke lytte med hos %1$s lige nu</string>
+    <string name="peek_party_listening_ended">%1$s deler ikke længere. Du lytter alene igen.</string>
+    <string name="peek_party_failed">Det virkede ikke. Prøv igen.</string>
+    <string name="peek_party_switch_message">Du er til en fest. Vil du forlade den og slutte dig til %1$s?</string>
+    <string name="peek_party_guest_title">Stop med at lytte med?</string>
+    <string name="peek_party_guest_message">Du hører det, din ven afspiller. Stop med at lytte med for at afspille din egen musik.</string>
     <string name="peek_friends_invite_decline">Afvis</string>
     <string name="peek_friends_invite_declined">%1$s har afvist din invitation</string>
+    <string name="peek_party_queue_party">Fra festen</string>
+    <string name="peek_party_queue_party_desc">Afspilles altid først. Flest stemmer ligger øverst, og står det lige, skiftes I.</string>
+    <string name="peek_party_queue_empty">Ingen numre endnu. Tryk på et nummer et vilkårligt sted i appen, så bliver det tilføjet her.</string>
+    <string name="peek_party_queue_then">Derefter fortsætter det med</string>
+    <string name="peek_party_queue_then_empty">Der venter ikke mere.</string>
+    <string name="peek_party_queue_sooner">Afspil før</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d nummer fra festen venter</item>
+        <item quantity="other">%1$d numre fra festen venter</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Tilføj numre og stem</string>
+    <string name="peek_party_host_queue">Køen hos %1$s</string>
+    <string name="peek_party_playing_now">Afspilles nu</string>
+    <string name="peek_party_plays_next">Afspilles som næste</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d person til festen</item>
+        <item quantity="other">%1$d personer til festen</item>
+    </plurals>
+    <string name="peek_party_people_show">Vis, hvem der er til festen</string>
+    <string name="peek_party_alone">Der er ikke andre her endnu</string>
+    <string name="peek_party_picked_by">Valgt af %1$s</string>
+    <string name="peek_party_picked_by_you">Valgt af dig</string>
+    <string name="peek_party_you">Dig</string>
+    <string name="peek_party_vote">Stem på %1$s</string>
+    <string name="peek_party_unvote">Fortryd din stemme på %1$s</string>
+    <string name="peek_party_remove_song">Fjern %1$s</string>
+    <string name="peek_party_add_song">Tilføj nummer</string>
+    <string name="peek_party_reactions">Reaktioner</string>
+    <string name="peek_party_reaction_fire">Ild</string>
+    <string name="peek_party_reaction_heart">Hjerte</string>
+    <string name="peek_party_reaction_dance">Danser</string>
+    <string name="peek_party_reaction_cry">Græder</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Stem for at springe nummeret over</string>
+    <string name="peek_party_skip_unvote">Fortryd din stemme for at springe over</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">%1$d stemme mere for at springe over</item>
+        <item quantity="other">%1$d stemmer mere for at springe over</item>
+    </plurals>
+    <string name="peek_party_skipping">Springer nummeret over</string>
+    <string name="peek_party_paused_here">Kun sat på pause hos dig</string>
+    <string name="peek_party_paused_here_party">Festen fortsætter.</string>
+    <string name="peek_party_paused_here_listening">Musikken fortsætter hos din ven.</string>
+    <string name="peek_party_paused_all">%1$s har sat på pause for alle</string>
+    <string name="peek_party_paused_all_you">Du har sat på pause for alle</string>
+    <string name="peek_party_paused">Sat på pause</string>
+    <string name="peek_party_back_to_live">Tilbage til live</string>
+    <string name="peek_party_host_left">%1$s er gået. Du er nu værten og kan spole.</string>
+    <string name="peek_party_host_given">%1$s har gjort dig til vært. Du kan spole nu.</string>
+    <string name="peek_party_host_now">Du er nu værten og kan spole.</string>
+    <string name="peek_party_add_song_desc">Det kommer i “Fra festen” med din stemme.</string>
+    <string name="peek_party_add">Tilføj</string>
+    <string name="peek_party_added">Tilføjet</string>
+    <string name="peek_party_search_failed">Søgningen virkede ikke. Prøv igen.</string>
+    <string name="peek_party_menu_add">Føj til festen</string>
+    <string name="peek_party_song_added">“%1$s” er med til festen</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d nummer er med til festen</item>
+        <item quantity="other">%1$d numre er med til festen</item>
+    </plurals>
+    <string name="peek_party_song_known">“%1$s” er allerede med til festen og har din stemme</string>
+    <string name="peek_party_song_playing">Det nummer afspilles lige nu</string>
+    <string name="peek_party_song_too_many">Du har allerede mange numre, der venter. Du kan tilføje flere, når nogle af dem er blevet afspillet.</string>
+    <string name="peek_party_song_full">Der er ikke plads til flere numre til festen lige nu</string>
+    <string name="peek_party_song_only_here">Numre, der ligger på din enhed, kan ikke afspilles til en fest</string>
+    <string name="peek_party_song_failed">Nummeret kunne ikke tilføjes. Prøv igen.</string>
     <string name="peek_party_based_on">Baseret på Listen Together fra Metrolist</string>
     <string name="peek_friends_share_link">Del link</string>
     <string name="peek_friends_link_title">Tilføj ven?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">Tilladelser</string>
     <string name="peek_companion_permission_ratings">Se og ændre bedømmelser</string>
     <string name="peek_companion_permission_history">Sende lyttehistorik</string>
+    <string name="peek_companion_permission_friends">Se bedømmelser fra venner og fællesskabet</string>
     <string name="peek_companion_permission_allowed">Tilladt</string>
     <string name="peek_companion_permission_not_allowed">Ikke tilladt</string>
     <string name="peek_companion_permissions_hint">Afbryd forbindelsen, og opret den igen for at ændre tilladelser</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Dit vennelink</string>
+    <string name="peek_companion_friend_link_description">Med det kan andre sende dig en venneanmodning på Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Playlister ud fra dine bedømmelser</string>
     <string name="peek_rating_playlists_description">Holder playlister klar i dit bibliotek, for eksempel dine 10'ere, et nyt mix hver uge og favoritter, du ikke har afspillet længe. Hver playliste vises fra %1$d numre. Numrene findes på YouTube Music i baggrunden.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">50 friske</string>
     <string name="peek_rating_playlist_weekly_description">50 tilfældige blandt dine 500 bedst bedømte numre, nye hver mandag</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Vennernes yndlinge</string>
+    <string name="peek_rating_playlist_loved_description">Numre, dine venner har bedømt til 8 eller højere på Music Companion, og som du endnu ikke har bedømt</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Glemte perler</string>
     <string name="peek_rating_playlist_forgotten_description">Numre, du har bedømt til 8 eller højere og ikke har afspillet i tre måneder</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">Søger ofte efter det</string>
     <string name="peek_companion_rating_desc_10">Søger aktivt efter det rigtig mange gange, yndlingsnummer i en periode</string>
     <string name="peek_companion_rating_zero_note">Dette nummer tæller ikke med i bedømmelser og antal numre på Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Hvad andre synes</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Fællesskabet</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Sænk bedømmelsen</string>
     <string name="peek_companion_rating_increase">Hæv bedømmelsen</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">Kommentarerne kunne ikke indlæses</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube-kommentarer</string>
-    <string name="peek_comments_setting_description">Læs kommentarer fra sangens og afspillerens menuer. De indlæses kun, når du åbner dem</string>
+    <string name="peek_comments_setting_description">Læs kommentarer i afspilleren og fra sangmenuerne. De indlæses kun, når du åbner dem</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Vis kommentarknap</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

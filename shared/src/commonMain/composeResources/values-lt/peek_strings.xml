@@ -113,8 +113,126 @@
     <string name="peek_friends_delete_confirm">Jūsų draugo kodas, draugai ir laukiantys kvietimai bus ištrinti iš serverio. Po to gausite naują kodą.</string>
     <string name="peek_friends_deleted">PeekParty duomenys ištrinti</string>
     <string name="peek_party_rooms">Kambariai</string>
+    <string name="peek_party_intro">Klausykitės kartu su draugais arba surenkite vakarėlį.</string>
+    <string name="peek_party_start">Pradėti vakarėlį</string>
+    <string name="peek_party_start_desc">Visi gali pridėti dainų ir balsuoti.</string>
+    <string name="peek_party_who">Ką norite pakviesti?</string>
+    <string name="peek_party_filler">Kas groja, kai niekas nieko nepasirenka?</string>
+    <string name="peek_party_filler_own">Mano eilė</string>
+    <string name="peek_party_filler_playlist">Grojaraštis</string>
+    <string name="peek_party_filler_playlist_desc">Pasirinkite vieną iš savo grojaraščių</string>
+    <string name="peek_party_filler_playlist_none">Dar neturite grojaraščių su dainomis</string>
+    <string name="peek_party_filler_playlist_failed">Nepavyko įkelti grojaraščio „%1$s“. Vietoj jo groja jūsų eilė.</string>
+    <string name="peek_party_filler_nothing">Niekas</string>
+    <string name="peek_party_filler_nothing_desc">Tik jūsų visų pasirinktos dainos</string>
+    <string name="peek_party_later">Kiti galės prisijungti vėliau su nuoroda.</string>
+    <string name="peek_party_start_action">Pirmyn</string>
+    <string name="peek_party_running">Vyksta dabar</string>
+    <string name="peek_party_friend_hears">Klausosi „%1$s“</string>
+    <string name="peek_party_listen_in">Klausytis kartu</string>
+    <string name="peek_party_code_title">Prisijungti su kodu arba nuoroda</string>
+    <string name="peek_party_code_hint">Nebūtina būti draugais</string>
+    <string name="peek_party_code_field">Kodas arba nuoroda</string>
+    <string name="peek_party_manage_friends">Pridėti ir tvarkyti draugus</string>
+    <string name="peek_party_share_listening">Draugai gali klausytis kartu</string>
+    <string name="peek_party_share_listening_desc">Jie taip pat mato, kas jums groja.</string>
+    <string name="peek_party_share_listening_offline">Negalima, kol rodoma, kad esate neprisijungęs</string>
+    <string name="peek_party_waiting_for">Laukiama: %1$s…</string>
+    <string name="peek_party_listening_to">Klausotės kartu su %1$s</string>
+    <string name="peek_party_listeners">Kartu klausosi: %1$s</string>
+    <string name="peek_party_listeners_hint">Jie girdi tai, ką leidžiate.</string>
+    <string name="peek_party_ask">Pasiūlyti vakarėlį</string>
+    <string name="peek_party_ask_hint">Norite ir jūs rinktis dainas?</string>
+    <string name="peek_party_asked">Pasiūlėte vakarėlį: %1$s.</string>
+    <string name="peek_party_stop_listening">Nebesiklausyti kartu</string>
+    <string name="peek_party_request_title">%1$s nori surengti vakarėlį su jumis</string>
+    <string name="peek_party_request_text">Tada visi, kas klausosi kartu, galės pridėti dainų ir balsuoti. Jūsų eilė išliks ir gros po jų.</string>
+    <string name="peek_party_not_now">Ne dabar</string>
+    <string name="peek_party_is_party_now">Dabar esate vakarėlyje</string>
+    <string name="peek_party_declined">%1$s šiuo metu nenori vakarėlio</string>
+    <string name="peek_party_ask_failed">Šiuo metu negalima pasiūlyti vakarėlio: %1$s. Netrukus bandykite dar kartą.</string>
+    <string name="peek_party_listen_failed">Šiuo metu negalite klausytis kartu su %1$s</string>
+    <string name="peek_party_listening_ended">%1$s nebesidalija muzika. Vėl klausotės savarankiškai.</string>
+    <string name="peek_party_failed">Nepavyko. Bandykite dar kartą.</string>
+    <string name="peek_party_switch_message">Esate vakarėlyje. Išeiti iš jo ir prisijungti prie %1$s?</string>
+    <string name="peek_party_guest_title">Nebesiklausyti kartu?</string>
+    <string name="peek_party_guest_message">Girdite tai, ką leidžia jūsų draugas. Norėdami leisti savo muziką, nustokite klausytis kartu.</string>
     <string name="peek_friends_invite_decline">Atmesti</string>
     <string name="peek_friends_invite_declined">Kvietimą atmetė: %1$s</string>
+    <string name="peek_party_queue_party">Iš vakarėlio</string>
+    <string name="peek_party_queue_party_desc">Visada groja pirmiausia. Viršuje – daugiausia balsų gavusios dainos, o balsams pasiskirsčius po lygiai keičiatės paeiliui.</string>
+    <string name="peek_party_queue_empty">Dainų dar nėra. Palieskite bet kurią dainą programėlėje, kad pridėtumėte ją čia.</string>
+    <string name="peek_party_queue_then">Toliau gros</string>
+    <string name="peek_party_queue_then_empty">Daugiau niekas nelaukia.</string>
+    <string name="peek_party_queue_sooner">Leisti anksčiau</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">Laukia %1$d vakarėlio daina</item>
+        <item quantity="few">Laukia %1$d vakarėlio dainos</item>
+        <item quantity="many">Laukia %1$d vakarėlio dainos</item>
+        <item quantity="other">Laukia %1$d vakarėlio dainų</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Pridėkite dainų ir balsuokite</string>
+    <string name="peek_party_host_queue">Eilė: %1$s</string>
+    <string name="peek_party_playing_now">Dabar groja</string>
+    <string name="peek_party_plays_next">Kita daina</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">Vakarėlyje %1$d žmogus</item>
+        <item quantity="few">Vakarėlyje %1$d žmonės</item>
+        <item quantity="many">Vakarėlyje %1$d žmogaus</item>
+        <item quantity="other">Vakarėlyje %1$d žmonių</item>
+    </plurals>
+    <string name="peek_party_people_show">Rodyti, kas yra vakarėlyje</string>
+    <string name="peek_party_alone">Čia dar nieko daugiau nėra</string>
+    <string name="peek_party_picked_by">Pasirinko %1$s</string>
+    <string name="peek_party_picked_by_you">Pasirinkote jūs</string>
+    <string name="peek_party_you">Jūs</string>
+    <string name="peek_party_vote">Balsuoti už „%1$s“</string>
+    <string name="peek_party_unvote">Atšaukti balsą už „%1$s“</string>
+    <string name="peek_party_remove_song">Pašalinti „%1$s“</string>
+    <string name="peek_party_add_song">Pridėti dainą</string>
+    <string name="peek_party_reactions">Reakcijos</string>
+    <string name="peek_party_reaction_fire">Ugnis</string>
+    <string name="peek_party_reaction_heart">Širdelė</string>
+    <string name="peek_party_reaction_dance">Šokis</string>
+    <string name="peek_party_reaction_cry">Ašaros</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Balsuoti už dainos praleidimą</string>
+    <string name="peek_party_skip_unvote">Atšaukti balsą už praleidimą</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Iki praleidimo trūksta %1$d balso</item>
+        <item quantity="few">Iki praleidimo trūksta %1$d balsų</item>
+        <item quantity="many">Iki praleidimo trūksta %1$d balso</item>
+        <item quantity="other">Iki praleidimo trūksta %1$d balsų</item>
+    </plurals>
+    <string name="peek_party_skipping">Daina praleidžiama</string>
+    <string name="peek_party_paused_here">Pristabdyta tik jums</string>
+    <string name="peek_party_paused_here_party">Vakarėlis tęsiasi.</string>
+    <string name="peek_party_paused_here_listening">Jūsų draugo muzika groja toliau.</string>
+    <string name="peek_party_paused_all">%1$s pristabdė visiems</string>
+    <string name="peek_party_paused_all_you">Pristabdėte visiems</string>
+    <string name="peek_party_paused">Pristabdyta</string>
+    <string name="peek_party_back_to_live">Grįžti į tiesioginį grojimą</string>
+    <string name="peek_party_host_left">%1$s paliko vakarėlį. Dabar esate šeimininkas ir galite prasukti dainas.</string>
+    <string name="peek_party_host_given">%1$s perdavė jums šeimininko vaidmenį. Dabar galite prasukti dainas.</string>
+    <string name="peek_party_host_now">Dabar esate šeimininkas ir galite prasukti dainas.</string>
+    <string name="peek_party_add_song_desc">Ji pateks į skiltį „Iš vakarėlio“ su jūsų balsu.</string>
+    <string name="peek_party_add">Pridėti</string>
+    <string name="peek_party_added">Pridėta</string>
+    <string name="peek_party_search_failed">Paieška nepavyko. Bandykite dar kartą.</string>
+    <string name="peek_party_menu_add">Pridėti prie vakarėlio</string>
+    <string name="peek_party_song_added">„%1$s“ pridėta prie vakarėlio</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">Prie vakarėlio pridėta %1$d daina</item>
+        <item quantity="few">Prie vakarėlio pridėtos %1$d dainos</item>
+        <item quantity="many">Prie vakarėlio pridėta %1$d dainos</item>
+        <item quantity="other">Prie vakarėlio pridėta %1$d dainų</item>
+    </plurals>
+    <string name="peek_party_song_known">„%1$s“ jau yra vakarėlyje ir turi jūsų balsą</string>
+    <string name="peek_party_song_playing">Ši daina groja dabar</string>
+    <string name="peek_party_song_too_many">Jau laukia daug jūsų dainų. Galėsite pridėti daugiau, kai kelios iš jų sugros.</string>
+    <string name="peek_party_song_full">Šiuo metu vakarėlyje nėra vietos daugiau dainų</string>
+    <string name="peek_party_song_only_here">Jūsų įrenginyje saugomų dainų negalima leisti vakarėlyje</string>
+    <string name="peek_party_song_failed">Nepavyko pridėti dainos. Bandykite dar kartą.</string>
     <string name="peek_party_based_on">Pagrįsta Metrolist funkcija Listen Together</string>
     <string name="peek_friends_share_link">Bendrinti nuorodą</string>
     <string name="peek_friends_link_title">Pridėti draugą?</string>
@@ -189,9 +307,13 @@
     <string name="peek_companion_permissions">Leidimai</string>
     <string name="peek_companion_permission_ratings">Matyti ir keisti įvertinimus</string>
     <string name="peek_companion_permission_history">Siųsti klausymo istoriją</string>
+    <string name="peek_companion_permission_friends">Matyti draugų ir bendruomenės įvertinimus</string>
     <string name="peek_companion_permission_allowed">Leidžiama</string>
     <string name="peek_companion_permission_not_allowed">Neleidžiama</string>
     <string name="peek_companion_permissions_hint">Norėdami pakeisti leidimus, atsiekite ir susiekite iš naujo</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Jūsų draugystės nuoroda</string>
+    <string name="peek_companion_friend_link_description">Su ja kiti gali jums išsiųsti draugystės kvietimą Music Companion svetainėje</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Grojaraščiai pagal jūsų įvertinimus</string>
     <string name="peek_rating_playlists_description">Palaiko grojaraščius jūsų bibliotekoje, pavyzdžiui, jūsų dešimtukus, kas savaitę naują rinkinį ir mėgstamas dainas, kurių seniai neklausėte. Kiekvienas atsiranda, kai dainų skaičius pasiekia bent %1$d. Dainų ieškoma YouTube Music fone.</string>
@@ -206,6 +328,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">50 šviežių dainų</string>
     <string name="peek_rating_playlist_weekly_description">50 atsitiktinių dainų iš 500 geriausiai jūsų įvertintų, kas pirmadienį vis naujos</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Draugų numylėtos</string>
+    <string name="peek_rating_playlist_loved_description">Dainos, kurias jūsų draugai Music Companion svetainėje įvertino 8 ar daugiau, o jūs dar neįvertinote</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Pamiršti perlai</string>
     <string name="peek_rating_playlist_forgotten_description">Dainos, kurias įvertinote 8 ar daugiau ir kurių neklausėte tris mėnesius</string>
@@ -273,6 +398,10 @@
     <string name="peek_companion_rating_desc_9">Dažnai ieškosiu</string>
     <string name="peek_companion_rating_desc_10">Labai dažnai specialiai ieškosiu, kurį laiką mėgstamiausia daina</string>
     <string name="peek_companion_rating_zero_note">Ši daina nebus įtraukta į Music Companion įvertinimus ir dainų skaičių</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Ką mano kiti</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Bendruomenė</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Sumažinti įvertinimą</string>
     <string name="peek_companion_rating_increase">Padidinti įvertinimą</string>
@@ -319,7 +448,7 @@
     <string name="peek_comments_failed">Nepavyko įkelti komentarų</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">„YouTube“ komentarai</string>
-    <string name="peek_comments_setting_description">Skaitykite komentarus iš dainos ir grotuvo meniu. Jie įkeliami tik juos atidarius</string>
+    <string name="peek_comments_setting_description">Skaitykite komentarus grotuve ir iš dainų meniu. Jie įkeliami tik juos atidarius</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Rodyti komentarų mygtuką</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

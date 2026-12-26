@@ -113,8 +113,122 @@
     <string name="peek_friends_delete_confirm">Tavs drauga kods, draugi un gaidošie pieprasījumi tiek dzēsti no servera. Pēc tam saņemsi jaunu kodu.</string>
     <string name="peek_friends_deleted">PeekParty dati ir dzēsti</string>
     <string name="peek_party_rooms">Telpas</string>
+    <string name="peek_party_intro">Klausies kopā ar draugiem vai rīkojiet kopīgu ballīti.</string>
+    <string name="peek_party_start">Sākt ballīti</string>
+    <string name="peek_party_start_desc">Visi var pievienot dziesmas un balsot.</string>
+    <string name="peek_party_who">Ko vēlies uzaicināt?</string>
+    <string name="peek_party_filler">Kas skan, kad neviens neko neizvēlas?</string>
+    <string name="peek_party_filler_own">Mana rinda</string>
+    <string name="peek_party_filler_playlist">Atskaņošanas saraksts</string>
+    <string name="peek_party_filler_playlist_desc">Izvēlies vienu no saviem atskaņošanas sarakstiem</string>
+    <string name="peek_party_filler_playlist_none">Tev vēl nav atskaņošanas sarakstu ar dziesmām</string>
+    <string name="peek_party_filler_playlist_failed">Atskaņošanas sarakstu “%1$s” neizdevās ielādēt. Tā vietā skan tava rinda.</string>
+    <string name="peek_party_filler_nothing">Nekas</string>
+    <string name="peek_party_filler_nothing_desc">Tikai jūsu visu izvēlētās dziesmas</string>
+    <string name="peek_party_later">Citi var pievienoties vēlāk ar saiti.</string>
+    <string name="peek_party_start_action">Aiziet</string>
+    <string name="peek_party_running">Notiek tagad</string>
+    <string name="peek_party_friend_hears">Klausās “%1$s”</string>
+    <string name="peek_party_listen_in">Klausīties līdzi</string>
+    <string name="peek_party_code_title">Pievienoties ar kodu vai saiti</string>
+    <string name="peek_party_code_hint">Jums nav jābūt draugiem</string>
+    <string name="peek_party_code_field">Kods vai saite</string>
+    <string name="peek_party_manage_friends">Pievienot un pārvaldīt draugus</string>
+    <string name="peek_party_share_listening">Draugi var klausīties līdzi</string>
+    <string name="peek_party_share_listening_desc">Viņi redz arī to, kas tev skan.</string>
+    <string name="peek_party_share_listening_offline">Nav pieejams, kamēr tevi rāda bezsaistē</string>
+    <string name="peek_party_waiting_for">Gaida: %1$s…</string>
+    <string name="peek_party_listening_to">Tu klausies kopā ar %1$s</string>
+    <string name="peek_party_listeners">Klausās līdzi: %1$s</string>
+    <string name="peek_party_listeners_hint">Viņi dzird to, ko tu atskaņo.</string>
+    <string name="peek_party_ask">Piedāvāt ballīti</string>
+    <string name="peek_party_ask_hint">Vai tu arī vēlies izvēlēties dziesmas?</string>
+    <string name="peek_party_asked">Tu piedāvāji ballīti: %1$s.</string>
+    <string name="peek_party_stop_listening">Vairs neklausīties līdzi</string>
+    <string name="peek_party_request_title">%1$s vēlas rīkot ballīti kopā ar tevi</string>
+    <string name="peek_party_request_text">Tad visi, kas klausās līdzi, varēs pievienot dziesmas un balsot. Tava rinda paliks un skanēs pēc tām.</string>
+    <string name="peek_party_not_now">Ne tagad</string>
+    <string name="peek_party_is_party_now">Tagad tu esi ballītē</string>
+    <string name="peek_party_declined">%1$s pašlaik nevēlas ballīti</string>
+    <string name="peek_party_ask_failed">Pašlaik nevar piedāvāt ballīti: %1$s. Pēc brīža mēģini vēlreiz.</string>
+    <string name="peek_party_listen_failed">Pašlaik nevari klausīties kopā ar %1$s</string>
+    <string name="peek_party_listening_ended">%1$s vairs nedalās ar mūziku. Tu atkal klausies savu mūziku.</string>
+    <string name="peek_party_failed">Tas neizdevās. Mēģini vēlreiz.</string>
+    <string name="peek_party_switch_message">Tu esi ballītē. Vai pamest to un pievienoties %1$s?</string>
+    <string name="peek_party_guest_title">Vai vairs neklausīties līdzi?</string>
+    <string name="peek_party_guest_message">Tu dzirdi to, ko atskaņo tavs draugs. Lai atskaņotu savu mūziku, beidz klausīties līdzi.</string>
     <string name="peek_friends_invite_decline">Noraidīt</string>
     <string name="peek_friends_invite_declined">Ielūgumu noraidīja: %1$s</string>
+    <string name="peek_party_queue_party">No ballītes</string>
+    <string name="peek_party_queue_party_desc">Vienmēr skan vispirms. Augšā ir dziesmas ar visvairāk balsīm, bet neizšķirta gadījumā jūs mijaties.</string>
+    <string name="peek_party_queue_empty">Dziesmu vēl nav. Pieskaries jebkurai dziesmai lietotnē, lai to pievienotu šeit.</string>
+    <string name="peek_party_queue_then">Pēc tam skanēs</string>
+    <string name="peek_party_queue_then_empty">Nekas cits negaida.</string>
+    <string name="peek_party_queue_sooner">Atskaņot agrāk</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="zero">Gaida %1$d dziesmu no ballītes</item>
+        <item quantity="one">Gaida %1$d dziesma no ballītes</item>
+        <item quantity="other">Gaida %1$d dziesmas no ballītes</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Pievieno dziesmas un balso</string>
+    <string name="peek_party_host_queue">Rinda: %1$s</string>
+    <string name="peek_party_playing_now">Tagad skan</string>
+    <string name="peek_party_plays_next">Skanēs nākamā</string>
+    <plurals name="peek_party_people">
+        <item quantity="zero">Ballītē ir %1$d cilvēku</item>
+        <item quantity="one">Ballītē ir %1$d cilvēks</item>
+        <item quantity="other">Ballītē ir %1$d cilvēki</item>
+    </plurals>
+    <string name="peek_party_people_show">Rādīt, kas ir ballītē</string>
+    <string name="peek_party_alone">Šeit vēl neviena cita nav</string>
+    <string name="peek_party_picked_by">Izvēlējās %1$s</string>
+    <string name="peek_party_picked_by_you">Tava izvēle</string>
+    <string name="peek_party_you">Tu</string>
+    <string name="peek_party_vote">Balsot par “%1$s”</string>
+    <string name="peek_party_unvote">Atsaukt balsi par “%1$s”</string>
+    <string name="peek_party_remove_song">Noņemt “%1$s”</string>
+    <string name="peek_party_add_song">Pievienot dziesmu</string>
+    <string name="peek_party_reactions">Reakcijas</string>
+    <string name="peek_party_reaction_fire">Uguns</string>
+    <string name="peek_party_reaction_heart">Sirds</string>
+    <string name="peek_party_reaction_dance">Deja</string>
+    <string name="peek_party_reaction_cry">Asaras</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Balsot par dziesmas izlaišanu</string>
+    <string name="peek_party_skip_unvote">Atsaukt balsi par izlaišanu</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="zero">Līdz izlaišanai vēl %1$d balsu</item>
+        <item quantity="one">Līdz izlaišanai vēl %1$d balss</item>
+        <item quantity="other">Līdz izlaišanai vēl %1$d balsis</item>
+    </plurals>
+    <string name="peek_party_skipping">Dziesma tiek izlaista</string>
+    <string name="peek_party_paused_here">Pauze tikai tev</string>
+    <string name="peek_party_paused_here_party">Ballīte turpinās.</string>
+    <string name="peek_party_paused_here_listening">Tava drauga mūzika skan tālāk.</string>
+    <string name="peek_party_paused_all">%1$s ieslēdza pauzi visiem</string>
+    <string name="peek_party_paused_all_you">Tu ieslēdzi pauzi visiem</string>
+    <string name="peek_party_paused">Pauze</string>
+    <string name="peek_party_back_to_live">Atpakaļ tiešraidē</string>
+    <string name="peek_party_host_left">%1$s pameta ballīti. Tagad ballīti vadi tu un vari pārtīt dziesmas.</string>
+    <string name="peek_party_host_given">%1$s nodeva tev ballītes vadību. Tagad vari pārtīt dziesmas.</string>
+    <string name="peek_party_host_now">Tagad ballīti vadi tu un vari pārtīt dziesmas.</string>
+    <string name="peek_party_add_song_desc">Tā nonāks sadaļā “No ballītes” ar tavu balsi.</string>
+    <string name="peek_party_add">Pievienot</string>
+    <string name="peek_party_added">Pievienota</string>
+    <string name="peek_party_search_failed">Meklēšana neizdevās. Mēģini vēlreiz.</string>
+    <string name="peek_party_menu_add">Pievienot ballītei</string>
+    <string name="peek_party_song_added">“%1$s” ir pievienota ballītei</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="zero">Ballītei pievienots %1$d dziesmu</item>
+        <item quantity="one">Ballītei pievienota %1$d dziesma</item>
+        <item quantity="other">Ballītei pievienotas %1$d dziesmas</item>
+    </plurals>
+    <string name="peek_party_song_known">“%1$s” jau ir ballītē, un tai ir tava balss</string>
+    <string name="peek_party_song_playing">Šī dziesma skan pašlaik</string>
+    <string name="peek_party_song_too_many">Jau gaida daudz tavu dziesmu. Varēsi pievienot vēl, kad dažas būs izskanējušas.</string>
+    <string name="peek_party_song_full">Ballītē pašlaik nav vietas citām dziesmām</string>
+    <string name="peek_party_song_only_here">Tavā ierīcē saglabātās dziesmas nevar atskaņot ballītē</string>
+    <string name="peek_party_song_failed">Dziesmu neizdevās pievienot. Mēģini vēlreiz.</string>
     <string name="peek_party_based_on">Balstīts uz Metrolist funkciju Listen Together</string>
     <string name="peek_friends_share_link">Kopīgot saiti</string>
     <string name="peek_friends_link_title">Vai pievienot draugu?</string>
@@ -189,9 +303,13 @@
     <string name="peek_companion_permissions">Atļaujas</string>
     <string name="peek_companion_permission_ratings">Skatīt un mainīt vērtējumus</string>
     <string name="peek_companion_permission_history">Sūtīt klausīšanās vēsturi</string>
+    <string name="peek_companion_permission_friends">Skatīt draugu un kopienas vērtējumus</string>
     <string name="peek_companion_permission_allowed">Atļauts</string>
     <string name="peek_companion_permission_not_allowed">Nav atļauts</string>
     <string name="peek_companion_permissions_hint">Lai mainītu atļaujas, atvieno kontu un savieno to vēlreiz</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Tava draudzības saite</string>
+    <string name="peek_companion_friend_link_description">Ar to citi var tev nosūtīt draudzības pieprasījumu vietnē Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Atskaņošanas saraksti no taviem vērtējumiem</string>
     <string name="peek_rating_playlists_description">Uztur atskaņošanas sarakstus tavā bibliotēkā, piemēram, tavus desmitniekus, jaunu izlasi katru nedēļu un iecienītas dziesmas, kuras sen nav atskaņotas. Katrs parādās, kad dziesmu skaits sasniedz vismaz %1$d. Dziesmas fonā tiek meklētas YouTube Music.</string>
@@ -206,6 +324,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">50 svaigas dziesmas</string>
     <string name="peek_rating_playlist_weekly_description">50 nejauši izvēlētas dziesmas no tavām 500 visaugstāk novērtētajām, jaunas katru pirmdienu</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Draugu iemīļotās</string>
+    <string name="peek_rating_playlist_loved_description">Dziesmas, kuras tavi draugi vietnē Music Companion novērtēja ar 8 vai vairāk un kurām vēl nav tava vērtējuma</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Aizmirstās pērles</string>
     <string name="peek_rating_playlist_forgotten_description">Dziesmas, kuras novērtēji ar 8 vai vairāk un kuras nav atskaņotas trīs mēnešus</string>
@@ -273,6 +394,10 @@
     <string name="peek_companion_rating_desc_9">Bieži meklēšu</string>
     <string name="peek_companion_rating_desc_10">Ļoti bieži īpaši meklēšu, kādu laiku mīļākā dziesma</string>
     <string name="peek_companion_rating_zero_note">Šī dziesma netiks iekļauta Music Companion vērtējumos un dziesmu skaitā</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Ko domā citi</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Kopiena</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Samazināt vērtējumu</string>
     <string name="peek_companion_rating_increase">Palielināt vērtējumu</string>
@@ -319,7 +444,7 @@
     <string name="peek_comments_failed">Komentārus neizdevās ielādēt</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube komentāri</string>
-    <string name="peek_comments_setting_description">Lasi komentārus no dziesmas un atskaņotāja izvēlnes. Tie tiek ielādēti tikai tad, kad tos atver</string>
+    <string name="peek_comments_setting_description">Lasi komentārus atskaņotājā un no dziesmu izvēlnēm. Tie tiek ielādēti tikai tad, kad tos atver</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Rādīt komentāru pogu</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">ඔබගේ මිතුරු කේතය, මිතුරන් සහ විවෘත ඉල්ලීම් සේවාදායකයෙන් මකා දැමේ. ඉන්පසු ඔබට නව කේතයක් ලැබේ.</string>
     <string name="peek_friends_deleted">PeekParty දත්ත මකන ලදි</string>
     <string name="peek_party_rooms">කාමර</string>
+    <string name="peek_party_intro">මිතුරන් සමඟ සවන් දෙන්න, නැතහොත් එක්ව සාදයක් පවත්වන්න.</string>
+    <string name="peek_party_start">සාදයක් අරඹන්න</string>
+    <string name="peek_party_start_desc">සැමට සිංදු එක් කර ඡන්දය දිය හැක.</string>
+    <string name="peek_party_who">ඔබට ආරාධනා කිරීමට අවශ්‍ය කාටද?</string>
+    <string name="peek_party_filler">කිසිවෙකු කිසිවක් තෝරා නොගත් විට වාදනය විය යුත්තේ කුමක්ද?</string>
+    <string name="peek_party_filler_own">මගේ පෝලිම</string>
+    <string name="peek_party_filler_playlist">ධාවන ලැයිස්තුවක්</string>
+    <string name="peek_party_filler_playlist_desc">ඔබගේ ධාවන ලැයිස්තුවක් තෝරන්න</string>
+    <string name="peek_party_filler_playlist_none">සිංදු සහිත ධාවන ලැයිස්තු ඔබට තවම නැත</string>
+    <string name="peek_party_filler_playlist_failed">“%1$s” ධාවන ලැයිස්තුව පූරණය කළ නොහැකි විය. ඒ වෙනුවට ඔබගේ පෝලිම වාදනය වේ.</string>
+    <string name="peek_party_filler_nothing">කිසිවක් නැත</string>
+    <string name="peek_party_filler_nothing_desc">ඔබ සැවොම තෝරන සිංදු පමණි</string>
+    <string name="peek_party_later">අනෙක් අයට පසුව සබැඳියකින් එක්විය හැක.</string>
+    <string name="peek_party_start_action">පටන් ගනිමු</string>
+    <string name="peek_party_running">දැන් සිදුවන දේ</string>
+    <string name="peek_party_friend_hears">“%1$s” අසමින්</string>
+    <string name="peek_party_listen_in">එක්ව සවන් දෙන්න</string>
+    <string name="peek_party_code_title">කේතයකින් හෝ සබැඳියකින් එක්වන්න</string>
+    <string name="peek_party_code_hint">ඔබ මිතුරන් වීම අවශ්‍ය නැත</string>
+    <string name="peek_party_code_field">කේතය හෝ සබැඳිය</string>
+    <string name="peek_party_manage_friends">මිතුරන් එක් කර කළමනාකරණය කරන්න</string>
+    <string name="peek_party_share_listening">මිතුරන්ට එක්ව සවන් දිය හැක</string>
+    <string name="peek_party_share_listening_desc">ඔබ වාදනය කරන දේ ද ඔවුන්ට පෙනේ.</string>
+    <string name="peek_party_share_listening_offline">ඔබ මාර්ගගත නැති ලෙස පෙනෙන විට නොහැක</string>
+    <string name="peek_party_waiting_for">%1$s සඳහා රැඳී සිටිමින්…</string>
+    <string name="peek_party_listening_to">%1$s සමඟ සවන් දෙමින්</string>
+    <string name="peek_party_listeners">එක්ව සවන් දෙන අය: %1$s</string>
+    <string name="peek_party_listeners_hint">ඔබ වාදනය කරන දේ ඔවුන්ට ඇසේ.</string>
+    <string name="peek_party_ask">සාදයක් ඉල්ලන්න</string>
+    <string name="peek_party_ask_hint">ඔබටත් සිංදු තෝරන්න අවශ්‍යද?</string>
+    <string name="peek_party_asked">ඔබ %1$s ගෙන් සාදයක් ඉල්ලුවා.</string>
+    <string name="peek_party_stop_listening">එක්ව සවන් දීම නවත්වන්න</string>
+    <string name="peek_party_request_title">%1$s ඔබ සමඟ සාදයක් පැවැත්වීමට කැමතියි</string>
+    <string name="peek_party_request_text">එවිට එක්ව සවන් දෙන සැමට සිංදු එක් කර ඡන්දය දිය හැක. ඔබගේ පෝලිම එලෙසම තිබී ඒ සිංදුවලට පසුව වාදනය වේ.</string>
+    <string name="peek_party_not_now">දැන් නොවේ</string>
+    <string name="peek_party_is_party_now">ඔබ දැන් සාදයක සිටී</string>
+    <string name="peek_party_declined">%1$s මේ මොහොතේ සාදයකට කැමති නැත</string>
+    <string name="peek_party_ask_failed">%1$s ගෙන් මේ මොහොතේ ඉල්ලිය නොහැක. මොහොතකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="peek_party_listen_failed">ඔබට මේ මොහොතේ %1$s සමඟ සවන් දිය නොහැක</string>
+    <string name="peek_party_listening_ended">%1$s බෙදාගැනීම නැවැත්වුවා. ඔබ නැවත තනිව සවන් දෙයි.</string>
+    <string name="peek_party_failed">එය සාර්ථක වූයේ නැත. නැවත උත්සාහ කරන්න.</string>
+    <string name="peek_party_switch_message">ඔබ සාදයක සිටී. එයින් ඉවත් වී %1$s සමඟ එක්වන්නද?</string>
+    <string name="peek_party_guest_title">එක්ව සවන් දීම නවත්වන්නද?</string>
+    <string name="peek_party_guest_message">ඔබට ඇසෙන්නේ ඔබගේ මිතුරා වාදනය කරන දේයි. ඔබගේම සංගීතය වාදනය කිරීමට, එක්ව සවන් දීම නවත්වන්න.</string>
     <string name="peek_friends_invite_decline">ප්‍රතික්ෂේප කරන්න</string>
     <string name="peek_friends_invite_declined">%1$s ඔබගේ ආරාධනාව ප්‍රතික්ෂේප කළා</string>
+    <string name="peek_party_queue_party">සාදයෙන්</string>
+    <string name="peek_party_queue_party_desc">සැමවිටම මුලින්ම වාදනය වේ. වැඩිම ඡන්ද ලැබූ සිංදු ඉහළින්, ඡන්ද සමාන වූ විට මාරුවෙන් මාරුවට.</string>
+    <string name="peek_party_queue_empty">තවම සිංදු නැත. මෙහි එක් කිරීමට යෙදුමේ ඕනෑම තැනක ඇති සිංදුවක් තට්ටු කරන්න.</string>
+    <string name="peek_party_queue_then">ඉන්පසු වාදනය වන්නේ</string>
+    <string name="peek_party_queue_then_empty">වෙන කිසිවක් පෝලිමේ නැත.</string>
+    <string name="peek_party_queue_sooner">කලින් වාදනය කරන්න</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">සාදයේ සිංදු %1$dක් පෝලිමේ ඇත</item>
+        <item quantity="other">සාදයේ සිංදු %1$dක් පෝලිමේ ඇත</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">සිංදු එක් කර ඡන්දය දෙන්න</string>
+    <string name="peek_party_host_queue">%1$s ගේ පෝලිම</string>
+    <string name="peek_party_playing_now">දැන් වාදනය වේ</string>
+    <string name="peek_party_plays_next">ඊළඟට වාදනය වේ</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">සාදයේ සිටින පිරිස: %1$d</item>
+        <item quantity="other">සාදයේ සිටින පිරිස: %1$d</item>
+    </plurals>
+    <string name="peek_party_people_show">සාදයේ සිටින අය පෙන්වන්න</string>
+    <string name="peek_party_alone">තවම මෙහි වෙන කිසිවෙකු නැත</string>
+    <string name="peek_party_picked_by">%1$s තේරූ සිංදුව</string>
+    <string name="peek_party_picked_by_you">ඔබ තේරූ සිංදුව</string>
+    <string name="peek_party_you">ඔබ</string>
+    <string name="peek_party_vote">%1$s සඳහා ඡන්දය දෙන්න</string>
+    <string name="peek_party_unvote">%1$s සඳහා දුන් ඡන්දය ආපසු ගන්න</string>
+    <string name="peek_party_remove_song">%1$s ඉවත් කරන්න</string>
+    <string name="peek_party_add_song">සිංදුව එක් කරන්න</string>
+    <string name="peek_party_reactions">ප්‍රතිචාර</string>
+    <string name="peek_party_reaction_fire">ගින්දර</string>
+    <string name="peek_party_reaction_heart">හදවත</string>
+    <string name="peek_party_reaction_dance">නැටීම</string>
+    <string name="peek_party_reaction_cry">හැඬීම</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">මෙම සිංදුව මඟ හැරීමට ඡන්දය දෙන්න</string>
+    <string name="peek_party_skip_unvote">මඟ හැරීමට දුන් ඡන්දය ආපසු ගන්න</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">මඟ හැරීමට තව ඡන්ද %1$dක් අවශ්‍යයි</item>
+        <item quantity="other">මඟ හැරීමට තව ඡන්ද %1$dක් අවශ්‍යයි</item>
+    </plurals>
+    <string name="peek_party_skipping">මෙම සිංදුව මඟ හරිමින්</string>
+    <string name="peek_party_paused_here">ඔබට පමණක් විරාම කර ඇත</string>
+    <string name="peek_party_paused_here_party">සාදය දිගටම පවතී.</string>
+    <string name="peek_party_paused_here_listening">ඔබගේ මිතුරාගේ සංගීතය දිගටම වාදනය වේ.</string>
+    <string name="peek_party_paused_all">%1$s සැමට විරාම කළා</string>
+    <string name="peek_party_paused_all_you">ඔබ සැමට විරාම කළා</string>
+    <string name="peek_party_paused">විරාම කර ඇත</string>
+    <string name="peek_party_back_to_live">සජීවී වාදනයට ආපසු යන්න</string>
+    <string name="peek_party_host_left">%1$s ඉවත් වුණා. දැන් සත්කාරක ඔබයි, ඔබට සිංදුව ඉදිරියට හෝ පසුපසට ගෙන යා හැක.</string>
+    <string name="peek_party_host_given">%1$s ඔබව සත්කාරක කළා. දැන් ඔබට සිංදුව ඉදිරියට හෝ පසුපසට ගෙන යා හැක.</string>
+    <string name="peek_party_host_now">දැන් සත්කාරක ඔබයි, ඔබට සිංදුව ඉදිරියට හෝ පසුපසට ගෙන යා හැක.</string>
+    <string name="peek_party_add_song_desc">එය ඔබගේ ඡන්දයත් සමඟ “සාදයෙන්” කොටසට එක් වේ.</string>
+    <string name="peek_party_add">එක් කරන්න</string>
+    <string name="peek_party_added">එක් කළා</string>
+    <string name="peek_party_search_failed">සෙවීම සාර්ථක වූයේ නැත. නැවත උත්සාහ කරන්න.</string>
+    <string name="peek_party_menu_add">සාදයට එක් කරන්න</string>
+    <string name="peek_party_song_added">“%1$s” සාදයේ ඇත</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">සිංදු %1$dක් සාදයේ ඇත</item>
+        <item quantity="other">සිංදු %1$dක් සාදයේ ඇත</item>
+    </plurals>
+    <string name="peek_party_song_known">“%1$s” දැනටමත් සාදයේ ඇති අතර එයට ඔබගේ ඡන්දය ද ඇත</string>
+    <string name="peek_party_song_playing">එම සිංදුව දැන් වාදනය වෙමින් පවතී</string>
+    <string name="peek_party_song_too_many">ඔබගේ සිංදු බොහොමයක් පෝලිමේ ඇත. කිහිපයක් වාදනය වූ පසු ඔබට තවත් එක් කළ හැක.</string>
+    <string name="peek_party_song_full">සාදයේ තවත් සිංදු සඳහා දැන් ඉඩ නැත</string>
+    <string name="peek_party_song_only_here">ඔබගේ උපාංගයේ ගබඩා කර ඇති සිංදු සාදයක වාදනය කළ නොහැක</string>
+    <string name="peek_party_song_failed">සිංදුව එක් කළ නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
     <string name="peek_party_based_on">Metrolist හි Listen Together මත පදනම් වේ</string>
     <string name="peek_friends_share_link">සබැඳිය බෙදාගන්න</string>
     <string name="peek_friends_link_title">මිතුරා එක් කරන්නද?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">අවසර</string>
     <string name="peek_companion_permission_ratings">ශ්‍රේණිගත කිරීම් බැලීම සහ වෙනස් කිරීම</string>
     <string name="peek_companion_permission_history">සවන් දීමේ ඉතිහාසය යැවීම</string>
+    <string name="peek_companion_permission_friends">මිතුරන්ගේ සහ ප්‍රජාවගේ ශ්‍රේණිගත කිරීම් බැලීම</string>
     <string name="peek_companion_permission_allowed">අවසර ඇත</string>
     <string name="peek_companion_permission_not_allowed">අවසර නැත</string>
     <string name="peek_companion_permissions_hint">අවසර වෙනස් කිරීමට, විසන්ධි කර නැවත සම්බන්ධ කරන්න</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">ඔබගේ මිතුරු සබැඳිය</string>
+    <string name="peek_companion_friend_link_description">එයින් අනෙක් අයට Music Companion හි ඔබට මිතුරු ඉල්ලීමක් එවිය හැක</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">ඔබගේ ශ්‍රේණිගත කිරීම් මත සෑදූ ධාවන ලැයිස්තු</string>
     <string name="peek_rating_playlists_description">ඔබ 10 ලබා දුන් සිංදු, සෑම සතියකම නව මිශ්‍රණයක් සහ කලකින් වාදනය නොකළ ප්‍රියතම සිංදු වැනි ධාවන ලැයිස්තු ඔබගේ පුස්තකාලයේ තබාගනී. සිංදු ගණන අවම වශයෙන් %1$d වූ විට එක් එක් ලැයිස්තුව දිස්වේ. සිංදු පසුබිමින් YouTube Music හි සොයනු ලැබේ.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">මේ සතියේ 50</string>
     <string name="peek_rating_playlist_weekly_description">ඔබ ඉහළින්ම ශ්‍රේණිගත කළ සිංදු 500න් අහඹු ලෙස තෝරාගත් සිංදු 50ක්, සෑම සඳුදාවකම අලුත් වේ</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">මිතුරන්ගේ හිත ගිය සිංදු</string>
+    <string name="peek_rating_playlist_loved_description">Music Companion හි ඔබගේ මිතුරන් 8 හෝ ඊට වැඩියෙන් ශ්‍රේණිගත කළ, ඔබ තවම ශ්‍රේණිගත කර නැති සිංදු</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">අමතක වූ මැණික්</string>
     <string name="peek_rating_playlist_forgotten_description">ඔබ 8 හෝ ඊට වැඩියෙන් ශ්‍රේණිගත කළ, මාස තුනක් තිස්සේ වාදනය නොකළ සිංදු</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">නිතර හොයාගෙන අහනවා</string>
     <string name="peek_companion_rating_desc_10">බොහෝ වාර ගණනක් උනන්දුවෙන් හොයාගෙන අහනවා, කාලයක් යනකම් ප්‍රියතම සිංදුව</string>
     <string name="peek_companion_rating_zero_note">Music Companion හි ශ්‍රේණිගත කිරීම්වලට සහ සිංදු ගණනට මෙම සිංදුව ඇතුළත් නොවේ</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">අනෙක් අය සිතන දේ</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">ප්‍රජාව</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">ශ්‍රේණිගත කිරීම අඩු කරන්න</string>
     <string name="peek_companion_rating_increase">ශ්‍රේණිගත කිරීම වැඩි කරන්න</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">අදහස් පූරණය කළ නොහැකි විය</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube අදහස්</string>
-    <string name="peek_comments_setting_description">සිංදු සහ ධාවක මෙනු වලින් අදහස් කියවන්න. ඔබ විවෘත කළ විට පමණක් ඒවා පූරණය වේ</string>
+    <string name="peek_comments_setting_description">ධාවකයේ සහ සිංදු මෙනු වලින් අදහස් කියවන්න. ඔබ විවෘත කළ විට පමණක් ඒවා පූරණය වේ</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">අදහස් බොත්තම පෙන්වන්න</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

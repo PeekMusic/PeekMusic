@@ -113,8 +113,126 @@
     <string name="peek_friends_delete_confirm">Váš kód priateľa, priatelia a čakajúce žiadosti sa odstránia zo servera. Potom dostanete nový kód.</string>
     <string name="peek_friends_deleted">Údaje PeekParty boli odstránené</string>
     <string name="peek_party_rooms">Miestnosti</string>
+    <string name="peek_party_intro">Počúvajte spolu s priateľmi alebo si urobte spoločnú párty.</string>
+    <string name="peek_party_start">Spustiť párty</string>
+    <string name="peek_party_start_desc">Všetci môžu pridávať skladby a hlasovať.</string>
+    <string name="peek_party_who">Koho chcete pozvať?</string>
+    <string name="peek_party_filler">Čo bude hrať, keď nikto nič nevyberie?</string>
+    <string name="peek_party_filler_own">Môj front</string>
+    <string name="peek_party_filler_playlist">Playlist</string>
+    <string name="peek_party_filler_playlist_desc">Vyberte jeden zo svojich playlistov</string>
+    <string name="peek_party_filler_playlist_none">Zatiaľ nemáte žiadne playlisty so skladbami</string>
+    <string name="peek_party_filler_playlist_failed">Playlist „%1$s“ sa nepodarilo načítať. Namiesto neho hrá váš front.</string>
+    <string name="peek_party_filler_nothing">Nič</string>
+    <string name="peek_party_filler_nothing_desc">Iba skladby, ktoré spoločne vyberiete</string>
+    <string name="peek_party_later">Ostatní sa môžu pripojiť neskôr pomocou odkazu.</string>
+    <string name="peek_party_start_action">Ideme na to</string>
+    <string name="peek_party_running">Práve prebieha</string>
+    <string name="peek_party_friend_hears">Počúva „%1$s“</string>
+    <string name="peek_party_listen_in">Počúvať spolu</string>
+    <string name="peek_party_code_title">Pripojiť sa pomocou kódu alebo odkazu</string>
+    <string name="peek_party_code_hint">Nemusíte byť priatelia</string>
+    <string name="peek_party_code_field">Kód alebo odkaz</string>
+    <string name="peek_party_manage_friends">Pridať a spravovať priateľov</string>
+    <string name="peek_party_share_listening">Priatelia môžu počúvať s vami</string>
+    <string name="peek_party_share_listening_desc">Uvidia aj to, čo prehrávate.</string>
+    <string name="peek_party_share_listening_offline">Nedostupné, keď sa zobrazujete ako offline</string>
+    <string name="peek_party_waiting_for">Čaká sa na: %1$s…</string>
+    <string name="peek_party_listening_to">Počúvate to, čo prehráva %1$s</string>
+    <string name="peek_party_listeners">Počúvajú s vami: %1$s</string>
+    <string name="peek_party_listeners_hint">Počujú to, čo prehrávate.</string>
+    <string name="peek_party_ask">Navrhnúť párty</string>
+    <string name="peek_party_ask_hint">Chcete tiež vyberať skladby?</string>
+    <string name="peek_party_asked">Návrh na párty odoslaný: %1$s.</string>
+    <string name="peek_party_stop_listening">Ukončiť spoločné počúvanie</string>
+    <string name="peek_party_request_title">%1$s chce s vami urobiť párty</string>
+    <string name="peek_party_request_text">Všetci, ktorí počúvajú s vami, potom môžu pridávať skladby a hlasovať. Váš front zostane a bude hrať po nich.</string>
+    <string name="peek_party_not_now">Teraz nie</string>
+    <string name="peek_party_is_party_now">Teraz ste na párty</string>
+    <string name="peek_party_declined">%1$s teraz nemá o párty záujem</string>
+    <string name="peek_party_ask_failed">Návrh sa teraz nedá odoslať: %1$s. Skúste to o chvíľu znova.</string>
+    <string name="peek_party_listen_failed">Spoločné počúvanie teraz nie je možné: %1$s</string>
+    <string name="peek_party_listening_ended">%1$s už nezdieľa hudbu. Spoločné počúvanie sa skončilo.</string>
+    <string name="peek_party_failed">Nepodarilo sa to. Skúste to znova.</string>
+    <string name="peek_party_switch_message">Ste na párty. Opustiť ju a pripojiť sa: %1$s?</string>
+    <string name="peek_party_guest_title">Ukončiť spoločné počúvanie?</string>
+    <string name="peek_party_guest_message">Počujete to, čo prehráva druhá osoba. Ak chcete prehrávať vlastnú hudbu, ukončite spoločné počúvanie.</string>
     <string name="peek_friends_invite_decline">Odmietnuť</string>
     <string name="peek_friends_invite_declined">Pozvánka odmietnutá: %1$s</string>
+    <string name="peek_party_queue_party">Z párty</string>
+    <string name="peek_party_queue_party_desc">Hrá vždy ako prvé. Navrchu sú skladby s najvyšším počtom hlasov, pri zhode sa striedate.</string>
+    <string name="peek_party_queue_empty">Zatiaľ žiadne skladby. Klepnutím na skladbu kdekoľvek v aplikácii ju sem pridáte.</string>
+    <string name="peek_party_queue_then">Potom nasleduje</string>
+    <string name="peek_party_queue_then_empty">Nič ďalšie nečaká.</string>
+    <string name="peek_party_queue_sooner">Prehrať skôr</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d skladba z párty čaká</item>
+        <item quantity="few">%1$d skladby z párty čakajú</item>
+        <item quantity="many">%1$d skladby z párty čaká</item>
+        <item quantity="other">%1$d skladieb z párty čaká</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Pridávajte skladby a hlasujte</string>
+    <string name="peek_party_host_queue">Front: %1$s</string>
+    <string name="peek_party_playing_now">Práve hrá</string>
+    <string name="peek_party_plays_next">Hrá ako ďalšia</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d osoba na párty</item>
+        <item quantity="few">%1$d osoby na párty</item>
+        <item quantity="many">%1$d osoby na párty</item>
+        <item quantity="other">%1$d osôb na párty</item>
+    </plurals>
+    <string name="peek_party_people_show">Zobraziť, kto je na párty</string>
+    <string name="peek_party_alone">Zatiaľ tu nikto ďalší nie je</string>
+    <string name="peek_party_picked_by">Výber: %1$s</string>
+    <string name="peek_party_picked_by_you">Váš výber</string>
+    <string name="peek_party_you">Vy</string>
+    <string name="peek_party_vote">Hlasovať za %1$s</string>
+    <string name="peek_party_unvote">Vziať späť hlas za %1$s</string>
+    <string name="peek_party_remove_song">Odstrániť %1$s</string>
+    <string name="peek_party_add_song">Pridať skladbu</string>
+    <string name="peek_party_reactions">Reakcie</string>
+    <string name="peek_party_reaction_fire">Oheň</string>
+    <string name="peek_party_reaction_heart">Srdce</string>
+    <string name="peek_party_reaction_dance">Tanec</string>
+    <string name="peek_party_reaction_cry">Plač</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Hlasovať za preskočenie skladby</string>
+    <string name="peek_party_skip_unvote">Vziať späť hlas za preskočenie</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Ešte %1$d hlas na preskočenie</item>
+        <item quantity="few">Ešte %1$d hlasy na preskočenie</item>
+        <item quantity="many">Ešte %1$d hlasu na preskočenie</item>
+        <item quantity="other">Ešte %1$d hlasov na preskočenie</item>
+    </plurals>
+    <string name="peek_party_skipping">Skladba sa preskakuje</string>
+    <string name="peek_party_paused_here">Pozastavené iba u vás</string>
+    <string name="peek_party_paused_here_party">Párty pokračuje.</string>
+    <string name="peek_party_paused_here_listening">U druhej osoby hudba hrá ďalej.</string>
+    <string name="peek_party_paused_all">%1$s: pauza pre všetkých</string>
+    <string name="peek_party_paused_all_you">Pozastavili ste prehrávanie pre všetkých</string>
+    <string name="peek_party_paused">Pozastavené</string>
+    <string name="peek_party_back_to_live">Späť k živému počúvaniu</string>
+    <string name="peek_party_host_left">%1$s opúšťa párty. Teraz ste hostiteľom vy a môžete sa posúvať v skladbe.</string>
+    <string name="peek_party_host_given">%1$s vám odovzdáva úlohu hostiteľa. Teraz sa môžete posúvať v skladbe.</string>
+    <string name="peek_party_host_now">Teraz ste hostiteľom a môžete sa posúvať v skladbe.</string>
+    <string name="peek_party_add_song_desc">Pridá sa do časti „Z párty“ s vaším hlasom.</string>
+    <string name="peek_party_add">Pridať</string>
+    <string name="peek_party_added">Pridané</string>
+    <string name="peek_party_search_failed">Vyhľadávanie zlyhalo. Skúste to znova.</string>
+    <string name="peek_party_menu_add">Pridať na párty</string>
+    <string name="peek_party_song_added">Skladba „%1$s“ je na párty</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d skladba je na párty</item>
+        <item quantity="few">%1$d skladby sú na párty</item>
+        <item quantity="many">%1$d skladby je na párty</item>
+        <item quantity="other">%1$d skladieb je na párty</item>
+    </plurals>
+    <string name="peek_party_song_known">Skladba „%1$s“ už na párty je a má váš hlas</string>
+    <string name="peek_party_song_playing">Táto skladba práve hrá</string>
+    <string name="peek_party_song_too_many">Čaká už veľa vašich skladieb. Ďalšie môžete pridať, keď sa niektoré prehrajú.</string>
+    <string name="peek_party_song_full">Na párty teraz nie je miesto pre ďalšie skladby</string>
+    <string name="peek_party_song_only_here">Skladby uložené vo vašom zariadení sa na párty nedajú prehrávať</string>
+    <string name="peek_party_song_failed">Skladbu sa nepodarilo pridať. Skúste to znova.</string>
     <string name="peek_party_based_on">Založené na Listen Together z Metrolist</string>
     <string name="peek_friends_share_link">Zdieľať odkaz</string>
     <string name="peek_friends_link_title">Pridať priateľa?</string>
@@ -189,9 +307,13 @@
     <string name="peek_companion_permissions">Povolenia</string>
     <string name="peek_companion_permission_ratings">Zobrazenie a zmena hodnotení</string>
     <string name="peek_companion_permission_history">Odosielanie histórie počúvania</string>
+    <string name="peek_companion_permission_friends">Zobrazenie hodnotení od priateľov a komunity</string>
     <string name="peek_companion_permission_allowed">Povolené</string>
     <string name="peek_companion_permission_not_allowed">Nepovolené</string>
     <string name="peek_companion_permissions_hint">Ak chcete zmeniť povolenia, odpojte účet a znova ho prepojte</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Váš odkaz pre priateľov</string>
+    <string name="peek_companion_friend_link_description">Ostatní vám cez neho môžu poslať žiadosť o priateľstvo na Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Playlisty z vašich hodnotení</string>
     <string name="peek_rating_playlists_description">Udržiava vo vašej knižnici playlisty, napríklad vaše desiatky, každý týždeň nový mix a obľúbené skladby, ktoré ste dlho nehrali. Každý sa objaví, keď počet skladieb dosiahne aspoň %1$d. Skladby sa vyhľadávajú na YouTube Music na pozadí.</string>
@@ -206,6 +328,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Čerstvá päťdesiatka</string>
     <string name="peek_rating_playlist_weekly_description">50 náhodných skladieb z vašich 500 najlepšie hodnotených, každý pondelok nové</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Srdcovky priateľov</string>
+    <string name="peek_rating_playlist_loved_description">Skladby, ktoré vaši priatelia na Music Companion ohodnotili 8 alebo vyššie a vy ste ich ešte neohodnotili</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Zabudnuté perly</string>
     <string name="peek_rating_playlist_forgotten_description">Skladby, ktoré ste ohodnotili 8 alebo vyššie a tri mesiace ste ich nehrali</string>
@@ -273,6 +398,10 @@
     <string name="peek_companion_rating_desc_9">Budem ju často vyhľadávať</string>
     <string name="peek_companion_rating_desc_10">Budem ju cielene vyhľadávať stále dookola, na istý čas moja najobľúbenejšia skladba</string>
     <string name="peek_companion_rating_zero_note">Táto skladba sa na Music Companion nezapočíta do hodnotení ani do počtu skladieb</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Čo si myslia ostatní</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Komunita</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Znížiť hodnotenie</string>
     <string name="peek_companion_rating_increase">Zvýšiť hodnotenie</string>
@@ -319,7 +448,7 @@
     <string name="peek_comments_failed">Komentáre sa nepodarilo načítať</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Komentáre z YouTube</string>
-    <string name="peek_comments_setting_description">Čítajte komentáre z ponuky skladby a prehrávača. Načítajú sa, až keď ich otvoríte</string>
+    <string name="peek_comments_setting_description">Čítajte komentáre v prehrávači a z ponúk skladieb. Načítajú sa, až keď ich otvoríte</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Zobraziť tlačidlo komentárov</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

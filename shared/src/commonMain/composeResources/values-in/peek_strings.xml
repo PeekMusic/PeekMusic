@@ -113,8 +113,114 @@
     <string name="peek_friends_delete_confirm">Kode teman, teman, dan permintaan yang tertunda akan dihapus dari server. Setelah itu kamu akan mendapat kode baru.</string>
     <string name="peek_friends_deleted">Data PeekParty dihapus</string>
     <string name="peek_party_rooms">Ruang</string>
+    <string name="peek_party_intro">Ikut mendengarkan bersama teman atau adakan pesta bareng.</string>
+    <string name="peek_party_start">Mulai pesta</string>
+    <string name="peek_party_start_desc">Semua orang bisa menambahkan lagu dan memberi suara.</string>
+    <string name="peek_party_who">Siapa yang ingin kamu undang?</string>
+    <string name="peek_party_filler">Apa yang diputar saat tidak ada yang memilih?</string>
+    <string name="peek_party_filler_own">Antreanku</string>
+    <string name="peek_party_filler_playlist">Sebuah playlist</string>
+    <string name="peek_party_filler_playlist_desc">Pilih salah satu playlist-mu</string>
+    <string name="peek_party_filler_playlist_none">Kamu belum punya playlist yang berisi lagu</string>
+    <string name="peek_party_filler_playlist_failed">Playlist “%1$s” tidak dapat dimuat. Sebagai gantinya, antreanmu yang diputar.</string>
+    <string name="peek_party_filler_nothing">Tidak ada</string>
+    <string name="peek_party_filler_nothing_desc">Hanya lagu yang kalian pilih</string>
+    <string name="peek_party_later">Yang lain bisa bergabung nanti lewat tautan.</string>
+    <string name="peek_party_start_action">Ayo mulai</string>
+    <string name="peek_party_running">Sedang berlangsung</string>
+    <string name="peek_party_friend_hears">Mendengarkan “%1$s”</string>
+    <string name="peek_party_listen_in">Ikut dengar</string>
+    <string name="peek_party_code_title">Gabung dengan kode atau tautan</string>
+    <string name="peek_party_code_hint">Kalian tidak harus berteman</string>
+    <string name="peek_party_code_field">Kode atau tautan</string>
+    <string name="peek_party_manage_friends">Tambah dan kelola teman</string>
+    <string name="peek_party_share_listening">Teman bisa ikut mendengarkan</string>
+    <string name="peek_party_share_listening_desc">Mereka juga melihat apa yang sedang kamu putar.</string>
+    <string name="peek_party_share_listening_offline">Tidak bisa selama kamu tampil offline</string>
+    <string name="peek_party_waiting_for">Menunggu %1$s…</string>
+    <string name="peek_party_listening_to">Ikut mendengarkan bersama %1$s</string>
+    <string name="peek_party_listeners">Ikut mendengarkan: %1$s</string>
+    <string name="peek_party_listeners_hint">Mereka mendengar apa yang kamu putar.</string>
+    <string name="peek_party_ask">Ajak berpesta</string>
+    <string name="peek_party_ask_hint">Mau ikut memilih lagu?</string>
+    <string name="peek_party_asked">Kamu mengajak %1$s berpesta.</string>
+    <string name="peek_party_stop_listening">Berhenti ikut mendengarkan</string>
+    <string name="peek_party_request_title">%1$s ingin berpesta denganmu</string>
+    <string name="peek_party_request_text">Semua yang ikut mendengarkan nanti bisa menambahkan lagu dan memberi suara. Antreanmu tetap ada dan diputar setelahnya.</string>
+    <string name="peek_party_not_now">Jangan sekarang</string>
+    <string name="peek_party_is_party_now">Kalian sekarang ada di pesta</string>
+    <string name="peek_party_declined">%1$s sedang tidak ingin berpesta</string>
+    <string name="peek_party_ask_failed">%1$s tidak bisa diajak saat ini. Coba lagi sebentar lagi.</string>
+    <string name="peek_party_listen_failed">Kamu tidak bisa ikut mendengarkan bersama %1$s saat ini</string>
+    <string name="peek_party_listening_ended">%1$s berhenti berbagi. Kamu kembali mendengarkan sendiri.</string>
+    <string name="peek_party_failed">Tidak berhasil. Coba lagi.</string>
+    <string name="peek_party_switch_message">Kamu sedang di pesta. Keluar dan bergabung dengan %1$s?</string>
+    <string name="peek_party_guest_title">Berhenti ikut mendengarkan?</string>
+    <string name="peek_party_guest_message">Kamu mendengar apa yang diputar temanmu. Untuk memutar musikmu sendiri, berhentilah ikut mendengarkan.</string>
     <string name="peek_friends_invite_decline">Tolak</string>
     <string name="peek_friends_invite_declined">%1$s menolak undangan</string>
+    <string name="peek_party_queue_party">Dari pesta</string>
+    <string name="peek_party_queue_party_desc">Selalu diputar lebih dulu. Suara terbanyak ada di atas, dan kalau seri, kalian bergiliran.</string>
+    <string name="peek_party_queue_empty">Belum ada lagu. Ketuk lagu di mana saja di aplikasi untuk menambahkannya ke sini.</string>
+    <string name="peek_party_queue_then">Setelah itu lanjut dengan</string>
+    <string name="peek_party_queue_then_empty">Tidak ada lagi yang menunggu.</string>
+    <string name="peek_party_queue_sooner">Putar lebih awal</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="other">%1$d lagu dari pesta sedang menunggu</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Tambahkan lagu dan beri suara</string>
+    <string name="peek_party_host_queue">Antrean %1$s</string>
+    <string name="peek_party_playing_now">Sedang diputar</string>
+    <string name="peek_party_plays_next">Diputar berikutnya</string>
+    <plurals name="peek_party_people">
+        <item quantity="other">%1$d orang di pesta</item>
+    </plurals>
+    <string name="peek_party_people_show">Tampilkan siapa saja yang ada di pesta</string>
+    <string name="peek_party_alone">Belum ada orang lain di sini</string>
+    <string name="peek_party_picked_by">Dipilih oleh %1$s</string>
+    <string name="peek_party_picked_by_you">Dipilih olehmu</string>
+    <string name="peek_party_you">Kamu</string>
+    <string name="peek_party_vote">Beri suara untuk %1$s</string>
+    <string name="peek_party_unvote">Tarik suaramu untuk %1$s</string>
+    <string name="peek_party_remove_song">Hapus %1$s</string>
+    <string name="peek_party_add_song">Tambah lagu</string>
+    <string name="peek_party_reactions">Reaksi</string>
+    <string name="peek_party_reaction_fire">Api</string>
+    <string name="peek_party_reaction_heart">Hati</string>
+    <string name="peek_party_reaction_dance">Menari</string>
+    <string name="peek_party_reaction_cry">Menangis</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Beri suara untuk melewati lagu ini</string>
+    <string name="peek_party_skip_unvote">Tarik suaramu untuk melewati</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="other">%1$d suara lagi untuk melewati</item>
+    </plurals>
+    <string name="peek_party_skipping">Melewati lagu ini</string>
+    <string name="peek_party_paused_here">Dijeda hanya untukmu</string>
+    <string name="peek_party_paused_here_party">Pestanya tetap berlanjut.</string>
+    <string name="peek_party_paused_here_listening">Musik temanmu tetap berlanjut.</string>
+    <string name="peek_party_paused_all">%1$s menjeda untuk semua orang</string>
+    <string name="peek_party_paused_all_you">Kamu menjeda untuk semua orang</string>
+    <string name="peek_party_paused">Dijeda</string>
+    <string name="peek_party_back_to_live">Kembali ke live</string>
+    <string name="peek_party_host_left">%1$s keluar. Sekarang kamu host dan bisa menggeser posisi lagu.</string>
+    <string name="peek_party_host_given">%1$s menjadikanmu host. Sekarang kamu bisa menggeser posisi lagu.</string>
+    <string name="peek_party_host_now">Sekarang kamu host dan bisa menggeser posisi lagu.</string>
+    <string name="peek_party_add_song_desc">Lagu ini masuk ke “Dari pesta” dengan suaramu.</string>
+    <string name="peek_party_add">Tambah</string>
+    <string name="peek_party_added">Ditambahkan</string>
+    <string name="peek_party_search_failed">Pencarian tidak berhasil. Coba lagi.</string>
+    <string name="peek_party_menu_add">Tambah ke pesta</string>
+    <string name="peek_party_song_added">“%1$s” sudah masuk ke pesta</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="other">%1$d lagu sudah masuk ke pesta</item>
+    </plurals>
+    <string name="peek_party_song_known">“%1$s” sudah ada di pesta dan sudah mendapat suaramu</string>
+    <string name="peek_party_song_playing">Lagu itu sedang diputar</string>
+    <string name="peek_party_song_too_many">Sudah banyak lagumu yang menunggu. Kamu bisa menambahkan lagi setelah beberapa di antaranya diputar.</string>
+    <string name="peek_party_song_full">Saat ini tidak ada tempat untuk lagu lain di pesta</string>
+    <string name="peek_party_song_only_here">Lagu yang tersimpan di perangkatmu tidak bisa diputar di pesta</string>
+    <string name="peek_party_song_failed">Lagu tidak dapat ditambahkan. Coba lagi.</string>
     <string name="peek_party_based_on">Berdasarkan Listen Together dari Metrolist</string>
     <string name="peek_friends_share_link">Bagikan tautan</string>
     <string name="peek_friends_link_title">Tambah teman?</string>
@@ -189,9 +295,13 @@
     <string name="peek_companion_permissions">Izin</string>
     <string name="peek_companion_permission_ratings">Melihat dan mengubah nilai</string>
     <string name="peek_companion_permission_history">Mengirim riwayat mendengarkan</string>
+    <string name="peek_companion_permission_friends">Melihat nilai dari teman dan komunitas</string>
     <string name="peek_companion_permission_allowed">Diizinkan</string>
     <string name="peek_companion_permission_not_allowed">Tidak diizinkan</string>
     <string name="peek_companion_permissions_hint">Untuk mengubah izin, putuskan lalu hubungkan lagi</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Tautan temanmu</string>
+    <string name="peek_companion_friend_link_description">Dengan ini, orang lain bisa mengirimimu permintaan pertemanan di Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Playlist dari nilaimu</string>
     <string name="peek_rating_playlists_description">Menyimpan playlist di koleksimu, seperti lagu-lagu bernilai 10, mix baru setiap minggu, dan favorit yang sudah lama tidak kamu putar. Setiap playlist muncul setelah berisi minimal %1$d lagu. Lagu dicari di YouTube Music di latar belakang.</string>
@@ -206,6 +316,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">50 Lagu Minggu Ini</string>
     <string name="peek_rating_playlist_weekly_description">50 lagu acak dari 500 lagu dengan nilai tertinggi darimu, baru setiap Senin</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Kesayangan Teman</string>
+    <string name="peek_rating_playlist_loved_description">Lagu yang diberi nilai 8 atau lebih oleh temanmu di Music Companion dan belum kamu nilai</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Permata Terlupakan</string>
     <string name="peek_rating_playlist_forgotten_description">Lagu yang kamu beri nilai 8 atau lebih dan sudah 3 bulan tidak kamu putar</string>
@@ -273,6 +386,10 @@
     <string name="peek_companion_rating_desc_9">Akan sering dicari</string>
     <string name="peek_companion_rating_desc_10">Akan sengaja dicari berkali-kali, lagu favorit untuk sementara waktu</string>
     <string name="peek_companion_rating_zero_note">Lagu ini tidak akan dihitung dalam nilai dan jumlah lagu di Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Pendapat yang lain</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Komunitas</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Turunkan nilai</string>
     <string name="peek_companion_rating_increase">Naikkan nilai</string>
@@ -319,7 +436,7 @@
     <string name="peek_comments_failed">Komentar tidak dapat dimuat</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Komentar YouTube</string>
-    <string name="peek_comments_setting_description">Baca komentar dari menu lagu dan pemutar. Komentar hanya dimuat saat kamu membukanya</string>
+    <string name="peek_comments_setting_description">Baca komentar di pemutar dan dari menu lagu. Komentar hanya dimuat saat kamu membukanya</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Tampilkan tombol komentar</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

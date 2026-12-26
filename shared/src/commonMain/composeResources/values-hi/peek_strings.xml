@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">आपका फ़्रेंड कोड, दोस्त और बाकी रिक्वेस्ट सर्वर से मिटा दी जाएँगी। इसके बाद आपको नया कोड मिलेगा।</string>
     <string name="peek_friends_deleted">PeekParty डेटा मिटा दिया गया</string>
     <string name="peek_party_rooms">रूम</string>
+    <string name="peek_party_intro">दोस्तों के साथ सुनें या मिलकर पार्टी करें।</string>
+    <string name="peek_party_start">पार्टी शुरू करें</string>
+    <string name="peek_party_start_desc">सब लोग गाने जोड़ सकते हैं और वोट दे सकते हैं।</string>
+    <string name="peek_party_who">आप किसे बुलाना चाहते हैं?</string>
+    <string name="peek_party_filler">जब कोई कुछ न चुने, तो क्या चले?</string>
+    <string name="peek_party_filler_own">मेरी कतार</string>
+    <string name="peek_party_filler_playlist">एक प्लेलिस्ट</string>
+    <string name="peek_party_filler_playlist_desc">अपनी कोई प्लेलिस्ट चुनें</string>
+    <string name="peek_party_filler_playlist_none">अभी आपकी किसी प्लेलिस्ट में गाने नहीं हैं</string>
+    <string name="peek_party_filler_playlist_failed">प्लेलिस्ट “%1$s” लोड नहीं हो सकी। उसकी जगह आपकी कतार चलेगी।</string>
+    <string name="peek_party_filler_nothing">कुछ नहीं</string>
+    <string name="peek_party_filler_nothing_desc">सिर्फ़ वे गाने जो आप सब चुनें</string>
+    <string name="peek_party_later">बाकी लोग बाद में लिंक से शामिल हो सकते हैं।</string>
+    <string name="peek_party_start_action">चलिए शुरू करें</string>
+    <string name="peek_party_running">अभी चल रहा है</string>
+    <string name="peek_party_friend_hears">“%1$s” सुन रहे हैं</string>
+    <string name="peek_party_listen_in">साथ सुनें</string>
+    <string name="peek_party_code_title">कोड या लिंक से शामिल हों</string>
+    <string name="peek_party_code_hint">इसके लिए दोस्त होना ज़रूरी नहीं</string>
+    <string name="peek_party_code_field">कोड या लिंक</string>
+    <string name="peek_party_manage_friends">दोस्त जोड़ें और मैनेज करें</string>
+    <string name="peek_party_share_listening">दोस्त साथ सुन सकते हैं</string>
+    <string name="peek_party_share_listening_desc">उन्हें यह भी दिखता है कि आप क्या चला रहे हैं।</string>
+    <string name="peek_party_share_listening_offline">ऑफ़लाइन दिखते समय उपलब्ध नहीं</string>
+    <string name="peek_party_waiting_for">%1$s का इंतज़ार है…</string>
+    <string name="peek_party_listening_to">आप %1$s के साथ सुन रहे हैं</string>
+    <string name="peek_party_listeners">साथ सुन रहे हैं: %1$s</string>
+    <string name="peek_party_listeners_hint">जो आप चलाते हैं, वही उन्हें सुनाई देता है।</string>
+    <string name="peek_party_ask">पार्टी के लिए पूछें</string>
+    <string name="peek_party_ask_hint">आप भी गाने चुनना चाहते हैं?</string>
+    <string name="peek_party_asked">आपने %1$s से पार्टी के लिए पूछा है।</string>
+    <string name="peek_party_stop_listening">साथ सुनना बंद करें</string>
+    <string name="peek_party_request_title">%1$s आपके साथ पार्टी करना चाहते हैं</string>
+    <string name="peek_party_request_text">इसके बाद साथ सुनने वाले सभी लोग गाने जोड़ सकेंगे और वोट दे सकेंगे। आपकी कतार बनी रहेगी और उन गानों के बाद चलेगी।</string>
+    <string name="peek_party_not_now">अभी नहीं</string>
+    <string name="peek_party_is_party_now">अब आप पार्टी में हैं</string>
+    <string name="peek_party_declined">%1$s अभी पार्टी नहीं करना चाहते</string>
+    <string name="peek_party_ask_failed">%1$s से अभी नहीं पूछा जा सकता। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="peek_party_listen_failed">आप अभी %1$s के साथ नहीं सुन सकते</string>
+    <string name="peek_party_listening_ended">%1$s ने शेयर करना बंद कर दिया। अब आप फिर से अकेले सुन रहे हैं।</string>
+    <string name="peek_party_failed">यह नहीं हो सका। फिर कोशिश करें।</string>
+    <string name="peek_party_switch_message">आप एक पार्टी में हैं। उसे छोड़कर %1$s के साथ शामिल हों?</string>
+    <string name="peek_party_guest_title">साथ सुनना बंद करें?</string>
+    <string name="peek_party_guest_message">आपको वही सुनाई देता है जो आपके दोस्त चलाते हैं। अपना संगीत चलाने के लिए साथ सुनना बंद करें।</string>
     <string name="peek_friends_invite_decline">अस्वीकार करें</string>
     <string name="peek_friends_invite_declined">%1$s ने न्योता अस्वीकार किया</string>
+    <string name="peek_party_queue_party">पार्टी से</string>
+    <string name="peek_party_queue_party_desc">हमेशा पहले चलता है। सबसे ज़्यादा वोट वाले गाने ऊपर, और वोट बराबर हों तो बारी-बारी से।</string>
+    <string name="peek_party_queue_empty">अभी कोई गाना नहीं। यहाँ जोड़ने के लिए ऐप में कहीं भी किसी गाने पर टैप करें।</string>
+    <string name="peek_party_queue_then">इसके बाद चलेगा</string>
+    <string name="peek_party_queue_then_empty">और कुछ बाकी नहीं है।</string>
+    <string name="peek_party_queue_sooner">पहले चलाएँ</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">पार्टी का %1$d गाना इंतज़ार में है</item>
+        <item quantity="other">पार्टी के %1$d गाने इंतज़ार में हैं</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">गाने जोड़ें और वोट दें</string>
+    <string name="peek_party_host_queue">%1$s की कतार</string>
+    <string name="peek_party_playing_now">अभी चल रहा है</string>
+    <string name="peek_party_plays_next">इसके बाद चलेगा</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">पार्टी में %1$d व्यक्ति</item>
+        <item quantity="other">पार्टी में %1$d लोग</item>
+    </plurals>
+    <string name="peek_party_people_show">देखें कि पार्टी में कौन-कौन है</string>
+    <string name="peek_party_alone">अभी यहाँ और कोई नहीं है</string>
+    <string name="peek_party_picked_by">%1$s की पसंद</string>
+    <string name="peek_party_picked_by_you">आपकी पसंद</string>
+    <string name="peek_party_you">आप</string>
+    <string name="peek_party_vote">%1$s को वोट दें</string>
+    <string name="peek_party_unvote">%1$s से अपना वोट वापस लें</string>
+    <string name="peek_party_remove_song">%1$s हटाएँ</string>
+    <string name="peek_party_add_song">गाना जोड़ें</string>
+    <string name="peek_party_reactions">रिएक्शन</string>
+    <string name="peek_party_reaction_fire">आग</string>
+    <string name="peek_party_reaction_heart">दिल</string>
+    <string name="peek_party_reaction_dance">डांस</string>
+    <string name="peek_party_reaction_cry">रोना</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">यह गाना स्किप करने के लिए वोट दें</string>
+    <string name="peek_party_skip_unvote">स्किप करने का अपना वोट वापस लें</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">स्किप के लिए %1$d और वोट चाहिए</item>
+        <item quantity="other">स्किप के लिए %1$d और वोट चाहिए</item>
+    </plurals>
+    <string name="peek_party_skipping">यह गाना स्किप हो रहा है</string>
+    <string name="peek_party_paused_here">सिर्फ़ आपके लिए रुका है</string>
+    <string name="peek_party_paused_here_party">पार्टी चलती रहेगी।</string>
+    <string name="peek_party_paused_here_listening">आपके दोस्त का संगीत चलता रहेगा।</string>
+    <string name="peek_party_paused_all">%1$s ने सबके लिए रोक दिया</string>
+    <string name="peek_party_paused_all_you">आपने सबके लिए रोक दिया</string>
+    <string name="peek_party_paused">रुका हुआ</string>
+    <string name="peek_party_back_to_live">लाइव पर वापस जाएँ</string>
+    <string name="peek_party_host_left">%1$s पार्टी से चले गए। अब आप होस्ट हैं और गाने को आगे-पीछे कर सकते हैं।</string>
+    <string name="peek_party_host_given">%1$s ने आपको होस्ट बनाया। अब आप गाने को आगे-पीछे कर सकते हैं।</string>
+    <string name="peek_party_host_now">अब आप होस्ट हैं और गाने को आगे-पीछे कर सकते हैं।</string>
+    <string name="peek_party_add_song_desc">यह आपके वोट के साथ “पार्टी से” में जुड़ जाता है।</string>
+    <string name="peek_party_add">जोड़ें</string>
+    <string name="peek_party_added">जोड़ा गया</string>
+    <string name="peek_party_search_failed">खोज नहीं हो सकी। फिर कोशिश करें।</string>
+    <string name="peek_party_menu_add">पार्टी में जोड़ें</string>
+    <string name="peek_party_song_added">“%1$s” पार्टी में है</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d गाना पार्टी में है</item>
+        <item quantity="other">%1$d गाने पार्टी में हैं</item>
+    </plurals>
+    <string name="peek_party_song_known">“%1$s” पहले से पार्टी में है और उसे आपका वोट मिला हुआ है</string>
+    <string name="peek_party_song_playing">यह गाना अभी चल रहा है</string>
+    <string name="peek_party_song_too_many">आपके बहुत सारे गाने इंतज़ार में हैं। कुछ गाने चल जाने पर आप और जोड़ सकते हैं।</string>
+    <string name="peek_party_song_full">पार्टी में अभी और गानों के लिए जगह नहीं है</string>
+    <string name="peek_party_song_only_here">आपके डिवाइस पर सेव गाने पार्टी में नहीं चल सकते</string>
+    <string name="peek_party_song_failed">गाना नहीं जोड़ा जा सका। फिर कोशिश करें।</string>
     <string name="peek_party_based_on">Metrolist के Listen Together पर आधारित</string>
     <string name="peek_friends_share_link">लिंक शेयर करें</string>
     <string name="peek_friends_link_title">दोस्त जोड़ें?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">अनुमतियाँ</string>
     <string name="peek_companion_permission_ratings">रेटिंग देखना और बदलना</string>
     <string name="peek_companion_permission_history">सुनने का इतिहास भेजना</string>
+    <string name="peek_companion_permission_friends">दोस्तों और समुदाय की रेटिंग देखना</string>
     <string name="peek_companion_permission_allowed">अनुमति है</string>
     <string name="peek_companion_permission_not_allowed">अनुमति नहीं है</string>
     <string name="peek_companion_permissions_hint">अनुमतियाँ बदलने के लिए डिसकनेक्ट करके फिर से कनेक्ट करें</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">आपका फ़्रेंड लिंक</string>
+    <string name="peek_companion_friend_link_description">इससे दूसरे लोग आपको Music Companion पर फ़्रेंड रिक्वेस्ट भेज सकते हैं</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">आपकी रेटिंग से बनी प्लेलिस्ट</string>
     <string name="peek_rating_playlists_description">आपकी लाइब्रेरी में प्लेलिस्ट बनाए रखता है, जैसे 10 रेटिंग वाले गाने, हर हफ़्ते एक नया मिक्स और वे पसंदीदा गाने जो आपने कुछ समय से नहीं सुने। हर प्लेलिस्ट तब दिखती है जब उसमें गानों की संख्या कम से कम %1$d हो। गाने बैकग्राउंड में YouTube Music पर खोजे जाते हैं।</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">हफ़्ते के ताज़ा 50</string>
     <string name="peek_rating_playlist_weekly_description">आपके सबसे ज़्यादा रेटिंग वाले 500 गानों में से कोई भी 50, हर सोमवार नए</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">दोस्तों के दिलअज़ीज़</string>
+    <string name="peek_rating_playlist_loved_description">वे गाने जिन्हें आपके दोस्तों ने Music Companion पर 8 या उससे ज़्यादा रेटिंग दी और आपने अभी रेटिंग नहीं दी</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">भूले-बिसरे नगीने</string>
     <string name="peek_rating_playlist_forgotten_description">वे गाने जिन्हें आपने 8 या उससे ज़्यादा रेटिंग दी और तीन महीने से नहीं सुना</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">अक्सर खुद खोजना</string>
     <string name="peek_companion_rating_desc_10">बार-बार खुद खोजना, कुछ समय तक सबसे पसंदीदा गाना</string>
     <string name="peek_companion_rating_zero_note">यह गाना Music Companion पर रेटिंग और गानों की गिनती में शामिल नहीं होगा</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">दूसरे क्या सोचते हैं</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">समुदाय</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">रेटिंग घटाएँ</string>
     <string name="peek_companion_rating_increase">रेटिंग बढ़ाएँ</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">टिप्पणियाँ लोड नहीं हो सकीं</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube टिप्पणियाँ</string>
-    <string name="peek_comments_setting_description">गाने और प्लेयर के मेन्यू से टिप्पणियाँ पढ़ें। ये सिर्फ़ आपके खोलने पर लोड होती हैं</string>
+    <string name="peek_comments_setting_description">प्लेयर में और गानों के मेन्यू से टिप्पणियाँ पढ़ें। ये सिर्फ़ आपके खोलने पर लोड होती हैं</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">टिप्पणी बटन दिखाएँ</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">Je vriendencode, vrienden en openstaande verzoeken worden van de server verwijderd. Daarna krijg je een nieuwe code.</string>
     <string name="peek_friends_deleted">PeekParty-gegevens verwijderd</string>
     <string name="peek_party_rooms">Kamers</string>
+    <string name="peek_party_intro">Luister mee met vrienden of houd samen een party.</string>
+    <string name="peek_party_start">Party starten</string>
+    <string name="peek_party_start_desc">Iedereen kan nummers toevoegen en stemmen.</string>
+    <string name="peek_party_who">Wie wil je uitnodigen?</string>
+    <string name="peek_party_filler">Wat speelt er als niemand iets kiest?</string>
+    <string name="peek_party_filler_own">Mijn wachtrij</string>
+    <string name="peek_party_filler_playlist">Een playlist</string>
+    <string name="peek_party_filler_playlist_desc">Kies een van je playlists</string>
+    <string name="peek_party_filler_playlist_none">Je hebt nog geen playlists met nummers</string>
+    <string name="peek_party_filler_playlist_failed">De playlist ‘%1$s’ kon niet worden geladen. In plaats daarvan speelt je wachtrij.</string>
+    <string name="peek_party_filler_nothing">Niets</string>
+    <string name="peek_party_filler_nothing_desc">Alleen nummers die jullie kiezen</string>
+    <string name="peek_party_later">Anderen kunnen later meedoen via een link.</string>
+    <string name="peek_party_start_action">Daar gaan we</string>
+    <string name="peek_party_running">Nu bezig</string>
+    <string name="peek_party_friend_hears">Luistert naar ‘%1$s’</string>
+    <string name="peek_party_listen_in">Meeluisteren</string>
+    <string name="peek_party_code_title">Meedoen met een code of link</string>
+    <string name="peek_party_code_hint">Jullie hoeven geen vrienden te zijn</string>
+    <string name="peek_party_code_field">Code of link</string>
+    <string name="peek_party_manage_friends">Vrienden toevoegen en beheren</string>
+    <string name="peek_party_share_listening">Vrienden kunnen meeluisteren</string>
+    <string name="peek_party_share_listening_desc">Ze zien ook wat je afspeelt.</string>
+    <string name="peek_party_share_listening_offline">Niet zolang je als offline wordt weergegeven</string>
+    <string name="peek_party_waiting_for">Wachten op %1$s…</string>
+    <string name="peek_party_listening_to">Je luistert mee met %1$s</string>
+    <string name="peek_party_listeners">Luisteren mee: %1$s</string>
+    <string name="peek_party_listeners_hint">Ze horen wat jij afspeelt.</string>
+    <string name="peek_party_ask">Party voorstellen</string>
+    <string name="peek_party_ask_hint">Wil je ook nummers kiezen?</string>
+    <string name="peek_party_asked">Je hebt %1$s een party voorgesteld.</string>
+    <string name="peek_party_stop_listening">Stoppen met meeluisteren</string>
+    <string name="peek_party_request_title">%1$s wil graag een party met je houden</string>
+    <string name="peek_party_request_text">Iedereen die meeluistert, kan dan nummers toevoegen en stemmen. Je wachtrij blijft staan en speelt daarna verder.</string>
+    <string name="peek_party_not_now">Niet nu</string>
+    <string name="peek_party_is_party_now">Jullie zitten nu in een party</string>
+    <string name="peek_party_declined">%1$s wil nu geen party</string>
+    <string name="peek_party_ask_failed">Je kunt %1$s nu geen party voorstellen. Probeer het zo opnieuw.</string>
+    <string name="peek_party_listen_failed">Je kunt nu niet meeluisteren met %1$s</string>
+    <string name="peek_party_listening_ended">%1$s deelt niet meer. Je luistert weer alleen.</string>
+    <string name="peek_party_failed">Dat is niet gelukt. Probeer het opnieuw.</string>
+    <string name="peek_party_switch_message">Je zit in een party. Verlaten en meedoen met %1$s?</string>
+    <string name="peek_party_guest_title">Stoppen met meeluisteren?</string>
+    <string name="peek_party_guest_message">Je hoort wat je vriend of vriendin afspeelt. Stop met meeluisteren om je eigen muziek af te spelen.</string>
     <string name="peek_friends_invite_decline">Weigeren</string>
     <string name="peek_friends_invite_declined">%1$s heeft je uitnodiging geweigerd</string>
+    <string name="peek_party_queue_party">Uit de party</string>
+    <string name="peek_party_queue_party_desc">Speelt altijd als eerste. De meeste stemmen staan bovenaan, bij een gelijke stand wisselen jullie elkaar af.</string>
+    <string name="peek_party_queue_empty">Nog geen nummers. Tik ergens in de app op een nummer om het hier toe te voegen.</string>
+    <string name="peek_party_queue_then">Daarna gaat het verder met</string>
+    <string name="peek_party_queue_then_empty">Verder staat er niets klaar.</string>
+    <string name="peek_party_queue_sooner">Eerder afspelen</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d nummer uit de party wacht</item>
+        <item quantity="other">%1$d nummers uit de party wachten</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Nummers toevoegen en stemmen</string>
+    <string name="peek_party_host_queue">Wachtrij van %1$s</string>
+    <string name="peek_party_playing_now">Speelt nu</string>
+    <string name="peek_party_plays_next">Speelt hierna</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d persoon in de party</item>
+        <item quantity="other">%1$d personen in de party</item>
+    </plurals>
+    <string name="peek_party_people_show">Tonen wie er in de party zit</string>
+    <string name="peek_party_alone">Er is nog niemand anders</string>
+    <string name="peek_party_picked_by">Gekozen door %1$s</string>
+    <string name="peek_party_picked_by_you">Door jou gekozen</string>
+    <string name="peek_party_you">Jij</string>
+    <string name="peek_party_vote">Stemmen op %1$s</string>
+    <string name="peek_party_unvote">Je stem op %1$s intrekken</string>
+    <string name="peek_party_remove_song">%1$s verwijderen</string>
+    <string name="peek_party_add_song">Nummer toevoegen</string>
+    <string name="peek_party_reactions">Reacties</string>
+    <string name="peek_party_reaction_fire">Vuur</string>
+    <string name="peek_party_reaction_heart">Hart</string>
+    <string name="peek_party_reaction_dance">Dansen</string>
+    <string name="peek_party_reaction_cry">Huilen</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Stemmen om dit nummer over te slaan</string>
+    <string name="peek_party_skip_unvote">Je stem om over te slaan intrekken</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Nog %1$d stem om over te slaan</item>
+        <item quantity="other">Nog %1$d stemmen om over te slaan</item>
+    </plurals>
+    <string name="peek_party_skipping">Nummer wordt overgeslagen</string>
+    <string name="peek_party_paused_here">Alleen bij jou gepauzeerd</string>
+    <string name="peek_party_paused_here_party">De party gaat door.</string>
+    <string name="peek_party_paused_here_listening">Bij de ander speelt de muziek door.</string>
+    <string name="peek_party_paused_all">%1$s heeft voor iedereen gepauzeerd</string>
+    <string name="peek_party_paused_all_you">Je hebt voor iedereen gepauzeerd</string>
+    <string name="peek_party_paused">Gepauzeerd</string>
+    <string name="peek_party_back_to_live">Terug naar live</string>
+    <string name="peek_party_host_left">%1$s is weg. Jij bent nu de host en kunt spoelen.</string>
+    <string name="peek_party_host_given">%1$s heeft jou host gemaakt. Je kunt nu spoelen.</string>
+    <string name="peek_party_host_now">Jij bent nu de host en kunt spoelen.</string>
+    <string name="peek_party_add_song_desc">Het komt met jouw stem bij ‘Uit de party’.</string>
+    <string name="peek_party_add">Toevoegen</string>
+    <string name="peek_party_added">Toegevoegd</string>
+    <string name="peek_party_search_failed">Het zoeken is niet gelukt. Probeer het opnieuw.</string>
+    <string name="peek_party_menu_add">Toevoegen aan de party</string>
+    <string name="peek_party_song_added">‘%1$s’ staat in de party</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d nummer staat in de party</item>
+        <item quantity="other">%1$d nummers staan in de party</item>
+    </plurals>
+    <string name="peek_party_song_known">‘%1$s’ staat al in de party en heeft jouw stem</string>
+    <string name="peek_party_song_playing">Dat nummer speelt nu al</string>
+    <string name="peek_party_song_too_many">Er wachten al veel nummers van jou. Je kunt er meer toevoegen zodra er een paar zijn afgespeeld.</string>
+    <string name="peek_party_song_full">Er is nu geen plek voor meer nummers in de party</string>
+    <string name="peek_party_song_only_here">Nummers die op je apparaat staan, kunnen niet in een party worden afgespeeld</string>
+    <string name="peek_party_song_failed">Het nummer kon niet worden toegevoegd. Probeer het opnieuw.</string>
     <string name="peek_party_based_on">Gebaseerd op Listen Together van Metrolist</string>
     <string name="peek_friends_share_link">Link delen</string>
     <string name="peek_friends_link_title">Vriend toevoegen?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">Machtigingen</string>
     <string name="peek_companion_permission_ratings">Beoordelingen bekijken en wijzigen</string>
     <string name="peek_companion_permission_history">Luistergeschiedenis verzenden</string>
+    <string name="peek_companion_permission_friends">Beoordelingen van vrienden en de community bekijken</string>
     <string name="peek_companion_permission_allowed">Toegestaan</string>
     <string name="peek_companion_permission_not_allowed">Niet toegestaan</string>
     <string name="peek_companion_permissions_hint">Ontkoppel en koppel opnieuw om machtigingen te wijzigen</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Je vriendenlink</string>
+    <string name="peek_companion_friend_link_description">Hiermee kunnen anderen je op Music Companion een vriendschapsverzoek sturen</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Playlists op basis van je beoordelingen</string>
     <string name="peek_rating_playlists_description">Houdt playlists bij in je bibliotheek, zoals je tienen, elke week een nieuwe mix en favorieten die je al een tijd niet hebt afgespeeld. Elke playlist verschijnt vanaf %1$d nummers. Nummers worden op de achtergrond opgezocht op YouTube Music.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Verse vijftig</string>
     <string name="peek_rating_playlist_weekly_description">50 willekeurige nummers uit je 500 best beoordeelde, elke maandag nieuw</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Lievelingen van vrienden</string>
+    <string name="peek_rating_playlist_loved_description">Nummers die je vrienden op Music Companion met een 8 of hoger hebben beoordeeld en jij nog niet hebt beoordeeld</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Vergeten pareltjes</string>
     <string name="peek_rating_playlist_forgotten_description">Nummers die je met een 8 of hoger hebt beoordeeld en al drie maanden niet hebt afgespeeld</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">Zoek ik regelmatig op</string>
     <string name="peek_companion_rating_desc_10">Zoek ik heel vaak bewust op, een tijdlang mijn favoriete nummer</string>
     <string name="peek_companion_rating_zero_note">Dit nummer telt op Music Companion niet mee in beoordelingen en aantallen nummers</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Wat anderen vinden</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Community</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Beoordeling verlagen</string>
     <string name="peek_companion_rating_increase">Beoordeling verhogen</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">De reacties konden niet worden geladen</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube-reacties</string>
-    <string name="peek_comments_setting_description">Lees reacties via het menu van het nummer en de speler. Ze worden pas geladen als je ze opent</string>
+    <string name="peek_comments_setting_description">Lees reacties in de speler en via de menu's van nummers. Ze worden pas geladen als je ze opent</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Reactieknop tonen</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

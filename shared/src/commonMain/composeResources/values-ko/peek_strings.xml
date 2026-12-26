@@ -113,8 +113,114 @@
     <string name="peek_friends_delete_confirm">친구 코드, 친구, 대기 중인 요청이 서버에서 삭제돼요. 이후 새 코드가 발급돼요.</string>
     <string name="peek_friends_deleted">PeekParty 데이터를 삭제했어요</string>
     <string name="peek_party_rooms">방</string>
+    <string name="peek_party_intro">친구가 듣는 음악을 같이 듣거나 함께 파티를 열어 보세요.</string>
+    <string name="peek_party_start">파티 시작하기</string>
+    <string name="peek_party_start_desc">모두가 곡을 추가하고 투표할 수 있어요.</string>
+    <string name="peek_party_who">누구를 초대할까요?</string>
+    <string name="peek_party_filler">아무도 곡을 고르지 않으면 무엇을 재생할까요?</string>
+    <string name="peek_party_filler_own">내 대기열</string>
+    <string name="peek_party_filler_playlist">재생목록</string>
+    <string name="peek_party_filler_playlist_desc">내 재생목록 중에서 고르기</string>
+    <string name="peek_party_filler_playlist_none">아직 곡이 담긴 재생목록이 없어요</string>
+    <string name="peek_party_filler_playlist_failed">재생목록 ‘%1$s’을(를) 불러오지 못했어요. 대신 내 대기열을 재생해요.</string>
+    <string name="peek_party_filler_nothing">재생 안 함</string>
+    <string name="peek_party_filler_nothing_desc">다 함께 고른 곡만</string>
+    <string name="peek_party_later">다른 사람도 나중에 링크로 참여할 수 있어요.</string>
+    <string name="peek_party_start_action">시작하기</string>
+    <string name="peek_party_running">지금 진행 중</string>
+    <string name="peek_party_friend_hears">‘%1$s’ 듣는 중</string>
+    <string name="peek_party_listen_in">같이 듣기</string>
+    <string name="peek_party_code_title">코드나 링크로 참여</string>
+    <string name="peek_party_code_hint">친구가 아니어도 돼요</string>
+    <string name="peek_party_code_field">코드 또는 링크</string>
+    <string name="peek_party_manage_friends">친구 추가 및 관리</string>
+    <string name="peek_party_share_listening">친구가 같이 들을 수 있음</string>
+    <string name="peek_party_share_listening_desc">내가 재생 중인 곡도 친구에게 보여요.</string>
+    <string name="peek_party_share_listening_offline">오프라인으로 표시되는 동안에는 사용할 수 없어요</string>
+    <string name="peek_party_waiting_for">%1$s 님을 기다리는 중…</string>
+    <string name="peek_party_listening_to">%1$s 님과 같이 듣는 중</string>
+    <string name="peek_party_listeners">같이 듣는 중: %1$s</string>
+    <string name="peek_party_listeners_hint">내가 재생하는 음악을 듣고 있어요.</string>
+    <string name="peek_party_ask">파티 요청하기</string>
+    <string name="peek_party_ask_hint">나도 곡을 고르고 싶나요?</string>
+    <string name="peek_party_asked">%1$s 님에게 파티를 요청했어요.</string>
+    <string name="peek_party_stop_listening">같이 듣기 그만하기</string>
+    <string name="peek_party_request_title">%1$s 님이 함께 파티를 하고 싶어 해요</string>
+    <string name="peek_party_request_text">같이 듣는 모든 사람이 곡을 추가하고 투표할 수 있게 돼요. 내 대기열은 그대로 남아 있고 그 곡들 다음에 재생돼요.</string>
+    <string name="peek_party_not_now">나중에</string>
+    <string name="peek_party_is_party_now">이제 파티 중이에요</string>
+    <string name="peek_party_declined">%1$s 님이 지금은 파티를 원하지 않아요</string>
+    <string name="peek_party_ask_failed">지금은 %1$s 님에게 요청할 수 없어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="peek_party_listen_failed">지금은 %1$s 님과 같이 들을 수 없어요</string>
+    <string name="peek_party_listening_ended">%1$s 님이 공유를 중지했어요. 이제 다시 혼자 듣고 있어요.</string>
+    <string name="peek_party_failed">잘 되지 않았어요. 다시 시도해 주세요.</string>
+    <string name="peek_party_switch_message">지금 파티에 참여 중이에요. 나가서 %1$s 님과 함께할까요?</string>
+    <string name="peek_party_guest_title">같이 듣기를 그만할까요?</string>
+    <string name="peek_party_guest_message">친구가 재생하는 음악을 듣고 있어요. 내 음악을 재생하려면 같이 듣기를 그만하세요.</string>
     <string name="peek_friends_invite_decline">거절</string>
     <string name="peek_friends_invite_declined">%1$s 님이 초대를 거절했어요</string>
+    <string name="peek_party_queue_party">파티에서 고른 곡</string>
+    <string name="peek_party_queue_party_desc">항상 먼저 재생돼요. 표가 가장 많은 곡이 맨 위에 오고, 동점이면 번갈아 재생돼요.</string>
+    <string name="peek_party_queue_empty">아직 곡이 없어요. 앱 어디서든 곡을 탭하면 여기에 추가돼요.</string>
+    <string name="peek_party_queue_then">그다음 이어서 재생</string>
+    <string name="peek_party_queue_then_empty">더 기다리는 곡이 없어요.</string>
+    <string name="peek_party_queue_sooner">더 빨리 재생</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="other">파티에서 고른 %1$d곡이 기다리고 있어요</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">곡을 추가하고 투표하세요</string>
+    <string name="peek_party_host_queue">%1$s 님의 대기열</string>
+    <string name="peek_party_playing_now">지금 재생 중</string>
+    <string name="peek_party_plays_next">다음 곡</string>
+    <plurals name="peek_party_people">
+        <item quantity="other">파티에 %1$d명 참여 중</item>
+    </plurals>
+    <string name="peek_party_people_show">파티에 있는 사람 보기</string>
+    <string name="peek_party_alone">아직 다른 사람이 없어요</string>
+    <string name="peek_party_picked_by">%1$s 님이 고름</string>
+    <string name="peek_party_picked_by_you">내가 고름</string>
+    <string name="peek_party_you">나</string>
+    <string name="peek_party_vote">%1$s에 투표</string>
+    <string name="peek_party_unvote">%1$s 투표 취소</string>
+    <string name="peek_party_remove_song">%1$s 삭제</string>
+    <string name="peek_party_add_song">곡 추가</string>
+    <string name="peek_party_reactions">반응</string>
+    <string name="peek_party_reaction_fire">불</string>
+    <string name="peek_party_reaction_heart">하트</string>
+    <string name="peek_party_reaction_dance">춤</string>
+    <string name="peek_party_reaction_cry">눈물</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">이 곡 건너뛰기에 투표</string>
+    <string name="peek_party_skip_unvote">건너뛰기 투표 취소</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="other">건너뛰려면 %1$d표 더 필요해요</item>
+    </plurals>
+    <string name="peek_party_skipping">이 곡을 건너뛰어요</string>
+    <string name="peek_party_paused_here">나만 일시중지됨</string>
+    <string name="peek_party_paused_here_party">파티는 계속돼요.</string>
+    <string name="peek_party_paused_here_listening">친구의 음악은 계속 재생돼요.</string>
+    <string name="peek_party_paused_all">%1$s 님이 모두의 재생을 일시중지했어요</string>
+    <string name="peek_party_paused_all_you">내가 모두의 재생을 일시중지했어요</string>
+    <string name="peek_party_paused">일시중지됨</string>
+    <string name="peek_party_back_to_live">실시간으로 돌아가기</string>
+    <string name="peek_party_host_left">%1$s 님이 나갔어요. 이제 내가 호스트이고 재생 위치를 옮길 수 있어요.</string>
+    <string name="peek_party_host_given">%1$s 님이 나를 호스트로 지정했어요. 이제 재생 위치를 옮길 수 있어요.</string>
+    <string name="peek_party_host_now">이제 내가 호스트이고 재생 위치를 옮길 수 있어요.</string>
+    <string name="peek_party_add_song_desc">내 표와 함께 ‘파티에서 고른 곡’에 추가돼요.</string>
+    <string name="peek_party_add">추가</string>
+    <string name="peek_party_added">추가됨</string>
+    <string name="peek_party_search_failed">검색하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="peek_party_menu_add">파티에 추가</string>
+    <string name="peek_party_song_added">‘%1$s’ 곡이 파티에 추가됐어요</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="other">%1$d곡이 파티에 추가됐어요</item>
+    </plurals>
+    <string name="peek_party_song_known">‘%1$s’ 곡은 이미 파티에 있고 내가 투표했어요</string>
+    <string name="peek_party_song_playing">지금 재생 중인 곡이에요</string>
+    <string name="peek_party_song_too_many">내가 고른 곡이 많이 기다리고 있어요. 몇 곡이 재생되면 더 추가할 수 있어요.</string>
+    <string name="peek_party_song_full">지금은 파티에 곡을 더 추가할 자리가 없어요</string>
+    <string name="peek_party_song_only_here">기기에 저장된 곡은 파티에서 재생할 수 없어요</string>
+    <string name="peek_party_song_failed">곡을 추가하지 못했어요. 다시 시도해 주세요.</string>
     <string name="peek_party_based_on">Metrolist의 Listen Together를 기반으로 해요</string>
     <string name="peek_friends_share_link">링크 공유</string>
     <string name="peek_friends_link_title">친구로 추가할까요?</string>
@@ -189,9 +295,13 @@
     <string name="peek_companion_permissions">권한</string>
     <string name="peek_companion_permission_ratings">평가 보기 및 변경</string>
     <string name="peek_companion_permission_history">감상 기록 보내기</string>
+    <string name="peek_companion_permission_friends">친구와 커뮤니티의 평가 보기</string>
     <string name="peek_companion_permission_allowed">허용됨</string>
     <string name="peek_companion_permission_not_allowed">허용되지 않음</string>
     <string name="peek_companion_permissions_hint">권한을 변경하려면 연결을 해제한 후 다시 연결하세요</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">내 친구 링크</string>
+    <string name="peek_companion_friend_link_description">다른 사람이 이 링크로 Music Companion에서 나에게 친구 요청을 보낼 수 있어요</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">내 평가로 만든 재생목록</string>
     <string name="peek_rating_playlists_description">10점을 준 곡, 매주 새로워지는 믹스, 한동안 듣지 않은 좋아하는 곡 같은 재생목록을 보관함에 만들어 둬요. 각 재생목록은 곡이 %1$d개 이상 모이면 나타나요. 곡은 백그라운드에서 YouTube Music을 통해 찾아요.</string>
@@ -206,6 +316,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">이번 주의 50곡</string>
     <string name="peek_rating_playlist_weekly_description">평점이 가장 높은 500곡 중 무작위로 고른 50곡, 매주 월요일 새로 바뀜</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">친구들이 반한 곡</string>
+    <string name="peek_rating_playlist_loved_description">친구들이 Music Companion에서 8점 이상을 줬지만 나는 아직 평가하지 않은 곡</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">잊고 있던 명곡</string>
     <string name="peek_rating_playlist_forgotten_description">8점 이상을 줬지만 3개월 동안 듣지 않은 곡</string>
@@ -273,6 +386,10 @@
     <string name="peek_companion_rating_desc_9">자주 찾아 들을 곡</string>
     <string name="peek_companion_rating_desc_10">일부러 수없이 찾아 듣는, 한동안 가장 좋아할 곡</string>
     <string name="peek_companion_rating_zero_note">이 곡은 Music Companion의 평가와 곡 수 집계에서 제외돼요</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">다른 사람들의 평가</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">커뮤니티</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">평점 낮추기</string>
     <string name="peek_companion_rating_increase">평점 높이기</string>
@@ -319,7 +436,7 @@
     <string name="peek_comments_failed">댓글을 불러오지 못했어요</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube 댓글</string>
-    <string name="peek_comments_setting_description">곡과 플레이어 메뉴에서 댓글을 읽어요. 열 때만 불러와요</string>
+    <string name="peek_comments_setting_description">플레이어와 곡 메뉴에서 댓글을 읽어요. 열 때만 불러와요</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">댓글 버튼 표시</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
