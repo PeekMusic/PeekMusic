@@ -812,8 +812,6 @@ private fun buildIntegrationsRegistry(
                     stringResource(Res.string.username),
                     stringResource(Res.string.listen_together_server),
                     stringResource(Res.string.listen_together_blocked_users),
-                    stringResource(Res.string.listen_together_auto_approval_joins),
-                    stringResource(Res.string.listen_together_auto_approval_suggestions),
                     stringResource(Res.string.listen_together_sync_volume),
                     stringResource(Res.string.server_logs),
                 ),

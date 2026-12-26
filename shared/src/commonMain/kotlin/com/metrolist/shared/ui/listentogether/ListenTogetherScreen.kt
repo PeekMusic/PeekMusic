@@ -653,6 +653,8 @@ internal fun listenTogetherSettingsPage(
     val appearOffline = peekFriends?.appearOffline?.collectAsState()?.value
     val enabled = Settings.shared.listenTogetherEnabled
     val settingsEnabled = listenTogetherControls(enabled, role, inRoom).settingsEnabled
+    // PeekMusic: a party lets everyone in and takes their songs, only the classic rooms of other servers still ask the host.
+    val classicRooms = LocalPeekParty.current == null || peekFriends == null || !peekPartyAvailable(peekFriends, serverUrl)
     val builder = SettingsUiRegistryBuilder()
     builder.page(
         id = SettingsPageId.LISTEN_TOGETHER,
@@ -717,19 +719,21 @@ internal fun listenTogetherSettingsPage(
             }
         }
         group("listenTogetherSettings", stringResource(Res.string.settings), enabled = settingsEnabled) {
-            switch(
-                id = "listenTogetherAutoApproveJoins",
-                title = stringResource(Res.string.listen_together_auto_approval_joins),
-                checked = autoApproveJoinRequests,
-                onCheckedChange = manager::setAutoApproveJoinRequests,
-            )
-            switch(
-                id = "listenTogetherAutoApproveSuggestions",
-                title = stringResource(Res.string.listen_together_auto_approval_suggestions),
-                description = stringResource(Res.string.listen_together_auto_approval_suggestions_desc),
-                checked = autoApproveSongSuggestions,
-                onCheckedChange = manager::setAutoApproveSongSuggestions,
-            )
+            if (classicRooms) {
+                switch(
+                    id = "listenTogetherAutoApproveJoins",
+                    title = stringResource(Res.string.listen_together_auto_approval_joins),
+                    checked = autoApproveJoinRequests,
+                    onCheckedChange = manager::setAutoApproveJoinRequests,
+                )
+                switch(
+                    id = "listenTogetherAutoApproveSuggestions",
+                    title = stringResource(Res.string.listen_together_auto_approval_suggestions),
+                    description = stringResource(Res.string.listen_together_auto_approval_suggestions_desc),
+                    checked = autoApproveSongSuggestions,
+                    onCheckedChange = manager::setAutoApproveSongSuggestions,
+                )
+            }
             switch(
                 id = "listenTogetherSyncVolume",
                 title = stringResource(Res.string.listen_together_sync_volume),
@@ -749,11 +753,13 @@ internal fun listenTogetherSettingsPage(
                     ),
                 onClick = onNavigateToBlockedUsers,
             )
-            action(
-                id = "listenTogetherHelp",
-                title = stringResource(Res.string.listen_together_how_it_works),
-                description = stringResource(Res.string.settings_room_help_summary),
-            ) { onShowHelp() }
+            if (classicRooms) {
+                action(
+                    id = "listenTogetherHelp",
+                    title = stringResource(Res.string.listen_together_how_it_works),
+                    description = stringResource(Res.string.settings_room_help_summary),
+                ) { onShowHelp() }
+            }
         }
         group("listenTogetherAdvanced", stringResource(Res.string.advanced), enabled = settingsEnabled) {
             action(
