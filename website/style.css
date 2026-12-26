@@ -432,7 +432,15 @@ td:first-child { font-weight: 600; min-width: 11em; }
   .rise.d4 { animation-delay: 0.23s; } .rise.d5 { animation-delay: 0.29s; } .rise.d6 { animation-delay: 0.35s; }
   .menu { animation: pop 0.22s var(--ease); }
   .lightbox[open]::backdrop { animation: appear 0.2s linear; }
+}
+/* Phone browsers with a toolbar at the bottom (seen in Samsung Internet) photograph the page
+   including the part under the toolbar and squeeze that into the visible area. So on touch
+   devices only a tapped screenshot glides, the page itself is left out. */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
   @view-transition { navigation: auto; }
+}
+@media (pointer: coarse) {
+  :root { view-transition-name: none; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes float { 50% { transform: translateY(-8px); } }
