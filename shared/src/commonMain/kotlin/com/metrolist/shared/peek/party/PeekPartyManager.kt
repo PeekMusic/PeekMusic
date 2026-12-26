@@ -79,6 +79,10 @@ sealed interface PeekPartyMessage {
     data class Song(
         val result: PeekPartySongResult,
     ) : PeekPartyMessage
+
+    data class BecameHost(
+        val note: PeekHostNote,
+    ) : PeekPartyMessage
 }
 
 /** Something to tell the user. */
@@ -106,6 +110,10 @@ sealed interface PeekPartyEvent {
 
     data class Song(
         val result: PeekPartySongResult,
+    ) : PeekPartyEvent
+
+    data class BecameHost(
+        val note: PeekHostNote,
     ) : PeekPartyEvent
 
     /** The party runs with the host's own queue instead of this playlist. */
@@ -373,6 +381,10 @@ class PeekPartyManager(
 
             is PeekPartyMessage.Song -> {
                 _events.tryEmit(PeekPartyEvent.Song(message.result))
+            }
+
+            is PeekPartyMessage.BecameHost -> {
+                _events.tryEmit(PeekPartyEvent.BecameHost(message.note))
             }
         }
     }

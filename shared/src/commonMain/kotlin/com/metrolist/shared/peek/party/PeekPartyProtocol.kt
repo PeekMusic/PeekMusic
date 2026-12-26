@@ -30,6 +30,8 @@ object PeekPartyMessages {
     const val VOTE_PARTY_TRACK = "vote_party_track"
     const val REMOVE_PARTY_TRACK = "remove_party_track"
     const val LOCK_PARTY_TRACK = "lock_party_track"
+    const val VOTE_SKIP = "vote_skip"
+    const val SKIP_VOTES = "skip_votes"
 
     /** Server feature: room kinds, kicked people and listening in. */
     const val FEATURE = "peek_party_v1"
@@ -37,7 +39,12 @@ object PeekPartyMessages {
     /** Server feature: the queue everyone in a party shares. */
     const val QUEUE_FEATURE = "peek_party_queue_v1"
 
-    val queueCommands = setOf(ADD_PARTY_TRACK, VOTE_PARTY_TRACK, REMOVE_PARTY_TRACK, LOCK_PARTY_TRACK)
+    /** Server feature: a party votes on skipping the current song. */
+    const val SKIP_FEATURE = "peek_party_skip_v1"
+
+    val features = listOf(FEATURE, QUEUE_FEATURE, SKIP_FEATURE)
+
+    val queueCommands = setOf(ADD_PARTY_TRACK, VOTE_PARTY_TRACK, REMOVE_PARTY_TRACK, LOCK_PARTY_TRACK, VOTE_SKIP)
 
     val all =
         setOf(
@@ -53,6 +60,7 @@ object PeekPartyMessages {
             ANSWER_PARTY_REQUEST,
             PARTY_DECLINED,
             PARTY_QUEUE,
+            SKIP_VOTES,
         ) + queueCommands
 
     private val payloadless = setOf(REQUEST_PARTY, PARTY_DECLINED)
@@ -110,6 +118,13 @@ object PeekPartyMessages {
                 message { string(1, payload.entryId) }
             }
 
+            type == VOTE_SKIP && payload is PeekVoteSkip -> {
+                message {
+                    string(1, payload.trackId)
+                    bool(2, payload.vote)
+                }
+            }
+
             type in payloadless && payload == null -> {
                 byteArrayOf()
             }
@@ -126,7 +141,7 @@ object PeekPartyMessages {
         val f = ProtoFields(bytes)
         return when (type) {
             CREATE_PARTY_ROOM -> PeekCreatePartyRoom(f.string(1), roomKind(f.long(2)))
-            PARTY_STATE -> PeekPartyState(roomKind(f.long(1)), sharedQueue = f.bool(2))
+            PARTY_STATE -> PeekPartyState(roomKind(f.long(1)), sharedQueue = f.bool(2), skipVotes = f.bool(3))
             LISTENING_STATUS -> PeekListeningStatus(f.bool(1), f.nested(2)?.track(), f.bool(3))
             FRIENDS_LISTENING -> PeekFriendsListening(f.repeated(1).map { it.friendListening() })
             REQUEST_LISTEN, LISTEN_REQUEST -> PeekListenRequest(f.string(1))
@@ -138,6 +153,8 @@ object PeekPartyMessages {
             VOTE_PARTY_TRACK -> PeekVotePartyTrack(f.string(1), f.bool(2))
             REMOVE_PARTY_TRACK -> PeekRemovePartyTrack(f.string(1), f.bool(2))
             LOCK_PARTY_TRACK -> PeekLockPartyTrack(f.string(1))
+            VOTE_SKIP -> PeekVoteSkip(f.string(1), f.bool(2))
+            SKIP_VOTES -> PeekSkipVotes(f.string(1), f.strings(2), f.long(3).toInt())
             in payloadless -> null
             else -> throw IllegalArgumentException("Unknown PeekParty message: $type")
         }
@@ -217,6 +234,8 @@ data class PeekPartyState(
     val kind: PeekRoomKind,
     /** Everyone can add songs and vote; [PeekPartyQueue] follows. */
     val sharedQueue: Boolean = false,
+    /** The current song is skipped by vote only; [PeekSkipVotes] follow. */
+    val skipVotes: Boolean = false,
 )
 
 /** The songs people added to a party, in playing order. The host's own queue comes after them. */
@@ -255,6 +274,21 @@ data class PeekRemovePartyTrack(
 data class PeekLockPartyTrack(
     val entryId: String,
 )
+
+data class PeekVoteSkip(
+    val trackId: String,
+    val vote: Boolean,
+)
+
+/** Who wants to skip [trackId], in the order they voted. */
+data class PeekSkipVotes(
+    val trackId: String = "",
+    val userIds: List<String> = emptyList(),
+    /** How many people have to agree. */
+    val needed: Int = 0,
+) {
+    val missing: Int get() = (needed - userIds.size).coerceAtLeast(0)
+}
 
 data class PeekListeningTrack(
     val id: String,

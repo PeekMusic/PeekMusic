@@ -59,12 +59,23 @@ class PeekPartyProtocolTest {
         assertSent("0a0470715f321001", PeekPartyMessages.VOTE_PARTY_TRACK, PeekVotePartyTrack("pq_2", vote = true))
         assertSent("0a0470715f321001", PeekPartyMessages.REMOVE_PARTY_TRACK, PeekRemovePartyTrack("pq_2", played = true))
         assertSent("0a0470715f32", PeekPartyMessages.LOCK_PARTY_TRACK, PeekLockPartyTrack("pq_2"))
+        assertSent("0a036162631001", PeekPartyMessages.VOTE_SKIP, PeekVoteSkip("abc", vote = true))
+        assertSent("0a03616263", PeekPartyMessages.VOTE_SKIP, PeekVoteSkip("abc", vote = false))
     }
 
     @Test
     fun decodesServerMessages() {
         assertEquals(PeekPartyState(PeekRoomKind.PARTY), received(PeekPartyMessages.PARTY_STATE, "0802"))
         assertEquals(PeekPartyState(PeekRoomKind.PARTY, sharedQueue = true), received(PeekPartyMessages.PARTY_STATE, "08021001"))
+        assertEquals(
+            PeekPartyState(PeekRoomKind.PARTY, sharedQueue = true, skipVotes = true),
+            received(PeekPartyMessages.PARTY_STATE, "080210011801"),
+        )
+        assertEquals(
+            PeekSkipVotes("abc", listOf("u2", "u1"), needed = 3),
+            received(PeekPartyMessages.SKIP_VOTES, "0a036162631202753212027531" + "1803"),
+        )
+        assertEquals(PeekSkipVotes("abc", needed = 2), received(PeekPartyMessages.SKIP_VOTES, "0a036162631802"))
         assertEquals(
             PeekPartyQueue(
                 listOf(

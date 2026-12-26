@@ -73,6 +73,7 @@ import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.peekControlsRoom
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.utils.Logger
 import org.jetbrains.compose.resources.pluralStringResource
@@ -267,7 +268,8 @@ internal fun PlayerBottomControls(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (isListenTogetherGuest) {
+                // PeekMusic: whoever can pause just this device needs no mute button
+                if (isListenTogetherGuest && peekControlsRoom() == null) {
                     IconButton(
                         onClick = {
                             hapticManager.perform(HapticEvent.PRESS)

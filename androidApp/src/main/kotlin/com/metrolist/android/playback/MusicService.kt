@@ -3362,7 +3362,9 @@ class MusicService :
             playbackInstanceId = player.currentPlaybackInstanceId,
             controls =
                 WidgetControls(
-                    canPlayPause = !AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    canPlayPause =
+                        !AndroidListenTogetherManager.isGuestPlaybackLocked ||
+                            AndroidListenTogetherManager.canPauseHere, // PeekMusic
                     canPrevious =
                         currentSong != null &&
                             canSkipToPrevious(
@@ -4308,7 +4310,11 @@ class MusicService :
             controller: MediaSession.ControllerInfo,
             playerCommand: Int,
         ): Int {
-            if (AndroidListenTogetherManager.isGuestPlaybackLocked && isGuestRestrictedPlayerCommand(playerCommand)) {
+            // PeekMusic: a guest in a party can pause just this device
+            val pausesHere =
+                AndroidListenTogetherManager.canPauseHere &&
+                    (playerCommand == Player.COMMAND_PLAY_PAUSE || playerCommand == Player.COMMAND_STOP)
+            if (AndroidListenTogetherManager.isGuestPlaybackLocked && !pausesHere && isGuestRestrictedPlayerCommand(playerCommand)) {
                 return SessionError.ERROR_PERMISSION_DENIED
             }
             if (playerCommand in
