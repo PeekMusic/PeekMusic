@@ -68,6 +68,9 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
 
     override val ended: Boolean get() = PlayerState.hasPlaybackEnded // PeekMusic
 
+    // PeekMusic
+    override val waitsToResume: Boolean get() = PlayerState.player.currentSong.value == null && PlayerState.currentTrack != null
+
     override fun currentPositionMs(): Long = PlayerState.player.currentPlaybackPositionMs()
 
     override fun playbackSpeed(): Float = PlayerState.player.playbackSpeed()
