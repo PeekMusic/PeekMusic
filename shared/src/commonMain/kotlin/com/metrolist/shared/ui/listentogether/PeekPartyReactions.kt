@@ -43,11 +43,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.peek_party_reacted
-import com.metrolist.shared.generated.resources.peek_party_reaction_celebrate
 import com.metrolist.shared.generated.resources.peek_party_reaction_cry
+import com.metrolist.shared.generated.resources.peek_party_reaction_dance
 import com.metrolist.shared.generated.resources.peek_party_reaction_fire
 import com.metrolist.shared.generated.resources.peek_party_reaction_heart
-import com.metrolist.shared.generated.resources.peek_party_reaction_laugh
 import com.metrolist.shared.generated.resources.peek_party_you
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.peek.party.PeekReaction
@@ -65,8 +64,7 @@ private val PeekReaction.label: StringResource
         when (this) {
             PeekReaction.FIRE -> Res.string.peek_party_reaction_fire
             PeekReaction.HEART -> Res.string.peek_party_reaction_heart
-            PeekReaction.LAUGH -> Res.string.peek_party_reaction_laugh
-            PeekReaction.CELEBRATE -> Res.string.peek_party_reaction_celebrate
+            PeekReaction.DANCE -> Res.string.peek_party_reaction_dance
             PeekReaction.CRY -> Res.string.peek_party_reaction_cry
         }
 

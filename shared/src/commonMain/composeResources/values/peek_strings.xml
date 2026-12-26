@@ -191,8 +191,7 @@
     <string name="peek_party_reactions">Reactions</string>
     <string name="peek_party_reaction_fire">Fire</string>
     <string name="peek_party_reaction_heart">Heart</string>
-    <string name="peek_party_reaction_laugh">Laughing</string>
-    <string name="peek_party_reaction_celebrate">Confetti</string>
+    <string name="peek_party_reaction_dance">Dancing</string>
     <string name="peek_party_reaction_cry">Crying</string>
     <string name="peek_party_reacted">%1$s: %2$s</string>
     <string name="peek_party_skip_vote">Vote to skip this song</string>

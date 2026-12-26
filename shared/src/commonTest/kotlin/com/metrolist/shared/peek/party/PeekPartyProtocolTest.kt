@@ -63,7 +63,7 @@ class PeekPartyProtocolTest {
         assertSent("0a03616263", PeekPartyMessages.VOTE_SKIP, PeekVoteSkip("abc", vote = false))
         assertSent("08f02e", PeekPartyMessages.SET_CROSSFADE, PeekCrossfade(6_000))
         assertSent("", PeekPartyMessages.SET_CROSSFADE, PeekCrossfade(0))
-        assertSent("0804", PeekPartyMessages.REACT, PeekReact(PeekReaction.CELEBRATE))
+        assertSent("0804", PeekPartyMessages.REACT, PeekReact(PeekReaction.CRY))
     }
 
     @Test
@@ -80,7 +80,7 @@ class PeekPartyProtocolTest {
         )
         assertEquals(PeekCrossfade(6_000), received(PeekPartyMessages.CROSSFADE, "08f02e"))
         assertEquals(PeekCrossfade(0), received(PeekPartyMessages.CROSSFADE, ""))
-        assertEquals(PeekReactionReceived("u2", PeekReaction.CRY), received(PeekPartyMessages.REACTION, "0a0275321005"))
+        assertEquals(PeekReactionReceived("u2", PeekReaction.CRY), received(PeekPartyMessages.REACTION, "0a0275321004"))
         assertEquals(PeekReactionReceived("u2", null), received(PeekPartyMessages.REACTION, "0a0275321063"))
         assertEquals(PeekSkipVotes("abc", needed = 2), received(PeekPartyMessages.SKIP_VOTES, "0a036162631802"))
         assertEquals(

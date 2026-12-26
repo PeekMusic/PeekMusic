@@ -328,9 +328,8 @@ enum class PeekReaction(
 ) {
     FIRE(1, "\uD83D\uDD25"),
     HEART(2, "\u2764\uFE0F"),
-    LAUGH(3, "\uD83D\uDE02"),
-    CELEBRATE(4, "\uD83C\uDF89"),
-    CRY(5, "\uD83D\uDE2D"),
+    DANCE(3, "\uD83D\uDD7A"),
+    CRY(4, "\uD83D\uDE22"),
 }
 
 data class PeekReact(
