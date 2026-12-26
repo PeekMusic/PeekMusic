@@ -121,9 +121,14 @@ object PeekCompanion {
         )
     }
 
-    /** Starts the background upload of plays and the rating playlists; safe to call more than once. */
+    /** Starts the permission check, the upload of plays and the rating playlists; safe to call more than once. */
     fun start() {
         if (historyJob?.isActive == true) return
+        scope.launch {
+            while (isActive) {
+                delay(if (refreshAccount()) ACCOUNT_INTERVAL else ACCOUNT_RETRY)
+            }
+        }
         historyJob =
             scope.launch {
                 delay(20.seconds)
@@ -206,6 +211,38 @@ object PeekCompanion {
         _pairing.value = Pairing.Idle
         historyWake.trySend(Unit)
         playlistsWake.trySend(Unit)
+    }
+
+    /**
+     * Asks Music Companion again for the name and the permissions, which can change after pairing.
+     * Keeps what is stored and returns false when it could not be asked.
+     */
+    internal suspend fun refreshAccount(
+        api: PeekCompanionApi = this.api,
+        latestEventId: suspend () -> Long = { database().dao().peekCompanionLatestEventId() },
+    ): Boolean {
+        val settings = Settings.shared
+        val token = settings.peekCompanionToken
+        if (token.isBlank()) return true
+        val me = request { api.me(token) } ?: return false
+        val before = storedAccount() ?: return true
+        val now = Account(me.username, me.scopes.toSet())
+        if (now == before) return true
+        // As when pairing: plays from before the permission stay on the device
+        val historyStart = if (now.sendsHistory && !before.sendsHistory) latestEventId() else null
+        // Unpaired or paired again while waiting for the answer
+        if (settings.peekCompanionToken != token) return true
+        historyStart?.let { settings.peekCompanionHistoryCursor = it }
+        settings.peekCompanionUsername = now.username
+        settings.peekCompanionScopes = now.scopes.joinToString(",")
+        _account.value = now
+        if (!now.canRate) {
+            matchMutex.withLock { matches.clear() }
+            _ratings.value = null
+        }
+        _revision.value++
+        playlistsWake.trySend(Unit)
+        return true
     }
 
     /** Unpairs this device here and, when reachable, on Music Companion. */
@@ -455,6 +492,8 @@ object PeekCompanion {
         )
     }
 
+    private val ACCOUNT_INTERVAL = 6.hours
+    private val ACCOUNT_RETRY = 30.minutes
     private val HISTORY_INTERVAL = 15.minutes
     private val PLAYLISTS_INTERVAL = 6.hours
     private val PLAYLISTS_RETRY = 30.minutes
