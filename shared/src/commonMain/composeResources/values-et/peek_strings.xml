@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">Sinu sõbrakood, sõbrad ja ootel kutsed kustutatakse serverist. Seejärel saad uue koodi.</string>
     <string name="peek_friends_deleted">PeekParty andmed kustutati</string>
     <string name="peek_party_rooms">Ruumid</string>
+    <string name="peek_party_intro">Kuula koos sõpradega või pidage üheskoos pidu.</string>
+    <string name="peek_party_start">Alusta pidu</string>
+    <string name="peek_party_start_desc">Kõik saavad lugusid lisada ja hääletada.</string>
+    <string name="peek_party_who">Keda soovid kutsuda?</string>
+    <string name="peek_party_filler">Mis mängib, kui keegi midagi ei vali?</string>
+    <string name="peek_party_filler_own">Minu järjekord</string>
+    <string name="peek_party_filler_playlist">Esitusloend</string>
+    <string name="peek_party_filler_playlist_desc">Vali üks oma esitusloenditest</string>
+    <string name="peek_party_filler_playlist_none">Sul pole veel lugudega esitusloendeid</string>
+    <string name="peek_party_filler_playlist_failed">Esitusloendit „%1$s“ ei saanud laadida. Selle asemel mängib sinu järjekord.</string>
+    <string name="peek_party_filler_nothing">Mitte midagi</string>
+    <string name="peek_party_filler_nothing_desc">Ainult teie kõigi valitud lood</string>
+    <string name="peek_party_later">Teised saavad hiljem lingiga liituda.</string>
+    <string name="peek_party_start_action">Läks lahti</string>
+    <string name="peek_party_running">Praegu käimas</string>
+    <string name="peek_party_friend_hears">Kuulab: „%1$s“</string>
+    <string name="peek_party_listen_in">Kuula kaasa</string>
+    <string name="peek_party_code_title">Liitu koodi või lingiga</string>
+    <string name="peek_party_code_hint">Te ei pea sõbrad olema</string>
+    <string name="peek_party_code_field">Kood või link</string>
+    <string name="peek_party_manage_friends">Lisa ja halda sõpru</string>
+    <string name="peek_party_share_listening">Sõbrad saavad kaasa kuulata</string>
+    <string name="peek_party_share_listening_desc">Nad näevad ka, mis sul mängib.</string>
+    <string name="peek_party_share_listening_offline">Pole võimalik, kui sind näidatakse võrgust väljas olevana</string>
+    <string name="peek_party_waiting_for">Ootel: %1$s…</string>
+    <string name="peek_party_listening_to">Kuulad kaasa: %1$s</string>
+    <string name="peek_party_listeners">Kuulavad kaasa: %1$s</string>
+    <string name="peek_party_listeners_hint">Nad kuulevad seda, mida sina mängid.</string>
+    <string name="peek_party_ask">Paku välja pidu</string>
+    <string name="peek_party_ask_hint">Kas soovid ka lugusid valida?</string>
+    <string name="peek_party_asked">Pakkusid välja peo: %1$s.</string>
+    <string name="peek_party_stop_listening">Lõpeta kaasakuulamine</string>
+    <string name="peek_party_request_title">%1$s soovib sinuga pidu pidada</string>
+    <string name="peek_party_request_text">Siis saavad kõik kaasakuulajad lugusid lisada ja hääletada. Sinu järjekord jääb alles ja mängib pärast neid.</string>
+    <string name="peek_party_not_now">Mitte praegu</string>
+    <string name="peek_party_is_party_now">Oled nüüd peol</string>
+    <string name="peek_party_declined">%1$s ei soovi praegu pidu</string>
+    <string name="peek_party_ask_failed">Praegu ei saa pidu välja pakkuda: %1$s. Proovi hetke pärast uuesti.</string>
+    <string name="peek_party_listen_failed">Praegu ei saa kaasa kuulata: %1$s</string>
+    <string name="peek_party_listening_ended">%1$s ei jaga enam muusikat. Kuulad jälle omaette.</string>
+    <string name="peek_party_failed">See ei õnnestunud. Proovi uuesti.</string>
+    <string name="peek_party_switch_message">Oled peol. Kas lahkuda sealt ja liituda: %1$s?</string>
+    <string name="peek_party_guest_title">Kas lõpetada kaasakuulamine?</string>
+    <string name="peek_party_guest_message">Kuuled seda, mida su sõber mängib. Oma muusika mängimiseks lõpeta kaasakuulamine.</string>
     <string name="peek_friends_invite_decline">Keeldu</string>
     <string name="peek_friends_invite_declined">Kutsest keeldus: %1$s</string>
+    <string name="peek_party_queue_party">Peolt</string>
+    <string name="peek_party_queue_party_desc">Mängib alati esimesena. Enim hääli saanud lood on üleval ja viigi korral tulevad teie lood kordamööda.</string>
+    <string name="peek_party_queue_empty">Lugusid veel pole. Puuduta rakenduses mis tahes lugu, et see siia lisada.</string>
+    <string name="peek_party_queue_then">Edasi mängib</string>
+    <string name="peek_party_queue_then_empty">Midagi muud pole ootel.</string>
+    <string name="peek_party_queue_sooner">Esita varem</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d lugu peolt on ootel</item>
+        <item quantity="other">%1$d lugu peolt on ootel</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Lisa lugusid ja hääleta</string>
+    <string name="peek_party_host_queue">Järjekord: %1$s</string>
+    <string name="peek_party_playing_now">Praegu mängib</string>
+    <string name="peek_party_plays_next">Mängib järgmisena</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d inimene peol</item>
+        <item quantity="other">%1$d inimest peol</item>
+    </plurals>
+    <string name="peek_party_people_show">Näita, kes on peol</string>
+    <string name="peek_party_alone">Kedagi teist pole veel siin</string>
+    <string name="peek_party_picked_by">Valis %1$s</string>
+    <string name="peek_party_picked_by_you">Sinu valik</string>
+    <string name="peek_party_you">Sina</string>
+    <string name="peek_party_vote">Hääleta loo „%1$s“ poolt</string>
+    <string name="peek_party_unvote">Võta tagasi hääl loolt „%1$s“</string>
+    <string name="peek_party_remove_song">Eemalda „%1$s“</string>
+    <string name="peek_party_add_song">Lisa lugu</string>
+    <string name="peek_party_reactions">Reaktsioonid</string>
+    <string name="peek_party_reaction_fire">Tuli</string>
+    <string name="peek_party_reaction_heart">Süda</string>
+    <string name="peek_party_reaction_dance">Tants</string>
+    <string name="peek_party_reaction_cry">Nutt</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Hääleta loo vahelejätmise poolt</string>
+    <string name="peek_party_skip_unvote">Võta vahelejätmise hääl tagasi</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Vahelejätmiseks on vaja veel %1$d häält</item>
+        <item quantity="other">Vahelejätmiseks on vaja veel %1$d häält</item>
+    </plurals>
+    <string name="peek_party_skipping">Lugu jäetakse vahele</string>
+    <string name="peek_party_paused_here">Paus ainult sinu jaoks</string>
+    <string name="peek_party_paused_here_party">Pidu läheb edasi.</string>
+    <string name="peek_party_paused_here_listening">Su sõbra muusika mängib edasi.</string>
+    <string name="peek_party_paused_all">%1$s pani kõigi jaoks pausile</string>
+    <string name="peek_party_paused_all_you">Panid kõigi jaoks pausile</string>
+    <string name="peek_party_paused">Pausil</string>
+    <string name="peek_party_back_to_live">Tagasi otseesitusse</string>
+    <string name="peek_party_host_left">%1$s lahkus. Nüüd juhid pidu sina ja saad lugusid kerida.</string>
+    <string name="peek_party_host_given">%1$s andis peo juhtimise sulle. Nüüd saad lugusid kerida.</string>
+    <string name="peek_party_host_now">Nüüd juhid pidu sina ja saad lugusid kerida.</string>
+    <string name="peek_party_add_song_desc">See läheb koos sinu häälega jaotisse „Peolt“.</string>
+    <string name="peek_party_add">Lisa</string>
+    <string name="peek_party_added">Lisatud</string>
+    <string name="peek_party_search_failed">Otsing ei õnnestunud. Proovi uuesti.</string>
+    <string name="peek_party_menu_add">Lisa peole</string>
+    <string name="peek_party_song_added">„%1$s“ on peole lisatud</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d lugu on peole lisatud</item>
+        <item quantity="other">%1$d lugu on peole lisatud</item>
+    </plurals>
+    <string name="peek_party_song_known">„%1$s“ on juba peol ja sinu hääl on antud</string>
+    <string name="peek_party_song_playing">See lugu mängib praegu</string>
+    <string name="peek_party_song_too_many">Sul on juba palju lugusid ootel. Saad lisada uusi, kui mõned neist on ära mängitud.</string>
+    <string name="peek_party_song_full">Peol pole praegu rohkemate lugude jaoks ruumi</string>
+    <string name="peek_party_song_only_here">Sinu seadmesse salvestatud lugusid ei saa peol mängida</string>
+    <string name="peek_party_song_failed">Lugu ei saanud lisada. Proovi uuesti.</string>
     <string name="peek_party_based_on">Põhineb Metrolisti funktsioonil Listen Together</string>
     <string name="peek_friends_share_link">Jaga linki</string>
     <string name="peek_friends_link_title">Kas lisada sõber?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">Õigused</string>
     <string name="peek_companion_permission_ratings">Hinnangute vaatamine ja muutmine</string>
     <string name="peek_companion_permission_history">Kuulamisajaloo saatmine</string>
+    <string name="peek_companion_permission_friends">Sõprade ja kogukonna hinnangute vaatamine</string>
     <string name="peek_companion_permission_allowed">Lubatud</string>
     <string name="peek_companion_permission_not_allowed">Pole lubatud</string>
     <string name="peek_companion_permissions_hint">Õiguste muutmiseks katkesta ühendus ja ühenda uuesti</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Sinu sõbralink</string>
+    <string name="peek_companion_friend_link_description">Sellega saavad teised sulle Music Companionis sõbrakutse saata</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Esitusloendid sinu hinnangute põhjal</string>
     <string name="peek_rating_playlists_description">Hoiab sinu kogus esitusloendeid, näiteks sinu kümned, igal nädalal uus valik ja lemmikud, mida sa pole ammu kuulanud. Iga loend ilmub, kui selles on vähemalt %1$d lugu. Lood otsitakse taustal YouTube Musicust üles.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Värsked viiskümmend</string>
     <string name="peek_rating_playlist_weekly_description">50 juhuslikku lugu sinu 500 kõrgeimalt hinnatu seast, igal esmaspäeval uued</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Sõprade lemmikud</string>
+    <string name="peek_rating_playlist_loved_description">Lood, millele su sõbrad andsid Music Companionis hindeks vähemalt 8 ja mida sa pole veel hinnanud</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Unustatud pärlid</string>
     <string name="peek_rating_playlist_forgotten_description">Lood, millele andsid hindeks vähemalt 8 ja mida sa pole kolm kuud kuulanud</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">Otsin sageli üles</string>
     <string name="peek_companion_rating_desc_10">Otsin väga palju kordi ise üles, mõnda aega lemmiklugu</string>
     <string name="peek_companion_rating_zero_note">Seda lugu ei arvestata Music Companionis hinnangute ega lugude arvu hulka</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Mida teised arvavad</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Kogukond</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Langeta hinnangut</string>
     <string name="peek_companion_rating_increase">Tõsta hinnangut</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">Kommentaare ei õnnestunud laadida</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube'i kommentaarid</string>
-    <string name="peek_comments_setting_description">Loe kommentaare loo ja mängija menüüst. Need laaditakse alles siis, kui need avad</string>
+    <string name="peek_comments_setting_description">Loe kommentaare mängijas ja lugude menüüdest. Need laaditakse alles siis, kui need avad</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Näita kommentaaride nuppu</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

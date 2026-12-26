@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">Arkadaş kodunuz, arkadaşlarınız ve bekleyen istekleriniz sunucudan silinir. Ardından yeni bir kod alırsınız.</string>
     <string name="peek_friends_deleted">PeekParty verileri silindi</string>
     <string name="peek_party_rooms">Odalar</string>
+    <string name="peek_party_intro">Arkadaşlarınızla birlikte dinleyin veya hep beraber parti yapın.</string>
+    <string name="peek_party_start">Parti başlat</string>
+    <string name="peek_party_start_desc">Herkes şarkı ekleyebilir ve oy verebilir.</string>
+    <string name="peek_party_who">Kimi davet etmek istersiniz?</string>
+    <string name="peek_party_filler">Kimse bir şey seçmezse ne çalsın?</string>
+    <string name="peek_party_filler_own">Benim sıram</string>
+    <string name="peek_party_filler_playlist">Bir çalma listesi</string>
+    <string name="peek_party_filler_playlist_desc">Çalma listelerinizden birini seçin</string>
+    <string name="peek_party_filler_playlist_none">Henüz içinde şarkı olan bir çalma listeniz yok</string>
+    <string name="peek_party_filler_playlist_failed">“%1$s” çalma listesi yüklenemedi. Onun yerine sizin sıranız çalıyor.</string>
+    <string name="peek_party_filler_nothing">Hiçbir şey</string>
+    <string name="peek_party_filler_nothing_desc">Yalnızca hep birlikte seçtiğiniz şarkılar</string>
+    <string name="peek_party_later">Diğerleri daha sonra bir bağlantıyla katılabilir.</string>
+    <string name="peek_party_start_action">Hadi başlayalım</string>
+    <string name="peek_party_running">Şu anda devam ediyor</string>
+    <string name="peek_party_friend_hears">“%1$s” dinliyor</string>
+    <string name="peek_party_listen_in">Birlikte dinle</string>
+    <string name="peek_party_code_title">Kod veya bağlantıyla katıl</string>
+    <string name="peek_party_code_hint">Arkadaş olmanız gerekmez</string>
+    <string name="peek_party_code_field">Kod veya bağlantı</string>
+    <string name="peek_party_manage_friends">Arkadaş ekle ve yönet</string>
+    <string name="peek_party_share_listening">Arkadaşlarınız sizinle dinleyebilir</string>
+    <string name="peek_party_share_listening_desc">Ne çaldığınızı da görürler.</string>
+    <string name="peek_party_share_listening_offline">Çevrimdışı görünürken kullanılamaz</string>
+    <string name="peek_party_waiting_for">%1$s bekleniyor…</string>
+    <string name="peek_party_listening_to">%1$s ile birlikte dinliyorsunuz</string>
+    <string name="peek_party_listeners">Sizinle dinleyenler: %1$s</string>
+    <string name="peek_party_listeners_hint">Sizin çaldıklarınızı duyarlar.</string>
+    <string name="peek_party_ask">Parti teklif et</string>
+    <string name="peek_party_ask_hint">Siz de şarkı seçmek ister misiniz?</string>
+    <string name="peek_party_asked">%1$s kişisine parti teklif ettiniz.</string>
+    <string name="peek_party_stop_listening">Birlikte dinlemeyi bırak</string>
+    <string name="peek_party_request_title">%1$s sizinle parti yapmak istiyor</string>
+    <string name="peek_party_request_text">Sizinle dinleyen herkes şarkı ekleyebilir ve oy verebilir. Sıranız korunur ve onlardan sonra çalar.</string>
+    <string name="peek_party_not_now">Şimdi değil</string>
+    <string name="peek_party_is_party_now">Artık bir partidesiniz</string>
+    <string name="peek_party_declined">%1$s şu anda parti istemiyor</string>
+    <string name="peek_party_ask_failed">%1$s kişisine şu anda parti teklif edilemiyor. Biraz sonra tekrar deneyin.</string>
+    <string name="peek_party_listen_failed">Şu anda %1$s ile birlikte dinleyemezsiniz</string>
+    <string name="peek_party_listening_ended">%1$s paylaşmayı bıraktı. Yeniden kendi başınıza dinliyorsunuz.</string>
+    <string name="peek_party_failed">Bu işe yaramadı. Tekrar deneyin.</string>
+    <string name="peek_party_switch_message">Bir partidesiniz. Ayrılıp %1$s kişisine katılmak ister misiniz?</string>
+    <string name="peek_party_guest_title">Birlikte dinleme bırakılsın mı?</string>
+    <string name="peek_party_guest_message">Arkadaşınızın çaldıklarını duyuyorsunuz. Kendi müziğinizi çalmak için birlikte dinlemeyi bırakın.</string>
     <string name="peek_friends_invite_decline">Reddet</string>
     <string name="peek_friends_invite_declined">%1$s davetinizi reddetti</string>
+    <string name="peek_party_queue_party">Partiden</string>
+    <string name="peek_party_queue_party_desc">Her zaman önce çalar. En çok oy alanlar üsttedir, eşitlikte şarkılarınız dönüşümlü çalar.</string>
+    <string name="peek_party_queue_empty">Henüz şarkı yok. Buraya eklemek için uygulamanın herhangi bir yerinde bir şarkıya dokunun.</string>
+    <string name="peek_party_queue_then">Ardından çalacaklar</string>
+    <string name="peek_party_queue_then_empty">Bekleyen başka bir şey yok.</string>
+    <string name="peek_party_queue_sooner">Daha önce çal</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">Partiden %1$d şarkı bekliyor</item>
+        <item quantity="other">Partiden %1$d şarkı bekliyor</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Şarkı ekleyin ve oy verin</string>
+    <string name="peek_party_host_queue">%1$s kişisinin sırası</string>
+    <string name="peek_party_playing_now">Şimdi çalıyor</string>
+    <string name="peek_party_plays_next">Sırada bu var</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">Partide %1$d kişi var</item>
+        <item quantity="other">Partide %1$d kişi var</item>
+    </plurals>
+    <string name="peek_party_people_show">Partide kimlerin olduğunu göster</string>
+    <string name="peek_party_alone">Henüz başka kimse yok</string>
+    <string name="peek_party_picked_by">Seçen: %1$s</string>
+    <string name="peek_party_picked_by_you">Siz seçtiniz</string>
+    <string name="peek_party_you">Siz</string>
+    <string name="peek_party_vote">“%1$s” için oy ver</string>
+    <string name="peek_party_unvote">“%1$s” için verdiğiniz oyu geri çek</string>
+    <string name="peek_party_remove_song">“%1$s” şarkısını kaldır</string>
+    <string name="peek_party_add_song">Şarkı ekle</string>
+    <string name="peek_party_reactions">Tepkiler</string>
+    <string name="peek_party_reaction_fire">Ateş</string>
+    <string name="peek_party_reaction_heart">Kalp</string>
+    <string name="peek_party_reaction_dance">Dans</string>
+    <string name="peek_party_reaction_cry">Ağlama</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Bu şarkıyı atlamak için oy ver</string>
+    <string name="peek_party_skip_unvote">Atlama oyunuzu geri çek</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Atlamak için %1$d oy daha gerekli</item>
+        <item quantity="other">Atlamak için %1$d oy daha gerekli</item>
+    </plurals>
+    <string name="peek_party_skipping">Şarkı atlanıyor</string>
+    <string name="peek_party_paused_here">Yalnızca sizde duraklatıldı</string>
+    <string name="peek_party_paused_here_party">Parti devam ediyor.</string>
+    <string name="peek_party_paused_here_listening">Arkadaşınızın müziği devam ediyor.</string>
+    <string name="peek_party_paused_all">%1$s herkes için duraklattı</string>
+    <string name="peek_party_paused_all_you">Herkes için duraklattınız</string>
+    <string name="peek_party_paused">Duraklatıldı</string>
+    <string name="peek_party_back_to_live">Canlıya dön</string>
+    <string name="peek_party_host_left">%1$s ayrıldı. Artık parti sahibi sizsiniz ve şarkıyı ileri geri sarabilirsiniz.</string>
+    <string name="peek_party_host_given">%1$s sizi parti sahibi yaptı. Artık şarkıyı ileri geri sarabilirsiniz.</string>
+    <string name="peek_party_host_now">Artık parti sahibi sizsiniz ve şarkıyı ileri geri sarabilirsiniz.</string>
+    <string name="peek_party_add_song_desc">Oyunuzla birlikte “Partiden” bölümüne eklenir.</string>
+    <string name="peek_party_add">Ekle</string>
+    <string name="peek_party_added">Eklendi</string>
+    <string name="peek_party_search_failed">Arama başarısız oldu. Tekrar deneyin.</string>
+    <string name="peek_party_menu_add">Partiye ekle</string>
+    <string name="peek_party_song_added">“%1$s” partiye eklendi</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d şarkı partiye eklendi</item>
+        <item quantity="other">%1$d şarkı partiye eklendi</item>
+    </plurals>
+    <string name="peek_party_song_known">“%1$s” zaten partide ve oyunuzu aldı</string>
+    <string name="peek_party_song_playing">Bu şarkı şu anda çalıyor</string>
+    <string name="peek_party_song_too_many">Bekleyen çok sayıda şarkınız var. Birkaçı çaldıktan sonra yenilerini ekleyebilirsiniz.</string>
+    <string name="peek_party_song_full">Partide şu anda daha fazla şarkıya yer yok</string>
+    <string name="peek_party_song_only_here">Cihazınızda kayıtlı şarkılar partide çalınamaz</string>
+    <string name="peek_party_song_failed">Şarkı eklenemedi. Tekrar deneyin.</string>
     <string name="peek_party_based_on">Metrolist'in Listen Together özelliğine dayanır</string>
     <string name="peek_friends_share_link">Bağlantıyı paylaş</string>
     <string name="peek_friends_link_title">Arkadaş eklensin mi?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">İzinler</string>
     <string name="peek_companion_permission_ratings">Puanları görme ve değiştirme</string>
     <string name="peek_companion_permission_history">Dinleme geçmişini gönderme</string>
+    <string name="peek_companion_permission_friends">Arkadaşların ve topluluğun puanlarını görme</string>
     <string name="peek_companion_permission_allowed">İzin verildi</string>
     <string name="peek_companion_permission_not_allowed">İzin verilmedi</string>
     <string name="peek_companion_permissions_hint">İzinleri değiştirmek için bağlantıyı kesip yeniden bağlanın</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Arkadaşlık bağlantınız</string>
+    <string name="peek_companion_friend_link_description">Başkaları bununla size Music Companion'da arkadaşlık isteği gönderebilir</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Puanlarınızdan çalma listeleri</string>
     <string name="peek_rating_playlists_description">Kitaplığınızda çalma listeleri tutar: örneğin 10 verdiğiniz şarkılar, her hafta yeni bir karışım ve bir süredir dinlemediğiniz favoriler. Her liste en az %1$d şarkıya ulaşınca görünür. Şarkılar arka planda YouTube Music'te aranır.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Taptaze Elli</string>
     <string name="peek_rating_playlist_weekly_description">En yüksek puan verdiğiniz 500 şarkıdan rastgele 50 seçim, her pazartesi yeni</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Arkadaşların Gözdeleri</string>
+    <string name="peek_rating_playlist_loved_description">Arkadaşlarınızın Music Companion'da 8 veya üzeri puan verdiği ve sizin henüz puanlamadığınız şarkılar</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Unutulmuş Hazineler</string>
     <string name="peek_rating_playlist_forgotten_description">8 veya üzeri puan verdiğiniz ve üç aydır dinlemediğiniz şarkılar</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">Sık sık arayıp açarım</string>
     <string name="peek_companion_rating_desc_10">Defalarca özellikle arayıp açarım, bir süreliğine favori şarkım</string>
     <string name="peek_companion_rating_zero_note">Bu şarkı Music Companion'daki puanlara ve şarkı sayılarına dahil edilmez</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Başkaları ne düşünüyor</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Topluluk</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Puanı düşür</string>
     <string name="peek_companion_rating_increase">Puanı yükselt</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">Yorumlar yüklenemedi</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube yorumları</string>
-    <string name="peek_comments_setting_description">Yorumları şarkı ve oynatıcı menülerinden okuyun. Yalnızca siz açtığınızda yüklenirler</string>
+    <string name="peek_comments_setting_description">Yorumları oynatıcıda ve şarkı menülerinden okuyun. Yalnızca siz açtığınızda yüklenirler</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Yorum düğmesini göster</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

@@ -113,8 +113,126 @@
     <string name="peek_friends_delete_confirm">Ваш код сябра, сябры і чаканыя запыты будуць выдалены з сервера. Пасля вы атрымаеце новы код.</string>
     <string name="peek_friends_deleted">Даныя PeekParty выдалены</string>
     <string name="peek_party_rooms">Пакоі</string>
+    <string name="peek_party_intro">Слухайце музыку разам з сябрамі або зладзьце супольную вечарыну.</string>
+    <string name="peek_party_start">Пачаць вечарыну</string>
+    <string name="peek_party_start_desc">Усе могуць дадаваць песні і галасаваць.</string>
+    <string name="peek_party_who">Каго вы хочаце запрасіць?</string>
+    <string name="peek_party_filler">Што грае, калі ніхто нічога не выбірае?</string>
+    <string name="peek_party_filler_own">Мая чарга</string>
+    <string name="peek_party_filler_playlist">Плэйліст</string>
+    <string name="peek_party_filler_playlist_desc">Выберыце адзін са сваіх плэйлістоў</string>
+    <string name="peek_party_filler_playlist_none">У вас пакуль няма плэйлістоў з песнямі</string>
+    <string name="peek_party_filler_playlist_failed">Не ўдалося загрузіць плэйліст «%1$s». Замест яго грае ваша чарга.</string>
+    <string name="peek_party_filler_nothing">Нічога</string>
+    <string name="peek_party_filler_nothing_desc">Толькі песні, якія выбіраеце вы ўсе</string>
+    <string name="peek_party_later">Іншыя змогуць далучыцца пазней па спасылцы.</string>
+    <string name="peek_party_start_action">Паехалі</string>
+    <string name="peek_party_running">Проста зараз</string>
+    <string name="peek_party_friend_hears">Слухае «%1$s»</string>
+    <string name="peek_party_listen_in">Слухаць разам</string>
+    <string name="peek_party_code_title">Далучыцца па кодзе або спасылцы</string>
+    <string name="peek_party_code_hint">Быць сябрамі неабавязкова</string>
+    <string name="peek_party_code_field">Код або спасылка</string>
+    <string name="peek_party_manage_friends">Дадаць сяброў і кіраваць імі</string>
+    <string name="peek_party_share_listening">Сябры могуць слухаць разам з вамі</string>
+    <string name="peek_party_share_listening_desc">Яны таксама бачаць, што ў вас грае.</string>
+    <string name="peek_party_share_listening_offline">Недаступна, пакуль для сяброў вы не ў сетцы</string>
+    <string name="peek_party_waiting_for">Чаканне: %1$s…</string>
+    <string name="peek_party_listening_to">Вы слухаеце разам з %1$s</string>
+    <string name="peek_party_listeners">Слухаюць з вамі: %1$s</string>
+    <string name="peek_party_listeners_hint">Яны чуюць тое, што вы ўключаеце.</string>
+    <string name="peek_party_ask">Прапанаваць вечарыну</string>
+    <string name="peek_party_ask_hint">Хочаце таксама выбіраць песні?</string>
+    <string name="peek_party_asked">Вы прапанавалі вечарыну: %1$s.</string>
+    <string name="peek_party_stop_listening">Больш не слухаць разам</string>
+    <string name="peek_party_request_title">%1$s хоча зладзіць з вамі вечарыну</string>
+    <string name="peek_party_request_text">Усе, хто слухае разам з вамі, змогуць дадаваць песні і галасаваць. Ваша чарга захаваецца і будзе граць пасля іх.</string>
+    <string name="peek_party_not_now">Не зараз</string>
+    <string name="peek_party_is_party_now">Цяпер вы на вечарыне</string>
+    <string name="peek_party_declined">%1$s зараз не хоча вечарыны</string>
+    <string name="peek_party_ask_failed">Зараз нельга прапанаваць вечарыну: %1$s. Паспрабуйце яшчэ раз крыху пазней.</string>
+    <string name="peek_party_listen_failed">Зараз нельга слухаць разам з %1$s</string>
+    <string name="peek_party_listening_ended">%1$s больш не дзеліцца музыкай. Вы зноў слухаеце самі.</string>
+    <string name="peek_party_failed">Не атрымалася. Паспрабуйце яшчэ раз.</string>
+    <string name="peek_party_switch_message">Вы на вечарыне. Пакінуць яе і далучыцца да %1$s?</string>
+    <string name="peek_party_guest_title">Больш не слухаць разам?</string>
+    <string name="peek_party_guest_message">Вы чуеце тое, што ўключае ваш сябар. Каб слухаць сваю музыку, спыніце сумеснае праслухоўванне.</string>
     <string name="peek_friends_invite_decline">Адхіліць</string>
     <string name="peek_friends_invite_declined">Запрашэнне адхілена: %1$s</string>
+    <string name="peek_party_queue_party">З вечарыны</string>
+    <string name="peek_party_queue_party_desc">Заўсёды грае ў першую чаргу. Уверсе песні з найбольшай колькасцю галасоў, а пры роўнасці вы чаргуецеся.</string>
+    <string name="peek_party_queue_empty">Песень пакуль няма. Націсніце на любую песню ў праграме, каб дадаць яе сюды.</string>
+    <string name="peek_party_queue_then">Далей грае</string>
+    <string name="peek_party_queue_then_empty">Больш нічога не чакае.</string>
+    <string name="peek_party_queue_sooner">Уключыць раней</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d песня з вечарыны чакае</item>
+        <item quantity="few">%1$d песні з вечарыны чакаюць</item>
+        <item quantity="many">%1$d песень з вечарыны чакаюць</item>
+        <item quantity="other">%1$d песні з вечарыны чакаюць</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Дадавайце песні і галасуйце</string>
+    <string name="peek_party_host_queue">Чарга: %1$s</string>
+    <string name="peek_party_playing_now">Зараз грае</string>
+    <string name="peek_party_plays_next">Наступная песня</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d чалавек на вечарыне</item>
+        <item quantity="few">%1$d чалавекі на вечарыне</item>
+        <item quantity="many">%1$d чалавек на вечарыне</item>
+        <item quantity="other">%1$d чалавека на вечарыне</item>
+    </plurals>
+    <string name="peek_party_people_show">Паказаць, хто на вечарыне</string>
+    <string name="peek_party_alone">Тут пакуль больш нікога няма</string>
+    <string name="peek_party_picked_by">Выбар: %1$s</string>
+    <string name="peek_party_picked_by_you">Ваш выбар</string>
+    <string name="peek_party_you">Вы</string>
+    <string name="peek_party_vote">Прагаласаваць за «%1$s»</string>
+    <string name="peek_party_unvote">Адклікаць голас за «%1$s»</string>
+    <string name="peek_party_remove_song">Выдаліць «%1$s»</string>
+    <string name="peek_party_add_song">Дадаць песню</string>
+    <string name="peek_party_reactions">Рэакцыі</string>
+    <string name="peek_party_reaction_fire">Агонь</string>
+    <string name="peek_party_reaction_heart">Сэрца</string>
+    <string name="peek_party_reaction_dance">Танец</string>
+    <string name="peek_party_reaction_cry">Слёзы</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Прагаласаваць за пропуск песні</string>
+    <string name="peek_party_skip_unvote">Адклікаць голас за пропуск</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Яшчэ %1$d голас для пропуску</item>
+        <item quantity="few">Яшчэ %1$d галасы для пропуску</item>
+        <item quantity="many">Яшчэ %1$d галасоў для пропуску</item>
+        <item quantity="other">Яшчэ %1$d голасу для пропуску</item>
+    </plurals>
+    <string name="peek_party_skipping">Песня прапускаецца</string>
+    <string name="peek_party_paused_here">Паўза толькі ў вас</string>
+    <string name="peek_party_paused_here_party">Вечарына працягваецца.</string>
+    <string name="peek_party_paused_here_listening">У вашага сябра музыка грае далей.</string>
+    <string name="peek_party_paused_all">Паўза для ўсіх: %1$s</string>
+    <string name="peek_party_paused_all_you">Вы паставілі на паўзу для ўсіх</string>
+    <string name="peek_party_paused">Паўза</string>
+    <string name="peek_party_back_to_live">Вярнуцца ў эфір</string>
+    <string name="peek_party_host_left">%1$s больш не на вечарыне. Цяпер вы вядучы і можаце перамотваць.</string>
+    <string name="peek_party_host_given">%1$s перадае вам ролю вядучага. Цяпер вы можаце перамотваць.</string>
+    <string name="peek_party_host_now">Цяпер вы вядучы і можаце перамотваць.</string>
+    <string name="peek_party_add_song_desc">Песня трапіць у раздзел «З вечарыны» з вашым голасам.</string>
+    <string name="peek_party_add">Дадаць</string>
+    <string name="peek_party_added">Дададзена</string>
+    <string name="peek_party_search_failed">Пошук не ўдаўся. Паспрабуйце яшчэ раз.</string>
+    <string name="peek_party_menu_add">Дадаць на вечарыну</string>
+    <string name="peek_party_song_added">Песня «%1$s» дададзена на вечарыну</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d песня дададзена на вечарыну</item>
+        <item quantity="few">%1$d песні дададзены на вечарыну</item>
+        <item quantity="many">%1$d песень дададзена на вечарыну</item>
+        <item quantity="other">%1$d песні дададзена на вечарыну</item>
+    </plurals>
+    <string name="peek_party_song_known">Песня «%1$s» ужо на вечарыне, і ваш голас улічаны</string>
+    <string name="peek_party_song_playing">Гэта песня зараз грае</string>
+    <string name="peek_party_song_too_many">У вас ужо шмат песень у чаканні. Вы зможаце дадаць яшчэ, калі частка з іх прагучыць.</string>
+    <string name="peek_party_song_full">На вечарыне зараз няма месца для новых песень</string>
+    <string name="peek_party_song_only_here">Песні, захаваныя на вашай прыладзе, нельга ўключыць на вечарыне</string>
+    <string name="peek_party_song_failed">Не ўдалося дадаць песню. Паспрабуйце яшчэ раз.</string>
     <string name="peek_party_based_on">Заснавана на функцыі Listen Together з Metrolist</string>
     <string name="peek_friends_share_link">Падзяліцца спасылкай</string>
     <string name="peek_friends_link_title">Дадаць сябра?</string>
@@ -189,9 +307,13 @@
     <string name="peek_companion_permissions">Дазволы</string>
     <string name="peek_companion_permission_ratings">Прагляд і змяненне ацэнак</string>
     <string name="peek_companion_permission_history">Адпраўка гісторыі праслухоўвання</string>
+    <string name="peek_companion_permission_friends">Прагляд ацэнак сяброў і супольнасці</string>
     <string name="peek_companion_permission_allowed">Дазволена</string>
     <string name="peek_companion_permission_not_allowed">Не дазволена</string>
     <string name="peek_companion_permissions_hint">Каб змяніць дазволы, адключыце прыладу і падключыце яе зноў</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Ваша спасылка для сяброў</string>
+    <string name="peek_companion_friend_link_description">Па ёй іншыя могуць адправіць вам запыт у сябры ў Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Плэйлісты паводле вашых ацэнак</string>
     <string name="peek_rating_playlists_description">Дадае ў бібліятэку плэйлісты: напрыклад, песні з ацэнкай 10, новы мікс кожны тыдзень і любімыя песні, якія вы даўно не слухалі. Кожны плэйліст з'яўляецца, калі песень у ім не менш за %1$d. Пошук песень у YouTube Music ідзе ў фонавым рэжыме.</string>
@@ -206,6 +328,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Свежыя паўсотні</string>
     <string name="peek_rating_playlist_weekly_description">50 выпадковых песень з 500 з вашымі найлепшымі ацэнкамі, новыя кожны панядзелак</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Любімае сяброў</string>
+    <string name="peek_rating_playlist_loved_description">Песні, якім вашы сябры паставілі 8 або вышэй у Music Companion, а вы яшчэ не ацанілі</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Забытыя пярліны</string>
     <string name="peek_rating_playlist_forgotten_description">Песні з вашай ацэнкай 8 або вышэй, якія вы не слухалі тры месяцы</string>
@@ -273,6 +398,10 @@
     <string name="peek_companion_rating_desc_9">Буду часта шукаць</string>
     <string name="peek_companion_rating_desc_10">Буду спецыяльна ўключаць вельмі часта, любімая песня на нейкі час</string>
     <string name="peek_companion_rating_zero_note">Гэта песня не будзе ўлічвацца ў ацэнках і колькасці песень у Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Што думаюць іншыя</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Супольнасць</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Знізіць ацэнку</string>
     <string name="peek_companion_rating_increase">Павысіць ацэнку</string>
@@ -319,7 +448,7 @@
     <string name="peek_comments_failed">Не ўдалося загрузіць каментарыі</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Каментарыі YouTube</string>
-    <string name="peek_comments_setting_description">Чытайце каментарыі з меню песні і плэера. Яны загружаюцца, толькі калі вы іх адкрываеце</string>
+    <string name="peek_comments_setting_description">Чытайце каментарыі ў плэеры і з меню песень. Яны загружаюцца, толькі калі вы іх адкрываеце</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Паказваць кнопку каментарыяў</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

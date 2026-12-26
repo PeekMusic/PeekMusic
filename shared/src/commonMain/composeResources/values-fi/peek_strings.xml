@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">Kaverikoodisi, kaverisi ja odottavat pyynnöt poistetaan palvelimelta. Saat sen jälkeen uuden koodin.</string>
     <string name="peek_friends_deleted">PeekParty-tiedot poistettu</string>
     <string name="peek_party_rooms">Huoneet</string>
+    <string name="peek_party_intro">Kuuntele kavereiden mukana tai pitäkää juhlat yhdessä.</string>
+    <string name="peek_party_start">Aloita juhlat</string>
+    <string name="peek_party_start_desc">Kaikki voivat lisätä kappaleita ja äänestää.</string>
+    <string name="peek_party_who">Kenet haluat kutsua?</string>
+    <string name="peek_party_filler">Mitä soi, kun kukaan ei valitse mitään?</string>
+    <string name="peek_party_filler_own">Oma jono</string>
+    <string name="peek_party_filler_playlist">Soittolista</string>
+    <string name="peek_party_filler_playlist_desc">Valitse jokin soittolistoistasi</string>
+    <string name="peek_party_filler_playlist_none">Sinulla ei ole vielä soittolistoja, joissa on kappaleita</string>
+    <string name="peek_party_filler_playlist_failed">Soittolistaa ”%1$s” ei voitu ladata. Sen sijaan soi oma jonosi.</string>
+    <string name="peek_party_filler_nothing">Ei mitään</string>
+    <string name="peek_party_filler_nothing_desc">Vain teidän kaikkien valitsemat kappaleet</string>
+    <string name="peek_party_later">Muut voivat liittyä myöhemmin linkillä.</string>
+    <string name="peek_party_start_action">Menoksi</string>
+    <string name="peek_party_running">Käynnissä nyt</string>
+    <string name="peek_party_friend_hears">Kuuntelee: ”%1$s”</string>
+    <string name="peek_party_listen_in">Kuuntele mukana</string>
+    <string name="peek_party_code_title">Liity koodilla tai linkillä</string>
+    <string name="peek_party_code_hint">Teidän ei tarvitse olla kavereita</string>
+    <string name="peek_party_code_field">Koodi tai linkki</string>
+    <string name="peek_party_manage_friends">Lisää ja hallitse kavereita</string>
+    <string name="peek_party_share_listening">Kaverit voivat kuunnella mukana</string>
+    <string name="peek_party_share_listening_desc">He näkevät myös, mitä soitat.</string>
+    <string name="peek_party_share_listening_offline">Ei käytettävissä, kun näyt poissa olevana</string>
+    <string name="peek_party_waiting_for">Odotetaan: %1$s…</string>
+    <string name="peek_party_listening_to">Kuuntelet samaa kuin %1$s</string>
+    <string name="peek_party_listeners">Kuuntelemassa mukana: %1$s</string>
+    <string name="peek_party_listeners_hint">He kuulevat, mitä soitat.</string>
+    <string name="peek_party_ask">Ehdota juhlia</string>
+    <string name="peek_party_ask_hint">Haluatko sinäkin valita kappaleita?</string>
+    <string name="peek_party_asked">Ehdotit juhlia: %1$s.</string>
+    <string name="peek_party_stop_listening">Lopeta mukana kuuntelu</string>
+    <string name="peek_party_request_title">%1$s haluaa pitää juhlat kanssasi</string>
+    <string name="peek_party_request_text">Kaikki mukana kuuntelevat voivat sen jälkeen lisätä kappaleita ja äänestää. Jonosi säilyy ja soi niiden jälkeen.</string>
+    <string name="peek_party_not_now">Ei nyt</string>
+    <string name="peek_party_is_party_now">Olet nyt juhlissa</string>
+    <string name="peek_party_declined">%1$s ei halua juhlia juuri nyt</string>
+    <string name="peek_party_ask_failed">Juhlia ei voi ehdottaa juuri nyt: %1$s. Yritä hetken kuluttua uudelleen.</string>
+    <string name="peek_party_listen_failed">Et voi kuunnella mukana juuri nyt: %1$s</string>
+    <string name="peek_party_listening_ended">%1$s lopetti jakamisen. Kuuntelet taas yksin.</string>
+    <string name="peek_party_failed">Se ei onnistunut. Yritä uudelleen.</string>
+    <string name="peek_party_switch_message">Olet juhlissa. Poistutaanko niistä ja liitytään seuraan: %1$s?</string>
+    <string name="peek_party_guest_title">Lopetetaanko mukana kuuntelu?</string>
+    <string name="peek_party_guest_message">Kuulet, mitä kaverisi soittaa. Jos haluat soittaa omaa musiikkiasi, lopeta mukana kuuntelu.</string>
     <string name="peek_friends_invite_decline">Hylkää</string>
     <string name="peek_friends_invite_declined">%1$s hylkäsi kutsusi</string>
+    <string name="peek_party_queue_party">Juhlista</string>
+    <string name="peek_party_queue_party_desc">Soi aina ensin. Eniten ääniä saaneet ovat ylimpänä, ja tasatilanteessa vuorottelette.</string>
+    <string name="peek_party_queue_empty">Ei vielä kappaleita. Lisää kappale tähän napauttamalla sitä missä tahansa sovelluksessa.</string>
+    <string name="peek_party_queue_then">Sen jälkeen soi</string>
+    <string name="peek_party_queue_then_empty">Mitään muuta ei ole odottamassa.</string>
+    <string name="peek_party_queue_sooner">Soita aiemmin</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d kappale juhlista odottaa</item>
+        <item quantity="other">%1$d kappaletta juhlista odottaa</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Lisää kappaleita ja äänestä</string>
+    <string name="peek_party_host_queue">Jono: %1$s</string>
+    <string name="peek_party_playing_now">Nyt soi</string>
+    <string name="peek_party_plays_next">Soi seuraavaksi</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d henkilö juhlissa</item>
+        <item quantity="other">%1$d henkilöä juhlissa</item>
+    </plurals>
+    <string name="peek_party_people_show">Näytä, ketkä ovat juhlissa</string>
+    <string name="peek_party_alone">Täällä ei ole vielä muita</string>
+    <string name="peek_party_picked_by">Valitsija: %1$s</string>
+    <string name="peek_party_picked_by_you">Oma valintasi</string>
+    <string name="peek_party_you">Sinä</string>
+    <string name="peek_party_vote">Äänestä kappaletta ”%1$s”</string>
+    <string name="peek_party_unvote">Peru äänesi kappaleelle ”%1$s”</string>
+    <string name="peek_party_remove_song">Poista ”%1$s”</string>
+    <string name="peek_party_add_song">Lisää kappale</string>
+    <string name="peek_party_reactions">Reaktiot</string>
+    <string name="peek_party_reaction_fire">Tuli</string>
+    <string name="peek_party_reaction_heart">Sydän</string>
+    <string name="peek_party_reaction_dance">Tanssi</string>
+    <string name="peek_party_reaction_cry">Itku</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Äänestä kappaleen ohittamista</string>
+    <string name="peek_party_skip_unvote">Peru ohitusäänesi</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Vielä %1$d ääni ohittamiseen</item>
+        <item quantity="other">Vielä %1$d ääntä ohittamiseen</item>
+    </plurals>
+    <string name="peek_party_skipping">Kappale ohitetaan</string>
+    <string name="peek_party_paused_here">Tauolla vain sinulla</string>
+    <string name="peek_party_paused_here_party">Juhlat jatkuvat.</string>
+    <string name="peek_party_paused_here_listening">Kaverisi musiikki jatkuu.</string>
+    <string name="peek_party_paused_all">%1$s laittoi tauolle kaikilta</string>
+    <string name="peek_party_paused_all_you">Laitoit tauolle kaikilta</string>
+    <string name="peek_party_paused">Tauolla</string>
+    <string name="peek_party_back_to_live">Palaa liveen</string>
+    <string name="peek_party_host_left">%1$s poistui. Nyt sinä isännöit juhlia ja voit kelata.</string>
+    <string name="peek_party_host_given">%1$s antoi juhlien isännöinnin sinulle. Voit nyt kelata.</string>
+    <string name="peek_party_host_now">Nyt sinä isännöit juhlia ja voit kelata.</string>
+    <string name="peek_party_add_song_desc">Se lisätään äänesi kanssa osioon ”Juhlista”.</string>
+    <string name="peek_party_add">Lisää</string>
+    <string name="peek_party_added">Lisätty</string>
+    <string name="peek_party_search_failed">Haku ei onnistunut. Yritä uudelleen.</string>
+    <string name="peek_party_menu_add">Lisää juhliin</string>
+    <string name="peek_party_song_added">”%1$s” on lisätty juhliin</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d kappale on lisätty juhliin</item>
+        <item quantity="other">%1$d kappaletta on lisätty juhliin</item>
+    </plurals>
+    <string name="peek_party_song_known">”%1$s” on jo juhlissa ja sillä on äänesi</string>
+    <string name="peek_party_song_playing">Tämä kappale soi juuri nyt</string>
+    <string name="peek_party_song_too_many">Sinulla on jo monta kappaletta odottamassa. Voit lisätä uusia, kun osa niistä on soinut.</string>
+    <string name="peek_party_song_full">Juhliin ei mahdu juuri nyt enempää kappaleita</string>
+    <string name="peek_party_song_only_here">Laitteellesi tallennettuja kappaleita ei voi soittaa juhlissa</string>
+    <string name="peek_party_song_failed">Kappaletta ei voitu lisätä. Yritä uudelleen.</string>
     <string name="peek_party_based_on">Perustuu Metrolistin Listen Together -toimintoon</string>
     <string name="peek_friends_share_link">Jaa linkki</string>
     <string name="peek_friends_link_title">Lisätäänkö kaveri?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">Käyttöoikeudet</string>
     <string name="peek_companion_permission_ratings">Arvioiden katselu ja muuttaminen</string>
     <string name="peek_companion_permission_history">Kuunteluhistorian lähettäminen</string>
+    <string name="peek_companion_permission_friends">Kavereiden ja yhteisön arvioiden katselu</string>
     <string name="peek_companion_permission_allowed">Sallittu</string>
     <string name="peek_companion_permission_not_allowed">Ei sallittu</string>
     <string name="peek_companion_permissions_hint">Voit muuttaa käyttöoikeuksia katkaisemalla yhteyden ja yhdistämällä uudelleen</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Kaverilinkkisi</string>
+    <string name="peek_companion_friend_link_description">Sen avulla muut voivat lähettää sinulle kaveripyynnön Music Companionissa</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Soittolistat arvioistasi</string>
     <string name="peek_rating_playlists_description">Pitää kirjastossasi soittolistoja, kuten kymppisi, viikoittain vaihtuvan kokoelman ja suosikit, joita et ole soittanut vähään aikaan. Kukin lista ilmestyy, kun kappaleita on vähintään %1$d. Kappaleet haetaan YouTube Musicista taustalla.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Viikon viisikymmentä</string>
     <string name="peek_rating_playlist_weekly_description">50 satunnaista kappaletta 500 parhaaksi arvioimasi joukosta, uudet joka maanantai</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Kavereiden suosikit</string>
+    <string name="peek_rating_playlist_loved_description">Kappaleet, joille kaverisi antoivat vähintään arvion 8 Music Companionissa ja joita et ole vielä arvioinut</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Unohdetut helmet</string>
     <string name="peek_rating_playlist_forgotten_description">Kappaleet, joille annoit vähintään arvion 8 ja joita et ole soittanut kolmeen kuukauteen</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">Haen sitä usein</string>
     <string name="peek_companion_rating_desc_10">Haen sitä aktiivisesti todella monta kertaa, lempikappaleeni jonkin aikaa</string>
     <string name="peek_companion_rating_zero_note">Tätä kappaletta ei lasketa mukaan Music Companionin arvioihin eikä kappalemääriin</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Mitä muut ajattelevat</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Yhteisö</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Laske arviota</string>
     <string name="peek_companion_rating_increase">Nosta arviota</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">Kommentteja ei voitu ladata</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube-kommentit</string>
-    <string name="peek_comments_setting_description">Lue kommentteja kappaleen ja soittimen valikoista. Ne ladataan vasta, kun avaat ne</string>
+    <string name="peek_comments_setting_description">Lue kommentteja soittimessa ja kappaleiden valikoista. Ne ladataan vasta, kun avaat ne</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Näytä kommenttipainike</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

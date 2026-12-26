@@ -113,8 +113,114 @@
     <string name="peek_friends_delete_confirm">フレンドコード、フレンド、保留中のリクエストがサーバーから削除されます。その後、新しいコードが発行されます。</string>
     <string name="peek_friends_deleted">PeekParty のデータを削除しました</string>
     <string name="peek_party_rooms">ルーム</string>
+    <string name="peek_party_intro">フレンドの再生を一緒に聴いたり、みんなでパーティーを開いたりできます。</string>
+    <string name="peek_party_start">パーティーを始める</string>
+    <string name="peek_party_start_desc">全員が曲を追加して投票できます。</string>
+    <string name="peek_party_who">誰を招待しますか？</string>
+    <string name="peek_party_filler">誰も曲を選んでいないときは何を再生しますか？</string>
+    <string name="peek_party_filler_own">自分のキュー</string>
+    <string name="peek_party_filler_playlist">プレイリスト</string>
+    <string name="peek_party_filler_playlist_desc">自分のプレイリストから選択</string>
+    <string name="peek_party_filler_playlist_none">曲の入ったプレイリストがまだありません</string>
+    <string name="peek_party_filler_playlist_failed">プレイリスト「%1$s」を読み込めませんでした。代わりに自分のキューを再生します。</string>
+    <string name="peek_party_filler_nothing">何も再生しない</string>
+    <string name="peek_party_filler_nothing_desc">みんなが選んだ曲だけ</string>
+    <string name="peek_party_later">ほかの人もあとからリンクで参加できます。</string>
+    <string name="peek_party_start_action">スタート</string>
+    <string name="peek_party_running">進行中</string>
+    <string name="peek_party_friend_hears">「%1$s」を再生中</string>
+    <string name="peek_party_listen_in">一緒に聴く</string>
+    <string name="peek_party_code_title">コードまたはリンクで参加</string>
+    <string name="peek_party_code_hint">フレンドでなくても参加できます</string>
+    <string name="peek_party_code_field">コードまたはリンク</string>
+    <string name="peek_party_manage_friends">フレンドの追加と管理</string>
+    <string name="peek_party_share_listening">フレンドが一緒に聴けるようにする</string>
+    <string name="peek_party_share_listening_desc">再生中の曲もフレンドに表示されます。</string>
+    <string name="peek_party_share_listening_offline">オフライン表示中は利用できません</string>
+    <string name="peek_party_waiting_for">%1$s を待っています…</string>
+    <string name="peek_party_listening_to">%1$s と一緒に聴いています</string>
+    <string name="peek_party_listeners">一緒に聴いている人: %1$s</string>
+    <string name="peek_party_listeners_hint">あなたが再生している曲を聴いています。</string>
+    <string name="peek_party_ask">パーティーをリクエスト</string>
+    <string name="peek_party_ask_hint">自分も曲を選びたいですか？</string>
+    <string name="peek_party_asked">%1$s にパーティーをリクエストしました。</string>
+    <string name="peek_party_stop_listening">一緒に聴くのをやめる</string>
+    <string name="peek_party_request_title">%1$s があなたとパーティーをしたがっています</string>
+    <string name="peek_party_request_text">一緒に聴いている全員が曲を追加して投票できるようになります。あなたのキューはそのまま残り、みんなの曲のあとに再生されます。</string>
+    <string name="peek_party_not_now">今はしない</string>
+    <string name="peek_party_is_party_now">パーティーが始まりました</string>
+    <string name="peek_party_declined">%1$s は今はパーティーをしたくないようです</string>
+    <string name="peek_party_ask_failed">現在 %1$s にリクエストを送れません。少し待ってからもう一度お試しください。</string>
+    <string name="peek_party_listen_failed">現在 %1$s と一緒に聴くことはできません</string>
+    <string name="peek_party_listening_ended">%1$s が共有を終了しました。ここからは自分だけで聴いています。</string>
+    <string name="peek_party_failed">うまくいきませんでした。もう一度お試しください。</string>
+    <string name="peek_party_switch_message">現在パーティーに参加しています。退出して %1$s に参加しますか？</string>
+    <string name="peek_party_guest_title">一緒に聴くのをやめますか？</string>
+    <string name="peek_party_guest_message">フレンドが再生している曲を聴いています。自分の音楽を再生するには、一緒に聴くのをやめてください。</string>
     <string name="peek_friends_invite_decline">辞退</string>
     <string name="peek_friends_invite_declined">%1$s が招待を辞退しました</string>
+    <string name="peek_party_queue_party">パーティーの曲</string>
+    <string name="peek_party_queue_party_desc">常に先に再生されます。票の多い曲が上になり、同票の場合は交代で再生されます。</string>
+    <string name="peek_party_queue_empty">まだ曲がありません。アプリ内のどこでも曲をタップすると、ここに追加できます。</string>
+    <string name="peek_party_queue_then">そのあとに再生</string>
+    <string name="peek_party_queue_then_empty">ほかに待っている曲はありません。</string>
+    <string name="peek_party_queue_sooner">先に再生</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="other">パーティーの %1$d 曲が再生待ちです</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">曲を追加して投票しましょう</string>
+    <string name="peek_party_host_queue">%1$s のキュー</string>
+    <string name="peek_party_playing_now">再生中</string>
+    <string name="peek_party_plays_next">次に再生</string>
+    <plurals name="peek_party_people">
+        <item quantity="other">パーティーに %1$d 人が参加中</item>
+    </plurals>
+    <string name="peek_party_people_show">パーティーの参加者を表示</string>
+    <string name="peek_party_alone">まだほかに誰もいません</string>
+    <string name="peek_party_picked_by">%1$s が選んだ曲</string>
+    <string name="peek_party_picked_by_you">あなたが選んだ曲</string>
+    <string name="peek_party_you">あなた</string>
+    <string name="peek_party_vote">%1$s に投票</string>
+    <string name="peek_party_unvote">%1$s への投票を取り消す</string>
+    <string name="peek_party_remove_song">%1$s を削除</string>
+    <string name="peek_party_add_song">曲を追加</string>
+    <string name="peek_party_reactions">リアクション</string>
+    <string name="peek_party_reaction_fire">炎</string>
+    <string name="peek_party_reaction_heart">ハート</string>
+    <string name="peek_party_reaction_dance">ダンス</string>
+    <string name="peek_party_reaction_cry">泣き顔</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">この曲のスキップに投票</string>
+    <string name="peek_party_skip_unvote">スキップへの投票を取り消す</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="other">スキップまであと %1$d 票</item>
+    </plurals>
+    <string name="peek_party_skipping">この曲をスキップします</string>
+    <string name="peek_party_paused_here">自分だけ一時停止中</string>
+    <string name="peek_party_paused_here_party">パーティーは続いています。</string>
+    <string name="peek_party_paused_here_listening">フレンドの音楽は続いています。</string>
+    <string name="peek_party_paused_all">%1$s が全員の再生を一時停止しました</string>
+    <string name="peek_party_paused_all_you">あなたが全員の再生を一時停止しました</string>
+    <string name="peek_party_paused">一時停止中</string>
+    <string name="peek_party_back_to_live">ライブに戻る</string>
+    <string name="peek_party_host_left">%1$s が退出しました。あなたがホストになり、再生位置を変更できます。</string>
+    <string name="peek_party_host_given">%1$s があなたをホストにしました。再生位置を変更できるようになりました。</string>
+    <string name="peek_party_host_now">あなたがホストになり、再生位置を変更できます。</string>
+    <string name="peek_party_add_song_desc">あなたの 1 票付きで「パーティーの曲」に追加されます。</string>
+    <string name="peek_party_add">追加</string>
+    <string name="peek_party_added">追加しました</string>
+    <string name="peek_party_search_failed">検索できませんでした。もう一度お試しください。</string>
+    <string name="peek_party_menu_add">パーティーに追加</string>
+    <string name="peek_party_song_added">「%1$s」をパーティーに追加しました</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="other">%1$d 曲をパーティーに追加しました</item>
+    </plurals>
+    <string name="peek_party_song_known">「%1$s」はすでにパーティーにあり、あなたの票が入っています</string>
+    <string name="peek_party_song_playing">その曲は現在再生中です</string>
+    <string name="peek_party_song_too_many">あなたの曲がたくさん再生待ちです。何曲か再生されると、また追加できます。</string>
+    <string name="peek_party_song_full">現在、パーティーにはこれ以上曲を追加できません</string>
+    <string name="peek_party_song_only_here">デバイスに保存されている曲はパーティーで再生できません</string>
+    <string name="peek_party_song_failed">曲を追加できませんでした。もう一度お試しください。</string>
     <string name="peek_party_based_on">Metrolist の Listen Together をベースにしています</string>
     <string name="peek_friends_share_link">リンクを共有</string>
     <string name="peek_friends_link_title">フレンドに追加しますか？</string>
@@ -189,9 +295,13 @@
     <string name="peek_companion_permissions">権限</string>
     <string name="peek_companion_permission_ratings">評価の表示と変更</string>
     <string name="peek_companion_permission_history">再生履歴の送信</string>
+    <string name="peek_companion_permission_friends">フレンドとコミュニティの評価の表示</string>
     <string name="peek_companion_permission_allowed">許可</string>
     <string name="peek_companion_permission_not_allowed">許可しない</string>
     <string name="peek_companion_permissions_hint">権限を変更するには、連携を解除してからもう一度連携してください</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">あなたのフレンドリンク</string>
+    <string name="peek_companion_friend_link_description">このリンクから、Music Companion であなたにフレンドリクエストを送れます</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">評価から作るプレイリスト</string>
     <string name="peek_rating_playlists_description">10 点を付けた曲、毎週新しくなるミックス、しばらく再生していないお気に入りなどのプレイリストをライブラリに用意します。各プレイリストは %1$d 曲以上になると表示されます。曲はバックグラウンドで YouTube Music から検索されます。</string>
@@ -206,6 +316,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">今週の 50 曲</string>
     <string name="peek_rating_playlist_weekly_description">評価の高い 500 曲からランダムに選んだ 50 曲、毎週月曜日に更新</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">フレンドのお気に入り</string>
+    <string name="peek_rating_playlist_loved_description">フレンドが Music Companion で 8 点以上を付け、あなたがまだ評価していない曲</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">忘れられた名曲</string>
     <string name="peek_rating_playlist_forgotten_description">8 点以上を付けたものの、3 か月間再生していない曲</string>
@@ -273,6 +386,10 @@
     <string name="peek_companion_rating_desc_9">頻繁に自分で探して聴く</string>
     <string name="peek_companion_rating_desc_10">何度も自分から探して聴く、しばらくの間お気に入りの曲</string>
     <string name="peek_companion_rating_zero_note">この曲は Music Companion の評価と曲数の集計から除外されます</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">みんなの評価</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">コミュニティ</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">評価を下げる</string>
     <string name="peek_companion_rating_increase">評価を上げる</string>
@@ -319,7 +436,7 @@
     <string name="peek_comments_failed">コメントを読み込めませんでした</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube のコメント</string>
-    <string name="peek_comments_setting_description">曲とプレーヤーのメニューからコメントを読めます。開いたときにだけ読み込まれます</string>
+    <string name="peek_comments_setting_description">プレーヤーや曲のメニューからコメントを読めます。開いたときにだけ読み込まれます</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">コメントボタンを表示</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

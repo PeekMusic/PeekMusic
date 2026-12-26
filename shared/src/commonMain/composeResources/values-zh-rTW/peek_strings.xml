@@ -113,8 +113,114 @@
     <string name="peek_friends_delete_confirm">你的好友代碼、好友和待處理的邀請將從伺服器刪除。之後你會取得新的代碼。</string>
     <string name="peek_friends_deleted">已刪除 PeekParty 資料</string>
     <string name="peek_party_rooms">房間</string>
+    <string name="peek_party_intro">和好友一起聽歌，或一起開派對。</string>
+    <string name="peek_party_start">開始派對</string>
+    <string name="peek_party_start_desc">所有人都可以新增歌曲和投票。</string>
+    <string name="peek_party_who">你想邀請誰？</string>
+    <string name="peek_party_filler">沒有人點歌時要播放什麼？</string>
+    <string name="peek_party_filler_own">我的播放佇列</string>
+    <string name="peek_party_filler_playlist">播放清單</string>
+    <string name="peek_party_filler_playlist_desc">選擇你的一個播放清單</string>
+    <string name="peek_party_filler_playlist_none">你還沒有包含歌曲的播放清單</string>
+    <string name="peek_party_filler_playlist_failed">無法載入播放清單「%1$s」。將改為播放你的播放佇列。</string>
+    <string name="peek_party_filler_nothing">不播放</string>
+    <string name="peek_party_filler_nothing_desc">只播放大家點的歌</string>
+    <string name="peek_party_later">其他人稍後可以透過連結加入。</string>
+    <string name="peek_party_start_action">開始吧</string>
+    <string name="peek_party_running">正在進行</string>
+    <string name="peek_party_friend_hears">正在聽「%1$s」</string>
+    <string name="peek_party_listen_in">一起聽</string>
+    <string name="peek_party_code_title">使用代碼或連結加入</string>
+    <string name="peek_party_code_hint">不必是好友</string>
+    <string name="peek_party_code_field">代碼或連結</string>
+    <string name="peek_party_manage_friends">新增及管理好友</string>
+    <string name="peek_party_share_listening">允許好友一起聽</string>
+    <string name="peek_party_share_listening_desc">他們也會看到你正在播放什麼。</string>
+    <string name="peek_party_share_listening_offline">顯示為離線時無法使用</string>
+    <string name="peek_party_waiting_for">正在等待 %1$s…</string>
+    <string name="peek_party_listening_to">正在和 %1$s 一起聽</string>
+    <string name="peek_party_listeners">一起聽的人：%1$s</string>
+    <string name="peek_party_listeners_hint">他們會聽到你播放的音樂。</string>
+    <string name="peek_party_ask">邀對方開派對</string>
+    <string name="peek_party_ask_hint">你也想點歌嗎？</string>
+    <string name="peek_party_asked">你已邀 %1$s 開派對。</string>
+    <string name="peek_party_stop_listening">停止一起聽</string>
+    <string name="peek_party_request_title">%1$s 想和你開派對</string>
+    <string name="peek_party_request_text">之後，所有一起聽的人都可以新增歌曲和投票。你的播放佇列會保留，並在這些歌曲之後播放。</string>
+    <string name="peek_party_not_now">以後再說</string>
+    <string name="peek_party_is_party_now">你們現在在派對中</string>
+    <string name="peek_party_declined">%1$s 現在不想開派對</string>
+    <string name="peek_party_ask_failed">目前無法詢問 %1$s。請稍後再試。</string>
+    <string name="peek_party_listen_failed">目前無法和 %1$s 一起聽</string>
+    <string name="peek_party_listening_ended">%1$s 已停止分享。你現在又是自己聽了。</string>
+    <string name="peek_party_failed">沒有成功。請再試一次。</string>
+    <string name="peek_party_switch_message">你正在派對中。要離開並加入 %1$s 嗎？</string>
+    <string name="peek_party_guest_title">要停止一起聽嗎？</string>
+    <string name="peek_party_guest_message">你聽到的是好友播放的音樂。如要播放自己的音樂，請停止一起聽。</string>
     <string name="peek_friends_invite_decline">拒絕</string>
     <string name="peek_friends_invite_declined">%1$s 拒絕了你的邀請</string>
+    <string name="peek_party_queue_party">來自派對</string>
+    <string name="peek_party_queue_party_desc">一律優先播放。票數最多的排在最上面，票數相同時大家輪流。</string>
+    <string name="peek_party_queue_empty">還沒有歌曲。在應用程式中的任何地方輕觸歌曲，即可新增到這裡。</string>
+    <string name="peek_party_queue_then">之後繼續播放</string>
+    <string name="peek_party_queue_then_empty">沒有其他等待播放的歌曲。</string>
+    <string name="peek_party_queue_sooner">提早播放</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="other">派對中有 %1$d 首歌曲等待播放</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">新增歌曲並投票</string>
+    <string name="peek_party_host_queue">%1$s 的播放佇列</string>
+    <string name="peek_party_playing_now">現在播放</string>
+    <string name="peek_party_plays_next">接著播放</string>
+    <plurals name="peek_party_people">
+        <item quantity="other">派對中有 %1$d 人</item>
+    </plurals>
+    <string name="peek_party_people_show">顯示派對中有誰</string>
+    <string name="peek_party_alone">還沒有其他人</string>
+    <string name="peek_party_picked_by">%1$s 點的歌</string>
+    <string name="peek_party_picked_by_you">你點的歌</string>
+    <string name="peek_party_you">你</string>
+    <string name="peek_party_vote">投票給 %1$s</string>
+    <string name="peek_party_unvote">收回給 %1$s 的票</string>
+    <string name="peek_party_remove_song">移除 %1$s</string>
+    <string name="peek_party_add_song">新增歌曲</string>
+    <string name="peek_party_reactions">表情回應</string>
+    <string name="peek_party_reaction_fire">火焰</string>
+    <string name="peek_party_reaction_heart">愛心</string>
+    <string name="peek_party_reaction_dance">跳舞</string>
+    <string name="peek_party_reaction_cry">流淚</string>
+    <string name="peek_party_reacted">%1$s：%2$s</string>
+    <string name="peek_party_skip_vote">投票跳過這首歌曲</string>
+    <string name="peek_party_skip_unvote">收回跳過的票</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="other">還差 %1$d 票就能跳過</item>
+    </plurals>
+    <string name="peek_party_skipping">正在跳過這首歌曲</string>
+    <string name="peek_party_paused_here">只有你這邊暫停</string>
+    <string name="peek_party_paused_here_party">派對仍在繼續。</string>
+    <string name="peek_party_paused_here_listening">好友的音樂仍在繼續。</string>
+    <string name="peek_party_paused_all">%1$s 為所有人暫停了播放</string>
+    <string name="peek_party_paused_all_you">你為所有人暫停了播放</string>
+    <string name="peek_party_paused">已暫停</string>
+    <string name="peek_party_back_to_live">回到即時播放</string>
+    <string name="peek_party_host_left">%1$s 已離開。你現在是主持人，可以調整播放進度。</string>
+    <string name="peek_party_host_given">%1$s 已將你設為主持人。你現在可以調整播放進度。</string>
+    <string name="peek_party_host_now">你現在是主持人，可以調整播放進度。</string>
+    <string name="peek_party_add_song_desc">它會帶著你的一票加入「來自派對」。</string>
+    <string name="peek_party_add">新增</string>
+    <string name="peek_party_added">已新增</string>
+    <string name="peek_party_search_failed">搜尋沒有成功。請再試一次。</string>
+    <string name="peek_party_menu_add">新增至派對</string>
+    <string name="peek_party_song_added">「%1$s」已加入派對</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="other">%1$d 首歌曲已加入派對</item>
+    </plurals>
+    <string name="peek_party_song_known">「%1$s」已在派對中，而且有你的一票</string>
+    <string name="peek_party_song_playing">這首歌曲正在播放</string>
+    <string name="peek_party_song_too_many">你有很多歌曲正在等待播放。播完幾首後，就可以再新增。</string>
+    <string name="peek_party_song_full">派對目前無法容納更多歌曲</string>
+    <string name="peek_party_song_only_here">儲存在你裝置上的歌曲無法在派對中播放</string>
+    <string name="peek_party_song_failed">無法新增這首歌曲。請再試一次。</string>
     <string name="peek_party_based_on">以 Metrolist 的 Listen Together 為基礎</string>
     <string name="peek_friends_share_link">分享連結</string>
     <string name="peek_friends_link_title">要新增好友嗎？</string>
@@ -189,9 +295,13 @@
     <string name="peek_companion_permissions">權限</string>
     <string name="peek_companion_permission_ratings">查看及變更評分</string>
     <string name="peek_companion_permission_history">傳送收聽記錄</string>
+    <string name="peek_companion_permission_friends">查看好友和社群的評分</string>
     <string name="peek_companion_permission_allowed">已允許</string>
     <string name="peek_companion_permission_not_allowed">未允許</string>
     <string name="peek_companion_permissions_hint">如要變更權限，請取消連結後再重新連結</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">你的好友連結</string>
+    <string name="peek_companion_friend_link_description">其他人可以透過這個連結在 Music Companion 上向你送出好友邀請</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">根據評分建立的播放清單</string>
     <string name="peek_rating_playlists_description">在你的音樂庫中保留多個播放清單，例如你的滿分歌曲、每週更新的合輯，以及有一陣子沒播放的心頭好。每個播放清單在至少有 %1$d 首歌曲後才會出現。系統會在背景透過 YouTube Music 尋找歌曲。</string>
@@ -206,6 +316,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">每週新鮮 50 首</string>
     <string name="peek_rating_playlist_weekly_description">從你評分最高的 500 首歌曲中隨機挑選 50 首，每週一更新</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">好友都愛聽</string>
+    <string name="peek_rating_playlist_loved_description">好友在 Music Companion 上評為 8 分以上，但你還沒評分的歌曲</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">遺忘的好歌</string>
     <string name="peek_rating_playlist_forgotten_description">你評為 8 分以上，但已有 3 個月沒播放的歌曲</string>
@@ -273,6 +386,10 @@
     <string name="peek_companion_rating_desc_9">會經常找來聽</string>
     <string name="peek_companion_rating_desc_10">會一次又一次主動找來聽，一段時間內的最愛</string>
     <string name="peek_companion_rating_zero_note">這首歌曲不會計入 Music Companion 上的評分和歌曲數量</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">其他人怎麼看</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">社群</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">降低評分</string>
     <string name="peek_companion_rating_increase">提高評分</string>
@@ -319,7 +436,7 @@
     <string name="peek_comments_failed">無法載入留言</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube 留言</string>
-    <string name="peek_comments_setting_description">從歌曲選單和播放器選單閱讀留言。只有在你開啟時才會載入</string>
+    <string name="peek_comments_setting_description">在播放器中和從歌曲選單閱讀留言。只有在你開啟時才會載入</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">顯示留言按鈕</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

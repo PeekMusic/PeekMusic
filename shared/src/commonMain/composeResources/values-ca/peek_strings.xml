@@ -113,8 +113,122 @@
     <string name="peek_friends_delete_confirm">El teu codi d'amic, els amics i les sol·licituds pendents s'esborraran del servidor. Després rebràs un codi nou.</string>
     <string name="peek_friends_deleted">S'han esborrat les dades de PeekParty</string>
     <string name="peek_party_rooms">Sales</string>
+    <string name="peek_party_intro">Escolta amb els amics o feu una festa.</string>
+    <string name="peek_party_start">Comença una festa</string>
+    <string name="peek_party_start_desc">Tothom pot afegir cançons i votar.</string>
+    <string name="peek_party_who">Qui vols convidar?</string>
+    <string name="peek_party_filler">Què sona quan ningú tria res?</string>
+    <string name="peek_party_filler_own">La meva cua</string>
+    <string name="peek_party_filler_playlist">Una llista de reproducció</string>
+    <string name="peek_party_filler_playlist_desc">Tria una de les teves llistes</string>
+    <string name="peek_party_filler_playlist_none">Encara no tens llistes amb cançons</string>
+    <string name="peek_party_filler_playlist_failed">No s'ha pogut carregar la llista «%1$s». En lloc seu sona la teva cua.</string>
+    <string name="peek_party_filler_nothing">Res</string>
+    <string name="peek_party_filler_nothing_desc">Només les cançons que trieu</string>
+    <string name="peek_party_later">Més endavant s'hi pot unir més gent amb un enllaç.</string>
+    <string name="peek_party_start_action">Som-hi</string>
+    <string name="peek_party_running">En marxa ara</string>
+    <string name="peek_party_friend_hears">Està escoltant «%1$s»</string>
+    <string name="peek_party_listen_in">Escolta en directe</string>
+    <string name="peek_party_code_title">Uneix-te amb un codi o enllaç</string>
+    <string name="peek_party_code_hint">No cal que sigueu amics</string>
+    <string name="peek_party_code_field">Codi o enllaç</string>
+    <string name="peek_party_manage_friends">Afegeix i gestiona amics</string>
+    <string name="peek_party_share_listening">Els amics poden escoltar en directe</string>
+    <string name="peek_party_share_listening_desc">També veuen què estàs escoltant.</string>
+    <string name="peek_party_share_listening_offline">No mentre apareguis fora de línia</string>
+    <string name="peek_party_waiting_for">S'està esperant %1$s…</string>
+    <string name="peek_party_listening_to">Estàs escoltant amb %1$s</string>
+    <string name="peek_party_listeners">Escoltant en directe: %1$s</string>
+    <string name="peek_party_listeners_hint">Senten el que tu reprodueixes.</string>
+    <string name="peek_party_ask">Proposa una festa</string>
+    <string name="peek_party_ask_hint">Vols triar cançons tu també?</string>
+    <string name="peek_party_asked">Has proposat una festa a %1$s.</string>
+    <string name="peek_party_stop_listening">Deixa d'escoltar en directe</string>
+    <string name="peek_party_request_title">A %1$s li agradaria fer una festa amb tu</string>
+    <string name="peek_party_request_text">Tothom qui escolti podrà afegir cançons i votar. La teva cua es conserva i sona després.</string>
+    <string name="peek_party_not_now">Ara no</string>
+    <string name="peek_party_is_party_now">Ara ets en una festa</string>
+    <string name="peek_party_declined">%1$s no vol fer cap festa ara mateix</string>
+    <string name="peek_party_ask_failed">Ara mateix no es pot preguntar a %1$s. Torna-ho a provar d'aquí a un moment.</string>
+    <string name="peek_party_listen_failed">Ara mateix no pots escoltar amb %1$s</string>
+    <string name="peek_party_listening_ended">%1$s ha deixat de compartir. Tornes a escoltar pel teu compte.</string>
+    <string name="peek_party_failed">No ha funcionat. Torna-ho a provar.</string>
+    <string name="peek_party_switch_message">Ets en una festa. Vols sortir-ne i unir-te a %1$s?</string>
+    <string name="peek_party_guest_title">Vols deixar d'escoltar en directe?</string>
+    <string name="peek_party_guest_message">Estàs sentint la música d'una altra persona. Per posar la teva, deixa d'escoltar en directe.</string>
     <string name="peek_friends_invite_decline">Rebutja</string>
     <string name="peek_friends_invite_declined">%1$s ha rebutjat la invitació</string>
+    <string name="peek_party_queue_party">De la festa</string>
+    <string name="peek_party_queue_party_desc">Sempre sona primer. Les més votades van a dalt i, si hi ha empat, us torneu.</string>
+    <string name="peek_party_queue_empty">Encara no hi ha cançons. Toca una cançó en qualsevol lloc de l'aplicació per afegir-la aquí.</string>
+    <string name="peek_party_queue_then">Després continua amb</string>
+    <string name="peek_party_queue_then_empty">No hi ha res més en espera.</string>
+    <string name="peek_party_queue_sooner">Reprodueix abans</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d cançó de la festa en espera</item>
+        <item quantity="many">%1$d cançons de la festa en espera</item>
+        <item quantity="other">%1$d cançons de la festa en espera</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Afegeix cançons i vota</string>
+    <string name="peek_party_host_queue">Cua de %1$s</string>
+    <string name="peek_party_playing_now">Ara sona</string>
+    <string name="peek_party_plays_next">Sona a continuació</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d persona a la festa</item>
+        <item quantity="many">%1$d persones a la festa</item>
+        <item quantity="other">%1$d persones a la festa</item>
+    </plurals>
+    <string name="peek_party_people_show">Mostra qui hi ha a la festa</string>
+    <string name="peek_party_alone">Encara no hi ha ningú més</string>
+    <string name="peek_party_picked_by">Triada per %1$s</string>
+    <string name="peek_party_picked_by_you">Triada per tu</string>
+    <string name="peek_party_you">Tu</string>
+    <string name="peek_party_vote">Vota per %1$s</string>
+    <string name="peek_party_unvote">Retira el teu vot per %1$s</string>
+    <string name="peek_party_remove_song">Treu %1$s</string>
+    <string name="peek_party_add_song">Afegeix una cançó</string>
+    <string name="peek_party_reactions">Reaccions</string>
+    <string name="peek_party_reaction_fire">Foc</string>
+    <string name="peek_party_reaction_heart">Cor</string>
+    <string name="peek_party_reaction_dance">Ballant</string>
+    <string name="peek_party_reaction_cry">Plorant</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Vota per saltar aquesta cançó</string>
+    <string name="peek_party_skip_unvote">Retira el teu vot per saltar-la</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Falta %1$d vot per saltar-la</item>
+        <item quantity="many">Falten %1$d vots per saltar-la</item>
+        <item quantity="other">Falten %1$d vots per saltar-la</item>
+    </plurals>
+    <string name="peek_party_skipping">S'està saltant aquesta cançó</string>
+    <string name="peek_party_paused_here">En pausa només per a tu</string>
+    <string name="peek_party_paused_here_party">La festa continua.</string>
+    <string name="peek_party_paused_here_listening">L'altra persona continua escoltant.</string>
+    <string name="peek_party_paused_all">%1$s ha posat la pausa per a tothom</string>
+    <string name="peek_party_paused_all_you">Has posat la pausa per a tothom</string>
+    <string name="peek_party_paused">En pausa</string>
+    <string name="peek_party_back_to_live">Torna al directe</string>
+    <string name="peek_party_host_left">%1$s ha marxat. Ara tens el rol d'amfitrió i pots avançar o retrocedir dins la cançó.</string>
+    <string name="peek_party_host_given">%1$s t'ha donat el rol d'amfitrió. Ja pots avançar o retrocedir dins la cançó.</string>
+    <string name="peek_party_host_now">Ara tens el rol d'amfitrió i pots avançar o retrocedir dins la cançó.</string>
+    <string name="peek_party_add_song_desc">Va a «De la festa» amb el teu vot.</string>
+    <string name="peek_party_add">Afegeix</string>
+    <string name="peek_party_added">Afegida</string>
+    <string name="peek_party_search_failed">La cerca no ha funcionat. Torna-ho a provar.</string>
+    <string name="peek_party_menu_add">Afegeix a la festa</string>
+    <string name="peek_party_song_added">«%1$s» és a la festa</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d cançó és a la festa</item>
+        <item quantity="many">%1$d cançons són a la festa</item>
+        <item quantity="other">%1$d cançons són a la festa</item>
+    </plurals>
+    <string name="peek_party_song_known">«%1$s» ja és a la festa i té el teu vot</string>
+    <string name="peek_party_song_playing">Aquesta cançó està sonant ara mateix</string>
+    <string name="peek_party_song_too_many">Tens moltes cançons en espera. En podràs afegir més quan n'hagin sonat algunes.</string>
+    <string name="peek_party_song_full">Ara mateix no hi caben més cançons a la festa</string>
+    <string name="peek_party_song_only_here">Les cançons desades al dispositiu no poden sonar en una festa</string>
+    <string name="peek_party_song_failed">No s'ha pogut afegir la cançó. Torna-ho a provar.</string>
     <string name="peek_party_based_on">Basat en Listen Together de Metrolist</string>
     <string name="peek_friends_share_link">Comparteix l'enllaç</string>
     <string name="peek_friends_link_title">Vols afegir un amic?</string>
@@ -189,9 +303,13 @@
     <string name="peek_companion_permissions">Permisos</string>
     <string name="peek_companion_permission_ratings">Veure i canviar valoracions</string>
     <string name="peek_companion_permission_history">Enviar l'historial d'escolta</string>
+    <string name="peek_companion_permission_friends">Veure les valoracions dels amics i de la comunitat</string>
     <string name="peek_companion_permission_allowed">Permès</string>
     <string name="peek_companion_permission_not_allowed">No permès</string>
     <string name="peek_companion_permissions_hint">Per canviar els permisos, desconnecta i torna a connectar</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">El teu enllaç d'amic</string>
+    <string name="peek_companion_friend_link_description">Amb aquest enllaç, altres persones et poden enviar una sol·licitud d'amistat a Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Llistes de reproducció segons les teves valoracions</string>
     <string name="peek_rating_playlists_description">Manté llistes de reproducció a la teva biblioteca, com ara els teus deus, una barreja nova cada setmana i preferides que fa temps que no escoltes. Cadascuna apareix a partir de %1$d cançons. Les cançons es busquen a YouTube Music en segon pla.</string>
@@ -206,6 +324,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Les 50 de la setmana</string>
     <string name="peek_rating_playlist_weekly_description">50 cançons a l'atzar d'entre les teves 500 més ben valorades, noves cada dilluns</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Les preferides dels amics</string>
+    <string name="peek_rating_playlist_loved_description">Cançons que els teus amics han valorat amb un 8 o més a Music Companion i que tu encara no has valorat</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Joies oblidades</string>
     <string name="peek_rating_playlist_forgotten_description">Cançons que has valorat amb un 8 o més i que no has escoltat en tres mesos</string>
@@ -273,6 +394,10 @@
     <string name="peek_companion_rating_desc_9">La buscaré sovint</string>
     <string name="peek_companion_rating_desc_10">La buscaré moltíssimes vegades, la meva cançó preferida durant un temps</string>
     <string name="peek_companion_rating_zero_note">Aquesta cançó no comptarà per a les valoracions ni per al nombre de cançons a Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Què en pensen els altres</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Comunitat</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Abaixa la valoració</string>
     <string name="peek_companion_rating_increase">Apuja la valoració</string>
@@ -319,7 +444,7 @@
     <string name="peek_comments_failed">No s'han pogut carregar els comentaris</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Comentaris de YouTube</string>
-    <string name="peek_comments_setting_description">Llegeix els comentaris des dels menús de la cançó i del reproductor. Només es carreguen quan els obres</string>
+    <string name="peek_comments_setting_description">Llegeix els comentaris al reproductor i des dels menús de les cançons. Només es carreguen quan els obres</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Mostra el botó de comentaris</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

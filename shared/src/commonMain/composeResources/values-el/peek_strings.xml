@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">Ο κωδικός φίλου, οι φίλοι και τα εκκρεμή αιτήματά σας θα διαγραφούν από τον διακομιστή. Στη συνέχεια θα λάβετε νέο κωδικό.</string>
     <string name="peek_friends_deleted">Τα δεδομένα PeekParty διαγράφηκαν</string>
     <string name="peek_party_rooms">Δωμάτια</string>
+    <string name="peek_party_intro">Ακούστε μαζί με φίλους ή κάντε ένα πάρτι.</string>
+    <string name="peek_party_start">Έναρξη πάρτι</string>
+    <string name="peek_party_start_desc">Όλοι μπορούν να προσθέτουν τραγούδια και να ψηφίζουν.</string>
+    <string name="peek_party_who">Ποιον θέλετε να προσκαλέσετε;</string>
+    <string name="peek_party_filler">Τι παίζει όταν κανείς δεν επιλέγει κάτι;</string>
+    <string name="peek_party_filler_own">Η ουρά μου</string>
+    <string name="peek_party_filler_playlist">Μια λίστα αναπαραγωγής</string>
+    <string name="peek_party_filler_playlist_desc">Επιλέξτε μία από τις λίστες σας</string>
+    <string name="peek_party_filler_playlist_none">Δεν έχετε ακόμα λίστες με τραγούδια</string>
+    <string name="peek_party_filler_playlist_failed">Δεν ήταν δυνατή η φόρτωση της λίστας «%1$s». Αντί για αυτήν παίζει η ουρά σας.</string>
+    <string name="peek_party_filler_nothing">Τίποτα</string>
+    <string name="peek_party_filler_nothing_desc">Μόνο τραγούδια που επιλέγετε όλοι μαζί</string>
+    <string name="peek_party_later">Μπορούν να μπουν κι άλλοι αργότερα με έναν σύνδεσμο.</string>
+    <string name="peek_party_start_action">Πάμε</string>
+    <string name="peek_party_running">Σε εξέλιξη τώρα</string>
+    <string name="peek_party_friend_hears">Ακούει «%1$s»</string>
+    <string name="peek_party_listen_in">Ζωντανή ακρόαση</string>
+    <string name="peek_party_code_title">Συμμετοχή με κωδικό ή σύνδεσμο</string>
+    <string name="peek_party_code_hint">Δεν χρειάζεται να είστε φίλοι</string>
+    <string name="peek_party_code_field">Κωδικός ή σύνδεσμος</string>
+    <string name="peek_party_manage_friends">Προσθήκη και διαχείριση φίλων</string>
+    <string name="peek_party_share_listening">Οι φίλοι μπορούν να ακούν ζωντανά</string>
+    <string name="peek_party_share_listening_desc">Βλέπουν επίσης τι ακούτε.</string>
+    <string name="peek_party_share_listening_offline">Όχι όσο εμφανίζεστε εκτός σύνδεσης</string>
+    <string name="peek_party_waiting_for">Αναμονή για %1$s…</string>
+    <string name="peek_party_listening_to">Ακούτε μαζί με %1$s</string>
+    <string name="peek_party_listeners">Σε ζωντανή ακρόαση: %1$s</string>
+    <string name="peek_party_listeners_hint">Ακούν ό,τι παίζετε.</string>
+    <string name="peek_party_ask">Πρόταση για πάρτι</string>
+    <string name="peek_party_ask_hint">Θέλετε να επιλέγετε κι εσείς τραγούδια;</string>
+    <string name="peek_party_asked">Η πρόταση για πάρτι στάλθηκε: %1$s.</string>
+    <string name="peek_party_stop_listening">Διακοπή ζωντανής ακρόασης</string>
+    <string name="peek_party_request_title">Ο χρήστης %1$s θα ήθελε να κάνετε μαζί πάρτι</string>
+    <string name="peek_party_request_text">Όσοι ακούν θα μπορούν να προσθέτουν τραγούδια και να ψηφίζουν. Η ουρά σας διατηρείται και παίζει μετά.</string>
+    <string name="peek_party_not_now">Όχι τώρα</string>
+    <string name="peek_party_is_party_now">Βρίσκεστε πλέον σε πάρτι</string>
+    <string name="peek_party_declined">Ο χρήστης %1$s δεν θέλει πάρτι αυτή τη στιγμή</string>
+    <string name="peek_party_ask_failed">Δεν είναι δυνατή η αποστολή πρότασης αυτή τη στιγμή: %1$s. Δοκιμάστε ξανά σε λίγο.</string>
+    <string name="peek_party_listen_failed">Δεν μπορείτε να ακούσετε μαζί με %1$s αυτή τη στιγμή</string>
+    <string name="peek_party_listening_ended">Ο χρήστης %1$s σταμάτησε την κοινή χρήση. Ακούτε ξανά μόνο τη δική σας μουσική.</string>
+    <string name="peek_party_failed">Κάτι δεν πήγε καλά. Δοκιμάστε ξανά.</string>
+    <string name="peek_party_switch_message">Βρίσκεστε σε πάρτι. Θέλετε να αποχωρήσετε και να συνδεθείτε με %1$s;</string>
+    <string name="peek_party_guest_title">Διακοπή ζωντανής ακρόασης;</string>
+    <string name="peek_party_guest_message">Ακούτε τη μουσική ενός άλλου ατόμου. Για να παίξετε τη δική σας, διακόψτε τη ζωντανή ακρόαση.</string>
     <string name="peek_friends_invite_decline">Απόρριψη</string>
     <string name="peek_friends_invite_declined">Η πρόσκληση απορρίφθηκε: %1$s</string>
+    <string name="peek_party_queue_party">Από το πάρτι</string>
+    <string name="peek_party_queue_party_desc">Παίζουν πάντα πρώτα. Όσα έχουν τις περισσότερες ψήφους είναι πάνω και σε ισοψηφία παίζετε εναλλάξ.</string>
+    <string name="peek_party_queue_empty">Δεν υπάρχουν τραγούδια ακόμα. Πατήστε ένα τραγούδι οπουδήποτε στην εφαρμογή για να το προσθέσετε εδώ.</string>
+    <string name="peek_party_queue_then">Μετά συνεχίζει με</string>
+    <string name="peek_party_queue_then_empty">Δεν περιμένει τίποτα άλλο.</string>
+    <string name="peek_party_queue_sooner">Αναπαραγωγή νωρίτερα</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d τραγούδι από το πάρτι περιμένει</item>
+        <item quantity="other">%1$d τραγούδια από το πάρτι περιμένουν</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Προσθέστε τραγούδια και ψηφίστε</string>
+    <string name="peek_party_host_queue">Ουρά: %1$s</string>
+    <string name="peek_party_playing_now">Παίζει τώρα</string>
+    <string name="peek_party_plays_next">Παίζει μετά</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d άτομο στο πάρτι</item>
+        <item quantity="other">%1$d άτομα στο πάρτι</item>
+    </plurals>
+    <string name="peek_party_people_show">Εμφάνιση ατόμων στο πάρτι</string>
+    <string name="peek_party_alone">Δεν είναι κανείς άλλος εδώ ακόμα</string>
+    <string name="peek_party_picked_by">Επιλογή από %1$s</string>
+    <string name="peek_party_picked_by_you">Δική σας επιλογή</string>
+    <string name="peek_party_you">Εσείς</string>
+    <string name="peek_party_vote">Ψήφος για το %1$s</string>
+    <string name="peek_party_unvote">Ανάκληση της ψήφου σας για το %1$s</string>
+    <string name="peek_party_remove_song">Αφαίρεση του %1$s</string>
+    <string name="peek_party_add_song">Προσθήκη τραγουδιού</string>
+    <string name="peek_party_reactions">Αντιδράσεις</string>
+    <string name="peek_party_reaction_fire">Φωτιά</string>
+    <string name="peek_party_reaction_heart">Καρδιά</string>
+    <string name="peek_party_reaction_dance">Χορός</string>
+    <string name="peek_party_reaction_cry">Κλάμα</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Ψήφος για παράλειψη του τραγουδιού</string>
+    <string name="peek_party_skip_unvote">Ανάκληση της ψήφου σας για παράλειψη</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Ακόμα %1$d ψήφος για παράλειψη</item>
+        <item quantity="other">Ακόμα %1$d ψήφοι για παράλειψη</item>
+    </plurals>
+    <string name="peek_party_skipping">Παράλειψη του τραγουδιού</string>
+    <string name="peek_party_paused_here">Σε παύση μόνο για εσάς</string>
+    <string name="peek_party_paused_here_party">Το πάρτι συνεχίζεται.</string>
+    <string name="peek_party_paused_here_listening">Το άλλο άτομο συνεχίζει να ακούει.</string>
+    <string name="peek_party_paused_all">Ο χρήστης %1$s έκανε παύση για όλους</string>
+    <string name="peek_party_paused_all_you">Κάνατε παύση για όλους</string>
+    <string name="peek_party_paused">Σε παύση</string>
+    <string name="peek_party_back_to_live">Επιστροφή στο live</string>
+    <string name="peek_party_host_left">Ο χρήστης %1$s αποχώρησε. Έχετε πλέον τον ρόλο του οικοδεσπότη και μπορείτε να πηγαίνετε μπρος ή πίσω στο τραγούδι.</string>
+    <string name="peek_party_host_given">Ο χρήστης %1$s σάς έδωσε τον ρόλο του οικοδεσπότη. Μπορείτε πλέον να πηγαίνετε μπρος ή πίσω στο τραγούδι.</string>
+    <string name="peek_party_host_now">Έχετε πλέον τον ρόλο του οικοδεσπότη και μπορείτε να πηγαίνετε μπρος ή πίσω στο τραγούδι.</string>
+    <string name="peek_party_add_song_desc">Μπαίνει στην ενότητα «Από το πάρτι» με την ψήφο σας.</string>
+    <string name="peek_party_add">Προσθήκη</string>
+    <string name="peek_party_added">Προστέθηκε</string>
+    <string name="peek_party_search_failed">Η αναζήτηση απέτυχε. Δοκιμάστε ξανά.</string>
+    <string name="peek_party_menu_add">Προσθήκη στο πάρτι</string>
+    <string name="peek_party_song_added">Το «%1$s» είναι στο πάρτι</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d τραγούδι είναι στο πάρτι</item>
+        <item quantity="other">%1$d τραγούδια είναι στο πάρτι</item>
+    </plurals>
+    <string name="peek_party_song_known">Το «%1$s» είναι ήδη στο πάρτι και έχει την ψήφο σας</string>
+    <string name="peek_party_song_playing">Αυτό το τραγούδι παίζει αυτή τη στιγμή</string>
+    <string name="peek_party_song_too_many">Έχετε πολλά τραγούδια σε αναμονή. Θα μπορείτε να προσθέσετε κι άλλα αφού παίξουν μερικά.</string>
+    <string name="peek_party_song_full">Το πάρτι δεν έχει χώρο για άλλα τραγούδια αυτή τη στιγμή</string>
+    <string name="peek_party_song_only_here">Τα τραγούδια που είναι αποθηκευμένα στη συσκευή σας δεν μπορούν να παίξουν σε πάρτι</string>
+    <string name="peek_party_song_failed">Δεν ήταν δυνατή η προσθήκη του τραγουδιού. Δοκιμάστε ξανά.</string>
     <string name="peek_party_based_on">Βασισμένο στο Listen Together του Metrolist</string>
     <string name="peek_friends_share_link">Κοινοποίηση συνδέσμου</string>
     <string name="peek_friends_link_title">Προσθήκη φίλου;</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">Δικαιώματα</string>
     <string name="peek_companion_permission_ratings">Προβολή και αλλαγή βαθμολογιών</string>
     <string name="peek_companion_permission_history">Αποστολή ιστορικού ακρόασης</string>
+    <string name="peek_companion_permission_friends">Προβολή βαθμολογιών από φίλους και την κοινότητα</string>
     <string name="peek_companion_permission_allowed">Επιτρέπεται</string>
     <string name="peek_companion_permission_not_allowed">Δεν επιτρέπεται</string>
     <string name="peek_companion_permissions_hint">Για να αλλάξετε τα δικαιώματα, αποσυνδεθείτε και συνδεθείτε ξανά</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Ο σύνδεσμος φίλου σας</string>
+    <string name="peek_companion_friend_link_description">Με αυτόν μπορούν άλλοι να σας στείλουν αίτημα φιλίας στο Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Λίστες αναπαραγωγής από τις βαθμολογίες σας</string>
     <string name="peek_rating_playlists_description">Διατηρεί λίστες αναπαραγωγής στη βιβλιοθήκη σας, όπως τα δεκάρια σας, ένα νέο μιξ κάθε εβδομάδα και αγαπημένα που έχετε καιρό να ακούσετε. Κάθε λίστα εμφανίζεται μόλις ο αριθμός των τραγουδιών της φτάσει τα %1$d. Τα τραγούδια αναζητούνται στο YouTube Music στο παρασκήνιο.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Πενήντα φρέσκα</string>
     <string name="peek_rating_playlist_weekly_description">50 τυχαίες επιλογές από τα 500 τραγούδια με την καλύτερη βαθμολογία σας, νέες κάθε Δευτέρα</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Αγαπημένα των φίλων</string>
+    <string name="peek_rating_playlist_loved_description">Τραγούδια που οι φίλοι σας βαθμολόγησαν με 8 ή περισσότερο στο Music Companion και εσείς δεν έχετε βαθμολογήσει ακόμα</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Ξεχασμένα διαμάντια</string>
     <string name="peek_rating_playlist_forgotten_description">Τραγούδια που βαθμολογήσατε με 8 ή περισσότερο και δεν έχετε ακούσει εδώ και τρεις μήνες</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">Θα το αναζητώ συχνά</string>
     <string name="peek_companion_rating_desc_10">Θα το αναζητώ συνεχώς, αγαπημένο τραγούδι για ένα διάστημα</string>
     <string name="peek_companion_rating_zero_note">Αυτό το τραγούδι δεν θα υπολογίζεται στις βαθμολογίες και στο πλήθος τραγουδιών στο Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Τι πιστεύουν οι άλλοι</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Κοινότητα</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Μείωση βαθμολογίας</string>
     <string name="peek_companion_rating_increase">Αύξηση βαθμολογίας</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">Δεν ήταν δυνατή η φόρτωση των σχολίων</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Σχόλια YouTube</string>
-    <string name="peek_comments_setting_description">Διαβάστε σχόλια από τα μενού του τραγουδιού και του προγράμματος αναπαραγωγής. Φορτώνονται μόνο όταν τα ανοίγετε</string>
+    <string name="peek_comments_setting_description">Διαβάστε σχόλια στο πρόγραμμα αναπαραγωγής και από τα μενού των τραγουδιών. Φορτώνονται μόνο όταν τα ανοίγετε</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Εμφάνιση κουμπιού σχολίων</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

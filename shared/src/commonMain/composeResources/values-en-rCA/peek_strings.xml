@@ -42,12 +42,14 @@
     <!-- Translators: Settings action that starts linking this device to a Music Companion account. -->
     <!-- Translators: %1$s is the Music Companion username. -->
     <!-- Translators: Heading above what the linked device may do, as chosen on the Music Companion website. -->
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists_description">Keeps playlists in your library, such as your tens, a new mix every week and favourites you have not played in a while. Each one appears once it has at least %1$d songs. Songs are looked up on YouTube Music in the background.</string>
     <!-- Translators: Title of the Home section with the playlists built from Music Companion ratings. -->
     <!-- Translators: Playlist name for songs rated 10 out of 10. Pick something catchy. -->
     <!-- Translators: Playlist name for songs rated 7 to 10. Pick something catchy. -->
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <!-- Translators: Playlist name for songs rated 8 or higher within the last 30 days, as in newly in love. Pick something catchy. -->
     <!-- Translators: Playlist name for songs the user plays often but has not rated yet. Pick something catchy. -->
@@ -65,6 +67,8 @@
     <!-- Translators: Player style switch for the Music Companion rating button beside the like button. -->
     <!-- Translators: Shown below the rating number. The descriptions 0 to 10 come from Music Companion's rating scale. -->
     <string name="peek_companion_rating_desc_10">Will actively search for it a lot of times, favourite song for a while</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <!-- Translators: Title of a window shown once after an update that introduces a new feature. -->
     <!-- Translators: The next four introduce Music Companion in onboarding and once after an update. Keep the name untranslated. -->

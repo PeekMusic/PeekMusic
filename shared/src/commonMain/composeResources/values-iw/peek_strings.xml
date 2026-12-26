@@ -113,8 +113,122 @@
     <string name="peek_friends_delete_confirm">קוד החבר, החברים והבקשות הממתינות יימחקו מהשרת. אחר כך תקבלו קוד חדש.</string>
     <string name="peek_friends_deleted">נתוני PeekParty נמחקו</string>
     <string name="peek_party_rooms">חדרים</string>
+    <string name="peek_party_intro">האזינו יחד עם חברים או עשו מסיבה ביחד.</string>
+    <string name="peek_party_start">התחלת מסיבה</string>
+    <string name="peek_party_start_desc">כולם יכולים להוסיף שירים ולהצביע.</string>
+    <string name="peek_party_who">את מי תרצו להזמין?</string>
+    <string name="peek_party_filler">מה יתנגן כשאף אחד לא בוחר כלום?</string>
+    <string name="peek_party_filler_own">התור שלי</string>
+    <string name="peek_party_filler_playlist">פלייליסט</string>
+    <string name="peek_party_filler_playlist_desc">בחרו אחד מהפלייליסטים שלכם</string>
+    <string name="peek_party_filler_playlist_none">עדיין אין לכם פלייליסטים עם שירים</string>
+    <string name="peek_party_filler_playlist_failed">לא ניתן היה לטעון את הפלייליסט “%1$s”. התור שלכם יתנגן במקומו.</string>
+    <string name="peek_party_filler_nothing">כלום</string>
+    <string name="peek_party_filler_nothing_desc">רק שירים שכולכם בוחרים</string>
+    <string name="peek_party_later">אחרים יכולים להצטרף מאוחר יותר עם קישור.</string>
+    <string name="peek_party_start_action">יאללה, מתחילים</string>
+    <string name="peek_party_running">קורה עכשיו</string>
+    <string name="peek_party_friend_hears">מתנגן: “%1$s”</string>
+    <string name="peek_party_listen_in">האזנה משותפת</string>
+    <string name="peek_party_code_title">הצטרפות עם קוד או קישור</string>
+    <string name="peek_party_code_hint">לא חייבים להיות חברים</string>
+    <string name="peek_party_code_field">קוד או קישור</string>
+    <string name="peek_party_manage_friends">הוספה וניהול של חברים</string>
+    <string name="peek_party_share_listening">חברים יכולים להאזין איתכם</string>
+    <string name="peek_party_share_listening_desc">הם גם רואים מה אתם משמיעים.</string>
+    <string name="peek_party_share_listening_offline">לא זמין כשאתם מוצגים כלא מחוברים</string>
+    <string name="peek_party_waiting_for">מחכים ל-%1$s…</string>
+    <string name="peek_party_listening_to">אתם מאזינים יחד עם %1$s</string>
+    <string name="peek_party_listeners">מאזינים איתכם: %1$s</string>
+    <string name="peek_party_listeners_hint">הם שומעים את מה שאתם משמיעים.</string>
+    <string name="peek_party_ask">בקשה למסיבה</string>
+    <string name="peek_party_ask_hint">רוצים גם לבחור שירים?</string>
+    <string name="peek_party_asked">ביקשתם מ-%1$s לעשות מסיבה.</string>
+    <string name="peek_party_stop_listening">הפסקת ההאזנה המשותפת</string>
+    <string name="peek_party_request_title">%1$s רוצה לעשות איתכם מסיבה</string>
+    <string name="peek_party_request_text">כל מי שמאזין איתכם יוכל להוסיף שירים ולהצביע. התור שלכם יישאר ויתנגן אחריהם.</string>
+    <string name="peek_party_not_now">לא עכשיו</string>
+    <string name="peek_party_is_party_now">אתם במסיבה עכשיו</string>
+    <string name="peek_party_declined">%1$s לא רוצה מסיבה כרגע</string>
+    <string name="peek_party_ask_failed">אי אפשר לבקש מ-%1$s כרגע. נסו שוב עוד רגע.</string>
+    <string name="peek_party_listen_failed">אי אפשר להאזין יחד עם %1$s כרגע</string>
+    <string name="peek_party_listening_ended">השיתוף של %1$s הסתיים. אתם שוב מאזינים לבד.</string>
+    <string name="peek_party_failed">זה לא הצליח. נסו שוב.</string>
+    <string name="peek_party_switch_message">אתם במסיבה. לצאת ממנה ולהצטרף אל %1$s?</string>
+    <string name="peek_party_guest_title">להפסיק את ההאזנה המשותפת?</string>
+    <string name="peek_party_guest_message">אתם שומעים את מה שמתנגן אצל מישהו מהחברים. כדי להשמיע מוזיקה משלכם, הפסיקו את ההאזנה המשותפת.</string>
     <string name="peek_friends_invite_decline">דחייה</string>
     <string name="peek_friends_invite_declined">%1$s דחה/תה את ההזמנה</string>
+    <string name="peek_party_queue_party">מהמסיבה</string>
+    <string name="peek_party_queue_party_desc">תמיד מתנגן ראשון. השירים עם הכי הרבה קולות למעלה, ובתיקו מתחלפים לפי תור.</string>
+    <string name="peek_party_queue_empty">אין עדיין שירים. הקישו על שיר בכל מקום באפליקציה כדי להוסיף אותו לכאן.</string>
+    <string name="peek_party_queue_then">ואחר כך ממשיכים עם</string>
+    <string name="peek_party_queue_then_empty">שום דבר אחר לא מחכה.</string>
+    <string name="peek_party_queue_sooner">השמעה מוקדמת יותר</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">שיר אחד מהמסיבה מחכה</item>
+        <item quantity="two">שני שירים מהמסיבה מחכים</item>
+        <item quantity="other">%1$d שירים מהמסיבה מחכים</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">הוסיפו שירים והצביעו</string>
+    <string name="peek_party_host_queue">התור של %1$s</string>
+    <string name="peek_party_playing_now">מתנגן עכשיו</string>
+    <string name="peek_party_plays_next">הבא בתור</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">אדם אחד במסיבה</item>
+        <item quantity="two">שני אנשים במסיבה</item>
+        <item quantity="other">%1$d אנשים במסיבה</item>
+    </plurals>
+    <string name="peek_party_people_show">הצגת מי שנמצא במסיבה</string>
+    <string name="peek_party_alone">אין כאן עדיין אף אחד אחר</string>
+    <string name="peek_party_picked_by">בחירה של %1$s</string>
+    <string name="peek_party_picked_by_you">בחירה שלכם</string>
+    <string name="peek_party_you">את/ה</string>
+    <string name="peek_party_vote">הצבעה עבור %1$s</string>
+    <string name="peek_party_unvote">ביטול ההצבעה עבור %1$s</string>
+    <string name="peek_party_remove_song">הסרת %1$s</string>
+    <string name="peek_party_add_song">הוספת שיר</string>
+    <string name="peek_party_reactions">תגובות</string>
+    <string name="peek_party_reaction_fire">אש</string>
+    <string name="peek_party_reaction_heart">לב</string>
+    <string name="peek_party_reaction_dance">ריקוד</string>
+    <string name="peek_party_reaction_cry">בכי</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">הצבעה לדילוג על השיר הזה</string>
+    <string name="peek_party_skip_unvote">ביטול ההצבעה לדילוג</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">חסר עוד קול אחד לדילוג</item>
+        <item quantity="two">חסרים עוד שני קולות לדילוג</item>
+        <item quantity="other">חסרים עוד %1$d קולות לדילוג</item>
+    </plurals>
+    <string name="peek_party_skipping">מדלגים על השיר הזה</string>
+    <string name="peek_party_paused_here">מושהה רק אצלכם</string>
+    <string name="peek_party_paused_here_party">המסיבה ממשיכה.</string>
+    <string name="peek_party_paused_here_listening">המוזיקה בצד השני ממשיכה.</string>
+    <string name="peek_party_paused_all">הושהה לכולם על ידי %1$s</string>
+    <string name="peek_party_paused_all_you">השהיתם לכולם</string>
+    <string name="peek_party_paused">מושהה</string>
+    <string name="peek_party_back_to_live">חזרה לשידור החי</string>
+    <string name="peek_party_host_left">%1$s כבר לא במסיבה. עכשיו אתם המארחים ויכולים לעבור לכל נקודה בשיר.</string>
+    <string name="peek_party_host_given">האירוח עבר אליכם מ-%1$s. עכשיו אתם יכולים לעבור לכל נקודה בשיר.</string>
+    <string name="peek_party_host_now">עכשיו אתם המארחים ויכולים לעבור לכל נקודה בשיר.</string>
+    <string name="peek_party_add_song_desc">השיר ייכנס אל “מהמסיבה” עם הקול שלכם.</string>
+    <string name="peek_party_add">הוספה</string>
+    <string name="peek_party_added">נוסף</string>
+    <string name="peek_party_search_failed">החיפוש לא הצליח. נסו שוב.</string>
+    <string name="peek_party_menu_add">הוספה למסיבה</string>
+    <string name="peek_party_song_added">“%1$s” במסיבה</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">שיר אחד במסיבה</item>
+        <item quantity="two">שני שירים במסיבה</item>
+        <item quantity="other">%1$d שירים במסיבה</item>
+    </plurals>
+    <string name="peek_party_song_known">“%1$s” כבר במסיבה ויש לו את הקול שלכם</string>
+    <string name="peek_party_song_playing">השיר הזה מתנגן ממש עכשיו</string>
+    <string name="peek_party_song_too_many">הרבה שירים שלכם כבר מחכים. אפשר להוסיף עוד אחרי שכמה מהם יתנגנו.</string>
+    <string name="peek_party_song_full">אין כרגע במסיבה מקום לעוד שירים</string>
+    <string name="peek_party_song_only_here">אי אפשר להשמיע במסיבה שירים ששמורים במכשיר שלכם</string>
+    <string name="peek_party_song_failed">לא ניתן היה להוסיף את השיר. נסו שוב.</string>
     <string name="peek_party_based_on">מבוסס על Listen Together של Metrolist</string>
     <string name="peek_friends_share_link">שיתוף קישור</string>
     <string name="peek_friends_link_title">להוסיף חבר?</string>
@@ -189,9 +303,13 @@
     <string name="peek_companion_permissions">הרשאות</string>
     <string name="peek_companion_permission_ratings">הצגה ושינוי של דירוגים</string>
     <string name="peek_companion_permission_history">שליחת היסטוריית האזנה</string>
+    <string name="peek_companion_permission_friends">הצגת דירוגים של חברים ושל הקהילה</string>
     <string name="peek_companion_permission_allowed">מותר</string>
     <string name="peek_companion_permission_not_allowed">לא מותר</string>
     <string name="peek_companion_permissions_hint">כדי לשנות הרשאות, התנתקו והתחברו מחדש</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">קישור החבר שלכם</string>
+    <string name="peek_companion_friend_link_description">אחרים יכולים לשלוח לכם איתו בקשת חברות ב-Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">פלייליסטים מהדירוגים שלכם</string>
     <string name="peek_rating_playlists_description">שומר פלייליסטים בספרייה שלכם, למשל השירים שקיבלו 10, מיקס חדש בכל שבוע ושירים אהובים שלא שמעתם זמן מה. כל פלייליסט מופיע כשמספר השירים בו מגיע ל-%1$d לפחות. חיפוש השירים ב-YouTube Music מתבצע ברקע.</string>
@@ -206,6 +324,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">חמישים טריים</string>
     <string name="peek_rating_playlist_weekly_description">50 שירים אקראיים מתוך 500 השירים שדירגתם הכי גבוה, חדשים בכל יום שני</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">החברים מתים על זה</string>
+    <string name="peek_rating_playlist_loved_description">שירים שהחברים שלכם דירגו 8 ומעלה ב-Music Companion ואתם עדיין לא דירגתם</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">פנינים נשכחות</string>
     <string name="peek_rating_playlist_forgotten_description">שירים שדירגתם 8 ומעלה ולא שמעתם כבר שלושה חודשים</string>
@@ -273,6 +394,10 @@
     <string name="peek_companion_rating_desc_9">אחפש אותו לעיתים קרובות</string>
     <string name="peek_companion_rating_desc_10">אחפש אותו ביוזמתי המון פעמים, השיר האהוב עליי לתקופה</string>
     <string name="peek_companion_rating_zero_note">השיר הזה לא ייכלל בדירוגים ובספירת השירים ב-Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">מה אחרים חושבים</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">הקהילה</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">הורדת הדירוג</string>
     <string name="peek_companion_rating_increase">העלאת הדירוג</string>
@@ -319,7 +444,7 @@
     <string name="peek_comments_failed">לא ניתן היה לטעון את התגובות</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">תגובות מ-YouTube</string>
-    <string name="peek_comments_setting_description">קראו תגובות מתפריטי השיר והנגן. הן נטענות רק כשפותחים אותן</string>
+    <string name="peek_comments_setting_description">קראו תגובות בנגן ומתפריטי השירים. הן נטענות רק כשפותחים אותן</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">הצגת כפתור התגובות</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

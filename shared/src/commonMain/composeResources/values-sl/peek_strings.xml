@@ -113,8 +113,126 @@
     <string name="peek_friends_delete_confirm">Tvoja koda prijatelja, prijatelji in čakajoče prošnje bodo izbrisani s strežnika. Nato dobiš novo kodo.</string>
     <string name="peek_friends_deleted">Podatki PeekParty so izbrisani</string>
     <string name="peek_party_rooms">Sobe</string>
+    <string name="peek_party_intro">Poslušaj skupaj s prijatelji ali pa si priredite zabavo.</string>
+    <string name="peek_party_start">Začni zabavo</string>
+    <string name="peek_party_start_desc">Vsi lahko dodajajo skladbe in glasujejo.</string>
+    <string name="peek_party_who">Koga želiš povabiti?</string>
+    <string name="peek_party_filler">Kaj naj se predvaja, ko nihče ničesar ne izbere?</string>
+    <string name="peek_party_filler_own">Moja čakalna vrsta</string>
+    <string name="peek_party_filler_playlist">Seznam predvajanja</string>
+    <string name="peek_party_filler_playlist_desc">Izberi enega od svojih seznamov predvajanja</string>
+    <string name="peek_party_filler_playlist_none">Še nimaš seznamov predvajanja s skladbami</string>
+    <string name="peek_party_filler_playlist_failed">Seznama predvajanja »%1$s« ni bilo mogoče naložiti. Namesto njega se predvaja tvoja čakalna vrsta.</string>
+    <string name="peek_party_filler_nothing">Nič</string>
+    <string name="peek_party_filler_nothing_desc">Samo skladbe, ki jih izberete skupaj</string>
+    <string name="peek_party_later">Drugi se lahko pridružijo pozneje s povezavo.</string>
+    <string name="peek_party_start_action">Gremo</string>
+    <string name="peek_party_running">Dogaja se zdaj</string>
+    <string name="peek_party_friend_hears">Posluša »%1$s«</string>
+    <string name="peek_party_listen_in">Poslušaj skupaj</string>
+    <string name="peek_party_code_title">Pridruži se s kodo ali povezavo</string>
+    <string name="peek_party_code_hint">Ni vam treba biti prijatelji</string>
+    <string name="peek_party_code_field">Koda ali povezava</string>
+    <string name="peek_party_manage_friends">Dodaj in upravljaj prijatelje</string>
+    <string name="peek_party_share_listening">Prijatelji lahko poslušajo s tabo</string>
+    <string name="peek_party_share_listening_desc">Vidijo tudi, kaj predvajaš.</string>
+    <string name="peek_party_share_listening_offline">Ni na voljo, dokler te prijatelji vidijo brez povezave</string>
+    <string name="peek_party_waiting_for">Čakanje na: %1$s…</string>
+    <string name="peek_party_listening_to">Poslušaš, kar predvaja %1$s</string>
+    <string name="peek_party_listeners">S tabo poslušajo: %1$s</string>
+    <string name="peek_party_listeners_hint">Slišijo, kar predvajaš.</string>
+    <string name="peek_party_ask">Predlagaj zabavo</string>
+    <string name="peek_party_ask_hint">Želiš tudi ti izbirati skladbe?</string>
+    <string name="peek_party_asked">Predlog za zabavo poslan: %1$s.</string>
+    <string name="peek_party_stop_listening">Končaj skupno poslušanje</string>
+    <string name="peek_party_request_title">%1$s želi imeti zabavo s tabo</string>
+    <string name="peek_party_request_text">Vsi, ki poslušajo s tabo, bodo lahko dodajali skladbe in glasovali. Tvoja čakalna vrsta ostane in se predvaja za njimi.</string>
+    <string name="peek_party_not_now">Ne zdaj</string>
+    <string name="peek_party_is_party_now">Zdaj ste na zabavi</string>
+    <string name="peek_party_declined">%1$s trenutno ne želi zabave</string>
+    <string name="peek_party_ask_failed">Predloga trenutno ni mogoče poslati: %1$s. Poskusi znova čez trenutek.</string>
+    <string name="peek_party_listen_failed">Skupno poslušanje trenutno ni mogoče: %1$s</string>
+    <string name="peek_party_listening_ended">%1$s ne deli več glasbe. Spet poslušaš po svoje.</string>
+    <string name="peek_party_failed">Ni uspelo. Poskusi znova.</string>
+    <string name="peek_party_switch_message">Si na zabavi. Jo želiš zapustiti in se pridružiti: %1$s?</string>
+    <string name="peek_party_guest_title">Končam skupno poslušanje?</string>
+    <string name="peek_party_guest_message">Slišiš, kar predvaja druga oseba. Za predvajanje svoje glasbe končaj skupno poslušanje.</string>
     <string name="peek_friends_invite_decline">Zavrni</string>
     <string name="peek_friends_invite_declined">Povabilo zavrnjeno: %1$s</string>
+    <string name="peek_party_queue_party">Z zabave</string>
+    <string name="peek_party_queue_party_desc">Vedno se predvaja najprej. Na vrhu so skladbe z največ glasovi, pri izenačenju se izmenjujete.</string>
+    <string name="peek_party_queue_empty">Skladb še ni. Dotakni se skladbe kjer koli v aplikaciji, da jo dodaš sem.</string>
+    <string name="peek_party_queue_then">Nato sledi</string>
+    <string name="peek_party_queue_then_empty">Nič drugega ne čaka.</string>
+    <string name="peek_party_queue_sooner">Predvajaj prej</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d skladba z zabave čaka</item>
+        <item quantity="two">%1$d skladbi z zabave čakata</item>
+        <item quantity="few">%1$d skladbe z zabave čakajo</item>
+        <item quantity="other">%1$d skladb z zabave čaka</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Dodajaj skladbe in glasuj</string>
+    <string name="peek_party_host_queue">Čakalna vrsta: %1$s</string>
+    <string name="peek_party_playing_now">Zdaj se predvaja</string>
+    <string name="peek_party_plays_next">Naslednja na vrsti</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d oseba na zabavi</item>
+        <item quantity="two">%1$d osebi na zabavi</item>
+        <item quantity="few">%1$d osebe na zabavi</item>
+        <item quantity="other">%1$d oseb na zabavi</item>
+    </plurals>
+    <string name="peek_party_people_show">Pokaži, kdo je na zabavi</string>
+    <string name="peek_party_alone">Nikogo drugega še ni tukaj</string>
+    <string name="peek_party_picked_by">Izbira: %1$s</string>
+    <string name="peek_party_picked_by_you">Tvoja izbira</string>
+    <string name="peek_party_you">Ti</string>
+    <string name="peek_party_vote">Glasuj za %1$s</string>
+    <string name="peek_party_unvote">Umakni glas za %1$s</string>
+    <string name="peek_party_remove_song">Odstrani %1$s</string>
+    <string name="peek_party_add_song">Dodaj skladbo</string>
+    <string name="peek_party_reactions">Odzivi</string>
+    <string name="peek_party_reaction_fire">Ogenj</string>
+    <string name="peek_party_reaction_heart">Srce</string>
+    <string name="peek_party_reaction_dance">Ples</string>
+    <string name="peek_party_reaction_cry">Jok</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Glasuj za preskok skladbe</string>
+    <string name="peek_party_skip_unvote">Umakni glas za preskok</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Še %1$d glas za preskok</item>
+        <item quantity="two">Še %1$d glasova za preskok</item>
+        <item quantity="few">Še %1$d glasovi za preskok</item>
+        <item quantity="other">Še %1$d glasov za preskok</item>
+    </plurals>
+    <string name="peek_party_skipping">Preskakovanje skladbe</string>
+    <string name="peek_party_paused_here">Zaustavljeno samo pri tebi</string>
+    <string name="peek_party_paused_here_party">Zabava se nadaljuje.</string>
+    <string name="peek_party_paused_here_listening">Pri drugi osebi se glasba predvaja naprej.</string>
+    <string name="peek_party_paused_all">%1$s: pavza za vse</string>
+    <string name="peek_party_paused_all_you">Tvoja pavza velja za vse</string>
+    <string name="peek_party_paused">Zaustavljeno</string>
+    <string name="peek_party_back_to_live">Nazaj v živo</string>
+    <string name="peek_party_host_left">%1$s zapušča zabavo. Zdaj si gostitelj ti in lahko previjaš.</string>
+    <string name="peek_party_host_given">%1$s ti predaja vlogo gostitelja. Zdaj lahko previjaš.</string>
+    <string name="peek_party_host_now">Zdaj si gostitelj in lahko previjaš.</string>
+    <string name="peek_party_add_song_desc">Dodana bo v razdelek »Z zabave« s tvojim glasom.</string>
+    <string name="peek_party_add">Dodaj</string>
+    <string name="peek_party_added">Dodano</string>
+    <string name="peek_party_search_failed">Iskanje ni uspelo. Poskusi znova.</string>
+    <string name="peek_party_menu_add">Dodaj na zabavo</string>
+    <string name="peek_party_song_added">Skladba »%1$s« je na zabavi</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d skladba je na zabavi</item>
+        <item quantity="two">%1$d skladbi sta na zabavi</item>
+        <item quantity="few">%1$d skladbe so na zabavi</item>
+        <item quantity="other">%1$d skladb je na zabavi</item>
+    </plurals>
+    <string name="peek_party_song_known">Skladba »%1$s« je že na zabavi in ima tvoj glas</string>
+    <string name="peek_party_song_playing">Ta skladba se pravkar predvaja</string>
+    <string name="peek_party_song_too_many">Čaka že veliko tvojih skladb. Nove lahko dodaš, ko se jih nekaj predvaja.</string>
+    <string name="peek_party_song_full">Na zabavi trenutno ni prostora za več skladb</string>
+    <string name="peek_party_song_only_here">Skladb, shranjenih v tvoji napravi, ni mogoče predvajati na zabavi</string>
+    <string name="peek_party_song_failed">Skladbe ni bilo mogoče dodati. Poskusi znova.</string>
     <string name="peek_party_based_on">Temelji na funkciji Listen Together iz aplikacije Metrolist</string>
     <string name="peek_friends_share_link">Deli povezavo</string>
     <string name="peek_friends_link_title">Dodam prijatelja?</string>
@@ -189,9 +307,13 @@
     <string name="peek_companion_permissions">Dovoljenja</string>
     <string name="peek_companion_permission_ratings">Ogled in spreminjanje ocen</string>
     <string name="peek_companion_permission_history">Pošiljanje zgodovine poslušanja</string>
+    <string name="peek_companion_permission_friends">Ogled ocen prijateljev in skupnosti</string>
     <string name="peek_companion_permission_allowed">Dovoljeno</string>
     <string name="peek_companion_permission_not_allowed">Ni dovoljeno</string>
     <string name="peek_companion_permissions_hint">Za spremembo dovoljenj prekini povezavo in jo znova vzpostavi</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Tvoja povezava za prijatelje</string>
+    <string name="peek_companion_friend_link_description">Z njo ti lahko drugi pošljejo prošnjo za prijateljstvo v Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Seznami predvajanja iz tvojih ocen</string>
     <string name="peek_rating_playlists_description">V tvoji knjižnici ohranja sezname predvajanja, na primer tvoje desetke, nov miks vsak teden in priljubljene skladbe, ki se že dolgo niso predvajale. Vsak se prikaže, ko število skladb doseže vsaj %1$d. Skladbe se v ozadju iščejo v YouTube Music.</string>
@@ -206,6 +328,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Svežih 50</string>
     <string name="peek_rating_playlist_weekly_description">50 naključnih skladb izmed tvojih 500 najbolje ocenjenih, vsak ponedeljek nove</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Ljubljenke prijateljev</string>
+    <string name="peek_rating_playlist_loved_description">Skladbe, ki so jih tvoji prijatelji v Music Companion ocenili z 8 ali več in še nimajo tvoje ocene</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Pozabljeni biseri</string>
     <string name="peek_rating_playlist_forgotten_description">Skladbe s tvojo oceno 8 ali več, ki se tri mesece niso predvajale</string>
@@ -273,6 +398,10 @@
     <string name="peek_companion_rating_desc_9">Pogosto jo iščem</string>
     <string name="peek_companion_rating_desc_10">Zelo pogosto jo namenoma iščem, nekaj časa moja najljubša skladba</string>
     <string name="peek_companion_rating_zero_note">Ta skladba v Music Companion ne bo upoštevana pri ocenah in številu skladb</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Kaj menijo drugi</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Skupnost</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Znižaj oceno</string>
     <string name="peek_companion_rating_increase">Zvišaj oceno</string>
@@ -319,7 +448,7 @@
     <string name="peek_comments_failed">Komentarjev ni bilo mogoče naložiti</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Komentarji YouTube</string>
-    <string name="peek_comments_setting_description">Beri komentarje v menijih skladbe in predvajalnika. Naložijo se šele, ko jih odpreš</string>
+    <string name="peek_comments_setting_description">Beri komentarje v predvajalniku in v menijih skladb. Naložijo se šele, ko jih odpreš</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Pokaži gumb za komentarje</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

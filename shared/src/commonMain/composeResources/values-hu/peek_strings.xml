@@ -113,8 +113,118 @@
     <string name="peek_friends_delete_confirm">A barátkódod, a barátaid és a függő kérések törlődnek a szerverről. Utána új kódot kapsz.</string>
     <string name="peek_friends_deleted">PeekParty-adatok törölve</string>
     <string name="peek_party_rooms">Szobák</string>
+    <string name="peek_party_intro">Hallgass zenét a barátaiddal, vagy bulizzatok együtt.</string>
+    <string name="peek_party_start">Buli indítása</string>
+    <string name="peek_party_start_desc">Mindenki hozzáadhat dalokat és szavazhat.</string>
+    <string name="peek_party_who">Kit szeretnél meghívni?</string>
+    <string name="peek_party_filler">Mi szóljon, ha senki sem választ semmit?</string>
+    <string name="peek_party_filler_own">A saját sorom</string>
+    <string name="peek_party_filler_playlist">Egy lejátszási lista</string>
+    <string name="peek_party_filler_playlist_desc">Válassz egyet a lejátszási listáid közül</string>
+    <string name="peek_party_filler_playlist_none">Még nincs olyan lejátszási listád, amelyben dalok vannak</string>
+    <string name="peek_party_filler_playlist_failed">A(z) „%1$s” lejátszási listát nem sikerült betölteni. Helyette a te sorod szól.</string>
+    <string name="peek_party_filler_nothing">Semmi</string>
+    <string name="peek_party_filler_nothing_desc">Csak a közösen választott dalok</string>
+    <string name="peek_party_later">Mások később is csatlakozhatnak egy linkkel.</string>
+    <string name="peek_party_start_action">Indulhat</string>
+    <string name="peek_party_running">Most zajlik</string>
+    <string name="peek_party_friend_hears">Ezt hallgatja: „%1$s”</string>
+    <string name="peek_party_listen_in">Közös hallgatás</string>
+    <string name="peek_party_code_title">Csatlakozás kóddal vagy linkkel</string>
+    <string name="peek_party_code_hint">Nem kell barátoknak lennetek</string>
+    <string name="peek_party_code_field">Kód vagy link</string>
+    <string name="peek_party_manage_friends">Barátok hozzáadása és kezelése</string>
+    <string name="peek_party_share_listening">A barátaid veled hallgathatják a zenéd</string>
+    <string name="peek_party_share_listening_desc">Azt is látják, hogy mi szól nálad.</string>
+    <string name="peek_party_share_listening_offline">Nem elérhető, amíg offline-ként jelensz meg</string>
+    <string name="peek_party_waiting_for">Várakozás rá: %1$s…</string>
+    <string name="peek_party_listening_to">Vele együtt hallgatod: %1$s</string>
+    <string name="peek_party_listeners">Veled hallgatják: %1$s</string>
+    <string name="peek_party_listeners_hint">Azt hallják, amit te játszol le.</string>
+    <string name="peek_party_ask">Buli kérése</string>
+    <string name="peek_party_ask_hint">Te is választanál dalokat?</string>
+    <string name="peek_party_asked">Bulit kértél tőle: %1$s.</string>
+    <string name="peek_party_stop_listening">Közös hallgatás befejezése</string>
+    <string name="peek_party_request_title">%1$s bulizni szeretne veled</string>
+    <string name="peek_party_request_text">Ezután mindenki, aki veled hallgatja, hozzáadhat dalokat és szavazhat. A sorod megmarad, és utánuk folytatódik.</string>
+    <string name="peek_party_not_now">Most nem</string>
+    <string name="peek_party_is_party_now">Most már buliban vagy</string>
+    <string name="peek_party_declined">%1$s most nem szeretne bulizni</string>
+    <string name="peek_party_ask_failed">Most nem kérhetsz tőle bulit: %1$s. Próbáld újra egy kicsit később.</string>
+    <string name="peek_party_listen_failed">Most nem hallgathatod vele együtt: %1$s</string>
+    <string name="peek_party_listening_ended">%1$s már nem osztja meg a zenéjét. Újra egyedül hallgatod a zenét.</string>
+    <string name="peek_party_failed">Ez nem sikerült. Próbáld újra.</string>
+    <string name="peek_party_switch_message">Egy buliban vagy. Kilépsz belőle, és csatlakozol hozzá: %1$s?</string>
+    <string name="peek_party_guest_title">Befejezed a közös hallgatást?</string>
+    <string name="peek_party_guest_message">Azt hallod, amit a barátod játszik le. A saját zenédhez fejezd be a közös hallgatást.</string>
     <string name="peek_friends_invite_decline">Elutasítás</string>
     <string name="peek_friends_invite_declined">%1$s elutasította a meghívódat</string>
+    <string name="peek_party_queue_party">A buliból</string>
+    <string name="peek_party_queue_party_desc">Mindig ez szól először. Felül a legtöbb szavazatot kapott dalok vannak, egyenlőségnél pedig felváltva következtek.</string>
+    <string name="peek_party_queue_empty">Még nincsenek dalok. Koppints egy dalra bárhol az alkalmazásban, hogy ide kerüljön.</string>
+    <string name="peek_party_queue_then">Utána ez szól</string>
+    <string name="peek_party_queue_then_empty">Más nem várakozik.</string>
+    <string name="peek_party_queue_sooner">Lejátszás előbb</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d dal várakozik a buliból</item>
+        <item quantity="other">%1$d dal várakozik a buliból</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Adj hozzá dalokat, és szavazz</string>
+    <string name="peek_party_host_queue">%1$s sora</string>
+    <string name="peek_party_playing_now">Most szól</string>
+    <string name="peek_party_plays_next">Ez következik</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d ember van a buliban</item>
+        <item quantity="other">%1$d ember van a buliban</item>
+    </plurals>
+    <string name="peek_party_people_show">A buliban lévők megjelenítése</string>
+    <string name="peek_party_alone">Még nincs itt senki más</string>
+    <string name="peek_party_picked_by">%1$s választása</string>
+    <string name="peek_party_picked_by_you">A te választásod</string>
+    <string name="peek_party_you">Te</string>
+    <string name="peek_party_vote">Szavazás erre: %1$s</string>
+    <string name="peek_party_unvote">Szavazatod visszavonása erről: %1$s</string>
+    <string name="peek_party_remove_song">Eltávolítás: %1$s</string>
+    <string name="peek_party_add_song">Dal hozzáadása</string>
+    <string name="peek_party_reactions">Reakciók</string>
+    <string name="peek_party_reaction_fire">Tűz</string>
+    <string name="peek_party_reaction_heart">Szív</string>
+    <string name="peek_party_reaction_dance">Tánc</string>
+    <string name="peek_party_reaction_cry">Sírás</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Szavazás a dal átugrására</string>
+    <string name="peek_party_skip_unvote">Átugrási szavazatod visszavonása</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Még %1$d szavazat kell az átugráshoz</item>
+        <item quantity="other">Még %1$d szavazat kell az átugráshoz</item>
+    </plurals>
+    <string name="peek_party_skipping">Átugorjuk ezt a dalt</string>
+    <string name="peek_party_paused_here">Csak nálad szünetel</string>
+    <string name="peek_party_paused_here_party">A buli megy tovább.</string>
+    <string name="peek_party_paused_here_listening">A barátod zenéje szól tovább.</string>
+    <string name="peek_party_paused_all">%1$s mindenkinél szüneteltette</string>
+    <string name="peek_party_paused_all_you">Mindenkinél szüneteltetted</string>
+    <string name="peek_party_paused">Szünetel</string>
+    <string name="peek_party_back_to_live">Vissza az élőhöz</string>
+    <string name="peek_party_host_left">%1$s kilépett. Most te vagy a házigazda, és tekerhetsz a dalokban.</string>
+    <string name="peek_party_host_given">%1$s téged tett meg házigazdának. Most már tekerhetsz a dalokban.</string>
+    <string name="peek_party_host_now">Most te vagy a házigazda, és tekerhetsz a dalokban.</string>
+    <string name="peek_party_add_song_desc">A szavazatoddal együtt az „A buliból” részbe kerül.</string>
+    <string name="peek_party_add">Hozzáadás</string>
+    <string name="peek_party_added">Hozzáadva</string>
+    <string name="peek_party_search_failed">A keresés nem sikerült. Próbáld újra.</string>
+    <string name="peek_party_menu_add">Hozzáadás a bulihoz</string>
+    <string name="peek_party_song_added">A(z) „%1$s” bekerült a buliba</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d dal bekerült a buliba</item>
+        <item quantity="other">%1$d dal bekerült a buliba</item>
+    </plurals>
+    <string name="peek_party_song_known">A(z) „%1$s” már benne van a buliban, és szavaztál rá</string>
+    <string name="peek_party_song_playing">Ez a dal éppen most szól</string>
+    <string name="peek_party_song_too_many">Már sok dalod várakozik. Akkor adhatsz hozzá továbbiakat, ha néhány már lement.</string>
+    <string name="peek_party_song_full">A buliban most nincs hely több dalnak</string>
+    <string name="peek_party_song_only_here">Az eszközödön tárolt dalok nem játszhatók le a buliban</string>
+    <string name="peek_party_song_failed">A dalt nem sikerült hozzáadni. Próbáld újra.</string>
     <string name="peek_party_based_on">A Metrolist Listen Together funkcióján alapul</string>
     <string name="peek_friends_share_link">Link megosztása</string>
     <string name="peek_friends_link_title">Hozzáadod barátként?</string>
@@ -189,9 +299,13 @@
     <string name="peek_companion_permissions">Engedélyek</string>
     <string name="peek_companion_permission_ratings">Értékelések megtekintése és módosítása</string>
     <string name="peek_companion_permission_history">Hallgatási előzmények küldése</string>
+    <string name="peek_companion_permission_friends">Barátok és a közösség értékeléseinek megtekintése</string>
     <string name="peek_companion_permission_allowed">Engedélyezve</string>
     <string name="peek_companion_permission_not_allowed">Nincs engedélyezve</string>
     <string name="peek_companion_permissions_hint">Az engedélyek módosításához válaszd le, majd csatlakoztasd újra</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">A barátlinked</string>
+    <string name="peek_companion_friend_link_description">Ezzel mások barátkérést küldhetnek neked a Music Companionon</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Lejátszási listák az értékeléseidből</string>
     <string name="peek_rating_playlists_description">Lejátszási listákat tart a könyvtáradban, például a tízeseidet, minden héten egy új válogatást és a rég nem hallgatott kedvenceidet. Egy lista akkor jelenik meg, ha legalább %1$d dal van benne. A dalokat a háttérben keresi meg a YouTube Musicon.</string>
@@ -206,6 +320,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Friss ötven</string>
     <string name="peek_rating_playlist_weekly_description">50 véletlenszerű dal az 500 legjobbra értékelt dalodból, minden hétfőn új</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">A barátok kedvencei</string>
+    <string name="peek_rating_playlist_loved_description">Dalok, amelyeket a barátaid legalább 8-asra értékeltek a Music Companionon, te pedig még nem értékeltél</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Elfeledett gyöngyszemek</string>
     <string name="peek_rating_playlist_forgotten_description">Dalok, amelyeket legalább 8-asra értékeltél, és három hónapja nem hallgattál</string>
@@ -273,6 +390,10 @@
     <string name="peek_companion_rating_desc_9">Gyakran rákeresek</string>
     <string name="peek_companion_rating_desc_10">Nagyon sokszor kifejezetten rákeresek, egy ideig a kedvenc dalom</string>
     <string name="peek_companion_rating_zero_note">Ez a dal nem számít bele az értékelésekbe és a dalok számába a Music Companionon</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Mit gondolnak mások</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Közösség</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Értékelés csökkentése</string>
     <string name="peek_companion_rating_increase">Értékelés növelése</string>
@@ -319,7 +440,7 @@
     <string name="peek_comments_failed">A hozzászólásokat nem sikerült betölteni</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">YouTube-hozzászólások</string>
-    <string name="peek_comments_setting_description">Olvass hozzászólásokat a dal és a lejátszó menüjéből. Csak akkor töltődnek be, amikor megnyitod őket</string>
+    <string name="peek_comments_setting_description">Olvass hozzászólásokat a lejátszóban és a dalok menüjéből. Csak akkor töltődnek be, amikor megnyitod őket</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Hozzászólások gomb megjelenítése</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

@@ -113,8 +113,122 @@
     <string name="peek_friends_delete_confirm">Codul tău de prieten, prietenii și cererile în așteptare sunt șterse de pe server. Apoi primești un cod nou.</string>
     <string name="peek_friends_deleted">Datele PeekParty au fost șterse</string>
     <string name="peek_party_rooms">Camere</string>
+    <string name="peek_party_intro">Ascultă alături de prieteni sau faceți o petrecere împreună.</string>
+    <string name="peek_party_start">Începe o petrecere</string>
+    <string name="peek_party_start_desc">Toată lumea poate adăuga melodii și vota.</string>
+    <string name="peek_party_who">Pe cine vrei să inviți?</string>
+    <string name="peek_party_filler">Ce se redă când nimeni nu alege nimic?</string>
+    <string name="peek_party_filler_own">Coada mea</string>
+    <string name="peek_party_filler_playlist">Un playlist</string>
+    <string name="peek_party_filler_playlist_desc">Alege unul dintre playlisturile tale</string>
+    <string name="peek_party_filler_playlist_none">Încă nu ai playlisturi cu melodii</string>
+    <string name="peek_party_filler_playlist_failed">Playlistul „%1$s” nu a putut fi încărcat. În locul lui se redă coada ta.</string>
+    <string name="peek_party_filler_nothing">Nimic</string>
+    <string name="peek_party_filler_nothing_desc">Doar melodiile alese de voi</string>
+    <string name="peek_party_later">Alte persoane pot intra mai târziu cu un link.</string>
+    <string name="peek_party_start_action">Să începem</string>
+    <string name="peek_party_running">În desfășurare</string>
+    <string name="peek_party_friend_hears">Acum ascultă „%1$s”</string>
+    <string name="peek_party_listen_in">Ascultă live</string>
+    <string name="peek_party_code_title">Intră cu un cod sau un link</string>
+    <string name="peek_party_code_hint">Nu trebuie să fiți prieteni</string>
+    <string name="peek_party_code_field">Cod sau link</string>
+    <string name="peek_party_manage_friends">Adaugă și gestionează prieteni</string>
+    <string name="peek_party_share_listening">Prietenii pot asculta live</string>
+    <string name="peek_party_share_listening_desc">Văd și ce asculți.</string>
+    <string name="peek_party_share_listening_offline">Nu cât timp apari offline</string>
+    <string name="peek_party_waiting_for">Se așteaptă %1$s…</string>
+    <string name="peek_party_listening_to">Asculți împreună cu %1$s</string>
+    <string name="peek_party_listeners">Ascultă live: %1$s</string>
+    <string name="peek_party_listeners_hint">Aud ceea ce redai tu.</string>
+    <string name="peek_party_ask">Propune o petrecere</string>
+    <string name="peek_party_ask_hint">Vrei să alegi și tu melodii?</string>
+    <string name="peek_party_asked">Ai trimis o propunere de petrecere către %1$s.</string>
+    <string name="peek_party_stop_listening">Oprește ascultarea live</string>
+    <string name="peek_party_request_title">%1$s ar vrea să facă o petrecere cu tine</string>
+    <string name="peek_party_request_text">Toți cei care ascultă vor putea adăuga melodii și vota. Coada ta se păstrează și se redă după ele.</string>
+    <string name="peek_party_not_now">Nu acum</string>
+    <string name="peek_party_is_party_now">Acum ești la o petrecere</string>
+    <string name="peek_party_declined">%1$s nu vrea o petrecere acum</string>
+    <string name="peek_party_ask_failed">%1$s nu poate primi propuneri acum. Încearcă din nou peste câteva momente.</string>
+    <string name="peek_party_listen_failed">Nu poți asculta împreună cu %1$s acum</string>
+    <string name="peek_party_listening_ended">%1$s nu mai distribuie. Asculți din nou pe cont propriu.</string>
+    <string name="peek_party_failed">Nu a funcționat. Încearcă din nou.</string>
+    <string name="peek_party_switch_message">Ești la o petrecere. O părăsești și intri la %1$s?</string>
+    <string name="peek_party_guest_title">Oprești ascultarea live?</string>
+    <string name="peek_party_guest_message">Auzi muzica altei persoane. Ca să o asculți pe a ta, oprește ascultarea live.</string>
     <string name="peek_friends_invite_decline">Refuză</string>
     <string name="peek_friends_invite_declined">%1$s ți-a refuzat invitația</string>
+    <string name="peek_party_queue_party">De la petrecere</string>
+    <string name="peek_party_queue_party_desc">Se redau mereu primele. Cele mai votate melodii sunt sus, iar la egalitate intrați pe rând.</string>
+    <string name="peek_party_queue_empty">Încă nu există melodii. Atinge o melodie oriunde în aplicație pentru a o adăuga aici.</string>
+    <string name="peek_party_queue_then">Apoi se continuă cu</string>
+    <string name="peek_party_queue_then_empty">Nu mai e nimic altceva în așteptare.</string>
+    <string name="peek_party_queue_sooner">Redă mai devreme</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d melodie de la petrecere în așteptare</item>
+        <item quantity="few">%1$d melodii de la petrecere în așteptare</item>
+        <item quantity="other">%1$d de melodii de la petrecere în așteptare</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Adaugă melodii și votează</string>
+    <string name="peek_party_host_queue">Coadă: %1$s</string>
+    <string name="peek_party_playing_now">Acum se redă</string>
+    <string name="peek_party_plays_next">Urmează</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d persoană la petrecere</item>
+        <item quantity="few">%1$d persoane la petrecere</item>
+        <item quantity="other">%1$d de persoane la petrecere</item>
+    </plurals>
+    <string name="peek_party_people_show">Arată cine e la petrecere</string>
+    <string name="peek_party_alone">Încă nu e nimeni altcineva aici</string>
+    <string name="peek_party_picked_by">Aleasă de %1$s</string>
+    <string name="peek_party_picked_by_you">Aleasă de tine</string>
+    <string name="peek_party_you">Tu</string>
+    <string name="peek_party_vote">Votează pentru %1$s</string>
+    <string name="peek_party_unvote">Retrage-ți votul pentru %1$s</string>
+    <string name="peek_party_remove_song">Elimină %1$s</string>
+    <string name="peek_party_add_song">Adaugă o melodie</string>
+    <string name="peek_party_reactions">Reacții</string>
+    <string name="peek_party_reaction_fire">Foc</string>
+    <string name="peek_party_reaction_heart">Inimă</string>
+    <string name="peek_party_reaction_dance">Dans</string>
+    <string name="peek_party_reaction_cry">Plâns</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Votează pentru a sări peste melodie</string>
+    <string name="peek_party_skip_unvote">Retrage-ți votul pentru a sări peste melodie</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Încă %1$d vot pentru a sări peste ea</item>
+        <item quantity="few">Încă %1$d voturi pentru a sări peste ea</item>
+        <item quantity="other">Încă %1$d de voturi pentru a sări peste ea</item>
+    </plurals>
+    <string name="peek_party_skipping">Se sare peste melodie</string>
+    <string name="peek_party_paused_here">În pauză doar pentru tine</string>
+    <string name="peek_party_paused_here_party">Petrecerea continuă.</string>
+    <string name="peek_party_paused_here_listening">Cealaltă persoană ascultă în continuare.</string>
+    <string name="peek_party_paused_all">%1$s a pus pauză pentru toată lumea</string>
+    <string name="peek_party_paused_all_you">Ai pus pauză pentru toată lumea</string>
+    <string name="peek_party_paused">În pauză</string>
+    <string name="peek_party_back_to_live">Înapoi la live</string>
+    <string name="peek_party_host_left">%1$s a plecat. Acum tu ești gazda și poți derula melodia.</string>
+    <string name="peek_party_host_given">%1$s ți-a transferat rolul de gazdă. Acum poți derula melodia.</string>
+    <string name="peek_party_host_now">Acum tu ești gazda și poți derula melodia.</string>
+    <string name="peek_party_add_song_desc">Ajunge în „De la petrecere” cu votul tău.</string>
+    <string name="peek_party_add">Adaugă</string>
+    <string name="peek_party_added">Adăugată</string>
+    <string name="peek_party_search_failed">Căutarea nu a funcționat. Încearcă din nou.</string>
+    <string name="peek_party_menu_add">Adaugă la petrecere</string>
+    <string name="peek_party_song_added">„%1$s” e la petrecere</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">%1$d melodie e la petrecere</item>
+        <item quantity="few">%1$d melodii sunt la petrecere</item>
+        <item quantity="other">%1$d de melodii sunt la petrecere</item>
+    </plurals>
+    <string name="peek_party_song_known">„%1$s” e deja la petrecere și are votul tău</string>
+    <string name="peek_party_song_playing">Această melodie se redă chiar acum</string>
+    <string name="peek_party_song_too_many">Ai multe melodii în așteptare. Poți adăuga altele după ce se redau câteva.</string>
+    <string name="peek_party_song_full">Momentan nu mai e loc pentru alte melodii la petrecere</string>
+    <string name="peek_party_song_only_here">Melodiile salvate pe dispozitivul tău nu pot fi redate la o petrecere</string>
+    <string name="peek_party_song_failed">Melodia nu a putut fi adăugată. Încearcă din nou.</string>
     <string name="peek_party_based_on">Bazat pe Listen Together din Metrolist</string>
     <string name="peek_friends_share_link">Distribuie linkul</string>
     <string name="peek_friends_link_title">Adaugi prieten?</string>
@@ -189,9 +303,13 @@
     <string name="peek_companion_permissions">Permisiuni</string>
     <string name="peek_companion_permission_ratings">Vede și modifică notele</string>
     <string name="peek_companion_permission_history">Trimite istoricul de ascultare</string>
+    <string name="peek_companion_permission_friends">Vede notele prietenilor și ale comunității</string>
     <string name="peek_companion_permission_allowed">Permis</string>
     <string name="peek_companion_permission_not_allowed">Nepermis</string>
     <string name="peek_companion_permissions_hint">Pentru a schimba permisiunile, deconectează și conectează din nou</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Linkul tău de prieten</string>
+    <string name="peek_companion_friend_link_description">Cu el, alte persoane îți pot trimite o cerere de prietenie pe Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Playlisturi din notele tale</string>
     <string name="peek_rating_playlists_description">Păstrează în biblioteca ta playlisturi precum melodiile de nota 10, un mix nou în fiecare săptămână și preferate pe care nu le-ai mai ascultat de ceva vreme. Fiecare apare când numărul de melodii ajunge la %1$d. Melodiile sunt căutate pe YouTube Music în fundal.</string>
@@ -206,6 +324,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Cele 50 ale săptămânii</string>
     <string name="peek_rating_playlist_weekly_description">50 de melodii la întâmplare din cele 500 cu cele mai mari note, altele în fiecare luni</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Preferatele prietenilor</string>
+    <string name="peek_rating_playlist_loved_description">Melodii cărora prietenii tăi le-au dat cel puțin nota 8 pe Music Companion și cărora tu nu le-ai dat încă o notă</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Comori uitate</string>
     <string name="peek_rating_playlist_forgotten_description">Melodii cărora le-ai dat cel puțin nota 8 și pe care nu le-ai ascultat de trei luni</string>
@@ -273,6 +394,10 @@
     <string name="peek_companion_rating_desc_9">O voi căuta frecvent</string>
     <string name="peek_companion_rating_desc_10">O voi căuta de foarte multe ori, melodia preferată pentru o vreme</string>
     <string name="peek_companion_rating_zero_note">Această melodie nu va fi inclusă în note și în numărul de melodii de pe Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Ce cred ceilalți</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Comunitate</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Scade nota</string>
     <string name="peek_companion_rating_increase">Crește nota</string>
@@ -319,7 +444,7 @@
     <string name="peek_comments_failed">Comentariile nu au putut fi încărcate</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Comentarii YouTube</string>
-    <string name="peek_comments_setting_description">Citește comentariile din meniurile melodiei și playerului. Se încarcă doar când le deschizi</string>
+    <string name="peek_comments_setting_description">Citește comentariile în player și din meniurile melodiilor. Se încarcă doar când le deschizi</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Arată butonul pentru comentarii</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->

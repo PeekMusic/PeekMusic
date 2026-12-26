@@ -113,8 +113,126 @@
     <string name="peek_friends_delete_confirm">Twój kod znajomego, znajomi i oczekujące zaproszenia zostaną usunięte z serwera. Potem dostaniesz nowy kod.</string>
     <string name="peek_friends_deleted">Usunięto dane PeekParty</string>
     <string name="peek_party_rooms">Pokoje</string>
+    <string name="peek_party_intro">Słuchaj razem ze znajomymi albo zróbcie wspólną imprezę.</string>
+    <string name="peek_party_start">Rozpocznij imprezę</string>
+    <string name="peek_party_start_desc">Wszyscy mogą dodawać utwory i głosować.</string>
+    <string name="peek_party_who">Kogo chcesz zaprosić?</string>
+    <string name="peek_party_filler">Co ma grać, gdy nikt nic nie wybierze?</string>
+    <string name="peek_party_filler_own">Moja kolejka</string>
+    <string name="peek_party_filler_playlist">Playlista</string>
+    <string name="peek_party_filler_playlist_desc">Wybierz jedną ze swoich playlist</string>
+    <string name="peek_party_filler_playlist_none">Nie masz jeszcze playlist z utworami</string>
+    <string name="peek_party_filler_playlist_failed">Nie udało się wczytać playlisty „%1$s”. Zamiast niej gra Twoja kolejka.</string>
+    <string name="peek_party_filler_nothing">Nic</string>
+    <string name="peek_party_filler_nothing_desc">Tylko utwory, które wybierzecie</string>
+    <string name="peek_party_later">Inni mogą dołączyć później przez link.</string>
+    <string name="peek_party_start_action">Zaczynamy</string>
+    <string name="peek_party_running">Właśnie trwa</string>
+    <string name="peek_party_friend_hears">Słucha „%1$s”</string>
+    <string name="peek_party_listen_in">Słuchaj razem</string>
+    <string name="peek_party_code_title">Dołącz za pomocą kodu lub linku</string>
+    <string name="peek_party_code_hint">Nie musicie być znajomymi</string>
+    <string name="peek_party_code_field">Kod lub link</string>
+    <string name="peek_party_manage_friends">Dodawaj znajomych i zarządzaj nimi</string>
+    <string name="peek_party_share_listening">Znajomi mogą słuchać z Tobą</string>
+    <string name="peek_party_share_listening_desc">Widzą też, co odtwarzasz.</string>
+    <string name="peek_party_share_listening_offline">Niedostępne, gdy pokazujesz się jako offline</string>
+    <string name="peek_party_waiting_for">Oczekiwanie na: %1$s…</string>
+    <string name="peek_party_listening_to">Słuchasz tego, co odtwarza %1$s</string>
+    <string name="peek_party_listeners">Słuchają z Tobą: %1$s</string>
+    <string name="peek_party_listeners_hint">Słyszą to, co odtwarzasz.</string>
+    <string name="peek_party_ask">Zaproponuj imprezę</string>
+    <string name="peek_party_ask_hint">Też chcesz wybierać utwory?</string>
+    <string name="peek_party_asked">Wysłano propozycję imprezy do: %1$s.</string>
+    <string name="peek_party_stop_listening">Zakończ wspólne słuchanie</string>
+    <string name="peek_party_request_title">%1$s chce zrobić z Tobą imprezę</string>
+    <string name="peek_party_request_text">Wszyscy, którzy słuchają z Tobą, będą mogli dodawać utwory i głosować. Twoja kolejka zostanie i zagra po ich utworach.</string>
+    <string name="peek_party_not_now">Nie teraz</string>
+    <string name="peek_party_is_party_now">Jesteście teraz na imprezie</string>
+    <string name="peek_party_declined">%1$s nie ma teraz ochoty na imprezę</string>
+    <string name="peek_party_ask_failed">Nie można teraz wysłać propozycji do: %1$s. Spróbuj ponownie za chwilę.</string>
+    <string name="peek_party_listen_failed">Wspólne słuchanie nie jest teraz możliwe: %1$s</string>
+    <string name="peek_party_listening_ended">%1$s już nie udostępnia muzyki. Znowu słuchasz samodzielnie.</string>
+    <string name="peek_party_failed">Nie udało się. Spróbuj ponownie.</string>
+    <string name="peek_party_switch_message">Jesteś na imprezie. Opuścić ją i dołączyć do: %1$s?</string>
+    <string name="peek_party_guest_title">Zakończyć wspólne słuchanie?</string>
+    <string name="peek_party_guest_message">Słyszysz to, co odtwarza druga osoba. Aby włączyć własną muzykę, zakończ wspólne słuchanie.</string>
     <string name="peek_friends_invite_decline">Odrzuć</string>
     <string name="peek_friends_invite_declined">Zaproszenie odrzucone przez: %1$s</string>
+    <string name="peek_party_queue_party">Z imprezy</string>
+    <string name="peek_party_queue_party_desc">Zawsze gra najpierw. Najwięcej głosów jest na górze, a przy remisie Wasze utwory grają na zmianę.</string>
+    <string name="peek_party_queue_empty">Nie ma jeszcze utworów. Dotknij utworu w dowolnym miejscu aplikacji, aby go tu dodać.</string>
+    <string name="peek_party_queue_then">Potem zagra</string>
+    <string name="peek_party_queue_then_empty">Nic więcej nie czeka.</string>
+    <string name="peek_party_queue_sooner">Odtwórz wcześniej</string>
+    <plurals name="peek_party_queue_waiting">
+        <item quantity="one">%1$d utwór z imprezy czeka</item>
+        <item quantity="few">%1$d utwory z imprezy czekają</item>
+        <item quantity="many">%1$d utworów z imprezy czeka</item>
+        <item quantity="other">%1$d utworu z imprezy czeka</item>
+    </plurals>
+    <string name="peek_party_queue_waiting_none">Dodawaj utwory i głosuj</string>
+    <string name="peek_party_host_queue">Kolejka: %1$s</string>
+    <string name="peek_party_playing_now">Teraz odtwarzane</string>
+    <string name="peek_party_plays_next">Następny utwór</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d osoba na imprezie</item>
+        <item quantity="few">%1$d osoby na imprezie</item>
+        <item quantity="many">%1$d osób na imprezie</item>
+        <item quantity="other">%1$d osoby na imprezie</item>
+    </plurals>
+    <string name="peek_party_people_show">Pokaż, kto jest na imprezie</string>
+    <string name="peek_party_alone">Nikogo innego jeszcze tu nie ma</string>
+    <string name="peek_party_picked_by">Wybór: %1$s</string>
+    <string name="peek_party_picked_by_you">Twój wybór</string>
+    <string name="peek_party_you">Ty</string>
+    <string name="peek_party_vote">Zagłosuj na %1$s</string>
+    <string name="peek_party_unvote">Wycofaj głos na %1$s</string>
+    <string name="peek_party_remove_song">Usuń %1$s</string>
+    <string name="peek_party_add_song">Dodaj utwór</string>
+    <string name="peek_party_reactions">Reakcje</string>
+    <string name="peek_party_reaction_fire">Ogień</string>
+    <string name="peek_party_reaction_heart">Serce</string>
+    <string name="peek_party_reaction_dance">Taniec</string>
+    <string name="peek_party_reaction_cry">Płacz</string>
+    <string name="peek_party_reacted">%1$s: %2$s</string>
+    <string name="peek_party_skip_vote">Zagłosuj za pominięciem utworu</string>
+    <string name="peek_party_skip_unvote">Wycofaj głos za pominięciem</string>
+    <plurals name="peek_party_skip_missing">
+        <item quantity="one">Jeszcze %1$d głos, aby pominąć</item>
+        <item quantity="few">Jeszcze %1$d głosy, aby pominąć</item>
+        <item quantity="many">Jeszcze %1$d głosów, aby pominąć</item>
+        <item quantity="other">Jeszcze %1$d głosu, aby pominąć</item>
+    </plurals>
+    <string name="peek_party_skipping">Pomijanie utworu</string>
+    <string name="peek_party_paused_here">Wstrzymano tylko u Ciebie</string>
+    <string name="peek_party_paused_here_party">Impreza trwa dalej.</string>
+    <string name="peek_party_paused_here_listening">U drugiej osoby muzyka gra dalej.</string>
+    <string name="peek_party_paused_all">Wstrzymane dla wszystkich przez: %1$s</string>
+    <string name="peek_party_paused_all_you">Wstrzymane dla wszystkich przez Ciebie</string>
+    <string name="peek_party_paused">Wstrzymano</string>
+    <string name="peek_party_back_to_live">Wróć na żywo</string>
+    <string name="peek_party_host_left">%1$s opuszcza imprezę. Teraz Ty jesteś hostem i możesz przewijać.</string>
+    <string name="peek_party_host_given">%1$s przekazuje Ci rolę hosta. Możesz teraz przewijać.</string>
+    <string name="peek_party_host_now">Jesteś teraz hostem i możesz przewijać.</string>
+    <string name="peek_party_add_song_desc">Trafi do sekcji „Z imprezy” z Twoim głosem.</string>
+    <string name="peek_party_add">Dodaj</string>
+    <string name="peek_party_added">Dodano</string>
+    <string name="peek_party_search_failed">Wyszukiwanie nie powiodło się. Spróbuj ponownie.</string>
+    <string name="peek_party_menu_add">Dodaj do imprezy</string>
+    <string name="peek_party_song_added">Dodano „%1$s” do imprezy</string>
+    <plurals name="peek_party_songs_added">
+        <item quantity="one">Dodano %1$d utwór do imprezy</item>
+        <item quantity="few">Dodano %1$d utwory do imprezy</item>
+        <item quantity="many">Dodano %1$d utworów do imprezy</item>
+        <item quantity="other">Dodano %1$d utworu do imprezy</item>
+    </plurals>
+    <string name="peek_party_song_known">„%1$s” jest już na imprezie i ma Twój głos</string>
+    <string name="peek_party_song_playing">Ten utwór właśnie gra</string>
+    <string name="peek_party_song_too_many">Czeka już dużo Twoich utworów. Kolejne dodasz, gdy część z nich zostanie odtworzona.</string>
+    <string name="peek_party_song_full">Na imprezie nie ma teraz miejsca na więcej utworów</string>
+    <string name="peek_party_song_only_here">Utworów zapisanych na Twoim urządzeniu nie można odtwarzać na imprezie</string>
+    <string name="peek_party_song_failed">Nie udało się dodać utworu. Spróbuj ponownie.</string>
     <string name="peek_party_based_on">Na podstawie Listen Together z Metrolist</string>
     <string name="peek_friends_share_link">Udostępnij link</string>
     <string name="peek_friends_link_title">Dodać znajomego?</string>
@@ -189,9 +307,13 @@
     <string name="peek_companion_permissions">Uprawnienia</string>
     <string name="peek_companion_permission_ratings">Wyświetlanie i zmienianie ocen</string>
     <string name="peek_companion_permission_history">Wysyłanie historii odtwarzania</string>
+    <string name="peek_companion_permission_friends">Wyświetlanie ocen znajomych i społeczności</string>
     <string name="peek_companion_permission_allowed">Dozwolone</string>
     <string name="peek_companion_permission_not_allowed">Niedozwolone</string>
     <string name="peek_companion_permissions_hint">Aby zmienić uprawnienia, odłącz konto i połącz je ponownie</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Twój link znajomego</string>
+    <string name="peek_companion_friend_link_description">Dzięki niemu inni mogą wysłać Ci zaproszenie do znajomych w Music Companion</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Playlisty z Twoich ocen</string>
     <string name="peek_rating_playlists_description">Tworzy i aktualizuje playlisty w Twojej bibliotece, na przykład z Twoimi dziesiątkami, nowym miksem co tydzień i ulubionymi utworami, których dawno nie było słychać. Każda pojawia się, gdy liczba utworów osiągnie co najmniej %1$d. Utwory są wyszukiwane w YouTube Music w tle.</string>
@@ -206,6 +328,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Świeże 50</string>
     <string name="peek_rating_playlist_weekly_description">50 losowych utworów z 500 najwyżej ocenionych przez Ciebie, nowe w każdy poniedziałek</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Zachwyty znajomych</string>
+    <string name="peek_rating_playlist_loved_description">Utwory ocenione przez Twoich znajomych na 8 lub wyżej w Music Companion, które nie mają jeszcze Twojej oceny</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Zapomniane perełki</string>
     <string name="peek_rating_playlist_forgotten_description">Utwory z Twoją oceną 8 lub wyższą, nieodtwarzane od trzech miesięcy</string>
@@ -273,6 +398,10 @@
     <string name="peek_companion_rating_desc_9">Będę często wyszukiwać</string>
     <string name="peek_companion_rating_desc_10">Będę ciągle celowo wyszukiwać, ulubiony utwór na jakiś czas</string>
     <string name="peek_companion_rating_zero_note">Ten utwór nie będzie uwzględniany w ocenach ani liczbie utworów w Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">Co myślą inni</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Społeczność</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Obniż ocenę</string>
     <string name="peek_companion_rating_increase">Podwyższ ocenę</string>
@@ -319,7 +448,7 @@
     <string name="peek_comments_failed">Nie udało się wczytać komentarzy</string>
     <!-- Translators: Switch in the player settings. -->
     <string name="peek_comments_setting">Komentarze z YouTube</string>
-    <string name="peek_comments_setting_description">Czytaj komentarze z menu utworu i odtwarzacza. Wczytują się dopiero po otwarciu</string>
+    <string name="peek_comments_setting_description">Czytaj komentarze w odtwarzaczu i z menu utworów. Wczytują się dopiero po otwarciu</string>
     <!-- Translators: Switch in the player settings for the button that opens the YouTube comments. -->
     <string name="peek_show_comments_button">Pokaż przycisk komentarzy</string>
     <!-- Translators: Desktop setting for where the cover sits in the full player of a wide window. -->
