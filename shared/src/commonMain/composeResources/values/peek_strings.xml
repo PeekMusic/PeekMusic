@@ -119,6 +119,14 @@
     <string name="peek_party_start">Start a party</string>
     <string name="peek_party_start_desc">Everyone can add songs and vote.</string>
     <string name="peek_party_who">Who do you want to invite?</string>
+    <string name="peek_party_filler">What plays when nobody picks anything?</string>
+    <string name="peek_party_filler_own">My queue</string>
+    <string name="peek_party_filler_playlist">A playlist</string>
+    <string name="peek_party_filler_playlist_desc">Pick one of your playlists</string>
+    <string name="peek_party_filler_playlist_none">You have no playlists with songs yet</string>
+    <string name="peek_party_filler_playlist_failed">The playlist “%1$s” could not be loaded. Your queue plays instead.</string>
+    <string name="peek_party_filler_nothing">Nothing</string>
+    <string name="peek_party_filler_nothing_desc">Only songs you all pick</string>
     <string name="peek_party_later">Others can join later with a link.</string>
     <string name="peek_party_start_action">Let’s go</string>
     <string name="peek_party_running">Happening now</string>

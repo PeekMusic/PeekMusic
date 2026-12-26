@@ -359,7 +359,7 @@ private fun PeekQueueHint(text: String) {
     }
 }
 
-private fun peekGroupShape(
+internal fun peekGroupShape(
     index: Int,
     count: Int,
 ): Shape {

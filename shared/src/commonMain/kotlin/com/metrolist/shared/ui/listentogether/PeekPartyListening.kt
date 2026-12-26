@@ -55,6 +55,7 @@ import com.metrolist.shared.generated.resources.peek_party_ask_hint
 import com.metrolist.shared.generated.resources.peek_party_asked
 import com.metrolist.shared.generated.resources.peek_party_declined
 import com.metrolist.shared.generated.resources.peek_party_failed
+import com.metrolist.shared.generated.resources.peek_party_filler_playlist_failed
 import com.metrolist.shared.generated.resources.peek_party_is_party_now
 import com.metrolist.shared.generated.resources.peek_party_listen_failed
 import com.metrolist.shared.generated.resources.peek_party_listeners
@@ -298,6 +299,10 @@ fun PeekPartyGlobalEvents(
 
                     is PeekPartyEvent.Song -> {
                         songMessage(event.result)
+                    }
+
+                    is PeekPartyEvent.PlaylistFailed -> {
+                        getString(Res.string.peek_party_filler_playlist_failed, event.title)
                     }
 
                     PeekPartyEvent.Failed -> {

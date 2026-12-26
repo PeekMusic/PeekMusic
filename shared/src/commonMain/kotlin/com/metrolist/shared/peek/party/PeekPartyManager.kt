@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -43,6 +44,24 @@ import kotlin.time.Duration.Companion.seconds
 data class PeekNowPlaying(
     val song: SongItem?,
     val isPlaying: Boolean,
+)
+
+/** What plays while nobody in the party picks anything. */
+sealed interface PeekPartyFiller {
+    data object OwnQueue : PeekPartyFiller
+
+    data class FromPlaylist(
+        val playlist: PeekPartyPlaylist,
+    ) : PeekPartyFiller
+
+    /** The music stops once the party's songs are over. */
+    data object OnlyPicked : PeekPartyFiller
+}
+
+data class PeekPartyPlaylist(
+    val id: String,
+    val title: String,
+    val songCount: Int,
 )
 
 /** What the party connection reports to [PeekPartyManager]. */
@@ -89,6 +108,11 @@ sealed interface PeekPartyEvent {
         val result: PeekPartySongResult,
     ) : PeekPartyEvent
 
+    /** The party runs with the host's own queue instead of this playlist. */
+    data class PlaylistFailed(
+        val title: String,
+    ) : PeekPartyEvent
+
     /** Starting or joining a party did not work. */
     data object Failed : PeekPartyEvent
 }
@@ -108,6 +132,11 @@ class PeekPartyManager(
     nowPlaying: Flow<PeekNowPlaying?>,
     /** What the user heard last, newest first: a start for adding songs to a party. */
     val recentSongs: suspend () -> List<SongItem> = { emptyList() },
+    /** The user's playlists that have songs, the ones changed last first. */
+    val playlists: Flow<List<PeekPartyPlaylist>> = flowOf(emptyList()),
+    private val playlistSongs: suspend (playlistId: String) -> List<SongItem> = { emptyList() },
+    /** How many songs wait in the user's own queue. */
+    val ownQueueSize: () -> Int = { 0 },
     private val answerTimeoutMs: Long = 30_000L,
     private val emptyRoomTimeoutMs: Long = 30_000L,
 ) {
@@ -247,7 +276,10 @@ class PeekPartyManager(
     }
 
     /** Starts a party and invites [invited]. People who listen in on this user come along. */
-    fun startParty(invited: Collection<String> = emptyList()) {
+    fun startParty(
+        invited: Collection<String> = emptyList(),
+        filler: PeekPartyFiller = PeekPartyFiller.OwnQueue,
+    ) {
         cancelListenTo()
         scope.launch {
             val room = openRooms()
@@ -264,7 +296,33 @@ class PeekPartyManager(
                 withTimeoutOrNull(answerTimeoutMs.milliseconds) {
                     combine(room.isInRoom, room.peekRoomKind) { inRoom, kind -> inRoom && kind != PeekRoomKind.LISTEN }.first { it }
                 } != null
-            if (started) invited.forEach(friends::inviteToParty)
+            if (!started) return@launch
+            invited.forEach(friends::inviteToParty)
+            setFiller(room, filler)
+        }
+    }
+
+    private suspend fun setFiller(
+        room: ListenTogetherManager,
+        filler: PeekPartyFiller,
+    ) {
+        when (filler) {
+            PeekPartyFiller.OwnQueue -> {
+                Unit
+            }
+
+            PeekPartyFiller.OnlyPicked -> {
+                room.setPartyFiller(emptyList(), title = null, onlyPicked = true)
+            }
+
+            is PeekPartyFiller.FromPlaylist -> {
+                val songs = playlistSongs(filler.playlist.id)
+                if (songs.isEmpty()) {
+                    _events.tryEmit(PeekPartyEvent.PlaylistFailed(filler.playlist.title))
+                } else {
+                    room.setPartyFiller(songs, filler.playlist.title, onlyPicked = false)
+                }
+            }
         }
     }
 

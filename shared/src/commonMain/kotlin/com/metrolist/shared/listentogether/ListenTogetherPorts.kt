@@ -66,6 +66,16 @@ interface ListenTogetherPlayback {
 
     suspend fun replaceUpcomingQueueFromRemote(songs: List<SongItem>)
 
+    /** PeekMusic: [songs] come after the current one in a party. Without [extend] nothing else is added on its own. */
+    suspend fun setPartyFiller(
+        songs: List<SongItem>,
+        title: String?,
+        extend: Boolean,
+    ) {
+        replaceUpcomingQueueFromRemote(songs)
+        setQueueTitleFromRemote(title)
+    }
+
     suspend fun addToQueueFromRemote(song: SongItem)
 
     suspend fun skipToNextFromRemote()

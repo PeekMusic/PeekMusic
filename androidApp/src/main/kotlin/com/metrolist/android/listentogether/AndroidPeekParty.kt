@@ -12,18 +12,25 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.playback.PlayerConnection
+import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.db.hasCompleteStoredSongs
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.peek.party.PeekNowPlaying
 import com.metrolist.shared.peek.party.PeekPartyManager
+import com.metrolist.shared.peek.party.PeekPartyPlaylist
 import com.metrolist.shared.peek.party.PeekPartyRequest
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 
 /** PeekParty on Android: tells [PeekPartyManager] what plays here and opens rooms, also while the app is not in front. */
@@ -54,7 +61,38 @@ object AndroidPeekParty {
                 val songs = dao.getSongsByIds(ids).associateBy { it.id }
                 ids.mapNotNull { songs[it]?.toSongItem() }
             },
+            playlists =
+                GlobalContext
+                    .get()
+                    .get<MusicDatabase>()
+                    .dao()
+                    .playlistsByUpdatedDateAsc()
+                    .map { playlists ->
+                        playlists
+                            .asReversed()
+                            .map { PeekPartyPlaylist(it.id, it.title, maxOf(it.songCount, it.playlist.remoteSongCount ?: 0)) }
+                            .filter { it.songCount > 0 }
+                    },
+            playlistSongs = ::playlistSongs,
+            ownQueueSize = {
+                val queue =
+                    GlobalContext
+                        .get()
+                        .get<PlayerConnection>()
+                        .queueSnapshot.value
+                queue.displayedItems.size - queue.currentIndex - 1
+            },
         )
+    }
+
+    private suspend fun playlistSongs(playlistId: String): List<SongItem> {
+        val dao = GlobalContext.get().get<MusicDatabase>().dao()
+        val playlist = dao.playlist(playlistId).first()?.playlist ?: return emptyList()
+        val stored = dao.playlistSongs(playlistId).first().map { it.toSongItem() }
+        val remoteId = playlist.browseId
+        if (remoteId == null || playlist.hasCompleteStoredSongs(stored)) return stored
+        val loaded = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.getPlaylist(remoteId, useLocalCache = true) }
+        return loaded.playlistSongs().ifEmpty { stored }
     }
 
     /** Called by the music service whenever the song changes. */

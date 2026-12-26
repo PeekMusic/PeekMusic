@@ -24,8 +24,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,6 +45,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,8 +59,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -80,6 +90,13 @@ import com.metrolist.shared.generated.resources.peek_friends_your_code
 import com.metrolist.shared.generated.resources.peek_party_code_field
 import com.metrolist.shared.generated.resources.peek_party_code_hint
 import com.metrolist.shared.generated.resources.peek_party_code_title
+import com.metrolist.shared.generated.resources.peek_party_filler
+import com.metrolist.shared.generated.resources.peek_party_filler_nothing
+import com.metrolist.shared.generated.resources.peek_party_filler_nothing_desc
+import com.metrolist.shared.generated.resources.peek_party_filler_own
+import com.metrolist.shared.generated.resources.peek_party_filler_playlist
+import com.metrolist.shared.generated.resources.peek_party_filler_playlist_desc
+import com.metrolist.shared.generated.resources.peek_party_filler_playlist_none
 import com.metrolist.shared.generated.resources.peek_party_friend_hears
 import com.metrolist.shared.generated.resources.peek_party_intro
 import com.metrolist.shared.generated.resources.peek_party_later
@@ -95,6 +112,7 @@ import com.metrolist.shared.generated.resources.peek_party_start_desc
 import com.metrolist.shared.generated.resources.peek_party_waiting_for
 import com.metrolist.shared.generated.resources.peek_party_who
 import com.metrolist.shared.generated.resources.settings
+import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
@@ -103,12 +121,15 @@ import com.metrolist.shared.peek.friends.PeekFriend
 import com.metrolist.shared.peek.friends.PeekFriendsManager
 import com.metrolist.shared.peek.friends.displayName
 import com.metrolist.shared.peek.party.PeekFriendListening
+import com.metrolist.shared.peek.party.PeekPartyFiller
 import com.metrolist.shared.peek.party.PeekPartyManager
+import com.metrolist.shared.peek.party.PeekPartyPlaylist
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** PeekMusic: listening in and parties; null where the platform only has the classic rooms (desktop and iOS for now). */
@@ -246,12 +267,13 @@ internal fun PeekPartyStartPage(
 
     startWith?.let { preselected ->
         PeekStartPartySheet(
+            party = party,
             friends = friends,
             preselected = preselected,
             onDismiss = { startWith = null },
-            onStart = { invited ->
+            onStart = { invited, filler ->
                 startWith = null
-                party.startParty(invited)
+                party.startParty(invited, filler)
             },
         )
     }
@@ -485,19 +507,23 @@ private fun PeekRowIcon(icon: ImageVector) {
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun PeekStartPartySheet(
+    party: PeekPartyManager,
     friends: PeekFriendsManager,
     preselected: Set<String>,
     onDismiss: () -> Unit,
-    onStart: (Set<String>) -> Unit,
+    onStart: (Set<String>, PeekPartyFiller) -> Unit,
 ) {
     val list by friends.friends.collectAsState()
     val appearOffline by friends.appearOffline.collectAsState()
     val candidates = list.filter { it.online && it.roomCode == null }
     var chosen by remember { mutableStateOf(preselected) }
+    val playlists by party.playlists.collectAsState(emptyList())
+    val ownQueueSize = remember { party.ownQueueSize() }
+    var filler by remember { mutableStateOf<PeekPartyFiller>(PeekPartyFiller.OwnQueue) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
@@ -535,11 +561,123 @@ private fun PeekStartPartySheet(
                 }
             }
             PeekHint(stringResource(Res.string.peek_party_later))
+            PeekFillerChoice(filler, ownQueueSize, playlists, onChoose = { filler = it })
             Button(
-                onClick = { onStart(candidates.mapTo(mutableSetOf()) { it.code }.apply { retainAll(chosen) }) },
+                onClick = { onStart(candidates.mapTo(mutableSetOf()) { it.code }.apply { retainAll(chosen) }, filler) },
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(stringResource(Res.string.peek_party_start_action), style = MaterialTheme.typography.titleMedium) }
+        }
+    }
+}
+
+/** What plays while nobody picks a song. The playlists open below their row. */
+@Composable
+internal fun PeekFillerChoice(
+    chosen: PeekPartyFiller,
+    ownQueueSize: Int,
+    playlists: List<PeekPartyPlaylist>,
+    onChoose: (PeekPartyFiller) -> Unit,
+) {
+    var picking by remember { mutableStateOf(false) }
+    val playlist = (chosen as? PeekPartyFiller.FromPlaylist)?.playlist
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(Res.string.peek_party_filler),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.selectableGroup()) {
+            PeekFillerOption(
+                title = stringResource(Res.string.peek_party_filler_own),
+                hint = pluralStringResource(Res.plurals.song_count, ownQueueSize, ownQueueSize),
+                selected = chosen == PeekPartyFiller.OwnQueue,
+                shape = peekGroupShape(0, 3),
+                onClick = {
+                    picking = false
+                    onChoose(PeekPartyFiller.OwnQueue)
+                },
+            )
+            PeekFillerOption(
+                title = stringResource(Res.string.peek_party_filler_playlist),
+                hint =
+                    when {
+                        playlist != null -> playlist.label()
+                        playlists.isEmpty() -> stringResource(Res.string.peek_party_filler_playlist_none)
+                        else -> stringResource(Res.string.peek_party_filler_playlist_desc)
+                    },
+                selected = playlist != null,
+                shape = peekGroupShape(1, 3),
+                enabled = playlists.isNotEmpty(),
+                onClick = { picking = !picking },
+            )
+            if (picking) {
+                LazyColumn(Modifier.heightIn(max = 240.dp).padding(start = 16.dp)) {
+                    items(playlists, key = { it.id }) { option ->
+                        PeekFillerOption(
+                            title = option.title,
+                            hint = pluralStringResource(Res.plurals.song_count, option.songCount, option.songCount),
+                            selected = option.id == playlist?.id,
+                            shape = RoundedCornerShape(12.dp),
+                            onClick = {
+                                picking = false
+                                onChoose(PeekPartyFiller.FromPlaylist(option))
+                            },
+                        )
+                    }
+                }
+            }
+            PeekFillerOption(
+                title = stringResource(Res.string.peek_party_filler_nothing),
+                hint = stringResource(Res.string.peek_party_filler_nothing_desc),
+                selected = chosen == PeekPartyFiller.OnlyPicked,
+                shape = peekGroupShape(2, 3),
+                onClick = {
+                    picking = false
+                    onChoose(PeekPartyFiller.OnlyPicked)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PeekPartyPlaylist.label(): String = "$title · ${pluralStringResource(Res.plurals.song_count, songCount, songCount)}"
+
+@Composable
+private fun PeekFillerOption(
+    title: String,
+    hint: String,
+    selected: Boolean,
+    shape: Shape,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    Surface(
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = shape,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            RadioButton(selected = selected, onClick = null, enabled = enabled)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
