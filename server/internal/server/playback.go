@@ -392,6 +392,9 @@ func (s *Server) handlePlaybackAction(c *Client, payload []byte) {
 	if partyQueueChanged {
 		s.peekSendQueue(room)
 	}
+	if p.Action == ActionChangeTrack {
+		s.peekSendSkipVotes(room) // PeekMusic: PeekParty votes to skip
+	}
 	s.logger.Debug("Playback action processed",
 		zap.String("action", p.Action),
 		zap.String("room_code", room.Code),

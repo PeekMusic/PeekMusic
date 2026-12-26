@@ -68,6 +68,7 @@ var serverFeatures = []string{
 	FeaturePeekFriends, // PeekMusic: PeekParty friends
 	FeaturePeekParty,   // PeekMusic: PeekParty room kinds
 	FeaturePeekQueue,   // PeekMusic: PeekParty shared queue
+	FeaturePeekSkip,    // PeekMusic: PeekParty votes to skip
 }
 
 // Playback actions

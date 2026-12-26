@@ -51,13 +51,15 @@ func (s *Server) peekCreatePartyRoom(c *Client, payload []byte) {
 func (s *Server) peekSendPartyState(c *Client, room *Room) {
 	room.mu.RLock()
 	kind, shared := room.PeekKind, room.PeekQueue != nil && c.hasFeature(FeaturePeekQueue)
+	skipVotes := shared && room.PeekQueue.SkipVotes && c.hasFeature(FeaturePeekSkip)
 	room.mu.RUnlock()
 	if kind == pb.RoomKind_ROOM_KIND_CLASSIC || !c.hasFeature(FeaturePeekParty) {
 		return
 	}
-	c.sendMessage(s.logger, MsgTypePartyState, &pb.PartyStatePayload{Kind: kind, SharedQueue: shared})
+	c.sendMessage(s.logger, MsgTypePartyState, &pb.PartyStatePayload{Kind: kind, SharedQueue: shared, SkipVotes: skipVotes})
 	if shared {
 		s.peekSendQueue(room, c)
+		s.peekSendSkipVotes(room, c)
 	}
 }
 
@@ -229,13 +231,15 @@ func (s *Server) peekUnban(roomCode, inviter, friend string) {
 }
 
 // peekMayHost reports whether the host role of room may pass to c. Listening in is about one person, so there it
-// never does; a party needs an app that knows parties, and its shared queue if it has one.
+// never does; a party needs an app that knows parties, and its shared queue and the votes to skip if it has them.
 func peekMayHost(room *Room, c *Client) bool {
 	switch room.PeekKind {
 	case pb.RoomKind_ROOM_KIND_LISTEN:
 		return false
 	case pb.RoomKind_ROOM_KIND_PARTY:
-		return canHostClient(c) && c.hasFeature(FeaturePeekParty) && (room.PeekQueue == nil || c.hasFeature(FeaturePeekQueue))
+		q := room.PeekQueue
+		return canHostClient(c) && c.hasFeature(FeaturePeekParty) &&
+			(q == nil || (c.hasFeature(FeaturePeekQueue) && (!q.SkipVotes || c.hasFeature(FeaturePeekSkip))))
 	default:
 		return canHostClient(c)
 	}
