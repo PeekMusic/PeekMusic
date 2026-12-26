@@ -7,7 +7,7 @@
 <a href="https://peekmusic.org/#download"><img src="https://img.shields.io/github/v/release/PeekMusic/PeekMusic?style=for-the-badge&label=Download&labelColor=1f1e73&color=5b58d6" alt="Download the latest release" /></a>
 <a href="https://music-companion.org"><img src="https://img.shields.io/badge/Rate%20music-Music%20Companion-5b58d6?style=for-the-badge&labelColor=1f1e73" alt="Music Companion" /></a>
 
-<img src="assets/screenshots/overview.webp" alt="Three PeekMusic screens: rating a song from 0 to 10, the Peek under the cover, and full lyrics with romanization and translation" width="100%" />
+<img src="assets/screenshots/overview.webp" alt="Three PeekMusic screens: rating a song from 0 to 10, the Peek under the cover, romanized and translated, and the page with all ratings" width="100%" />
 
 </div>
 
@@ -145,10 +145,12 @@ A full list of what differs from Metrolist is in [docs/fork-differences.md](docs
 <summary><b>More screenshots</b></summary>
 <div align="center">
 
-<img src="assets/screenshots/player.jpg" alt="Player with the Peek, romanized and translated" width="24%" />
-<img src="assets/screenshots/rating.jpg" alt="Player with the Music Companion rating beside the like button" width="24%" />
-<img src="assets/screenshots/lyrics.jpg" alt="Lyrics with romanization and translation" width="24%" />
-<img src="assets/screenshots/canvas.jpg" alt="Canvas with the Peek" width="24%" />
+<img src="assets/screenshots/lyrics.webp" alt="Lyrics with romanization and translation" width="24%" />
+<img src="assets/screenshots/canvas.webp" alt="Canvas with the Peek" width="24%" />
+<img src="assets/screenshots/my-ratings.webp" alt="My ratings: every rated song with the average and how often each rating was given" width="24%" />
+<img src="assets/screenshots/comments.webp" alt="YouTube comments of the song that is playing" width="24%" />
+
+The screens are redrawn from the app with made-up songs, artists and comments.
 
 </div>
 </details>
