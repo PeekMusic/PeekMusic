@@ -93,6 +93,17 @@ internal class AndroidVideoModeController(
 
     init {
         scope.launch { runSabrAutoQuality() }
+        // PeekMusic: a music video that plays or loads when a party starts turns back into its song.
+        scope.launch {
+            combine(snapshotFlow { AndroidListenTogetherManager.hidesMusicVideo }, _isVideoModeActive) { hides, active -> hides to active }
+                .collect { (hides, active) ->
+                    if (hides && active) {
+                        requestVideoMode(wantVideo = false)
+                    } else if (hides && _isVideoModeResolving.value) {
+                        clearVideoMode()
+                    }
+                }
+        }
     }
 
     private suspend fun runSabrAutoQuality() {
@@ -206,7 +217,7 @@ internal class AndroidVideoModeController(
 
     fun selectVideoForQueue(song: SongItem) {
         if (!song.isVideoSong || song.isPodcast || !Settings.shared.musicVideoPlaybackEnabled || song.isLocal ||
-            song.id.startsWith("local_")
+            song.id.startsWith("local_") || AndroidListenTogetherManager.hidesMusicVideo // PeekMusic
         ) {
             return
         }
@@ -253,6 +264,11 @@ internal class AndroidVideoModeController(
     fun setVideoMode(wantVideo: Boolean) {
         if (AndroidDeviceConnect.manager.remote.isFollowing) return
         if (wantVideo && !Settings.shared.musicVideoPlaybackEnabled) return
+        // PeekMusic: no music videos in a party, and what the user picked before it stays.
+        if (AndroidListenTogetherManager.hidesMusicVideo) {
+            if (!wantVideo && _isVideoModeActive.value) requestVideoMode(wantVideo = false)
+            return
+        }
         if (!wantVideo && _isVideoModeResolving.value && !_isVideoModeActive.value) {
             clearVideoMode(resetViewerPreference = true)
         } else if (wantVideo && !_isVideoModeActive.value) {
@@ -396,7 +412,10 @@ internal class AndroidVideoModeController(
                     } else if (!wantVideo && originalAudio != null) {
                         playbackSong = originalAudio
                         positionMap = videoModePositionMap?.reversed()
-                    } else if (shouldResolveMusicTrackCounterpart(
+                    } else if (
+                        // PeekMusic: in a party a guest keeps the host's track and only drops the picture.
+                        !(AndroidListenTogetherManager.hidesMusicVideo && AndroidListenTogetherManager.isGuestPlaybackLocked) &&
+                        shouldResolveMusicTrackCounterpart(
                             sourceSong.isVideoSong,
                             wantVideo,
                             Settings.shared.musicVideoPlaybackEnabled,
@@ -458,7 +477,7 @@ internal class AndroidVideoModeController(
                     }
 
                     fun canCommit(): Boolean =
-                        (!wantVideo || Settings.shared.musicVideoPlaybackEnabled) &&
+                        (!wantVideo || (Settings.shared.musicVideoPlaybackEnabled && !AndroidListenTogetherManager.hidesMusicVideo)) &&
                             isCurrentVideoModeTarget(target, generation) &&
                             (playbackSong.id == sourceSong.id || (!sync.isActive && !AndroidListenTogetherManager.isGuestPlaybackLocked))
 
@@ -623,7 +642,7 @@ internal class AndroidVideoModeController(
                             else -> null
                         }
                     _isVideoModeActive.value = wantVideo
-                    setVideoViewerVisible(wantVideo)
+                    if (!AndroidListenTogetherManager.hidesMusicVideo) setVideoViewerVisible(wantVideo) // PeekMusic
                     val pendingMetadata = metadataDeferred
                     if (pendingMetadata != null && !handedOffMetadataDeferred) {
                         handedOffMetadataDeferred = true

@@ -841,7 +841,7 @@ class ExoPlaybackPlayer(
     override val canFadeOutAfterPromotion: Boolean
         get() =
             nextPlaylistIndex == C.INDEX_UNSET &&
-                !Settings.shared.videoViewerVisible &&
+                !AndroidListenTogetherManager.wantsMusicVideo && // PeekMusic
                 activeVideoSource == null && activeVideoSurface == null &&
                 nextVideoSource == null && nextResource?.hasVideo != true
     override val bufferedPosition: StateFlow<Long> = _bufferedPosition.asStateFlow()

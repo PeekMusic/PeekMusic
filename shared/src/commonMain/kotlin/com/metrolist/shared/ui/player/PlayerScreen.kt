@@ -285,6 +285,7 @@ import com.metrolist.shared.ui.listentogether.PeekPartyControls
 import com.metrolist.shared.ui.listentogether.PeekPlayerListening
 import com.metrolist.shared.ui.listentogether.belowPeekPlayerListening
 import com.metrolist.shared.ui.listentogether.peekControlsRoom
+import com.metrolist.shared.ui.listentogether.peekIsInParty
 import com.metrolist.shared.ui.listentogether.rememberPeekPlayerListeningState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -1231,6 +1232,7 @@ fun PlayerScreen(
                 musicVideoType = currentSong?.musicVideoType,
                 isLocalSong = currentSong?.isLocal == true,
                 isUploadedSong = currentSong?.isUploaded == true,
+                isInParty = peekIsInParty(), // PeekMusic
             )
 
     var showPlayerMenu by remember { mutableStateOf(false) }

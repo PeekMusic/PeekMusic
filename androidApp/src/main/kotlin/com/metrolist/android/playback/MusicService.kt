@@ -1852,7 +1852,7 @@ class MusicService :
                         streamResolver.resolveRemote(
                             song.id,
                             song
-                                .toAndroidContentHints(wantVideo = Settings.shared.videoViewerVisible)
+                                .toAndroidContentHints(wantVideo = AndroidListenTogetherManager.wantsMusicVideo) // PeekMusic
                                 .copy(playbackClientOverrideId = null),
                             playbackAudioQuality(),
                             song,
@@ -1975,7 +1975,7 @@ class MusicService :
                     withContext(Dispatchers.IO) {
                         streamResolver.reportPlaybackSuccess(
                             profileId = resource.profileId,
-                            hints = song.toAndroidContentHints(wantVideo = Settings.shared.videoViewerVisible),
+                            hints = song.toAndroidContentHints(wantVideo = AndroidListenTogetherManager.wantsMusicVideo), // PeekMusic
                         )
                     }
                 }
@@ -2146,7 +2146,8 @@ class MusicService :
         }
 
         var failedResource = player.currentPlaybackResource.value
-        var hints = song.toAndroidContentHints(wantVideo = failedResource?.hasVideo ?: Settings.shared.videoViewerVisible)
+        // PeekMusic: wantsMusicVideo
+        var hints = song.toAndroidContentHints(wantVideo = failedResource?.hasVideo ?: AndroidListenTogetherManager.wantsMusicVideo)
         var lastFailure = failure.cause ?: IllegalStateException(failure.message)
         var lastHttpStatusCode =
             failure.httpStatusCode ?: lastFailure.findMedia3HttpStatusCode() ?: lastFailure.findPlaybackHttpStatusCode()
@@ -2556,7 +2557,7 @@ class MusicService :
                 return false
             }
         }
-        val wantVideo =
+        val requestedVideo =
             shouldRequestQueueVideo(
                 isVideoSong = request.song.isVideoSong,
                 isVideoModeActive = Settings.shared.videoViewerVisible,
@@ -2564,6 +2565,8 @@ class MusicService :
                 isLocal = request.song.isLocal || request.song.id.startsWith("local_"),
                 isPodcast = request.song.isPodcast,
             )
+        // PeekMusic: checks below compare the user's own choice, so a party that starts or ends meanwhile never drops the song.
+        val wantVideo = requestedVideo && !AndroidListenTogetherManager.hidesMusicVideo
         PlaybackEventLog.info(
             PlaybackEventKind.QUEUE,
             "Android queue playback requested.",
@@ -2587,7 +2590,7 @@ class MusicService :
         var requestHandledBySync = false
 
         fun canCommitSelection(): Boolean =
-            isCurrentRequest(expectedWantVideo = wantVideo) &&
+            isCurrentRequest(expectedWantVideo = requestedVideo) &&
                 canCommitAudioTrackSelection(
                     sourceSongId = sourceSong.id,
                     selectedSongId = playbackSong.id,
@@ -2630,7 +2633,7 @@ class MusicService :
                     )
                 }
             playbackPosition = selection.positionMs
-            if (!isCurrentRequest(expectedWantVideo = wantVideo)) return false
+            if (!isCurrentRequest(expectedWantVideo = requestedVideo)) return false
             if (sync.isActive && playbackSong.id != sourceSong.id) {
                 requestHandledBySync = true
                 return sync.intercept(
@@ -2911,7 +2914,7 @@ class MusicService :
         val started = withQueueLoading(isPlaybackLoading = true) { startOnce() || startWhenReachable() }
 
         if (requestHandledBySync) return false
-        if (!isCurrentRequest(playbackSong.id, expectedWantVideo = wantVideo)) return false
+        if (!isCurrentRequest(playbackSong.id, expectedWantVideo = requestedVideo)) return false
         if (!started) {
             if (stagedShouldCommit != null) return false
             if (!PlaybackNetworkStateStore.current.connected) {

@@ -276,7 +276,7 @@ class MainActivity : ComponentActivity() {
                     )
                 prefetchIncomingAudio(
                     song = song,
-                    wantVideo = Settings.shared.videoViewerVisible,
+                    wantVideo = AndroidListenTogetherManager.wantsMusicVideo, // PeekMusic
                     canPlayLocally =
                         PlaybackNetworkStateStore.current.connected &&
                             !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive,
