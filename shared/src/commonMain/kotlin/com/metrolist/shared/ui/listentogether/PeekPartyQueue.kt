@@ -174,7 +174,9 @@ fun PeekPartyQueueContent(
             item(key = "now") {
                 PeekSongRow(
                     track = track,
-                    detail = "${stringResource(Res.string.peek_party_playing_now)} · ${track.artist}",
+                    detail =
+                        listOfNotNull(stringResource(Res.string.peek_party_playing_now), peekPickedBy(manager, track.id), track.artist)
+                            .joinToString(" · "),
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -370,7 +372,7 @@ internal fun peekGroupShape(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PeekAddSongSheet(
+internal fun PeekAddSongSheet(
     party: PeekPartyManager,
     manager: ListenTogetherManager,
     onDismiss: () -> Unit,

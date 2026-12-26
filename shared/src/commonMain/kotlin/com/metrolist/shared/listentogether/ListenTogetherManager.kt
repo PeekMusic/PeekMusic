@@ -63,6 +63,7 @@ import com.metrolist.shared.peek.party.PeekCreatePartyRoom
 import com.metrolist.shared.peek.party.PeekPartyMessage
 import com.metrolist.shared.peek.party.PeekPartyMessages
 import com.metrolist.shared.peek.party.PeekPartyQueue
+import com.metrolist.shared.peek.party.PeekPartyQueueEntry
 import com.metrolist.shared.peek.party.PeekPartyQueueKeeper
 import com.metrolist.shared.peek.party.PeekPartyRequest
 import com.metrolist.shared.peek.party.PeekPartyState
@@ -829,6 +830,9 @@ class ListenTogetherManager(
         if (_role.value != ListenTogetherRoomRole.HOST || _peekRoomKind.value != PeekRoomKind.PARTY) return
         peekQueue.setFiller(songs, title, onlyPicked)
     }
+
+    /** PeekMusic: who added this song to the party, also while it plays. */
+    fun peekPickedBy(trackId: String): PeekPartyQueueEntry? = peekQueue.pickedBy(trackId)
 
     /** PeekMusic: [vote] false takes the vote back. */
     fun voteInParty(

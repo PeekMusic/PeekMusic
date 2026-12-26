@@ -182,7 +182,7 @@ private fun PeekListeningRow(
     }
 }
 
-/** How much room [PeekPlayerListening] takes above the player. */
+/** How much room the bar of [PeekPlayerListening] takes above the player. */
 @Stable
 class PeekPlayerListeningState {
     internal var height by mutableIntStateOf(0)
@@ -201,7 +201,7 @@ fun Modifier.belowPeekPlayerListening(state: PeekPlayerListeningState): Modifier
             .consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
     }
 
-/** [PeekListeningCard] at the top of the player, in every layout. */
+/** The party or whoever listens in, at the top of the player in every layout. */
 @Composable
 fun PeekPlayerListening(
     state: PeekPlayerListeningState,
@@ -210,7 +210,8 @@ fun PeekPlayerListening(
     val party = LocalPeekParty.current ?: return
     val room by party.rooms.collectAsState()
     val manager = room ?: return
-    if (!peekListeningVisible(manager)) return
+    val inParty = peekPartyVisible(manager)
+    if (!inParty && !peekListeningVisible(manager)) return
     DisposableEffect(state) { onDispose { state.height = 0 } }
     Box(
         contentAlignment = Alignment.TopCenter,
@@ -221,7 +222,8 @@ fun PeekPlayerListening(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
-        PeekListeningCard(manager, party, Modifier.widthIn(max = 640.dp))
+        val width = Modifier.widthIn(max = 640.dp)
+        if (inParty) PeekPartyBar(manager, party, width) else PeekListeningCard(manager, party, width)
     }
 }
 
