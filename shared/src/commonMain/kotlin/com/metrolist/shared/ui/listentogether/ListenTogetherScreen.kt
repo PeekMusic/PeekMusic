@@ -1991,7 +1991,7 @@ private fun ListenTogetherRoomScreen(
                 }
                 item {
                     LeaveRoomButton(
-                        isHost = isHost,
+                        isHost = isHost && !peekPartyVisible(manager), // PeekMusic: a party goes on with a new host
                         onClick = manager::leaveRoom,
                     )
                 }
@@ -2102,7 +2102,7 @@ private fun NowPlayingCard(
 }
 
 @Composable
-private fun LeaveRoomButton(
+internal fun LeaveRoomButton( // PeekMusic: also in the player
     isHost: Boolean,
     onClick: () -> Unit,
 ) {
@@ -2241,7 +2241,7 @@ private fun RoomCodeCard(
 }
 
 @Composable
-private fun ConnectedUsersCard(
+internal fun ConnectedUsersCard( // PeekMusic: also in the player
     users: List<UserInfo>,
     hostId: String,
     isHost: Boolean,

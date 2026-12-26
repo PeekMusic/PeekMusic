@@ -175,6 +175,14 @@
     <string name="peek_party_host_queue">Queue of %1$s</string>
     <string name="peek_party_playing_now">Playing now</string>
     <string name="peek_party_plays_next">Plays next</string>
+    <plurals name="peek_party_people">
+        <item quantity="one">%1$d person in the party</item>
+        <item quantity="other">%1$d people in the party</item>
+    </plurals>
+    <string name="peek_party_people_show">Show who is in the party</string>
+    <string name="peek_party_alone">Nobody else is here yet</string>
+    <string name="peek_party_picked_by">Picked by %1$s</string>
+    <string name="peek_party_picked_by_you">Picked by you</string>
     <string name="peek_party_you">You</string>
     <string name="peek_party_vote">Vote for %1$s</string>
     <string name="peek_party_unvote">Take back your vote for %1$s</string>

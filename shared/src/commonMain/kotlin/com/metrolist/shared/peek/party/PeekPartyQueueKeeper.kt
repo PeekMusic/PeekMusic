@@ -61,6 +61,9 @@ internal class PeekPartyQueueKeeper(
     /** Null while the room has no shared queue. */
     val queue: StateFlow<PeekPartyQueue?> = _queue.asStateFlow()
 
+    /** Whose song it was, by track ID: the entry is gone once the song plays. */
+    private val pickedBy = mutableMapOf<String, PeekPartyQueueEntry>()
+
     /** Songs on their way to the server, title by track ID. */
     private val adding = linkedMapOf<String, String>()
 
@@ -90,6 +93,7 @@ internal class PeekPartyQueueKeeper(
 
     fun clear() {
         _queue.value = null
+        pickedBy.clear()
         adding.clear()
         played.clear()
         dropped.clear()
@@ -120,6 +124,7 @@ internal class PeekPartyQueueKeeper(
         } else {
             dropped.clear()
         }
+        fresh.entries.forEach { pickedBy[it.track.id] = it }
         _queue.value = fresh
 
         val added = fresh.entries.filter { it.voted && it.track.id in adding }
@@ -161,6 +166,8 @@ internal class PeekPartyQueueKeeper(
         }
         return true
     }
+
+    fun pickedBy(trackId: String): PeekPartyQueueEntry? = pickedBy[trackId]
 
     fun vote(
         entryId: String,

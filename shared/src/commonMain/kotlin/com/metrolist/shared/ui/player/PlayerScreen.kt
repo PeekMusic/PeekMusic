@@ -2107,7 +2107,7 @@ fun PlayerScreen(
                         }
                     }
 
-                    // PeekMusic: who listens in, above every player layout
+                    // PeekMusic: the party or who listens in, above every player layout
                     val peekListening = rememberPeekPlayerListeningState()
                     if (!isFullscreen && !queueCoversPlayer) {
                         PeekPlayerListening(
