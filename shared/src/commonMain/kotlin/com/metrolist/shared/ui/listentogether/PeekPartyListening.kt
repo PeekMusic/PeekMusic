@@ -63,8 +63,12 @@ import com.metrolist.shared.generated.resources.peek_party_listeners_hint
 import com.metrolist.shared.generated.resources.peek_party_listening_ended
 import com.metrolist.shared.generated.resources.peek_party_listening_to
 import com.metrolist.shared.generated.resources.peek_party_not_now
+import com.metrolist.shared.generated.resources.peek_party_paused_all
+import com.metrolist.shared.generated.resources.peek_party_paused_here
+import com.metrolist.shared.generated.resources.peek_party_paused_here_listening
 import com.metrolist.shared.generated.resources.peek_party_request_text
 import com.metrolist.shared.generated.resources.peek_party_request_title
+import com.metrolist.shared.generated.resources.peek_party_skip_voted
 import com.metrolist.shared.generated.resources.peek_party_song_added
 import com.metrolist.shared.generated.resources.peek_party_song_failed
 import com.metrolist.shared.generated.resources.peek_party_song_full
@@ -82,6 +86,7 @@ import com.metrolist.shared.peek.friends.displayName
 import com.metrolist.shared.peek.party.PeekPartyEvent
 import com.metrolist.shared.peek.party.PeekPartyManager
 import com.metrolist.shared.peek.party.PeekPartySongResult
+import com.metrolist.shared.peek.party.PeekPause
 import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.peek.party.peekHostName
 import com.metrolist.shared.peek.party.peekListeners
@@ -124,13 +129,19 @@ internal fun PeekListeningCard(
         }
     } else {
         val asked by party.askedForParty.collectAsState()
+        val pause by manager.peekPause.collectAsState()
         PeekListeningRow(
-            title = stringResource(Res.string.peek_party_listening_to, manager.peekHostName()),
+            title =
+                when (pause) {
+                    PeekPause.HERE -> stringResource(Res.string.peek_party_paused_here)
+                    PeekPause.BY_HOST -> stringResource(Res.string.peek_party_paused_all, manager.peekHostName())
+                    PeekPause.NONE -> stringResource(Res.string.peek_party_listening_to, manager.peekHostName())
+                },
             hint =
-                if (asked) {
-                    stringResource(Res.string.peek_party_asked, manager.peekHostName())
-                } else {
-                    stringResource(Res.string.peek_party_ask_hint)
+                when {
+                    pause == PeekPause.HERE -> stringResource(Res.string.peek_party_paused_here_listening)
+                    asked -> stringResource(Res.string.peek_party_asked, manager.peekHostName())
+                    else -> stringResource(Res.string.peek_party_ask_hint)
                 },
             modifier = modifier,
         ) {
@@ -223,7 +234,7 @@ fun PeekPlayerListening(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
         val width = Modifier.widthIn(max = 640.dp)
-        if (inParty) PeekPartyBar(manager, party, width) else PeekListeningCard(manager, party, width)
+        if (inParty) PeekPartyBar(manager, width) else PeekListeningCard(manager, party, width)
     }
 }
 
@@ -305,6 +316,14 @@ fun PeekPartyGlobalEvents(
 
                     is PeekPartyEvent.PlaylistFailed -> {
                         getString(Res.string.peek_party_filler_playlist_failed, event.title)
+                    }
+
+                    is PeekPartyEvent.SkipVoted -> {
+                        getPluralString(Res.plurals.peek_party_skip_voted, event.missing, event.missing)
+                    }
+
+                    is PeekPartyEvent.BecameHost -> {
+                        getString(event.note.text, event.note.previousHost)
                     }
 
                     PeekPartyEvent.Failed -> {

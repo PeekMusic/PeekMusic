@@ -67,6 +67,14 @@ object AndroidListenTogetherManager {
     val isGuestPlaybackLocked: Boolean
         get() = _isGuestPlaybackLocked.value
 
+    private val _canPauseHere = MutableStateFlow(false)
+
+    /** PeekMusic: a guest whose playback is locked can still pause just this device, see [playHere]. */
+    val canPauseHereFlow: StateFlow<Boolean> = _canPauseHere.asStateFlow()
+
+    val canPauseHere: Boolean
+        get() = _canPauseHere.value
+
     val currentManager: ListenTogetherManager? get() = sharedManager
 
     private val _playbackRequired = MutableStateFlow(false)
@@ -105,6 +113,9 @@ object AndroidListenTogetherManager {
                             pending || (persistedSession && connection != ListenTogetherConnectionState.ERROR),
                             connection,
                         )
+                }.combine(manager.peekCanPauseHere) { state, canPause ->
+                    _canPauseHere.value = canPause
+                    state
                 }.combine(manager.peekRoomKind) { (locked, required), _ ->
                     // PeekMusic: a friend who listens in does not keep the music playing after the user closed the app.
                     locked to (required && !manager.peekSilentRoom)
@@ -127,6 +138,26 @@ object AndroidListenTogetherManager {
 
     /** PeekMusic: in a party every song someone picks goes to the shared queue, the host's too. False anywhere else. */
     fun addToParty(songs: List<SongItem>): Boolean = sharedManager?.addToParty(songs) == true
+
+    /** PeekMusic: pauses only this guest's device, or goes back to live. Does nothing in rooms without that. */
+    fun playHere(playing: Boolean) {
+        sharedManager?.playHere(playing)
+    }
+
+    /**
+     * PeekMusic: in a party people vote on the next song, and nobody goes back to an earlier one, so "previous" only
+     * calls [restart]. False anywhere else.
+     */
+    fun skipInParty(
+        forward: Boolean,
+        restart: () -> Unit,
+    ): Boolean {
+        val manager = sharedManager ?: return false
+        if (forward) return manager.voteToSkip()
+        if (manager.peekSkipVotes.value == null) return false
+        restart()
+        return true
+    }
 
     suspend fun leaveRoomAndWait(): Boolean {
         sharedManager?.leaveRoomAndWait() ?: return false

@@ -1224,7 +1224,7 @@ class PlayerConnection(
         pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { play() }) return
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return AndroidListenTogetherManager.playHere(true) // PeekMusic
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PLAY), expectedQueue = _queueSnapshot.value)) return
         val service = musicService ?: return
         if (_castState.value.isConnected) {
@@ -1248,7 +1248,9 @@ class PlayerConnection(
         pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { setPlayback(requested) }) return
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
+            return AndroidListenTogetherManager.playHere(requested ?: !wantsPlayback) // PeekMusic
+        }
         val service = musicService ?: return
         val casting = service.castManager.state.value
         val current = if (casting.isConnected) casting.isPlaying else service.player.wantsPlayback
@@ -1358,6 +1360,8 @@ class PlayerConnection(
             val player = musicService?.player ?: return@playWhenConnected
             if (expectedSongId != null && player.currentSong.value?.id != expectedSongId) return@playWhenConnected
             podcastPresses.reset()
+            // PeekMusic: a song the user dislikes or cannot play is skipped without a vote
+            if (expectedSongId == null && AndroidListenTogetherManager.skipInParty(forward) { seekTo(0L) }) return@playWhenConnected
             if (!forward) {
                 skipPreviousTrack()
             } else if (!AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) {
