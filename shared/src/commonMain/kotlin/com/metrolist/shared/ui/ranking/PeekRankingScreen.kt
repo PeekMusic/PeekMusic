@@ -2,7 +2,7 @@
 
 package com.metrolist.shared.ui.ranking
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,18 +53,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -73,6 +72,8 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.filter_all
 import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.peek_companion_title
+import com.metrolist.shared.generated.resources.peek_ranking_album_review
+import com.metrolist.shared.generated.resources.peek_ranking_artist_ranking
 import com.metrolist.shared.generated.resources.peek_ranking_cover_page
 import com.metrolist.shared.generated.resources.peek_ranking_failed
 import com.metrolist.shared.generated.resources.peek_ranking_legend_1
@@ -86,6 +87,11 @@ import com.metrolist.shared.generated.resources.peek_ranking_range_from
 import com.metrolist.shared.generated.resources.peek_ranking_range_to
 import com.metrolist.shared.generated.resources.peek_ranking_saved
 import com.metrolist.shared.generated.resources.peek_ranking_show_name
+import com.metrolist.shared.generated.resources.peek_ranking_style
+import com.metrolist.shared.generated.resources.peek_ranking_style_expressive
+import com.metrolist.shared.generated.resources.peek_ranking_style_glass
+import com.metrolist.shared.generated.resources.peek_ranking_style_liquid
+import com.metrolist.shared.generated.resources.peek_ranking_style_neon
 import com.metrolist.shared.generated.resources.peek_ranking_title
 import com.metrolist.shared.generated.resources.peek_ranking_top_10
 import com.metrolist.shared.generated.resources.peek_ranking_top_songs
@@ -108,6 +114,9 @@ import com.metrolist.shared.ui.utils.configurePreparedArtwork
 import com.metrolist.shared.ui.utils.toImageBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -146,6 +155,7 @@ internal fun PeekRankingScreen(
 ) {
     val ranking = remember(group, isAlbum) { PeekRanking(group, isAlbum) }
     val total = ranking.songs.size
+    var style by rememberSaveable { mutableStateOf(PeekRankingStyle.EXPRESSIVE) }
     var selection by rememberSaveable { mutableStateOf(PeekRankingSongs.ALL) }
     var from by rememberSaveable { mutableStateOf("1") }
     var to by rememberSaveable { mutableStateOf(minOf(10, total).toString()) }
@@ -173,29 +183,25 @@ internal fun PeekRankingScreen(
     val account by PeekCompanion.account.collectAsState()
     val texts = rankingTexts(isAlbum, count)
     val textStyle = MaterialTheme.typography.bodyLarge
-    val colors = artwork?.colors
-
-    fun renderer(measurer: TextMeasurer): PeekRankingRenderer? =
-        colors?.let {
-            PeekRankingRenderer(
-                ranking = ranking,
-                texts = texts,
-                username = account?.username?.takeIf { withName },
-                artwork = artwork.image,
-                colors = it,
+    val songCovers = rememberSongCovers(pages, style)
+    val username = account?.username?.takeIf { withName }
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val renderer =
+        remember(ranking, texts, username, artwork, songCovers, style, measurer, textStyle) {
+            if (artwork == null || songCovers == null) return@remember null
+            PeekRankingRenderer.create(
+                style = style,
+                content = PeekRankingContent(ranking, texts, username, artwork.image, songCovers, artwork.colors, artwork.edges),
                 measurer = measurer,
                 textStyle = TextStyle(fontFamily = textStyle.fontFamily, localeList = textStyle.localeList),
             )
         }
-    val preview = renderer(rememberTextMeasurer(cacheSize = 128))
-    // Images are saved off the main thread, and a measurer with a cache must stay on one thread
-    val saving = renderer(rememberTextMeasurer(cacheSize = 0))
 
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
     fun export(saved: Boolean) {
-        val renderer = saving ?: return
+        val renderer = renderer ?: return
         val shown = pages
         busy = true
         scope.launch {
@@ -237,8 +243,9 @@ internal fun PeekRankingScreen(
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
             val previewHeight = maxHeight * 0.6f
-            val pager: @Composable (Modifier) -> Unit = { PagePreview(pages, preview, it) }
+            val pager: @Composable (Modifier) -> Unit = { PagePreview(pages, renderer, it) }
             val options: @Composable () -> Unit = {
+                StyleSelection(style) { style = it }
                 if (!isAlbum && total > 1) {
                     SongSelection(selection, total, from, to, { selection = it }, { from = it }, { to = it })
                 }
@@ -250,7 +257,7 @@ internal fun PeekRankingScreen(
                     Modifier.fillMaxWidth().padding(top = MdSpacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs),
                 ) {
-                    val enabled = saving != null && !busy
+                    val enabled = renderer != null && !busy
                     FilledTonalButton(
                         onClick = { export(saved = true) },
                         modifier = Modifier.weight(1f),
@@ -317,12 +324,16 @@ private fun PagePreview(
                     contentAlignment = Alignment.Center,
                 ) {
                     val page = pages.getOrNull(index)
-                    if (renderer == null || page == null) {
+                    var image by remember { mutableStateOf<ImageBitmap?>(null) }
+                    LaunchedEffect(renderer, page) {
+                        // The old image stays until the new one is ready
+                        if (renderer != null && page != null) image = withContext(Dispatchers.Default) { renderer.render(page) }
+                    }
+                    val shown = image
+                    if (shown == null) {
                         ContainedLoadingIndicator()
                     } else {
-                        Canvas(Modifier.fillMaxSize()) {
-                            scale(size.width / PEEK_RANKING_WIDTH, Offset.Zero) { renderer.draw(this, page) }
-                        }
+                        Image(shown, contentDescription = null, modifier = Modifier.fillMaxSize(), filterQuality = FilterQuality.High)
                     }
                 }
             }
@@ -339,6 +350,44 @@ private fun PagePreview(
 }
 
 @Composable
+private fun OptionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = MdSpacing.sm, bottom = MdSpacing.xs),
+    )
+}
+
+@Composable
+private fun StyleSelection(
+    selected: PeekRankingStyle,
+    onSelect: (PeekRankingStyle) -> Unit,
+) {
+    OptionTitle(stringResource(Res.string.peek_ranking_style))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
+        PeekRankingStyle.entries.forEach { style ->
+            ExpressiveFilterChip(
+                selected = style == selected,
+                onClick = { onSelect(style) },
+                label = {
+                    Text(
+                        stringResource(
+                            when (style) {
+                                PeekRankingStyle.EXPRESSIVE -> Res.string.peek_ranking_style_expressive
+                                PeekRankingStyle.GLASS -> Res.string.peek_ranking_style_glass
+                                PeekRankingStyle.NEON -> Res.string.peek_ranking_style_neon
+                                PeekRankingStyle.LIQUID -> Res.string.peek_ranking_style_liquid
+                            },
+                        ),
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
 private fun SongSelection(
     selection: PeekRankingSongs,
     total: Int,
@@ -348,12 +397,7 @@ private fun SongSelection(
     onFromChange: (String) -> Unit,
     onToChange: (String) -> Unit,
 ) {
-    Text(
-        stringResource(Res.string.songs),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = MdSpacing.sm, bottom = MdSpacing.xs),
-    )
+    OptionTitle(stringResource(Res.string.songs))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
         PeekRankingSongs.entries.filter { it != PeekRankingSongs.TOP_10 || total > 10 }.forEach { option ->
             ExpressiveFilterChip(
@@ -431,24 +475,26 @@ private fun ButtonContent(
 private fun rankingTexts(
     isAlbum: Boolean,
     count: Int,
-): PeekRankingTexts =
-    PeekRankingTexts(
-        brand = stringResource(Res.string.peek_companion_title),
-        heading = stringResource(if (isAlbum) Res.string.peek_ranking_tracklist else Res.string.peek_ranking_top_songs),
-        songCount = pluralStringResource(Res.plurals.n_song, count, count),
-        legend =
-            listOf(
-                1.0 to stringResource(Res.string.peek_ranking_legend_1),
-                3.0 to stringResource(Res.string.peek_ranking_legend_3),
-                5.0 to stringResource(Res.string.peek_ranking_legend_5),
-                7.0 to stringResource(Res.string.peek_ranking_legend_7),
-                9.0 to stringResource(Res.string.peek_ranking_legend_9),
-            ),
-    )
+): PeekRankingTexts {
+    val brand = stringResource(Res.string.peek_companion_title)
+    val heading = stringResource(if (isAlbum) Res.string.peek_ranking_tracklist else Res.string.peek_ranking_top_songs)
+    val kind = stringResource(if (isAlbum) Res.string.peek_ranking_album_review else Res.string.peek_ranking_artist_ranking)
+    val songCount = pluralStringResource(Res.plurals.n_song, count, count)
+    val legend =
+        listOf(
+            1.0 to stringResource(Res.string.peek_ranking_legend_1),
+            3.0 to stringResource(Res.string.peek_ranking_legend_3),
+            5.0 to stringResource(Res.string.peek_ranking_legend_5),
+            7.0 to stringResource(Res.string.peek_ranking_legend_7),
+            9.0 to stringResource(Res.string.peek_ranking_legend_9),
+        )
+    return remember(brand, heading, kind, songCount, legend) { PeekRankingTexts(brand, heading, kind, songCount, legend) }
+}
 
 /** The cover, or no [image] when there is none, with the colors made from it. */
 private class RankingArtwork(
     val image: ImageBitmap?,
+    val edges: PeekRankingEdges?,
     val colors: PeekRankingColors,
 )
 
@@ -458,29 +504,67 @@ private fun rememberRankingArtwork(url: String?): RankingArtwork? {
     val context = LocalPlatformContext.current
     var artwork by remember(url) { mutableStateOf<RankingArtwork?>(null) }
     LaunchedEffect(url) {
-        val image =
-            url?.let {
-                try {
-                    withTimeoutOrNull(15.seconds) {
-                        SingletonImageLoader
-                            .get(context)
-                            .execute(
-                                ImageRequest
-                                    .Builder(context)
-                                    .data(it)
-                                    .size(1024)
-                                    .configurePreparedArtwork()
-                                    .build(),
-                            ).image
-                            ?.toImageBitmap()
-                    }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    null
-                }
+        val image = url?.let { loadCover(context, it, 1024) }
+        artwork =
+            withContext(Dispatchers.Default) {
+                val edges = image?.let(PeekRankingEdges::from)
+                RankingArtwork(image, edges, PeekRankingColors.from(image, edges))
             }
-        artwork = withContext(Dispatchers.Default) { RankingArtwork(image, PeekRankingColors.from(image)) }
     }
     return artwork
 }
+
+/** The covers of all songs on [pages] for the styles that show them; null while they load. */
+@Composable
+private fun rememberSongCovers(
+    pages: List<PeekRankingPage>,
+    style: PeekRankingStyle,
+): Map<String, ImageBitmap>? {
+    val context = LocalPlatformContext.current
+    val urls =
+        remember(pages, style.showsSongCovers) {
+            if (style.showsSongCovers) {
+                pages.filterIsInstance<PeekRankingPage.Songs>().flatMap { it.songs }.mapNotNullTo(mutableSetOf()) { it.imageUrl }
+            } else {
+                emptySet()
+            }
+        }
+    var covers by remember { mutableStateOf(emptyMap<String, ImageBitmap>()) }
+    var loaded by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(urls) {
+        val found =
+            coroutineScope {
+                (urls - covers.keys).map { url -> async { loadCover(context, url, SONG_COVER_SIZE)?.let { url to it } } }.awaitAll()
+            }
+        covers = covers + found.filterNotNull()
+        loaded = urls
+    }
+    return covers.takeIf { loaded.containsAll(urls) }
+}
+
+private const val SONG_COVER_SIZE = 144
+
+private suspend fun loadCover(
+    context: PlatformContext,
+    url: String,
+    size: Int,
+): ImageBitmap? =
+    try {
+        withTimeoutOrNull(15.seconds) {
+            SingletonImageLoader
+                .get(context)
+                .execute(
+                    ImageRequest
+                        .Builder(context)
+                        .data(url)
+                        .size(size)
+                        .configurePreparedArtwork()
+                        .build(),
+                ).image
+                ?.toImageBitmap()
+        }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        null
+    }

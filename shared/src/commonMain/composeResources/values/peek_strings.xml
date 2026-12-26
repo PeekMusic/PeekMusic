@@ -365,6 +365,15 @@
     <string name="peek_ranking_top_songs">Top Songs</string>
     <!-- Translators: Heading in the picture above the songs of an album. -->
     <string name="peek_ranking_tracklist">Tracklist</string>
+    <!-- Translators: Small label in the picture that says what it shows, for an artist and for an album. -->
+    <string name="peek_ranking_artist_ranking">Artist Ranking</string>
+    <string name="peek_ranking_album_review">Album Review</string>
+    <!-- Translators: Heading above the looks the picture can have. The four names below are names of looks. -->
+    <string name="peek_ranking_style">Style</string>
+    <string name="peek_ranking_style_expressive">Expressive</string>
+    <string name="peek_ranking_style_glass">Glass</string>
+    <string name="peek_ranking_style_neon">Neon</string>
+    <string name="peek_ranking_style_liquid">Liquid</string>
     <!-- Translators: Choice: only the ten best rated songs. -->
     <string name="peek_ranking_top_10">Top 10</string>
     <!-- Translators: Choice: only some places of the ranking, such as 11 to 20. -->
