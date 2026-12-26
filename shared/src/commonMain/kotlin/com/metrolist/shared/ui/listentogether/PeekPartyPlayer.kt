@@ -18,17 +18,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,7 +45,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.peek_party_add_song
 import com.metrolist.shared.generated.resources.peek_party_alone
 import com.metrolist.shared.generated.resources.peek_party_host_given
@@ -111,20 +107,18 @@ private data class PeekBarStatus(
     val text: String,
 )
 
-/** What matters most right now: votes to skip, a pause, a new role, or else who is there and whose song plays. */
+/** What matters most right now: votes to skip, a pause, or else who is there and whose song plays. */
 @Composable
 private fun peekBarStatus(manager: ListenTogetherManager): PeekBarStatus {
     val room by manager.roomState.collectAsState()
     val userId by manager.userId.collectAsState()
     val pause by manager.peekPause.collectAsState()
-    val hostNote by manager.peekHostNote.collectAsState()
     val votes = peekSkipVotes(manager)
     val people = room?.users.orEmpty().filter { it.isConnected }
     val others = people.filterNot { it.userId == userId }
     val you = stringResource(Res.string.peek_party_you)
     val everyone = (listOf(you) + others.map { it.username }).joinToString(", ")
     val names = people.map { it.username }
-    val note = hostNote
     return when {
         votes != null && votes.userIds.isNotEmpty() -> {
             val voters = votes.userIds.mapNotNull { id -> people.firstOrNull { it.userId == id } }
@@ -152,10 +146,6 @@ private fun peekBarStatus(manager: ListenTogetherManager): PeekBarStatus {
                     stringResource(Res.string.peek_party_paused_all, manager.peekHostName())
                 }
             PeekBarStatus(names, title, everyone)
-        }
-
-        note != null -> {
-            PeekBarStatus(names, stringResource(note.text, note.previousHost), "")
         }
 
         else -> {
@@ -187,7 +177,6 @@ internal fun PeekPartyBar(
 ) {
     val status = peekBarStatus(manager)
     val queue by manager.peekPartyQueue.collectAsState()
-    val hostNote by manager.peekHostNote.collectAsState()
     val showLabel = stringResource(Res.string.peek_party_people_show)
     var showPeople by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
@@ -220,31 +209,21 @@ internal fun PeekPartyBar(
                         status.title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = if (status.text.isEmpty()) 2 else 1,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (status.text.isNotEmpty()) {
-                        Text(status.text, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(status.text, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (manager.peekCanReact) {
+                    IconToggleButton(
+                        checked = reacting,
+                        onCheckedChange = { reacting = it },
+                        shapes = IconButtonDefaults.toggleableShapes(),
+                    ) {
+                        Icon(MetrolistIcons.Outlined.AddReaction, contentDescription = stringResource(Res.string.peek_party_reactions))
                     }
                 }
-                if (hostNote != null) {
-                    TextButton(
-                        onClick = manager::dismissPeekHostNote,
-                        colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.ok)) }
-                } else {
-                    if (manager.peekCanReact) {
-                        IconToggleButton(
-                            checked = reacting,
-                            onCheckedChange = { reacting = it },
-                            shapes = IconButtonDefaults.toggleableShapes(),
-                        ) {
-                            Icon(MetrolistIcons.Outlined.AddReaction, contentDescription = stringResource(Res.string.peek_party_reactions))
-                        }
-                    }
-                }
-                if (hostNote == null && queue != null) {
+                if (queue != null) {
                     IconButton(onClick = { adding = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.peek_party_add_song))
                     }
