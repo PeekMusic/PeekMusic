@@ -93,6 +93,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import androidx.compose.ui.zIndex
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
@@ -316,9 +317,9 @@ fun FullscreenPlayerView(
                     )
                 }
 
-                // PeekMusic: the party or who listens in, above the player
+                // PeekMusic: the party or who listens in, above the player. Reactions float over the artwork.
                 val peekListening = rememberPeekPlayerListeningState()
-                Box(Modifier.fillMaxWidth().windowInsetsPadding(captionInsets)) { PeekPlayerListening(peekListening) }
+                Box(Modifier.zIndex(1f).fillMaxWidth().windowInsetsPadding(captionInsets)) { PeekPlayerListening(peekListening) }
                 BoxWithConstraints(
                     Modifier.fillMaxSize().windowInsetsPadding(captionInsets).belowPeekPlayerListening(peekListening),
                 ) {
