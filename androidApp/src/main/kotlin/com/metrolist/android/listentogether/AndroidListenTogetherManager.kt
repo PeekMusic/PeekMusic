@@ -125,6 +125,9 @@ object AndroidListenTogetherManager {
         sharedManager?.suggestTrack(song)
     }
 
+    /** PeekMusic: in a party every song someone picks goes to the shared queue, the host's too. False anywhere else. */
+    fun addToParty(songs: List<SongItem>): Boolean = sharedManager?.addToParty(songs) == true
+
     suspend fun leaveRoomAndWait(): Boolean {
         sharedManager?.leaveRoomAndWait() ?: return false
         return withTimeoutOrNull(20_000L.milliseconds) {
@@ -250,6 +253,7 @@ private class AndroidListenTogetherPlayback(
     override val volume = MutableStateFlow(1f)
     override val queue = MutableStateFlow<List<SongItem>>(emptyList())
     override val readiness = MutableStateFlow(PlaybackReadiness.IDLE)
+    override val ended: Boolean get() = currentPlayer?.playbackState?.value == PlayerConnection.PlaybackState.ENDED
 
     fun replace(player: PlayerConnection): Boolean {
         if (currentPlayer === player) return false

@@ -56,6 +56,10 @@ sealed interface PeekPartyMessage {
     data object AskFailed : PeekPartyMessage
 
     data object ListeningEnded : PeekPartyMessage
+
+    data class Song(
+        val result: PeekPartySongResult,
+    ) : PeekPartyMessage
 }
 
 /** Something to tell the user. */
@@ -81,6 +85,10 @@ sealed interface PeekPartyEvent {
     /** Listening in became a party, for the host and for everyone who listens. */
     data object BecameParty : PeekPartyEvent
 
+    data class Song(
+        val result: PeekPartySongResult,
+    ) : PeekPartyEvent
+
     /** Starting or joining a party did not work. */
     data object Failed : PeekPartyEvent
 }
@@ -98,6 +106,8 @@ class PeekPartyManager(
     val rooms: StateFlow<ListenTogetherManager?>,
     private val openRooms: () -> ListenTogetherManager,
     nowPlaying: Flow<PeekNowPlaying?>,
+    /** What the user heard last, newest first: a start for adding songs to a party. */
+    val recentSongs: suspend () -> List<SongItem> = { emptyList() },
     private val answerTimeoutMs: Long = 30_000L,
     private val emptyRoomTimeoutMs: Long = 30_000L,
 ) {
@@ -301,6 +311,10 @@ class PeekPartyManager(
 
             PeekPartyMessage.ListeningEnded -> {
                 _events.tryEmit(PeekPartyEvent.ListeningEnded(hostName))
+            }
+
+            is PeekPartyMessage.Song -> {
+                _events.tryEmit(PeekPartyEvent.Song(message.result))
             }
         }
     }

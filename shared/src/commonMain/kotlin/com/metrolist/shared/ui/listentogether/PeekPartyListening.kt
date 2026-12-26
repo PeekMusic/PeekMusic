@@ -64,6 +64,14 @@ import com.metrolist.shared.generated.resources.peek_party_listening_to
 import com.metrolist.shared.generated.resources.peek_party_not_now
 import com.metrolist.shared.generated.resources.peek_party_request_text
 import com.metrolist.shared.generated.resources.peek_party_request_title
+import com.metrolist.shared.generated.resources.peek_party_song_added
+import com.metrolist.shared.generated.resources.peek_party_song_failed
+import com.metrolist.shared.generated.resources.peek_party_song_full
+import com.metrolist.shared.generated.resources.peek_party_song_known
+import com.metrolist.shared.generated.resources.peek_party_song_only_here
+import com.metrolist.shared.generated.resources.peek_party_song_playing
+import com.metrolist.shared.generated.resources.peek_party_song_too_many
+import com.metrolist.shared.generated.resources.peek_party_songs_added
 import com.metrolist.shared.generated.resources.peek_party_start
 import com.metrolist.shared.generated.resources.peek_party_stop_listening
 import com.metrolist.shared.listentogether.ListenTogetherManager
@@ -72,11 +80,13 @@ import com.metrolist.shared.peek.friends.PeekFriendsManager
 import com.metrolist.shared.peek.friends.displayName
 import com.metrolist.shared.peek.party.PeekPartyEvent
 import com.metrolist.shared.peek.party.PeekPartyManager
+import com.metrolist.shared.peek.party.PeekPartySongResult
 import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.peek.party.peekHostName
 import com.metrolist.shared.peek.party.peekListeners
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -214,7 +224,42 @@ fun PeekPlayerListening(
     }
 }
 
-/** Messages about listening in, and a listener's wish for a party, anywhere in the app. */
+private suspend fun songMessage(result: PeekPartySongResult): String =
+    when (result) {
+        is PeekPartySongResult.Added -> {
+            if (result.count == 1) {
+                getString(Res.string.peek_party_song_added, result.title)
+            } else {
+                getPluralString(Res.plurals.peek_party_songs_added, result.count, result.count)
+            }
+        }
+
+        is PeekPartySongResult.AlreadyThere -> {
+            getString(Res.string.peek_party_song_known, result.title)
+        }
+
+        PeekPartySongResult.PlaysNow -> {
+            getString(Res.string.peek_party_song_playing)
+        }
+
+        PeekPartySongResult.TooMany -> {
+            getString(Res.string.peek_party_song_too_many)
+        }
+
+        PeekPartySongResult.QueueFull -> {
+            getString(Res.string.peek_party_song_full)
+        }
+
+        PeekPartySongResult.OnlyHere -> {
+            getString(Res.string.peek_party_song_only_here)
+        }
+
+        PeekPartySongResult.Failed -> {
+            getString(Res.string.peek_party_song_failed)
+        }
+    }
+
+/** Messages about listening in and the party's songs, and a listener's wish for a party, anywhere in the app. */
 @Composable
 fun PeekPartyGlobalEvents(
     party: PeekPartyManager,
@@ -249,6 +294,10 @@ fun PeekPartyGlobalEvents(
 
                     PeekPartyEvent.BecameParty -> {
                         getString(Res.string.peek_party_is_party_now)
+                    }
+
+                    is PeekPartyEvent.Song -> {
+                        songMessage(event.result)
                     }
 
                     PeekPartyEvent.Failed -> {

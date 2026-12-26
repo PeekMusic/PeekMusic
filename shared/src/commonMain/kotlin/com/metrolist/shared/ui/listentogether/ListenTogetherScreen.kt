@@ -1792,6 +1792,7 @@ private fun ListenTogetherRoomScreen(
 ) {
     val isHost = listenTogetherControls(Settings.shared.listenTogetherEnabled, role, inRoom = true).canModerate
     val peekFriends = LocalPeekFriends.current
+    val hasSharedQueue = peekSharedQueueRoom() != null
     val authenticated by manager.roomAuthenticated.collectAsState()
     val failedTrack by manager.failedRoomTrack.collectAsState()
     val submittedSuggestions by manager.submittedSuggestions.collectAsState()
@@ -1878,6 +1879,7 @@ private fun ListenTogetherRoomScreen(
                 )
 
             val codeItems: LazyListScope.() -> Unit = {
+                if (hasSharedQueue) item(key = "peek_queue") { PeekPartyQueueCard(manager) } // PeekMusic
                 item {
                     RoomCodeCard(
                         roomCode = roomState.roomCode,

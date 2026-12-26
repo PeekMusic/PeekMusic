@@ -57,7 +57,7 @@ If the server does not answer a tracked ping for 45 seconds, reconnect through t
 
 ## PeekParty (PeekMusic)
 
-Rooms and playback sync are the ones described above. `PeekPartyManager` in `shared/.../peek/party/` decides when to open, join and leave them; the server side is in [server/README.md](../server/README.md#room-kinds). Only platforms that pass `peekPartyRooms` and `partyRooms` announce `peek_party_v1`, currently Android. A server without it keeps classic rooms: starting a party then creates one, listening in is not offered.
+Rooms and playback sync are the ones described above. `PeekPartyManager` in `shared/.../peek/party/` decides when to open, join and leave them; the server side is in [server/README.md](../server/README.md#room-kinds). Only platforms that pass `peekPartyRooms` and `partyRooms` announce `peek_party_v1` and `peek_party_queue_v1`, currently Android. A server without it keeps classic rooms: starting a party then creates one, listening in is not offered.
 
 `ListenTogetherManager.peekRoomKind` is `CLASSIC`, `LISTEN` or `PARTY` and changes with every `party_state`. The payloads are encoded in `PeekPartyProtocol.kt`, which `PeekFriendsCodec` adds to both codecs.
 
@@ -66,6 +66,8 @@ Rooms and playback sync are the ones described above. `PeekPartyManager` in `sha
 Listening in asks the friend's app and gives up after 30 seconds without a room code. Starting or joining a party leaves a listening room first; leaving a party stays the user's decision. While listening in, the friend's queue is off limits, so suggestions are not sent. The host closing the room arrives as `kicked` and is shown as the end of listening in.
 
 Whoever listens in can ask for a party. When the host agrees, or starts a party on their own, the same room changes its kind and the music keeps playing.
+
+A party started by an app with `peek_party_queue_v1` has a shared queue: `peekPartyQueue` holds the songs people added in the server's order, with their votes. Whatever someone picks in the app goes there through `addToParty`, the host's songs too, so nothing replaces the running song. In the host's app `PeekPartyQueueKeeper` keeps these songs in front of its own upcoming ones before every publication and starts the first one when nothing plays. It settles the next song 15 seconds before the current one ends (`lock_party_track`), so a late vote never makes the player drop what it prepared. Songs that played while the connection was gone are reported afterwards instead of playing twice. Apps without the feature hear the same order, and what they suggest goes into the shared queue at once.
 
 `LocalPeekParty` switches the screens over. Where it is set and the server knows `peek_party_v1`, `PeekPartyStartPage` replaces the create and join form; listening in stays on that page, a party opens the room screen. The official server counts as supported until it answers, any other only after it did. Invitations join at once and only once; in a party the user is asked before leaving it. `PeekPlayerListening` shows above every player layout who listens in, and `PeekPartyGlobalEvents` asks for a party anywhere in the app. In the background that question is a notification.
 

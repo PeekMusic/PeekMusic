@@ -12,6 +12,8 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.playback.PlayerConnection
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.peek.party.PeekNowPlaying
 import com.metrolist.shared.peek.party.PeekPartyManager
@@ -46,6 +48,12 @@ object AndroidPeekParty {
                     // Music that plays on another device cannot be shared from here.
                     PeekNowPlaying(song, playing).takeIf { remote.sessionId == null }
                 },
+            recentSongs = {
+                val dao = GlobalContext.get().get<MusicDatabase>().dao()
+                val ids = dao.peekRecentSongIds(RECENT_SONGS)
+                val songs = dao.getSongsByIds(ids).associateBy { it.id }
+                ids.mapNotNull { songs[it]?.toSongItem() }
+            },
         )
     }
 
@@ -77,5 +85,6 @@ object AndroidPeekParty {
         )
     }
 
+    private const val RECENT_SONGS = 30
     private const val PARTY_REQUEST_TAG = "peek-party-request"
 }

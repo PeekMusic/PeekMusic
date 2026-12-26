@@ -830,6 +830,7 @@ class PlayerConnection(
     ) {
         Settings.shared.pendingContinuePlayback = false
         if (song.isUnavailable) return
+        if (AndroidListenTogetherManager.addToParty(listOf(song))) return // PeekMusic
         val generation = reserveExplicitPlaybackGeneration()
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
             listenTogetherPlaybackRequestsState.tryEmit(ListenTogetherPlaybackRequest(song = song))
@@ -1067,11 +1068,18 @@ class PlayerConnection(
             }
             return
         }
+        if (addSelectedToParty(songs, startIndex)) return // PeekMusic
         val generation = reserveExplicitPlaybackGeneration()
         playWhenConnected(generation) {
             playConnectedQueue(generation, songs, startIndex, queueTitle, finite, shuffleModeEnabled, playlistPage, songsOnly, startVideo)
         }
     }
+
+    /** PeekMusic: a party takes the song that was picked, not the list it came from. */
+    private fun addSelectedToParty(
+        songs: List<SongItem>,
+        index: Int,
+    ): Boolean = AndroidListenTogetherManager.addToParty(listOfNotNull(songs.getOrNull(index) ?: songs.firstOrNull()))
 
     internal fun playQueueAtGeneration(
         generation: Long,
@@ -1079,6 +1087,7 @@ class PlayerConnection(
         shuffle: Boolean,
     ) {
         if (songs.isEmpty()) return
+        if (addSelectedToParty(songs, if (shuffle) songs.indices.random() else 0)) return // PeekMusic
         playWhenConnected(generation) {
             Settings.shared.pendingContinuePlayback = false
             playConnectedQueue(
@@ -1566,6 +1575,7 @@ class PlayerConnection(
 
     override fun startRadio(song: SongItem) {
         if (song.isUnavailable) return
+        if (AndroidListenTogetherManager.addToParty(listOf(song))) return // PeekMusic
         playWhenConnected(reserveExplicitPlaybackGeneration()) {
             if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
                 listenTogetherPlaybackRequestsState.tryEmit(ListenTogetherPlaybackRequest(song = song))
@@ -1648,6 +1658,7 @@ class PlayerConnection(
         songs: List<SongItem>,
         playNext: Boolean = false,
     ) {
+        if (AndroidListenTogetherManager.addToParty(songs)) return // PeekMusic
         if (AndroidListenTogetherManager.isGuestPlaybackLocked || songs.isEmpty()) return
         if (deferUntilConnected { addToQueue(songs, playNext) }) return
         val preparedSongs =

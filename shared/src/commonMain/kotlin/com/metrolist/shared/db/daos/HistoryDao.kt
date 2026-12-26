@@ -136,6 +136,13 @@ interface HistoryDao {
     @Query("SELECT DISTINCT songId FROM event WHERE timestamp >= :sinceMs")
     suspend fun peekSongIdsPlayedSince(sinceMs: Long): List<String>
 
+    // PeekMusic: what was heard last, for adding songs to a party
+    @Query(
+        "SELECT e.songId FROM event e JOIN song s ON s.id = e.songId WHERE s.isLocal = 0 " +
+            "GROUP BY e.songId ORDER BY MAX(e.timestamp) DESC LIMIT :limit",
+    )
+    suspend fun peekRecentSongIds(limit: Int): List<String>
+
     // PeekMusic: often played songs, most played first, for the playlist of unrated songs
     @Query(
         "SELECT e.songId FROM event e JOIN song s ON s.id = e.songId " +
