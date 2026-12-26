@@ -348,13 +348,11 @@ private class AndroidListenTogetherPlayback(
         AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = false)
     }
 
-    override suspend fun setPartyFiller(
-        songs: List<SongItem>,
+    override fun startPartyQueue(
         title: String?,
         extend: Boolean,
     ) {
-        currentPlayer?.setPartyFiller(songs, title, extend)
-        AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = false)
+        currentPlayer?.startPartyQueue(title, extend)
     }
 
     override suspend fun addToQueueFromRemote(song: SongItem) {

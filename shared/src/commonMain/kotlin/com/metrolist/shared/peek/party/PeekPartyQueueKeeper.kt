@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /** What happened to songs the user added to the party. */
 sealed interface PeekPartySongResult {
@@ -73,6 +74,7 @@ internal class PeekPartyQueueKeeper(
     private var startJob: Job? = null
     private var startOwnSong = false
     private var onlyPicked = false
+    private var lastStart: Pair<String, TimeSource.Monotonic.ValueTimeMark>? = null
     private var arranged: Pair<List<String>, List<String>>? = null
 
     fun onPartyState(shared: Boolean) {
@@ -97,6 +99,7 @@ internal class PeekPartyQueueKeeper(
         startJob = null
         startOwnSong = false
         onlyPicked = false
+        lastStart = null
         arranged = null
     }
 
@@ -214,10 +217,10 @@ internal class PeekPartyQueueKeeper(
             )
         arranged = null
         if (playback.currentSong.value != null) {
-            playback.setPartyFiller(target, title, extend = !onlyPicked)
-        } else if (target.isNotEmpty() && playback.playQueueFromRemote(target, title = title) != null) {
-            if (onlyPicked) playback.setPartyFiller(target.drop(1), title, extend = false)
-            playback.setPlayingFromRemote(true)
+            playback.replaceUpcomingQueueFromRemote(target)
+            playback.startPartyQueue(title, extend = !onlyPicked)
+        } else if (target.isNotEmpty()) {
+            playFromStart(target, title)
         }
     }
 
@@ -257,16 +260,27 @@ internal class PeekPartyQueueKeeper(
         startJob =
             scope.launch {
                 if (song == null) {
-                    if (playback.playQueueFromRemote(target, title = playback.currentQueueTitle()) == null) return@launch
-                    if (onlyPicked) playback.setPartyFiller(target.drop(1), title = null, extend = false)
+                    // The player reports a song it just loaded a little later, and loading it again would start over.
+                    lastStart?.let { (id, at) -> if (id == target.first().id) delay(START_AGAIN_AFTER - at.elapsedNow()) }
+                    if (playback.currentSong.value == null) playFromStart(target, playback.currentQueueTitle())
                 } else {
                     // Between two songs the player looks the same for a moment.
                     delay(START_AFTER)
                     if (playback.currentSong.value?.id != song.id || !nothingPlays(song, ownSong)) return@launch
                     playback.skipToNextFromRemote()
+                    playback.setPlayingFromRemote(true)
                 }
-                playback.setPlayingFromRemote(true)
             }
+    }
+
+    private suspend fun playFromStart(
+        songs: List<SongItem>,
+        title: String?,
+    ) {
+        lastStart = songs.first().id to TimeSource.Monotonic.markNow()
+        if (playback.playQueueFromRemote(songs, title = title) == null) return
+        if (onlyPicked) playback.startPartyQueue(title, extend = false)
+        playback.setPlayingFromRemote(true)
     }
 
     /** Settles the next song shortly before it starts, so a late vote never makes the player drop what it prepared. */
@@ -291,6 +305,7 @@ internal class PeekPartyQueueKeeper(
         /** More than one person may have waiting: the server takes what fits and reports the rest. */
         const val MAX_SONGS_AT_ONCE = 50
         val START_AFTER = 1.seconds
+        val START_AGAIN_AFTER = 10.seconds
         const val LOCK_BEFORE_END_MS = 15_000L
     }
 }

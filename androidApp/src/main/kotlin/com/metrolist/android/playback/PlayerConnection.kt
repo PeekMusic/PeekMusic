@@ -1987,14 +1987,12 @@ class PlayerConnection(
         }
     }
 
-    /** PeekMusic: see [com.metrolist.shared.listentogether.ListenTogetherPlayback.setPartyFiller]. */
-    fun setPartyFiller(
-        songs: List<SongItem>,
+    /** PeekMusic: see [com.metrolist.shared.listentogether.ListenTogetherPlayback.startPartyQueue]. */
+    fun startPartyQueue(
         title: String?,
         extend: Boolean,
     ) {
-        if (deferUntilConnected { setPartyFiller(songs, title, extend) }) return
-        replaceUpcomingQueueFromRemote(songs)
+        if (deferUntilConnected { startPartyQueue(title, extend) }) return
         musicService?.startPartyQueue(title, extend)
     }
 
