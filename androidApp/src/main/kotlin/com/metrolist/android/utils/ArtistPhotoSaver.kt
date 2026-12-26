@@ -46,7 +46,8 @@ object ArtistPhotoSaver {
         exif.saveAttributes()
     }
 
-    private fun publish(
+    // PeekMusic: ranking images are saved the same way
+    internal fun publish(
         context: Context,
         source: File,
         fileName: String,

@@ -357,6 +357,39 @@
     <string name="peek_ratings_not_found">“%1$s” was not found</string>
     <string name="peek_ratings_skipped">“%1$s” was not found and is skipped</string>
     <string name="peek_ratings_search_failed">“%1$s” cannot be loaded right now. Try again later.</string>
+    <!-- Translators: Button that opens the page where the user makes a picture of their ranking of an artist's or album's songs. -->
+    <string name="peek_ranking_create">Create ranking image</string>
+    <!-- Translators: Title of the page where the user makes that picture. -->
+    <string name="peek_ranking_title">Ranking image</string>
+    <!-- Translators: Heading in the picture above the best rated songs of an artist. -->
+    <string name="peek_ranking_top_songs">Top Songs</string>
+    <!-- Translators: Heading in the picture above the songs of an album. -->
+    <string name="peek_ranking_tracklist">Tracklist</string>
+    <!-- Translators: Choice: only the ten best rated songs. -->
+    <string name="peek_ranking_top_10">Top 10</string>
+    <!-- Translators: Choice: only some places of the ranking, such as 11 to 20. -->
+    <string name="peek_ranking_range">Range</string>
+    <!-- Translators: Labels of the two number fields for the first and the last place of the range. -->
+    <string name="peek_ranking_range_from">From</string>
+    <string name="peek_ranking_range_to">To</string>
+    <!-- Translators: Switch: start with a picture that shows the cover. -->
+    <string name="peek_ranking_cover_page">Cover page</string>
+    <!-- Translators: Switch: the user's Music Companion name appears on the cover page. -->
+    <string name="peek_ranking_show_name">Show my name</string>
+    <!-- Translators: Describes the preview to screen readers. %1$d is the shown picture, %2$d how many there are. -->
+    <string name="peek_ranking_page">Image %1$d of %2$d</string>
+    <!-- Translators: Short messages after saving or sharing the pictures. -->
+    <plurals name="peek_ranking_saved">
+        <item quantity="one">Image saved to your gallery</item>
+        <item quantity="other">%1$d images saved to your gallery</item>
+    </plurals>
+    <string name="peek_ranking_failed">The images could not be created. Try again.</string>
+    <!-- Translators: Legend in the picture: what a rating stands for on Music Companion. Keep these short. The numbers are ratings. -->
+    <string name="peek_ranking_legend_1">1-2 Never again</string>
+    <string name="peek_ranking_legend_3">3-4 Mostly skip</string>
+    <string name="peek_ranking_legend_5">5-6 Usually listen</string>
+    <string name="peek_ranking_legend_7">7-8 In playlist</string>
+    <string name="peek_ranking_legend_9">9-10 Actively listen</string>
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Connect to Music Companion</string>
     <string name="peek_companion_pair_instructions">Open Music Companion, sign in and confirm this code:</string>
