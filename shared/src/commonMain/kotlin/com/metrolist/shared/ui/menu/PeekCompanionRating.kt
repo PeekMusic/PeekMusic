@@ -13,6 +13,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,8 +23,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -55,6 +58,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,7 +71,9 @@ import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.peek_companion_choose
 import com.metrolist.shared.generated.resources.peek_companion_choose_description
 import com.metrolist.shared.generated.resources.peek_companion_choose_external_description
+import com.metrolist.shared.generated.resources.peek_companion_community
 import com.metrolist.shared.generated.resources.peek_companion_not_in_catalog
+import com.metrolist.shared.generated.resources.peek_companion_other_ratings
 import com.metrolist.shared.generated.resources.peek_companion_rate
 import com.metrolist.shared.generated.resources.peek_companion_rating_decrease
 import com.metrolist.shared.generated.resources.peek_companion_rating_desc_0
@@ -158,7 +164,7 @@ fun PeekCompanionRatingDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (current) {
                     PeekCompanion.SongState.Loading -> {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -166,6 +172,7 @@ fun PeekCompanionRatingDialog(
 
                     is PeekCompanion.SongState.Matched -> {
                         RatingPanel(value = draft, onValueChange = { draft = it }, enabled = !saving)
+                        OtherRatings(current.song.songId)
                         if (failed) {
                             Text(
                                 stringResource(Res.string.peek_companion_rating_failed),
@@ -400,6 +407,50 @@ private fun RatingPanel(
                 }
             }
         }
+    }
+}
+
+/** The community score and friends' ratings in one line; nothing while there are none, also without the permission. */
+@Composable
+private fun OtherRatings(songId: String) {
+    var others by remember(songId) { mutableStateOf<PeekCompanionApi.OtherRatings?>(null) }
+    LaunchedEffect(songId) { others = PeekCompanion.otherRatings(songId) }
+    val community = others?.community
+    val friends = others?.friends.orEmpty()
+    if (community == null && friends.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            stringResource(Res.string.peek_companion_other_ratings),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        ) {
+            community?.let { OtherRating(stringResource(Res.string.peek_companion_community), it.score) }
+            friends.forEach { OtherRating(it.username, it.rating) }
+        }
+    }
+}
+
+@Composable
+private fun OtherRating(
+    name: String,
+    rating: Double,
+) {
+    val tone = ratingTone(rating, MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier =
+            Modifier
+                .clip(CircleShape)
+                .background(tone.background)
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .semantics(mergeDescendants = true) {},
+    ) {
+        Text(name, color = tone.content, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(formatPeekRating(rating), color = tone.content, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold)
     }
 }
 

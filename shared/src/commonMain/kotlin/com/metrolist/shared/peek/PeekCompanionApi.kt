@@ -120,6 +120,29 @@ class PeekCompanionApi internal constructor(
         val videoId: String? = null,
     )
 
+    @Serializable
+    data class FriendRating(
+        val username: String,
+        val rating: Double,
+    )
+
+    @Serializable
+    data class CommunityScore(
+        val score: Double,
+    )
+
+    /** What friends who share their ratings gave a song, best first, and the average of the community. */
+    @Serializable
+    data class OtherRatings(
+        val friends: List<FriendRating> = emptyList(),
+        val community: CommunityScore? = null,
+    )
+
+    @Serializable
+    data class FriendLink(
+        val url: String,
+    )
+
     /** A rated song without a video; [candidates] are the closest search hits for the admin to pick from. */
     @Serializable
     data class MissingVideo(
@@ -254,6 +277,19 @@ class PeekCompanionApi internal constructor(
         min: Double,
     ): List<RatedSong> = call(ListSerializer(RatedSong.serializer())) { httpClient.get(url("/peek/ratings?min=$min")) { auth(token) } }
 
+    suspend fun otherRatings(
+        token: String,
+        songId: String,
+    ): OtherRatings =
+        call(OtherRatings.serializer()) { httpClient.get(url("/peek/songs/${songId.encodeURLPathPart()}/others")) { auth(token) } }
+
+    /** Songs friends rated 8 or higher and the user has not rated; the rating is the best one a friend gave. */
+    suspend fun lovedByFriends(token: String): List<RatedSong> =
+        call(ListSerializer(RatedSong.serializer())) { httpClient.get(url("/peek/friends/loved")) { auth(token) } }
+
+    suspend fun friendLink(token: String): FriendLink =
+        call(FriendLink.serializer()) { httpClient.get(url("/peek/friends/link")) { auth(token) } }
+
     /** Tells Music Companion which videos were found for rated songs, so other devices need not search for them. */
     suspend fun reportVideos(
         token: String,
@@ -312,6 +348,7 @@ class PeekCompanionApi internal constructor(
     companion object {
         const val SCOPE_RATINGS = "ratings"
         const val SCOPE_HISTORY = "history"
+        const val SCOPE_FRIENDS = "friends"
         const val MAX_BATCH = 50
         private val json = Json { ignoreUnknownKeys = true }
     }

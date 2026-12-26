@@ -23,6 +23,7 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.screens.rememberDeviceConnectSettingsHost
 import com.metrolist.android.utils.copyToClipboard
+import com.metrolist.android.utils.shareText
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.openDiscordUrl
 import com.metrolist.shared.generated.resources.Res
@@ -115,6 +116,7 @@ fun IntegrationsScreen(
                     },
                 onCopyText = { label, text -> context.copyToClipboard(label, text, copiedMessage) },
                 onCopySensitiveText = { label, text -> context.copyToClipboard(label, text, copiedMessage, sensitive = true) },
+                onShareText = context::shareText, // PeekMusic
                 onMessage = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() },
                 carLightsSettings = carLightsSettings(),
             ),

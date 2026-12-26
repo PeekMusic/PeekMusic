@@ -21,6 +21,8 @@ import com.metrolist.shared.generated.resources.peek_rating_playlist_forgotten
 import com.metrolist.shared.generated.resources.peek_rating_playlist_forgotten_description
 import com.metrolist.shared.generated.resources.peek_rating_playlist_fresh
 import com.metrolist.shared.generated.resources.peek_rating_playlist_fresh_description
+import com.metrolist.shared.generated.resources.peek_rating_playlist_loved
+import com.metrolist.shared.generated.resources.peek_rating_playlist_loved_description
 import com.metrolist.shared.generated.resources.peek_rating_playlist_tens
 import com.metrolist.shared.generated.resources.peek_rating_playlist_tens_description
 import com.metrolist.shared.generated.resources.peek_rating_playlist_unrated
@@ -66,11 +68,13 @@ internal enum class PeekRatingPlaylist(
 ) {
     WEEKLY("LP_PEEK_RATED_WEEKLY", Res.string.peek_rating_playlist_weekly, Res.string.peek_rating_playlist_weekly_description),
 
+    /** Songs friends love, the only ones here the user has not rated. */
+    LOVED("LP_PEEK_FRIENDS_LOVED", Res.string.peek_rating_playlist_loved, Res.string.peek_rating_playlist_loved_description),
     FRESH("LP_PEEK_RATED_FRESH", Res.string.peek_rating_playlist_fresh, Res.string.peek_rating_playlist_fresh_description),
     FORGOTTEN("LP_PEEK_RATED_FORGOTTEN", Res.string.peek_rating_playlist_forgotten, Res.string.peek_rating_playlist_forgotten_description),
     TENS("LP_PEEK_RATED_TENS", Res.string.peek_rating_playlist_tens, Res.string.peek_rating_playlist_tens_description),
 
-    /** Holds every rated song of the others, so the matches between ratings and YouTube songs are stored with it. */
+    /** Holds every rated song of the others except [LOVED], so the matches between ratings and YouTube songs are stored with it. */
     FAVORITES("LP_PEEK_RATED_FAVORITES", Res.string.peek_rating_playlist_favorites, Res.string.peek_rating_playlist_favorites_description),
     UNRATED("LP_PEEK_UNRATED", Res.string.peek_rating_playlist_unrated, Res.string.peek_rating_playlist_unrated_description),
 }
@@ -112,6 +116,9 @@ internal class PeekRatingPlaylists(
     // Kept here too, because the database keeps matches only for songs of a playlist that exists
     private val matches = mutableMapOf<String, String>()
 
+    // The last known list stays while Music Companion cannot be asked; null until it answered once
+    private var loved: List<PeekCompanionApi.RatedSong>? = null
+
     private val wanted: Boolean
         get() = Settings.shared.peekRatingPlaylistsEnabled && companion.account.value?.canRate == true
 
@@ -122,11 +129,14 @@ internal class PeekRatingPlaylists(
             return true
         }
         val rated = companion.ratedSongs(MIN_RATING) ?: return false
+        companion.lovedByFriends()?.let { loved = it }
         val week = currentWeek()
-        database
-            .importTrackMatchDao()
-            .importTrackMatches(PeekRatingPlaylist.FAVORITES.playlistId, PEEK_MATCH_PROVIDER)
-            .associateTo(matches) { it.trackKey to it.songId }
+        PLAYLISTS_WITH_MATCHES.forEach { playlist ->
+            database
+                .importTrackMatchDao()
+                .importTrackMatches(playlist.playlistId, PEEK_MATCH_PROVIDER)
+                .associateTo(matches) { it.trackKey to it.songId }
+        }
         val storedSongs =
             database
                 .dao()
@@ -190,7 +200,8 @@ internal class PeekRatingPlaylists(
                     found += song to item
                 } else {
                     misses += song.missKey()
-                    if (song.videoId == null) {
+                    // The admin only collects songs the reporting user rated, so others need no second search
+                    if (song.videoId == null && loved?.contains(song) != true) {
                         delay(LOOKUP_PAUSE)
                         missing[song.songId] = lookup.searchHits(song)
                     }
@@ -216,7 +227,7 @@ internal class PeekRatingPlaylists(
     ): List<PeekCompanionApi.RatedSong> =
         (
             weeklySongs(rated, misses, week) + freshSongs(rated).take(MIXED_SONGS) +
-                forgottenSongs(rated, week).take(MIXED_SONGS) + rated
+                forgottenSongs(rated, week).take(MIXED_SONGS) + lovedSongs(misses) + rated
         ).distinctBy { it.songId }
 
     private suspend fun store(songs: List<SongItem>) {
@@ -246,6 +257,11 @@ internal class PeekRatingPlaylists(
                         weeklySongs(rated, misses, week)
                     }
 
+                    PeekRatingPlaylist.LOVED -> {
+                        if (loved == null) return@forEach
+                        lovedSongs(misses)
+                    }
+
                     PeekRatingPlaylist.FRESH -> {
                         freshSongs(rated).filter { it.songId in matches }.take(MIXED_SONGS)
                     }
@@ -271,14 +287,25 @@ internal class PeekRatingPlaylists(
                 }
             writePlaylist(playlist, songs.mapNotNull { matches[it.songId] }.distinct())
         }
-        val favorites = PeekRatingPlaylist.FAVORITES.playlistId
-        if (database.dao().findPlaylistEntity(favorites) == null) return
+        storeMatches(PeekRatingPlaylist.FAVORITES, rated)
+        storeMatches(PeekRatingPlaylist.LOVED, lovedSongs(misses))
+    }
+
+    private suspend fun storeMatches(
+        playlist: PeekRatingPlaylist,
+        songs: List<PeekCompanionApi.RatedSong>,
+    ) {
+        if (database.dao().findPlaylistEntity(playlist.playlistId) == null) return
         database.importTrackMatchDao().upsert(
-            rated.mapNotNull { song ->
-                matches[song.songId]?.let { ImportTrackMatch(favorites, PEEK_MATCH_PROVIDER, song.songId, it) }
+            songs.mapNotNull { song ->
+                matches[song.songId]?.let { ImportTrackMatch(playlist.playlistId, PEEK_MATCH_PROVIDER, song.songId, it) }
             },
         )
     }
+
+    /** In the order of Music Companion: the songs most friends love first. */
+    private fun lovedSongs(misses: Set<String>): List<PeekCompanionApi.RatedSong> =
+        loved.orEmpty().filter { it.missKey() !in misses }.take(MIXED_SONGS)
 
     /** Takes the plays from this device, so it needs neither a search nor the listening history on Music Companion. */
     private suspend fun writeUnrated(rated: List<PeekCompanionApi.RatedSong>): Boolean {
@@ -329,10 +356,12 @@ internal class PeekRatingPlaylists(
             if (dao.findPlaylistEntity(playlist.playlistId) != null) dao.deletePlaylistById(playlist.playlistId)
         }
         matches.clear()
+        loved = null
         Settings.shared.peekRatingPlaylistMisses = ""
     }
 
     private companion object {
+        val PLAYLISTS_WITH_MATCHES = listOf(PeekRatingPlaylist.FAVORITES, PeekRatingPlaylist.LOVED)
         const val MIN_RATING = 7.0
         const val TOP_RATING = 10.0
         const val WEEKLY_POOL = 500

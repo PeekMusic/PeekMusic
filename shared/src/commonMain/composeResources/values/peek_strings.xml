@@ -192,9 +192,13 @@
     <string name="peek_companion_permissions">Permissions</string>
     <string name="peek_companion_permission_ratings">See and change ratings</string>
     <string name="peek_companion_permission_history">Send listening history</string>
+    <string name="peek_companion_permission_friends">See ratings from friends and the community</string>
     <string name="peek_companion_permission_allowed">Allowed</string>
     <string name="peek_companion_permission_not_allowed">Not allowed</string>
     <string name="peek_companion_permissions_hint">To change permissions, disconnect and connect again</string>
+    <!-- Translators: Settings action that shares or copies the link others use to send the user a friend request on Music Companion. -->
+    <string name="peek_companion_friend_link">Your friend link</string>
+    <string name="peek_companion_friend_link_description">Others can send you a friend request on Music Companion with it</string>
     <!-- Translators: Settings switch for the playlists PeekMusic builds from Music Companion ratings. -->
     <string name="peek_rating_playlists">Playlists from your ratings</string>
     <string name="peek_rating_playlists_description">Keeps playlists in your library, such as your tens, a new mix every week and favorites you have not played in a while. Each one appears once it has at least %1$d songs. Songs are looked up on YouTube Music in the background.</string>
@@ -209,6 +213,9 @@
     <!-- Translators: Playlist name for 50 songs picked anew every week. Pick something catchy. -->
     <string name="peek_rating_playlist_weekly">Fresh Fifty</string>
     <string name="peek_rating_playlist_weekly_description">50 random picks from your 500 best rated songs, new every Monday</string>
+    <!-- Translators: Playlist name for songs that friends rated 8 or higher and the user has not rated. Pick something catchy. -->
+    <string name="peek_rating_playlist_loved">Loved by Friends</string>
+    <string name="peek_rating_playlist_loved_description">Songs your friends rated 8 or higher on Music Companion and you have not rated yet</string>
     <!-- Translators: Playlist name for songs rated 8 or higher that were not played for three months. Pick something catchy. -->
     <string name="peek_rating_playlist_forgotten">Forgotten Gems</string>
     <string name="peek_rating_playlist_forgotten_description">Songs you rated 8 or higher and have not played for three months</string>
@@ -276,6 +283,10 @@
     <string name="peek_companion_rating_desc_9">Will search for it frequently</string>
     <string name="peek_companion_rating_desc_10">Will actively search for it a lot of times, favorite song for a while</string>
     <string name="peek_companion_rating_zero_note">This song will be left out of ratings and song counts on Music Companion</string>
+    <!-- Translators: Heading in the rating panel above the community score and the ratings of friends. -->
+    <string name="peek_companion_other_ratings">What others think</string>
+    <!-- Translators: Label beside the average rating of everyone who takes part on Music Companion. -->
+    <string name="peek_companion_community">Community</string>
     <!-- Translators: Content descriptions of the buttons that lower or raise the rating by half a point. -->
     <string name="peek_companion_rating_decrease">Lower rating</string>
     <string name="peek_companion_rating_increase">Raise rating</string>

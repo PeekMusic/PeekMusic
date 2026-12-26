@@ -87,7 +87,7 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 | --- | --- | --- | --- |
 | **PeekParty friends**: friend codes, requests, invitations, own server | Listening together without passing room codes | `peek/friends/`, `PeekFriendsSection.kt`, `ListenTogetherManager.kt`, `PortableMessageCodec.kt`, `server/` | Keep. Protocol changes from upstream go into app and server, see `server/README.md` |
 | No crossfade during a party | Guests would hear the old song while the host plays the next | `AndroidQueueTransitions.kt`, `DesktopQueueTransitions.kt` | Keep |
-| **Music Companion**: rate songs, send listening history, playlists and a page from ratings | Connects the app to our rating site | `PeekCompanion*.kt`, `PeekRat*.kt`, `HistoryDao.kt` | Keep |
+| **Music Companion**: rate songs, send listening history, playlists and a page from ratings, what friends and the community think | Connects the app to our rating site | `PeekCompanion*.kt`, `PeekRat*.kt`, `HistoryDao.kt` | Keep |
 | **YouTube comments** | Deliberate exception from the rejected features in `AGENTS.md`. Never propose it upstream | `PeekComments.kt`, `PeekCommentsSheet.kt`, `YouTubeRepository.kt` | Keep |
 | **Peek widget** for the Android home screen | Lyrics without opening the app | `PeekWidget*.kt`, `MusicService.kt` | Keep |
 
