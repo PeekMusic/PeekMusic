@@ -49,11 +49,16 @@ func (s *Server) peekCreatePartyRoom(c *Client, payload []byte) {
 
 // peekSendPartyState tells c what kind of room it is in. Classic rooms and older apps get nothing.
 func (s *Server) peekSendPartyState(c *Client, room *Room) {
-	kind := room.peekKind()
+	room.mu.RLock()
+	kind, shared := room.PeekKind, room.PeekQueue != nil && c.hasFeature(FeaturePeekQueue)
+	room.mu.RUnlock()
 	if kind == pb.RoomKind_ROOM_KIND_CLASSIC || !c.hasFeature(FeaturePeekParty) {
 		return
 	}
-	c.sendMessage(s.logger, MsgTypePartyState, &pb.PartyStatePayload{Kind: kind})
+	c.sendMessage(s.logger, MsgTypePartyState, &pb.PartyStatePayload{Kind: kind, SharedQueue: shared})
+	if shared {
+		s.peekSendQueue(room, c)
+	}
 }
 
 // peekKind is for callers that do not hold room.mu.
@@ -131,6 +136,7 @@ func (s *Server) peekAnswerPartyRequest(c *Client, payload []byte) {
 		return
 	}
 	room.PeekKind = pb.RoomKind_ROOM_KIND_PARTY
+	room.PeekQueue = peekNewQueue(room.PeekKind, c)
 	room.PeekPartyAsks = nil
 	members := roomClientsLocked(room)
 	room.mu.Unlock()
@@ -223,13 +229,13 @@ func (s *Server) peekUnban(roomCode, inviter, friend string) {
 }
 
 // peekMayHost reports whether the host role of room may pass to c. Listening in is about one person, so there it
-// never does; a party needs an app that knows parties.
+// never does; a party needs an app that knows parties, and its shared queue if it has one.
 func peekMayHost(room *Room, c *Client) bool {
 	switch room.PeekKind {
 	case pb.RoomKind_ROOM_KIND_LISTEN:
 		return false
 	case pb.RoomKind_ROOM_KIND_PARTY:
-		return canHostClient(c) && c.hasFeature(FeaturePeekParty)
+		return canHostClient(c) && c.hasFeature(FeaturePeekParty) && (room.PeekQueue == nil || c.hasFeature(FeaturePeekQueue))
 	default:
 		return canHostClient(c)
 	}

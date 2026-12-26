@@ -24,6 +24,7 @@ message CreatePartyRoomPayload {
 // Server -> client, "party_state": sent after room_created, join_approved and reconnected. Classic rooms send none.
 message PartyStatePayload {
   RoomKind kind = 1;
+  bool shared_queue = 2; // the party has a shared queue, "party_queue" follows
 }
 
 message ListeningTrack {
@@ -91,3 +92,58 @@ message AnswerPartyRequestPayload {
 
 // Server -> client, "party_declined".
 message PartyDeclinedPayload {}
+
+// The shared queue needs the "peek_party_queue_v1" feature. A party has one when the app that started it knows it; the
+// host role then only passes to such apps. The server keeps and orders the songs, and the host's app puts them in front
+// of its own queue. Every command answers with the errors "no_party_queue" and "rate_limited" where they apply.
+
+message PartyTrack {
+  string id = 1;
+  string title = 2;
+  string artist = 3;
+  string album = 4;
+  int64 duration = 5; // milliseconds, 0 = unknown
+  string thumbnail = 6;
+}
+
+message PartyQueueEntry {
+  string id = 1;
+  PartyTrack track = 2;
+  string user_id = 3; // who added it, may have left
+  string username = 4;
+  int32 votes = 5;
+  bool voted = 6; // whether the receiver voted for it
+}
+
+// Server -> client, "party_queue": the whole queue in playing order, after party_state and on every change.
+message PartyQueuePayload {
+  repeated PartyQueueEntry entries = 1;
+  string next_id = 2; // the entry that is settled as the next one, always first; empty = none
+}
+
+// "add_party_track": adds songs with the sender's vote. A song that is already in the queue gets the vote instead.
+// Songs that do not fit are left out and answered with "too_many_tracks" (own limit) or "party_queue_full"; a song that
+// is playing right now answers with "duplicate_track".
+message AddPartyTrackPayload {
+  repeated PartyTrack tracks = 1;
+}
+
+// "vote_party_track".
+message VotePartyTrackPayload {
+  string entry_id = 1;
+  bool vote = 2; // false takes the vote back
+}
+
+// "remove_party_track": for whoever added the song, and for the host.
+message RemovePartyTrackPayload {
+  string entry_id = 1;
+  // Host only: the song plays now, but under another ID (the audio version of a music video). Songs that keep their ID
+  // leave the queue with change_track.
+  bool played = 2;
+}
+
+// "lock_party_track", host only: the current song is about to end, so votes no longer change what comes next. The lock
+// ends when the entry plays or is removed.
+message LockPartyTrackPayload {
+  string entry_id = 1;
+}
