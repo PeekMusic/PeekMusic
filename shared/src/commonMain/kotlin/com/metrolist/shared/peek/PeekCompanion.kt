@@ -43,6 +43,7 @@ object PeekCompanion {
     ) {
         val canRate: Boolean get() = PeekCompanionApi.SCOPE_RATINGS in scopes
         val sendsHistory: Boolean get() = PeekCompanionApi.SCOPE_HISTORY in scopes
+        val seesFriends: Boolean get() = PeekCompanionApi.SCOPE_FRIENDS in scopes
     }
 
     sealed interface Pairing {
@@ -322,6 +323,27 @@ object PeekCompanion {
 
     internal suspend fun ratedSongs(min: Double): List<PeekCompanionApi.RatedSong>? =
         request { api.ratedSongs(Settings.shared.peekCompanionToken, min) }
+
+    /** What friends and the community gave [songId]; null without the permission or when it could not be loaded. */
+    suspend fun otherRatings(songId: String): PeekCompanionApi.OtherRatings? {
+        if (_account.value?.seesFriends != true) return null
+        return request { api.otherRatings(Settings.shared.peekCompanionToken, songId) }
+    }
+
+    /** The user's own link for friend requests, or null when Music Companion could not be asked. */
+    suspend fun friendLink(): String? = request { api.friendLink(Settings.shared.peekCompanionToken).url }
+
+    /** Empty without the permission or on a Music Companion without friends, null when it could not be asked. */
+    internal suspend fun lovedByFriends(): List<PeekCompanionApi.RatedSong>? {
+        if (_account.value?.seesFriends != true) return emptyList()
+        return request {
+            try {
+                api.lovedByFriends(Settings.shared.peekCompanionToken)
+            } catch (error: PeekCompanionApi.ApiException) {
+                if (error.status == 403 || error.status == 404) emptyList() else throw error
+            }
+        }
+    }
 
     /**
      * The [songs] that can be rated on Music Companion but are not rated or hidden there. A song with several
