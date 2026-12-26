@@ -24,6 +24,7 @@ import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.peek.PeekPlayerMenu
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -90,6 +91,13 @@ object AndroidListenTogetherManager {
                 0L
             }
 
+    /** PeekMusic: a party plays songs only. A music video is another track, so it would change the song for everyone. */
+    var hidesMusicVideo by mutableStateOf(false)
+        private set
+
+    /** PeekMusic: whether songs start as their music video. The setting itself stays as it is for the time after a party. */
+    val wantsMusicVideo: Boolean get() = Settings.shared.videoViewerVisible && !hidesMusicVideo
+
     /** PeekMusic: in PeekParty a guest has the next song ready too, and starts it when the host does. */
     val isGuestWithoutPreload: Boolean get() = isGuestPlaybackLocked && !canPauseHere
 
@@ -120,6 +128,10 @@ object AndroidListenTogetherManager {
                 launch {
                     combine(manager.isInRoom, manager.peekCrossfadeMs) { inRoom, duration -> duration.takeIf { inRoom } }
                         .collect { roomCrossfadeMs = it }
+                }
+                launch {
+                    combine(manager.isInRoom, manager.peekRoomKind) { inRoom, kind -> inRoom && kind == PeekRoomKind.PARTY }
+                        .collect { hidesMusicVideo = it }
                 }
                 combine(
                     manager.role,

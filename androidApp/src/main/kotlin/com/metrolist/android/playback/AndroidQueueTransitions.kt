@@ -241,7 +241,7 @@ internal class AndroidQueueTransitions(
         scope.launch {
             snapshotFlow {
                 Triple(
-                    Settings.shared.videoViewerVisible,
+                    AndroidListenTogetherManager.wantsMusicVideo,
                     AndroidListenTogetherManager.crossfadeMs > 0L, // PeekMusic
                     Settings.shared.crossfadeGapless,
                 )
@@ -390,7 +390,7 @@ internal class AndroidQueueTransitions(
         val wantNextVideo =
             shouldRequestQueueVideo(
                 isVideoSong = nextSong.isVideoSong,
-                isVideoModeActive = Settings.shared.videoViewerVisible,
+                isVideoModeActive = AndroidListenTogetherManager.wantsMusicVideo, // PeekMusic
                 isLocal = nextSong.isLocal || nextSong.id.startsWith("local_"),
                 isPodcast = nextSong.isPodcast,
                 videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
@@ -945,7 +945,7 @@ internal class AndroidQueueTransitions(
         return isQueuePlaybackModeCurrent(
             song = sourceSong,
             requestedWantVideo = attempt.wantVideo,
-            currentVideoViewerVisible = Settings.shared.videoViewerVisible,
+            currentVideoViewerVisible = AndroidListenTogetherManager.wantsMusicVideo, // PeekMusic
             videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
         )
     }
@@ -979,7 +979,7 @@ internal class AndroidQueueTransitions(
                 ?.id == nextSong.id &&
             shouldRequestQueueVideo(
                 isVideoSong = nextSong.isVideoSong,
-                isVideoModeActive = Settings.shared.videoViewerVisible,
+                isVideoModeActive = AndroidListenTogetherManager.wantsMusicVideo, // PeekMusic
                 isLocal = nextSong.isLocal || nextSong.id.startsWith("local_"),
                 isPodcast = nextSong.isPodcast,
                 videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,

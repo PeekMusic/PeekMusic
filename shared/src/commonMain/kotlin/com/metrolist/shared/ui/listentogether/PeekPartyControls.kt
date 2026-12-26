@@ -79,6 +79,10 @@ fun peekControlsRoom(): ListenTogetherManager? {
     return manager.takeIf { inRoom && (kind == PeekRoomKind.PARTY || listeningIn) }
 }
 
+/** Whether the user is in a party, as its host or as a guest. Listening in does not count. */
+@Composable
+fun peekIsInParty(): Boolean = peekControlsRoom()?.run { peekRoomKind.collectAsState().value == PeekRoomKind.PARTY } == true
+
 /** The votes for the current song; null where nobody votes on skipping. */
 @Composable
 internal fun peekSkipVotes(manager: ListenTogetherManager): PeekSkipVotes? {

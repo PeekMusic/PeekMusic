@@ -340,8 +340,10 @@ internal fun shouldShowVideoButton(
     musicVideoType: String?,
     isLocalSong: Boolean,
     isUploadedSong: Boolean,
+    isInParty: Boolean,
 ): Boolean {
     if (isListenTogetherGuest) return false
+    if (isInParty) return false // PeekMusic: a music video is another track and would change the song for everyone
     // PeekMusic: hiding video songs only filters search and lists; the player's own switches decide on this button.
     if (!videoPlaybackEnabled) return false
     if (songId == null) return false
