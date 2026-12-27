@@ -120,6 +120,24 @@ class PeekCompanionApi internal constructor(
         val videoId: String? = null,
     )
 
+    /** A release with the rated songs on it, which may also be on others. */
+    @Serializable
+    data class RatedAlbum(
+        val id: String,
+        val title: String,
+        /** album, ep or single */
+        val type: String? = null,
+        val imageUrl: String? = null,
+        val songs: List<AlbumTrack>,
+    )
+
+    @Serializable
+    data class AlbumTrack(
+        val songId: String,
+        val discNumber: Int? = null,
+        val trackNumber: Int? = null,
+    )
+
     @Serializable
     data class FriendRating(
         val username: String,
@@ -276,6 +294,10 @@ class PeekCompanionApi internal constructor(
         token: String,
         min: Double,
     ): List<RatedSong> = call(ListSerializer(RatedSong.serializer())) { httpClient.get(url("/peek/ratings?min=$min")) { auth(token) } }
+
+    /** The releases the rated songs are on, each with all of them. */
+    suspend fun ratedAlbums(token: String): List<RatedAlbum> =
+        call(ListSerializer(RatedAlbum.serializer())) { httpClient.get(url("/peek/ratings/albums")) { auth(token) } }
 
     suspend fun otherRatings(
         token: String,

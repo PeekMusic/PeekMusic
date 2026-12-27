@@ -142,6 +142,7 @@ import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -181,6 +182,7 @@ fun PeekRatingsScreen(
 ) {
     val playback = LocalPlaybackController.current
     val ratings by PeekCompanion.ratings.collectAsState()
+    val ratedAlbums by PeekCompanion.ratedAlbums.collectAsState()
     val songs by PeekRatedSongs.songs.collectAsState()
     var loadFailed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
@@ -196,6 +198,7 @@ fun PeekRatingsScreen(
 
     LaunchedEffect(attempt) {
         loadFailed = false
+        launch { PeekCompanion.loadRatedAlbums() }
         loadFailed = !PeekCompanion.loadRatings()
     }
     // Rating a song again changes the list, but not which videos are known
@@ -215,11 +218,11 @@ fun PeekRatingsScreen(
 
     val rated = ratings.orEmpty()
     val groups =
-        remember(rated, view) {
+        remember(rated, ratedAlbums, view) {
             when (view) {
                 PeekRatingsView.SONGS -> emptyList()
                 PeekRatingsView.ARTISTS -> PeekRatingGroup.byArtist(rated)
-                PeekRatingsView.ALBUMS -> PeekRatingGroup.byAlbum(rated)
+                PeekRatingsView.ALBUMS -> PeekRatingGroup.byAlbum(rated, ratedAlbums)
             }
         }
     val openGroup = groups.find { it.id == openGroupId }
@@ -242,10 +245,15 @@ fun PeekRatingsScreen(
             if (choosingArtists) chosenArtists.mapNotNull { id -> groups.find { it.id == id } } else listOfNotNull(openGroup)
         }
     if (makingImage && rankingGroups.isNotEmpty() && rankingExport != null) {
+        val isAlbum = view == PeekRatingsView.ALBUMS
+        val rivals =
+            remember(groups, isAlbum) {
+                if (isAlbum) PeekRatingGroup.byAlbum(rated, ratedAlbums, withSingles = true) else groups
+            }
         PeekRankingScreen(
             groups = rankingGroups,
-            rivals = groups,
-            isAlbum = view == PeekRatingsView.ALBUMS,
+            rivals = rivals,
+            isAlbum = isAlbum,
             export = rankingExport,
             onNavigateBack = { makingImage = false },
             modifier = modifier,
