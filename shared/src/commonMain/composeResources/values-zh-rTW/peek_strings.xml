@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">目前無法和 %1$s 一起聽</string>
     <string name="peek_party_listening_ended">%1$s 已停止分享。你現在又是自己聽了。</string>
     <string name="peek_party_failed">沒有成功。請再試一次。</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">你叫什麼名字？</string>
+    <string name="peek_party_name_hint">你的好友和派對中的所有人都看得到。</string>
     <string name="peek_party_switch_message">你正在派對中。要離開並加入 %1$s 嗎？</string>
     <string name="peek_party_guest_title">要停止一起聽嗎？</string>
     <string name="peek_party_guest_message">你聽到的是好友播放的音樂。如要播放自己的音樂，請停止一起聽。</string>
@@ -248,6 +251,8 @@
     <string name="peek_lyrics_view_off">關閉</string>
     <string name="peek_youtube_canvas_desktop_hint">在電腦上需要更多效能，尤其是在 480p 以上。如果影片卡頓，請選擇較低畫質。</string>
     <string name="peek_animated_covers_desktop_desc">如有提供，顯示 Apple Music 的動態專輯封面。會使用更多儲存空間和數據。</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">電腦使用者</string>
     <string name="peek_listen_together_ios_user">iPhone 使用者</string>
     <string name="peek_youtube_canvas_ios_hint">在 iPhone 上，只有當 YouTube 提供 H.264 版本的影片時才能使用。很多影片沒有這個版本，所以常常保持關閉。最高 720p。</string>
     <string name="peek_podcast_captions">字幕</string>

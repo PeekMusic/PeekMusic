@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Hiện bạn không thể nghe cùng %1$s</string>
     <string name="peek_party_listening_ended">%1$s đã ngừng chia sẻ. Bạn lại đang nghe một mình.</string>
     <string name="peek_party_failed">Không thực hiện được. Hãy thử lại.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Bạn tên là gì?</string>
+    <string name="peek_party_name_hint">Bạn bè của bạn và mọi người trong buổi tiệc đều thấy tên này.</string>
     <string name="peek_party_switch_message">Bạn đang trong một buổi tiệc. Rời đi và tham gia cùng %1$s?</string>
     <string name="peek_party_guest_title">Ngừng nghe cùng?</string>
     <string name="peek_party_guest_message">Bạn đang nghe những gì bạn bè phát. Để phát nhạc của riêng bạn, hãy ngừng nghe cùng.</string>
@@ -248,6 +251,8 @@
     <string name="peek_lyrics_view_off">Tắt</string>
     <string name="peek_youtube_canvas_desktop_hint">Trên máy tính cần hiệu năng cao hơn, nhất là trên 480p. Nếu video giật, hãy chọn chất lượng thấp hơn.</string>
     <string name="peek_animated_covers_desktop_desc">Hiển thị ảnh bìa album động từ Apple Music khi có. Dùng nhiều bộ nhớ và dữ liệu hơn.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Người dùng PC</string>
     <string name="peek_listen_together_ios_user">Người dùng iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Trên iPhone, tính năng này chỉ hoạt động khi YouTube cung cấp bản H.264 của video. Nhiều video không có, nên thường không hiển thị. Tối đa 720p.</string>
     <string name="peek_podcast_captions">Phụ đề</string>

@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">%1$s உடன் இப்போது சேர்ந்து கேட்க முடியாது</string>
     <string name="peek_party_listening_ended">%1$s பகிர்வதை நிறுத்திவிட்டார். நீங்கள் மீண்டும் தனியாகக் கேட்கிறீர்கள்.</string>
     <string name="peek_party_failed">அது நடக்கவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">உங்கள் பெயர் என்ன?</string>
+    <string name="peek_party_name_hint">உங்கள் நண்பர்களும் பார்ட்டியில் உள்ள அனைவரும் இதைப் பார்ப்பார்கள்.</string>
     <string name="peek_party_switch_message">நீங்கள் ஒரு பார்ட்டியில் உள்ளீர்கள். அதிலிருந்து வெளியேறி %1$s உடன் சேரவா?</string>
     <string name="peek_party_guest_title">சேர்ந்து கேட்பதை நிறுத்தவா?</string>
     <string name="peek_party_guest_message">உங்கள் நண்பர் இயக்குவதை நீங்கள் கேட்கிறீர்கள். உங்கள் சொந்த இசையை இயக்க, சேர்ந்து கேட்பதை நிறுத்தவும்.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">முடக்கப்பட்டது</string>
     <string name="peek_youtube_canvas_desktop_hint">டெஸ்க்டாப்பில் அதிகச் செயலாக்கத் திறன் தேவைப்படும், குறிப்பாக 480p-க்கு மேல். வீடியோ தடங்கினால், குறைந்த தரத்தைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="peek_animated_covers_desktop_desc">கிடைக்கும்போது Apple Music-இலிருந்து நகரும் ஆல்பம் அட்டைப்படங்களைக் காட்டும். அதிகச் சேமிப்பிடத்தையும் தரவையும் பயன்படுத்தும்.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">PC பயனர்</string>
     <string name="peek_listen_together_ios_user">iPhone பயனர்</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone-இல், வீடியோவின் H.264 பதிப்பை YouTube வழங்கினால் மட்டுமே இது செயல்படும். பல வீடியோக்களில் அது இல்லாததால், இது பெரும்பாலும் செயல்படாமல் இருக்கும். அதிகபட்சம் 720p.</string>
     <string name="peek_podcast_captions">வசன வரிகள்</string>

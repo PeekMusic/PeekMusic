@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Du kan ikkje lytte med hos %1$s akkurat no</string>
     <string name="peek_party_listening_ended">%1$s deler ikkje lenger. Du lyttar åleine igjen.</string>
     <string name="peek_party_failed">Det gjekk ikkje. Prøv igjen.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Kva heiter du?</string>
+    <string name="peek_party_name_hint">Venene dine og alle på festen ser det.</string>
     <string name="peek_party_switch_message">Du er på ein fest. Vil du forlate han og bli med %1$s?</string>
     <string name="peek_party_guest_title">Slutte å lytte med?</string>
     <string name="peek_party_guest_message">Du høyrer det venen din spelar. Slutt å lytte med for å spele din eigen musikk.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">Av</string>
     <string name="peek_youtube_canvas_desktop_hint">Krev meir yting på datamaskina, særleg over 480p. Viss videoen hakkar, vel ein lågare kvalitet.</string>
     <string name="peek_animated_covers_desktop_desc">Vis levande albumomslag frå Apple Music når dei finst. Brukar meir lagringsplass og data.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">PC-brukar</string>
     <string name="peek_listen_together_ios_user">iPhone-brukar</string>
     <string name="peek_youtube_canvas_ios_hint">På iPhone fungerer dette berre når YouTube tilbyr ein H.264-versjon av videoen. Mange videoar manglar han, så det blir ofte ståande av. Opptil 720p.</string>
     <string name="peek_podcast_captions">Undertekstar</string>

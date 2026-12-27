@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Şu anda %1$s ile birlikte dinleyemezsiniz</string>
     <string name="peek_party_listening_ended">%1$s paylaşmayı bıraktı. Yeniden kendi başınıza dinliyorsunuz.</string>
     <string name="peek_party_failed">Bu işe yaramadı. Tekrar deneyin.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Adınız nedir?</string>
+    <string name="peek_party_name_hint">Arkadaşlarınız ve partideki herkes bu adı görür.</string>
     <string name="peek_party_switch_message">Bir partidesiniz. Ayrılıp %1$s kişisine katılmak ister misiniz?</string>
     <string name="peek_party_guest_title">Birlikte dinleme bırakılsın mı?</string>
     <string name="peek_party_guest_message">Arkadaşınızın çaldıklarını duyuyorsunuz. Kendi müziğinizi çalmak için birlikte dinlemeyi bırakın.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">Kapalı</string>
     <string name="peek_youtube_canvas_desktop_hint">Masaüstünde, özellikle 480p üzerinde daha fazla işlem gücü gerekir. Video takılırsa daha düşük bir kalite seçin.</string>
     <string name="peek_animated_covers_desktop_desc">Varsa Apple Music'ten hareketli albüm kapaklarını gösterir. Daha fazla depolama ve veri kullanır.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Bilgisayar kullanıcısı</string>
     <string name="peek_listen_together_ios_user">iPhone kullanıcısı</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone'da yalnızca YouTube videonun H.264 sürümünü sunduğunda çalışır. Birçok videoda bu yoktur, bu yüzden genellikle kapalı kalır. 720p'ye kadar.</string>
     <string name="peek_podcast_captions">Altyazılar</string>

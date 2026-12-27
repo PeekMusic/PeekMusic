@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Vous ne pouvez pas écouter avec %1$s pour le moment</string>
     <string name="peek_party_listening_ended">%1$s a arrêté le partage. Vous écoutez à nouveau de votre côté.</string>
     <string name="peek_party_failed">Cela n'a pas fonctionné. Réessayez.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Comment vous appelez-vous ?</string>
+    <string name="peek_party_name_hint">Vos amis et toutes les personnes de la soirée voient ce nom.</string>
     <string name="peek_party_switch_message">Vous êtes dans une soirée. La quitter et rejoindre %1$s ?</string>
     <string name="peek_party_guest_title">Arrêter l'écoute en direct ?</string>
     <string name="peek_party_guest_message">Vous entendez la musique d'une autre personne. Pour écouter la vôtre, arrêtez l'écoute en direct.</string>
@@ -256,6 +259,8 @@
     <string name="peek_lyrics_view_off">Désactivé</string>
     <string name="peek_youtube_canvas_desktop_hint">Demande plus de puissance sur ordinateur, surtout au-delà de 480p. Si la vidéo saccade, choisissez une qualité inférieure.</string>
     <string name="peek_animated_covers_desktop_desc">Affiche les pochettes animées d'Apple Music lorsqu'elles sont disponibles. Consomme plus d'espace de stockage et de données.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Utilisateur PC</string>
     <string name="peek_listen_together_ios_user">Utilisateur iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Sur iPhone, cela ne fonctionne que si YouTube propose une version H.264 de la vidéo, ce qui manque à beaucoup de vidéos, donc c'est souvent désactivé. Jusqu'à 720p.</string>
     <string name="peek_podcast_captions">Sous-titres</string>

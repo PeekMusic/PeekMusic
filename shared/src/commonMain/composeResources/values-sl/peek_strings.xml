@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Skupno poslušanje trenutno ni mogoče: %1$s</string>
     <string name="peek_party_listening_ended">%1$s ne deli več glasbe. Spet poslušaš po svoje.</string>
     <string name="peek_party_failed">Ni uspelo. Poskusi znova.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Kako ti je ime?</string>
+    <string name="peek_party_name_hint">Ime vidijo tvoji prijatelji in vsi na zabavi.</string>
     <string name="peek_party_switch_message">Si na zabavi. Jo želiš zapustiti in se pridružiti: %1$s?</string>
     <string name="peek_party_guest_title">Končam skupno poslušanje?</string>
     <string name="peek_party_guest_message">Slišiš, kar predvaja druga oseba. Za predvajanje svoje glasbe končaj skupno poslušanje.</string>
@@ -260,6 +263,8 @@
     <string name="peek_lyrics_view_off">Izklopljeno</string>
     <string name="peek_youtube_canvas_desktop_hint">Na računalniku zahteva več zmogljivosti, zlasti nad 480p. Če se video zatika, izberi nižjo kakovost.</string>
     <string name="peek_animated_covers_desktop_desc">Prikaže animirane naslovnice albumov iz Apple Music, ko so na voljo. Porabi več prostora in podatkov.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Uporabnik računalnika</string>
     <string name="peek_listen_together_ios_user">Uporabnik iPhona</string>
     <string name="peek_youtube_canvas_ios_hint">Na iPhonu deluje samo, če YouTube ponuja različico videa H.264. Veliko videov je nima, zato pogosto ostane izklopljeno. Do 720p.</string>
     <string name="peek_podcast_captions">Podnapisi</string>

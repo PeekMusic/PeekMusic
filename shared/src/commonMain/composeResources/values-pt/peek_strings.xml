@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Não é possível ouvir com %1$s neste momento</string>
     <string name="peek_party_listening_ended">%1$s deixou de partilhar. Está novamente a ouvir por sua conta.</string>
     <string name="peek_party_failed">Não resultou. Tente novamente.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Como se chama?</string>
+    <string name="peek_party_name_hint">Os seus amigos e todos na festa veem este nome.</string>
     <string name="peek_party_switch_message">Está numa festa. Quer sair e juntar-se a %1$s?</string>
     <string name="peek_party_guest_title">Deixar de ouvir em direto?</string>
     <string name="peek_party_guest_message">Está a ouvir a música de outra pessoa. Para ouvir a sua, deixe de ouvir em direto.</string>
@@ -256,6 +259,8 @@
     <string name="peek_lyrics_view_off">Desativado</string>
     <string name="peek_youtube_canvas_desktop_hint">No computador precisa de mais capacidade de processamento, sobretudo acima de 480p. Se o vídeo encravar, escolha uma qualidade mais baixa.</string>
     <string name="peek_animated_covers_desktop_desc">Mostra capas animadas do Apple Music quando disponíveis. Usa mais armazenamento e dados.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Utilizador de PC</string>
     <string name="peek_listen_together_ios_user">Utilizador de iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">No iPhone só funciona quando o YouTube oferece uma versão H.264 do vídeo, o que falta em muitos vídeos, por isso fica muitas vezes desativado. Até 720p.</string>
     <string name="peek_podcast_captions">Legendas</string>

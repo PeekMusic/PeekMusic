@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Wspólne słuchanie nie jest teraz możliwe: %1$s</string>
     <string name="peek_party_listening_ended">%1$s już nie udostępnia muzyki. Znowu słuchasz samodzielnie.</string>
     <string name="peek_party_failed">Nie udało się. Spróbuj ponownie.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Jak masz na imię?</string>
+    <string name="peek_party_name_hint">Widzą je Twoi znajomi i wszyscy na imprezie.</string>
     <string name="peek_party_switch_message">Jesteś na imprezie. Opuścić ją i dołączyć do: %1$s?</string>
     <string name="peek_party_guest_title">Zakończyć wspólne słuchanie?</string>
     <string name="peek_party_guest_message">Słyszysz to, co odtwarza druga osoba. Aby włączyć własną muzykę, zakończ wspólne słuchanie.</string>
@@ -260,6 +263,8 @@
     <string name="peek_lyrics_view_off">Wył.</string>
     <string name="peek_youtube_canvas_desktop_hint">Na komputerze wymaga więcej mocy, zwłaszcza powyżej 480p. Jeśli film się zacina, wybierz niższą jakość.</string>
     <string name="peek_animated_covers_desktop_desc">Pokazuje ruchome okładki z Apple Music, gdy są dostępne. Zużywa więcej miejsca i danych.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Użytkownik komputera</string>
     <string name="peek_listen_together_ios_user">Użytkownik iPhone'a</string>
     <string name="peek_youtube_canvas_ios_hint">Na iPhonie działa to tylko wtedy, gdy YouTube udostępnia wersję filmu w H.264. Wiele filmów jej nie ma, więc często pozostaje wyłączone. Do 720p.</string>
     <string name="peek_podcast_captions">Napisy</string>

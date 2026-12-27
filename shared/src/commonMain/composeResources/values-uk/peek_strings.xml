@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Зараз не можна слухати разом із %1$s</string>
     <string name="peek_party_listening_ended">%1$s більше не ділиться музикою. Ви знову слухаєте самі.</string>
     <string name="peek_party_failed">Не вийшло. Спробуйте ще раз.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Як вас звати?</string>
+    <string name="peek_party_name_hint">Це ім’я бачать ваші друзі та всі на вечірці.</string>
     <string name="peek_party_switch_message">Ви на вечірці. Залишити її та приєднатися до %1$s?</string>
     <string name="peek_party_guest_title">Більше не слухати разом?</string>
     <string name="peek_party_guest_message">Ви чуєте те, що вмикає ваш друг. Щоб слухати свою музику, припиніть слухати разом.</string>
@@ -260,6 +263,8 @@
     <string name="peek_lyrics_view_off">Вимк.</string>
     <string name="peek_youtube_canvas_desktop_hint">На комп'ютері потребує більше ресурсів, особливо понад 480p. Якщо відео підгальмовує, виберіть нижчу якість.</string>
     <string name="peek_animated_covers_desktop_desc">Показує анімовані обкладинки з Apple Music, якщо вони є. Займає більше місця й трафіку.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Користувач ПК</string>
     <string name="peek_listen_together_ios_user">Користувач iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">На iPhone це працює, лише якщо YouTube пропонує версію відео в H.264. Багато відео її не мають, тому функція часто залишається вимкненою. До 720p.</string>
     <string name="peek_podcast_captions">Субтитри</string>

@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Nu poți asculta împreună cu %1$s acum</string>
     <string name="peek_party_listening_ended">%1$s nu mai distribuie. Asculți din nou pe cont propriu.</string>
     <string name="peek_party_failed">Nu a funcționat. Încearcă din nou.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Cum te cheamă?</string>
+    <string name="peek_party_name_hint">Numele îl văd prietenii tăi și toți cei de la petrecere.</string>
     <string name="peek_party_switch_message">Ești la o petrecere. O părăsești și intri la %1$s?</string>
     <string name="peek_party_guest_title">Oprești ascultarea live?</string>
     <string name="peek_party_guest_message">Auzi muzica altei persoane. Ca să o asculți pe a ta, oprește ascultarea live.</string>
@@ -256,6 +259,8 @@
     <string name="peek_lyrics_view_off">Dezactivat</string>
     <string name="peek_youtube_canvas_desktop_hint">Pe desktop are nevoie de mai multă putere, mai ales peste 480p. Dacă videoclipul se blochează, alege o calitate mai mică.</string>
     <string name="peek_animated_covers_desktop_desc">Afișează coperte animate din Apple Music când sunt disponibile. Folosește mai mult spațiu și mai multe date.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Utilizator PC</string>
     <string name="peek_listen_together_ios_user">Utilizator iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Pe iPhone funcționează doar dacă YouTube oferă o versiune H.264 a videoclipului. Multe videoclipuri nu o au, așa că adesea rămâne dezactivat. Până la 720p.</string>
     <string name="peek_podcast_captions">Subtitrări</string>

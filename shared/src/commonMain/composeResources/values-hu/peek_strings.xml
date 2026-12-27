@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Most nem hallgathatod vele együtt: %1$s</string>
     <string name="peek_party_listening_ended">%1$s már nem osztja meg a zenéjét. Újra egyedül hallgatod a zenét.</string>
     <string name="peek_party_failed">Ez nem sikerült. Próbáld újra.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Hogy hívnak?</string>
+    <string name="peek_party_name_hint">A barátaid és a buliban mindenki látja.</string>
     <string name="peek_party_switch_message">Egy buliban vagy. Kilépsz belőle, és csatlakozol hozzá: %1$s?</string>
     <string name="peek_party_guest_title">Befejezed a közös hallgatást?</string>
     <string name="peek_party_guest_message">Azt hallod, amit a barátod játszik le. A saját zenédhez fejezd be a közös hallgatást.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">Ki</string>
     <string name="peek_youtube_canvas_desktop_hint">Számítógépen több teljesítményt igényel, főleg 480p felett. Ha a videó akad, válassz alacsonyabb minőséget.</string>
     <string name="peek_animated_covers_desktop_desc">Mozgó albumborítókat mutat az Apple Musicból, ha elérhetők. Több tárhelyet és adatot használ.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">PC-felhasználó</string>
     <string name="peek_listen_together_ios_user">iPhone-felhasználó</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone-on csak akkor működik, ha a YouTube kínál H.264-es verziót a videóból. Sok videónál ez hiányzik, ezért gyakran kikapcsolva marad. Legfeljebb 720p.</string>
     <string name="peek_podcast_captions">Feliratok</string>

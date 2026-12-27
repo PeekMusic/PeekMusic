@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Pašlaik nevari klausīties kopā ar %1$s</string>
     <string name="peek_party_listening_ended">%1$s vairs nedalās ar mūziku. Tu atkal klausies savu mūziku.</string>
     <string name="peek_party_failed">Tas neizdevās. Mēģini vēlreiz.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Kā tevi sauc?</string>
+    <string name="peek_party_name_hint">Vārdu redz tavi draugi un visi ballītē.</string>
     <string name="peek_party_switch_message">Tu esi ballītē. Vai pamest to un pievienoties %1$s?</string>
     <string name="peek_party_guest_title">Vai vairs neklausīties līdzi?</string>
     <string name="peek_party_guest_message">Tu dzirdi to, ko atskaņo tavs draugs. Lai atskaņotu savu mūziku, beidz klausīties līdzi.</string>
@@ -256,6 +259,8 @@
     <string name="peek_lyrics_view_off">Izslēgts</string>
     <string name="peek_youtube_canvas_desktop_hint">Datorā prasa vairāk jaudas, īpaši virs 480p. Ja video raustās, izvēlies zemāku kvalitāti.</string>
     <string name="peek_animated_covers_desktop_desc">Rāda kustīgus albumu vāciņus no Apple Music, ja tie ir pieejami. Izmanto vairāk krātuves un datu.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Datora lietotājs</string>
     <string name="peek_listen_together_ios_user">iPhone lietotājs</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone ierīcē tas darbojas tikai tad, ja YouTube piedāvā video H.264 versiju. Daudziem video tās nav, tāpēc tas bieži paliek izslēgts. Līdz 720p.</string>
     <string name="peek_podcast_captions">Subtitri</string>

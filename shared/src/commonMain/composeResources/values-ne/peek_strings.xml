@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">तपाईं अहिले %1$s सँगै सुन्न सक्नुहुन्न</string>
     <string name="peek_party_listening_ended">%1$s ले साझा गर्न छोड्नुभयो। तपाईं फेरि एक्लै सुन्दै हुनुहुन्छ।</string>
     <string name="peek_party_failed">त्यो हुन सकेन। फेरि प्रयास गर्नुहोस्।</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">तपाईंको नाम के हो?</string>
+    <string name="peek_party_name_hint">तपाईंका साथीहरू र पार्टीमा भएका सबैले यो देख्छन्।</string>
     <string name="peek_party_switch_message">तपाईं एउटा पार्टीमा हुनुहुन्छ। त्यो छोडेर %1$s सँग सामेल हुने?</string>
     <string name="peek_party_guest_title">सँगै सुन्न छोड्ने?</string>
     <string name="peek_party_guest_message">तपाईंको साथीले बजाएको गीत तपाईं सुन्नुहुन्छ। आफ्नै संगीत बजाउन सँगै सुन्न छोड्नुहोस्।</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">बन्द</string>
     <string name="peek_youtube_canvas_desktop_hint">डेस्कटपमा, विशेष गरी 480p भन्दा माथि, बढी प्रोसेसिङ क्षमता चाहिन्छ। भिडियो अड्किएमा कम गुणस्तर छान्नुहोस्।</string>
     <string name="peek_animated_covers_desktop_desc">उपलब्ध हुँदा Apple Music का एनिमेटेड एल्बम कभरहरू देखाउनुहोस्। बढी भण्डारण र डेटा खपत हुन्छ।</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">PC प्रयोगकर्ता</string>
     <string name="peek_listen_together_ios_user">iPhone प्रयोगकर्ता</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone मा यो YouTube ले भिडियोको H.264 संस्करण उपलब्ध गराउँदा मात्र चल्छ। धेरै भिडियोमा त्यो हुँदैन, त्यसैले यो प्रायः बन्द रहन्छ। बढीमा 720p।</string>
     <string name="peek_podcast_captions">सबटाइटल</string>

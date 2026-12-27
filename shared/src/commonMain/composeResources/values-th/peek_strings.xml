@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">ฟังด้วยกันกับ %1$s ไม่ได้ในขณะนี้</string>
     <string name="peek_party_listening_ended">%1$s หยุดแชร์แล้ว ตอนนี้คุณกลับมาฟังคนเดียว</string>
     <string name="peek_party_failed">ไม่สำเร็จ ลองอีกครั้ง</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">คุณชื่ออะไร</string>
+    <string name="peek_party_name_hint">เพื่อนของคุณและทุกคนในปาร์ตี้จะเห็นชื่อนี้</string>
     <string name="peek_party_switch_message">คุณอยู่ในปาร์ตี้ ออกแล้วไปเข้าร่วมกับ %1$s ไหม</string>
     <string name="peek_party_guest_title">หยุดฟังด้วยกันไหม</string>
     <string name="peek_party_guest_message">คุณกำลังฟังเพลงที่เพื่อนเล่น หากต้องการเล่นเพลงของคุณเอง ให้หยุดฟังด้วยกัน</string>
@@ -248,6 +251,8 @@
     <string name="peek_lyrics_view_off">ปิด</string>
     <string name="peek_youtube_canvas_desktop_hint">บนคอมพิวเตอร์ต้องใช้ประสิทธิภาพมากขึ้น โดยเฉพาะเกิน 480p ถ้าวิดีโอกระตุก ให้เลือกคุณภาพต่ำลง</string>
     <string name="peek_animated_covers_desktop_desc">แสดงปกอัลบั้มเคลื่อนไหวจาก Apple Music เมื่อมี ใช้พื้นที่และข้อมูลมากขึ้น</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">ผู้ใช้ PC</string>
     <string name="peek_listen_together_ios_user">ผู้ใช้ iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">บน iPhone จะใช้ได้เฉพาะเมื่อ YouTube มีวิดีโอเวอร์ชัน H.264 วิดีโอจำนวนมากไม่มี จึงมักไม่แสดง สูงสุด 720p</string>
     <string name="peek_podcast_captions">คำบรรยาย</string>

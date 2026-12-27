@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Praegu ei saa kaasa kuulata: %1$s</string>
     <string name="peek_party_listening_ended">%1$s ei jaga enam muusikat. Kuulad jälle omaette.</string>
     <string name="peek_party_failed">See ei õnnestunud. Proovi uuesti.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Mis su nimi on?</string>
+    <string name="peek_party_name_hint">Seda näevad su sõbrad ja kõik peol olijad.</string>
     <string name="peek_party_switch_message">Oled peol. Kas lahkuda sealt ja liituda: %1$s?</string>
     <string name="peek_party_guest_title">Kas lõpetada kaasakuulamine?</string>
     <string name="peek_party_guest_message">Kuuled seda, mida su sõber mängib. Oma muusika mängimiseks lõpeta kaasakuulamine.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">Väljas</string>
     <string name="peek_youtube_canvas_desktop_hint">Arvutis nõuab rohkem jõudlust, eriti üle 480p. Kui video hakib, vali madalam kvaliteet.</string>
     <string name="peek_animated_covers_desktop_desc">Näitab Apple Musicu liikuvaid albumikaasi, kui need on saadaval. Kasutab rohkem salvestusruumi ja andmesidet.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Arvuti kasutaja</string>
     <string name="peek_listen_together_ios_user">iPhone'i kasutaja</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone'is töötab see ainult siis, kui YouTube pakub videost H.264 versiooni. Paljudel videotel seda pole, seega jääb see sageli välja. Kuni 720p.</string>
     <string name="peek_podcast_captions">Subtiitrid</string>
