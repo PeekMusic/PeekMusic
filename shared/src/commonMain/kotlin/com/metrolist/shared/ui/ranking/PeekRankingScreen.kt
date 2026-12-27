@@ -22,12 +22,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -70,6 +70,7 @@ import com.metrolist.shared.generated.resources.album
 import com.metrolist.shared.generated.resources.artist
 import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.back
+import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.peek_companion_title
 import com.metrolist.shared.generated.resources.peek_ranking_album_name
 import com.metrolist.shared.generated.resources.peek_ranking_album_review
@@ -79,6 +80,7 @@ import com.metrolist.shared.generated.resources.peek_ranking_artists_apart
 import com.metrolist.shared.generated.resources.peek_ranking_artists_together
 import com.metrolist.shared.generated.resources.peek_ranking_better
 import com.metrolist.shared.generated.resources.peek_ranking_comparison
+import com.metrolist.shared.generated.resources.peek_ranking_copy
 import com.metrolist.shared.generated.resources.peek_ranking_cover_page
 import com.metrolist.shared.generated.resources.peek_ranking_failed
 import com.metrolist.shared.generated.resources.peek_ranking_image_count
@@ -109,11 +111,15 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.utils.carouselScroll
+import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
@@ -132,7 +138,10 @@ enum class PeekRankingFormat(
 class PeekRankingImage(
     val name: String,
     val bitmap: ImageBitmap,
-)
+) {
+    /** [name] as the start of a file name that every system accepts. */
+    val fileName: String get() = name.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_").trim().take(60)
+}
 
 /** The images of one or more rankings. They are drawn one at a time, because all pages of a long ranking would not fit in memory. */
 class PeekRankingImages internal constructor(
@@ -143,10 +152,15 @@ class PeekRankingImages internal constructor(
     suspend fun image(index: Int): PeekRankingImage = render(index)
 }
 
-/** How this device saves and shares ranking images. Both throw when it did not work. */
+/**
+ * How this device passes on ranking images. All of these throw when it did not work.
+ * [save] returns false when the user changed their mind. [share] is null without a share menu, [copy] with one.
+ */
 class PeekRankingExport(
-    val save: suspend (PeekRankingImages) -> Unit,
-    val share: suspend (PeekRankingImages) -> Unit,
+    val save: suspend (PeekRankingImages) -> Boolean,
+    val share: (suspend (PeekRankingImages) -> Unit)? = null,
+    val copy: (suspend (PeekRankingImage) -> Unit)? = null,
+    val savedMessage: PluralStringResource = Res.plurals.peek_ranking_saved,
 )
 
 /**
@@ -179,7 +193,9 @@ internal fun PeekRankingScreen(
     var withComparison by rememberSaveable { mutableStateOf(true) }
     var format by rememberSaveable { mutableStateOf(PeekRankingFormat.JPEG) }
     var looks by rememberSaveable(stateSaver = PeekRankingLook.MapSaver) { mutableStateOf(emptyMap()) }
-    var progress by remember { mutableStateOf<Int?>(null) }
+    var isExporting by remember { mutableStateOf(false) }
+    // The image being drawn and how many there will be
+    var progress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
     val isApart = groups.size > PeekRanking.MAX_ARTISTS || (wantsApart && groups.size > 1)
     // The artists of each set of images
@@ -245,11 +261,14 @@ internal fun PeekRankingScreen(
     val shownPlan = prepared?.plan ?: plan
     val pager = rememberPagerState { shownPlan.pages.size }
 
-    fun export(saved: Boolean) {
-        val plans = sets.map { PeekRankingPlan(request(it)) }
-        val pages = plans.flatMap { plan -> plan.pages.map { plan to it } }
+    /** Draws [pages], all of them by default, for [use], which returns the message to show afterwards. */
+    fun export(
+        pages: List<Pair<PeekRankingPlan, PeekRankingPage>> =
+            sets.map { PeekRankingPlan(request(it)) }.flatMap { plan -> plan.pages.map { plan to it } },
+        use: suspend (PeekRankingImages) -> String?,
+    ) {
         val chosenFormat = format
-        progress = 0
+        isExporting = true
         scope.launch {
             val message =
                 try {
@@ -257,24 +276,19 @@ internal fun PeekRankingScreen(
                     var current: PeekRankingPrepared? = null
                     val images =
                         PeekRankingImages(pages.size, chosenFormat) { index ->
-                            progress = index + 1
+                            progress = index + 1 to pages.size
                             val (plan, page) = pages[index]
                             val ready = current?.takeIf { it.plan === plan } ?: exportStudio.prepare(plan).also { current = it }
                             val bitmap = withContext(Dispatchers.Default) { ready.renderer.render(page, chosenFormat.scale) }
                             PeekRankingImage(plan.ranking.name, bitmap)
                         }
-                    if (saved) {
-                        export.save(images)
-                        getPluralString(Res.plurals.peek_ranking_saved, pages.size, pages.size)
-                    } else {
-                        export.share(images)
-                        null
-                    }
+                    use(images)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
                     getString(Res.string.peek_ranking_failed)
                 } finally {
+                    isExporting = false
                     progress = null
                 }
             if (message != null) snackbar.showSnackbar(message)
@@ -378,22 +392,48 @@ internal fun PeekRankingScreen(
                     Modifier.fillMaxWidth().padding(top = MdSpacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs),
                 ) {
-                    val enabled = prepared != null && progress == null
+                    val enabled = prepared != null && !isExporting
                     FilledTonalButton(
-                        onClick = { export(saved = true) },
+                        onClick = {
+                            export { images ->
+                                if (export.save(images)) getPluralString(export.savedMessage, images.count, images.count) else null
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                         enabled = enabled,
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         ButtonContent(MetrolistIcons.Filled.Download, stringResource(Res.string.save))
                     }
-                    Button(
-                        onClick = { export(saved = false) },
-                        modifier = Modifier.weight(1f),
-                        enabled = enabled,
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        ButtonContent(MetrolistIcons.Filled.Share, stringResource(Res.string.share))
+                    export.share?.let { share ->
+                        Button(
+                            onClick = {
+                                export { images ->
+                                    share(images)
+                                    null
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            enabled = enabled,
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            ButtonContent(MetrolistIcons.Filled.Share, stringResource(Res.string.share))
+                        }
+                    }
+                    export.copy?.let { copy ->
+                        Button(
+                            onClick = {
+                                export(listOfNotNull(shownPlan.pages.getOrNull(pager.currentPage)?.let { shownPlan to it })) { images ->
+                                    copy(images.image(0))
+                                    getString(Res.string.copied)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            enabled = enabled,
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            ButtonContent(MetrolistIcons.Filled.ContentCopy, stringResource(Res.string.peek_ranking_copy))
+                        }
                     }
                 }
             }
@@ -405,7 +445,7 @@ internal fun PeekRankingScreen(
                 ) {
                     PagePreview(pager, shownPlan.pages, prepared?.renderer, Modifier.weight(1f))
                     Column(Modifier.width(360.dp)) {
-                        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { options() }
+                        Column(Modifier.weight(1f, fill = false).verticalScrollWithDrag(rememberScrollState())) { options() }
                         buttons()
                     }
                 }
@@ -413,11 +453,11 @@ internal fun PeekRankingScreen(
                 Column(Modifier.fillMaxSize().padding(start = MdSpacing.sm, end = MdSpacing.sm, bottom = bottom)) {
                     // Stays in view while the options scroll, but leaves its place to the keyboard
                     if (!isTyping) PagePreview(pager, shownPlan.pages, prepared?.renderer, Modifier.heightIn(max = previewHeight))
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { options() }
+                    Column(Modifier.weight(1f).verticalScrollWithDrag(rememberScrollState())) { options() }
                     if (!isTyping) buttons()
                 }
             }
-            progress?.let { done ->
+            progress?.let { (drawn, total) ->
                 Column(
                     Modifier
                         .align(Alignment.Center)
@@ -428,7 +468,7 @@ internal fun PeekRankingScreen(
                     verticalArrangement = Arrangement.spacedBy(MdSpacing.xs),
                 ) {
                     ContainedLoadingIndicator()
-                    Text("$done / $imageCount", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Text("$drawn / $total", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = bottom + 56.dp))
@@ -457,7 +497,13 @@ private fun PagePreview(
     modifier: Modifier,
 ) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        HorizontalPager(state, Modifier.weight(1f, fill = false), pageSpacing = MdSpacing.sm) { index ->
+        val fling = PagerDefaults.flingBehavior(state)
+        HorizontalPager(
+            state,
+            Modifier.weight(1f, fill = false).carouselScroll(state, fling),
+            pageSpacing = MdSpacing.sm,
+            flingBehavior = fling,
+        ) { index ->
             val description = stringResource(Res.string.peek_ranking_page, index + 1, pages.size)
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
@@ -484,13 +530,35 @@ private fun PagePreview(
             }
         }
         if (pages.size > 1) {
-            Text(
-                "${state.currentPage + 1} / ${pages.size}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = MdSpacing.xs),
-            )
+            Row(Modifier.padding(top = MdSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                // A finger swipes, but a mouse needs something to click
+                if (isDesktop) PageButton(MetrolistIcons.AutoMirrored.Filled.KeyboardArrowLeft, state, pages.size, step = -1)
+                Text(
+                    "${state.currentPage + 1} / ${pages.size}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (isDesktop) PageButton(MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight, state, pages.size, step = 1)
+            }
         }
+    }
+}
+
+@Composable
+private fun PageButton(
+    icon: ImageVector,
+    state: PagerState,
+    count: Int,
+    step: Int,
+) {
+    val scope = rememberCoroutineScope()
+    val target = state.currentPage + step
+    IconButton(
+        onClick = { scope.launch { state.animateScrollToPage(target) } },
+        enabled = target in 0 until count,
+        shapes = IconButtonDefaults.shapes(),
+    ) {
+        Icon(icon, contentDescription = stringResource(Res.string.peek_ranking_page, target + 1, count))
     }
 }
 

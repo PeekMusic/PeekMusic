@@ -440,6 +440,13 @@
         <item quantity="one">Image saved to your gallery</item>
         <item quantity="other">%1$d images saved to your gallery</item>
     </plurals>
+    <!-- Translators: The same on a computer, where the pictures go into a folder the user picked. -->
+    <plurals name="peek_ranking_saved_files">
+        <item quantity="one">Image saved</item>
+        <item quantity="other">%1$d images saved</item>
+    </plurals>
+    <!-- Translators: Button that copies the shown picture, to paste it into another app. -->
+    <string name="peek_ranking_copy">Copy image</string>
     <string name="peek_ranking_failed">The images could not be created. Try again.</string>
     <!-- Translators: Legend in the picture: what a rating stands for on Music Companion. Keep these short. The numbers are ratings. -->
     <string name="peek_ranking_legend_1">1-2 Never again</string>
