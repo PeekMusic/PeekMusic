@@ -109,6 +109,11 @@ object PeekCompanion {
     /** Every rated song, best first, for the page with all ratings; null until [loadRatings] ran. */
     val ratings: StateFlow<List<PeekCompanionApi.RatedSong>?> = _ratings.asStateFlow()
 
+    private val _ratedAlbums = MutableStateFlow<List<PeekCompanionApi.RatedAlbum>?>(null)
+
+    /** The releases the rated songs are on; null until [loadRatedAlbums] ran or if Music Companion does not know them. */
+    val ratedAlbums: StateFlow<List<PeekCompanionApi.RatedAlbum>?> = _ratedAlbums.asStateFlow()
+
     private fun storedAccount(): Account? {
         val settings = Settings.shared
         if (settings.peekCompanionToken.isBlank()) return null
@@ -239,6 +244,7 @@ object PeekCompanion {
         if (!now.canRate) {
             matchMutex.withLock { matches.clear() }
             _ratings.value = null
+            _ratedAlbums.value = null
         }
         _revision.value++
         playlistsWake.trySend(Unit)
@@ -264,6 +270,7 @@ object PeekCompanion {
         settings.peekCompanionHistoryCursor = -1L
         matches.clear()
         _ratings.value = null
+        _ratedAlbums.value = null
         _account.value = null
         _revision.value++
         playlistsWake.trySend(Unit)
@@ -343,6 +350,12 @@ object PeekCompanion {
         if (_account.value?.canRate != true) return false
         _ratings.value = ratedSongs(0.0) ?: return false
         return true
+    }
+
+    /** Loads [ratedAlbums] again and keeps the old ones when Music Companion could not be asked. */
+    suspend fun loadRatedAlbums() {
+        if (_account.value?.canRate != true) return
+        request { api.ratedAlbums(Settings.shared.peekCompanionToken) }?.let { _ratedAlbums.value = it }
     }
 
     private fun updateRatings(

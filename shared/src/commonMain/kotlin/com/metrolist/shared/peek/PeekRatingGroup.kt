@@ -38,13 +38,48 @@ class PeekRatingGroup(
                     PeekRatingGroup(id, song.artists[index], song.artistImageUrls.getOrNull(index), entries.map { it.first })
                 }.filter { it.count > 0 }
 
-        /** Songs that only came out as a single belong to no album. */
-        fun byAlbum(rated: List<PeekCompanionApi.RatedSong>): List<PeekRatingGroup> =
-            rated
-                .filter { it.albumId != null && it.album != null && it.albumType != "single" }
-                .groupBy { it.albumId.orEmpty() }
-                .map { (id, songs) ->
-                    PeekRatingGroup(id, songs.first().album.orEmpty(), songs.firstNotNullOfOrNull { it.imageUrl }, songs)
+        /**
+         * The albums and EPs with all rated songs on them, as [albums] lists them. Without that list, which an older Music
+         * Companion does not have, each song is only on the album it came with.
+         */
+        fun byAlbum(
+            rated: List<PeekCompanionApi.RatedSong>,
+            albums: List<PeekCompanionApi.RatedAlbum>?,
+            withSingles: Boolean = false,
+        ): List<PeekRatingGroup> {
+            if (albums == null) {
+                return rated
+                    .filter { it.albumId != null && it.album != null && (withSingles || it.albumType != "single") }
+                    .groupBy { it.albumId.orEmpty() }
+                    .map { (id, songs) ->
+                        PeekRatingGroup(id, songs.first().album.orEmpty(), songs.firstNotNullOfOrNull { it.imageUrl }, songs)
+                    }.filter { it.count > 0 }
+            }
+            val byId = rated.associateBy { it.songId }
+            return albums
+                .filter { withSingles || it.type != "single" }
+                .map { album ->
+                    val songs =
+                        album.songs.mapNotNull { track ->
+                            byId[track.songId]?.let {
+                                it.copy(
+                                    album = album.title,
+                                    albumId = album.id,
+                                    albumType = album.type,
+                                    discNumber = track.discNumber,
+                                    trackNumber = track.trackNumber,
+                                    imageUrl = album.imageUrl ?: it.imageUrl,
+                                )
+                            }
+                        }
+                    PeekRatingGroup(album.id, album.title, album.imageUrl ?: songs.firstNotNullOfOrNull { it.imageUrl }, songs)
                 }.filter { it.count > 0 }
+                // Stores sell one album in several versions; those with the same songs are listed once
+                .groupBy { group -> group.name.lowercase().replace(VersionNote, "") to group.songs.mapTo(mutableSetOf()) { it.songId } }
+                .values
+                .map { versions -> versions.minBy { it.name.length } }
+        }
+
+        private val VersionNote = Regex("""\s*[(\[][^)\]]*\b(version|ver|edition)\b[^)\]]*[)\]]\s*$""")
     }
 }
