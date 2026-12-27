@@ -41,6 +41,7 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
         SharedListenTogetherScreen(
             manager = manager,
             initialRoomCode = DesktopNavigation.listenTogetherRoomCode,
+            onInvitationHandled = { DesktopNavigation.listenTogetherRoomCode = null }, // PeekMusic
             onNavigateBack = null,
             onNavigateToSettings = { showSettings = true },
             onCopyText = { _, text -> AppState.copyToClipboard(text) },

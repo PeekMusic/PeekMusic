@@ -18,8 +18,9 @@ internal fun desktopMediaControls(
     isLiveStream: Boolean,
     repeatMode: RepeatMode,
     autoLoadMore: Boolean,
+    pausesHere: Boolean = false, // PeekMusic
 ): DesktopMediaControls {
-    if (!hasTrack || loading || guest) return DesktopMediaControls()
+    if (!hasTrack || loading || guest) return DesktopMediaControls(playPause = hasTrack && guest && pausesHere)
     return DesktopMediaControls(
         playPause = true,
         previous =

@@ -41,6 +41,7 @@ object MetrolistIconsOutlined {
         )
     }
 
+    // PeekMusic: reactions in a party
     val AddReaction: ImageVector by lazy {
         materialSymbol(
             name = "Outlined.AddReaction",

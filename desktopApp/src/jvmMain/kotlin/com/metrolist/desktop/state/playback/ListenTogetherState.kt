@@ -8,6 +8,9 @@ package com.metrolist.desktop.state.playback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.desktop.listentogether.DesktopListenTogetherPlayback
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.utils.AppLogger
@@ -30,6 +33,7 @@ import com.metrolist.shared.generated.resources.listen_together_suggestion_appro
 import com.metrolist.shared.generated.resources.listen_together_suggestion_rejected
 import com.metrolist.shared.generated.resources.listen_together_suggestion_submitted
 import com.metrolist.shared.generated.resources.listen_together_track_load_failed
+import com.metrolist.shared.generated.resources.peek_listen_together_desktop_user
 import com.metrolist.shared.generated.resources.scrobble_connection_failed
 import com.metrolist.shared.listentogether.ListenTogetherLogLevel
 import com.metrolist.shared.listentogether.ListenTogetherLogger
@@ -43,6 +47,8 @@ import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.WindowsTrustStore
+import com.metrolist.shared.peek.party.PeekRoomKind
+import com.metrolist.shared.peek.peekAccountUsername
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.XdgUtils
@@ -51,6 +57,8 @@ import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.websocket.WebSockets
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -116,6 +124,7 @@ object ListenTogetherState {
         ListenTogetherManager(
             callerScope = AppState.scope,
             httpClientProvider = ::httpClient,
+            peekPartyRooms = true, // PeekMusic
             playback = DesktopListenTogetherPlayback(),
             resolver =
                 ListenTogetherTrackResolver { track ->
@@ -146,6 +155,45 @@ object ListenTogetherState {
                     }
                 },
         )
+
+    private var roomCrossfadeMs by mutableStateOf<Long?>(null)
+
+    /** PeekMusic: how long songs overlap, 0 for not at all. In a room everyone follows the host, see [ListenTogetherManager.peekCrossfadeMs]. */
+    val crossfadeMs: Long
+        get() =
+            roomCrossfadeMs ?: if (Settings.shared.crossfadeEnabled) (Settings.shared.crossfadeDuration * 1_000f).toLong() else 0L
+
+    /** PeekMusic: a party plays songs only. A music video is another track, so it would change the song for everyone. */
+    var hidesMusicVideo by mutableStateOf(false)
+        private set
+
+    init {
+        AppState.scope.launch {
+            combine(listenTogetherManager.isInRoom, listenTogetherManager.peekRoomKind) { inRoom, kind ->
+                inRoom && kind == PeekRoomKind.PARTY
+            }.collect { hidesMusicVideo = it }
+        }
+        AppState.scope.launch {
+            combine(
+                listenTogetherManager.isInRoom,
+                listenTogetherManager.peekCrossfadeMs,
+            ) { inRoom, duration -> duration.takeIf { inRoom } }
+                .collect { roomCrossfadeMs = it }
+        }
+        AppState.scope.launch { keepUsername() }
+    }
+
+    /**
+     * PeekMusic: rooms need a name, so there is one from the start like on Android. Signing in later replaces the
+     * stand-in, but never a name the user chose.
+     */
+    private suspend fun keepUsername() {
+        val standIn = getString(Res.string.peek_listen_together_desktop_user)
+        snapshotFlow { peekAccountUsername() }.collect { account ->
+            val name = listenTogetherManager.username.value
+            if (name.isBlank() || name == standIn) listenTogetherManager.setUsername(account.ifBlank { standIn })
+        }
+    }
 
     fun suggestTrack(song: SongItem) {
         listenTogetherManager.suggestTrack(song)

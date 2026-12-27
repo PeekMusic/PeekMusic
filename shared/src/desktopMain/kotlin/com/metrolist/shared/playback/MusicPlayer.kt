@@ -1951,6 +1951,12 @@ class MusicPlayer(
 
     fun queuedOutputMs(): Long = synchronized(playerLock) { audioPlayer }.queuedOutputMs()
 
+    /** PeekMusic: where the prepared next song starts, as long as it does not play yet. */
+    fun seekNext(positionMs: Long) {
+        if (positionMs <= 0L) return
+        synchronized(playerLock) { nextPlayer?.takeUnless { it.wantsPlayback } }?.seekTo(positionMs)
+    }
+
     fun setNextVolume(level: Float) {
         synchronized(playerLock) {
             nextTransitionGain = (level / 100f).coerceIn(0f, 1f)

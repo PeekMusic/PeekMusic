@@ -3,11 +3,16 @@
 package com.metrolist.desktop.ui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -20,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -30,6 +36,7 @@ import com.metrolist.desktop.state.playback.SuggestedSongKeys
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.hide_queue
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.remove_from_queue
 import com.metrolist.shared.generated.resources.removed_from_queue
@@ -44,6 +51,9 @@ import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.PeekPartyQueueContent
+import com.metrolist.shared.ui.listentogether.peekSharedQueueRoom
 import com.metrolist.shared.ui.player.PlaylistInfo
 import com.metrolist.shared.ui.player.QueueEvent
 import com.metrolist.shared.ui.player.QueueScreen
@@ -64,6 +74,23 @@ internal fun DesktopQueueContent(
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
     modifier: Modifier = Modifier,
 ) {
+    // PeekMusic: in a party everyone sees and changes the same queue.
+    peekSharedQueueRoom()?.let { room ->
+        Surface(
+            modifier = modifier.fillMaxHeight(),
+            shape = RoundedCornerShape(16.dp),
+            color = colorScheme.surface,
+            tonalElevation = 1.dp,
+        ) {
+            Column(horizontalAlignment = Alignment.End) {
+                IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes(), modifier = Modifier.padding(4.dp)) {
+                    Icon(MetrolistIcons.Default.Close, contentDescription = stringResource(Res.string.hide_queue))
+                }
+                PeekPartyQueueContent(room, Modifier.fillMaxSize())
+            }
+        }
+        return
+    }
     val queueState by PlayerState.queue.state.collectAsState()
     val metadataRevision by SongMetadataState.revision.collectAsState()
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()

@@ -133,6 +133,8 @@ import com.metrolist.shared.ui.components.playerControlAlpha
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.PeekPartyControls
+import com.metrolist.shared.ui.listentogether.peekControlsRoom
 import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -507,6 +509,20 @@ fun PlayerTransportControls(
     iconSize: Dp = 24.dp,
     labelStyle: TextStyle = MaterialTheme.typography.titleLarge,
 ) {
+    // PeekMusic: in a party the others vote to skip, and everyone pauses just their device.
+    peekControlsRoom()?.let { room ->
+        PeekPartyControls(
+            manager = room,
+            isPlaying = isPlaying,
+            isLoading = PlayerState.isPlaybackLoading,
+            onTogglePlay = PlayerState::togglePlay,
+            onSkipPrevious = PlayerState::skipPrevious,
+            onSkipNext = PlayerState::skipNext,
+            height = minOf(buttonHeight, PEEK_PARTY_CONTROLS_MAX_HEIGHT),
+            modifier = modifier.playerControlAlpha(),
+        )
+        return
+    }
     if (Settings.shared.playerType == PlayerType.CLASSIC) {
         ClassicPlayerTransportControls(isPlaying, buttonHeight, modifier.playerControlAlpha())
     } else if (Settings.shared.playerType == PlayerType.VINTAGE) {
@@ -563,6 +579,8 @@ fun PlayerTransportControls(
         )
     }
 }
+
+private val PEEK_PARTY_CONTROLS_MAX_HEIGHT = 72.dp
 
 /** Buttons of the secondary row that move to the player menu when the row is too narrow, the last ones first. */
 private enum class SecondaryAction { SHUFFLE, REPEAT, CAST, VIDEO, SUBTITLES, FULLSCREEN }
@@ -874,10 +892,11 @@ fun PlayerCoreContent(
                         },
                     )
 
-                    if (!isListenTogetherGuest) {
+                    val peekRoom = peekControlsRoom() // PeekMusic
+                    if (!isListenTogetherGuest || peekRoom != null) {
                         Spacer(Modifier.height(if (wideControls) 24.dp * wideScale else 14.dp * scale))
 
-                        val fillWidth = isClassic || wideControls
+                        val fillWidth = isClassic || wideControls || peekRoom != null
                         val transportHeight =
                             if (wideControls) (112.dp * wideScale).coerceIn(56.dp, 136.dp) else (65.dp * scale).coerceAtLeast(52.dp)
                         val labelStyle = MaterialTheme.typography.titleLarge

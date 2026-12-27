@@ -6,7 +6,6 @@ import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
 import com.metrolist.shared.playback.playbackCrossfadeGains
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -123,10 +122,39 @@ internal class DesktopQueueTransitions(
         return promotePreparedNext(player.currentPlaybackInstanceId, startPlaying, beforePromotion)
     }
 
+    /**
+     * PeekMusic: a guest goes on to [trackId] at [positionMs] together with the host, if that song is prepared. Close enough
+     * to the end of the current song both overlap like the host's do.
+     */
+    fun startFromRemote(
+        trackId: String,
+        positionMs: Long,
+        crossfadeMs: Long,
+        beforePromotion: () -> Unit,
+    ): Boolean {
+        val token = preloadToken ?: return false
+        if (preloadSong?.id != trackId || isCrossfading || !allowed() || !hasCurrentTarget() || !player.isPreloadedNextActive(token)) {
+            return false
+        }
+        // The current song may already have ended into the next one, which then plays from its start.
+        if (player.releaseOutputHandoff()) player.seekNext(positionMs)
+        val remainingMs =
+            desktopRemainingOutputMs(player.currentPlaybackPositionMs(), player.duration.value, player.playbackSpeed.value)
+        val fades =
+            crossfadeMs > 0L && player.isPlaying.value && remainingMs in REMOTE_FADE_MIN_MS..crossfadeMs + REMOTE_FADE_SLACK_MS
+        return promotePreparedNext(
+            player.currentPlaybackInstanceId,
+            startPlaying = player.wantsPlayback || player.currentPlaybackReachedEnd,
+            beforePromotion = beforePromotion,
+            fadeOutDurationMs = minOf(remainingMs, crossfadeMs).takeIf { fades },
+        )
+    }
+
     private fun promotePreparedNext(
         instanceId: Long,
         startPlaying: Boolean? = null,
         beforePromotion: () -> Unit = {},
+        fadeOutDurationMs: Long? = null, // PeekMusic
     ): Boolean {
         val token = preloadToken
         val song = preloadSong
@@ -140,12 +168,14 @@ internal class DesktopQueueTransitions(
             preloadResource = null
             preloadJob = null
             val previousSongId = player.currentSong.value?.id
-            player.setNextVolume(100f)
+            player.setNextVolume(if (fadeOutDurationMs == null) 100f else 0f)
             if (
                 player.swapToNext(
                     token,
                     resource,
+                    initialTransitionGain = if (fadeOutDurationMs == null) 1f else 0f,
                     startPlaying = startPlaying,
+                    fadeOutDurationMs = fadeOutDurationMs,
                     beforeResume = {
                         queue.getNext()
                         player.setCurrentSong(song)
@@ -180,7 +210,7 @@ internal class DesktopQueueTransitions(
     fun nearEnd(
         next: SongItem,
         gapless: Boolean,
-        fadeDurationMs: Long = (Settings.shared.crossfadeDuration * 1_000f).toLong(),
+        fadeDurationMs: Long,
     ) {
         queueChanged()
         if (!allowed()) return
@@ -193,9 +223,9 @@ internal class DesktopQueueTransitions(
         targetKey = target.key
         targetSongId = target.song.id
         val videoId = player.currentPlaybackResource.value?.videoId ?: player.currentSong.value?.id
-        // PeekMusic: no crossfade in a PeekParty; guests would hear the old song while the host already plays the next.
-        val inPeekParty = ListenTogetherState.listenTogetherManager.isInRoom.value
-        val crossfades = !gapless && Settings.shared.crossfadeEnabled && !inPeekParty && fadeDurationMs > 0L
+        // PeekMusic: in a room everyone follows the host's crossfade, and only the host starts it.
+        val crossfades = !gapless && ListenTogetherState.crossfadeMs > 0L && fadeDurationMs > 0L
+        val startsFade = !ListenTogetherState.listenTogetherManager.isGuestPlaybackLocked
         preloadInstanceId = instanceId
         preloadJob =
             scope.launch {
@@ -222,7 +252,9 @@ internal class DesktopQueueTransitions(
                 preloadSong = next
                 preloadResource = resource
                 preloadToken = token
-                if (crossfades) {
+                if (crossfades && !startsFade) {
+                    return@launch // PeekMusic
+                } else if (crossfades) {
                     crossfadeJob = launch { crossfade(next, resource, token, fadeDurationMs) }
                 } else {
                     player.allowContinuousTransition(token)
@@ -396,6 +428,10 @@ internal class DesktopQueueTransitions(
         }
     }
 }
+
+// PeekMusic: a guest that is a little behind the host still has more than the crossfade left.
+private const val REMOTE_FADE_MIN_MS = 500L
+private const val REMOTE_FADE_SLACK_MS = 1_500L
 
 internal fun desktopRemainingOutputMs(
     positionMs: Long,

@@ -328,7 +328,12 @@ class MusicQueue {
     fun replaceUpcomingQueue(songs: List<SongItem>) {
         val prefix = displayedEntries.take((_currentIndex.value + 1).coerceAtLeast(0))
         val retained = prefix.toSet()
-        val entries = songs.filterNot { it.isUnavailable }.map { Entry(nextEntryKey++, it) }
+        // PeekMusic: a song that stays in its place keeps its entry, so a player that prepared it does not start over.
+        val upcoming = displayedEntries.drop(prefix.size)
+        val entries =
+            songs.filterNot { it.isUnavailable }.mapIndexed { index, song ->
+                upcoming.getOrNull(index)?.takeIf { it.song == song } ?: Entry(nextEntryKey++, song)
+            }
         displayedEntries = prefix + entries
         originalEntries = originalEntries.filter { it in retained } + entries
         playedEntryKeys.retainAll(retained.mapTo(mutableSetOf()) { it.key })
