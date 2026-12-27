@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -125,6 +126,11 @@ sealed interface PeekPartyEvent {
     data object Failed : PeekPartyEvent
 }
 
+/** Something the user wants to do in PeekParty that waits for their name, see [PeekPartyManager.answerName]. */
+class PeekNameRequest internal constructor(
+    internal val proceed: () -> Unit,
+)
+
 /**
  * PeekParty's two ways to hear music together: friends listen in on one person, or everyone is in a party. Rooms and
  * playback sync stay in [ListenTogetherManager]; this decides when to open, join and leave them.
@@ -170,6 +176,10 @@ class PeekPartyManager(
 
     /** Listeners who would like a party with this user. */
     val partyRequests: StateFlow<List<PeekPartyRequest>> = _partyRequests.asStateFlow()
+    private val _nameRequest = MutableStateFlow<PeekNameRequest?>(null)
+
+    /** Set while the user has to enter a name: rooms need one, and it can be cleared in the settings. */
+    val nameRequest: StateFlow<PeekNameRequest?> = _nameRequest.asStateFlow()
     private val _events = MutableSharedFlow<PeekPartyEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<PeekPartyEvent> = _events.asSharedFlow()
 
@@ -198,7 +208,11 @@ class PeekPartyManager(
                 friends.setListeningStatus(status)
             }
         }
-        scope.launch { friends.listenRequests.collect { launch { openForListeners() } } }
+        scope.launch {
+            friends.listenRequests.collect {
+                if (isSharing.value && _nameRequest.value == null) withName { scope.launch { openForListeners() } }
+            }
+        }
         scope.launch {
             rooms.filterNotNull().collectLatest { room ->
                 coroutineScope {
@@ -234,8 +248,24 @@ class PeekPartyManager(
         _shareListening.value = share
     }
 
+    /** Runs [action] once the user has a name. Without a room manager there is nothing to ask, it starts with one. */
+    private fun withName(action: () -> Unit) {
+        val name = rooms.value?.username?.value
+        if (name == null || name.isNotBlank()) action() else _nameRequest.value = PeekNameRequest(action)
+    }
+
+    /** Goes on with what waited for [name]; a blank one drops it. */
+    fun answerName(name: String) {
+        val request = _nameRequest.getAndUpdate { null } ?: return
+        if (name.isBlank()) return
+        rooms.value?.setUsername(name)
+        request.proceed()
+    }
+
     /** Listens in on a friend. Leaves another person's listening room first; the caller asks before leaving a party. */
-    fun listenTo(friendCode: String) {
+    fun listenTo(friendCode: String) = withName { listenWithName(friendCode) }
+
+    private fun listenWithName(friendCode: String) {
         cancelListenTo()
         _waitingForFriend.value = friendCode
         listenJob =
@@ -278,15 +308,21 @@ class PeekPartyManager(
         return room.joinRoom(roomCode)
     }
 
-    fun joinParty(roomCode: String) {
-        cancelListenTo()
-        scope.launch { if (!join(roomCode)) _events.tryEmit(PeekPartyEvent.Failed) }
-    }
+    fun joinParty(roomCode: String) =
+        withName {
+            cancelListenTo()
+            scope.launch { if (!join(roomCode)) _events.tryEmit(PeekPartyEvent.Failed) }
+        }
 
     /** Starts a party and invites [invited]. People who listen in on this user come along. */
     fun startParty(
         invited: Collection<String> = emptyList(),
         filler: PeekPartyFiller = PeekPartyFiller.OwnQueue,
+    ) = withName { startWithName(invited, filler) }
+
+    private fun startWithName(
+        invited: Collection<String>,
+        filler: PeekPartyFiller,
     ) {
         cancelListenTo()
         scope.launch {
