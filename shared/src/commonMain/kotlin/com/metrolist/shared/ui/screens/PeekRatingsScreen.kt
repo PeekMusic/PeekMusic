@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -77,6 +78,7 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.peek_companion_unavailable
 import com.metrolist.shared.generated.resources.peek_library_cover_ratings
+import com.metrolist.shared.generated.resources.peek_ranking_create
 import com.metrolist.shared.generated.resources.peek_ratings_average
 import com.metrolist.shared.generated.resources.peek_ratings_bar_description
 import com.metrolist.shared.generated.resources.peek_ratings_empty
@@ -129,6 +131,8 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.listState
+import com.metrolist.shared.ui.ranking.PeekRankingExport
+import com.metrolist.shared.ui.ranking.PeekRankingScreen
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -171,6 +175,7 @@ fun PeekRatingsScreen(
     modifier: Modifier = Modifier,
     onNavigateBack: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    rankingExport: PeekRankingExport? = null,
 ) {
     val playback = LocalPlaybackController.current
     val ratings by PeekCompanion.ratings.collectAsState()
@@ -180,6 +185,7 @@ fun PeekRatingsScreen(
     var view by rememberSaveable { mutableStateOf(PeekRatingsView.SONGS) }
     var openGroupId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    var makingImage by rememberSaveable { mutableStateOf(false) }
     var rating by remember { mutableStateOf<PeekCompanionApi.RatedSong?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val title = stringResource(Res.string.peek_ratings_title)
@@ -224,6 +230,18 @@ fun PeekRatingsScreen(
             view = it
             query = ""
         }
+    }
+
+    if (makingImage && openGroup != null && rankingExport != null) {
+        PeekRankingScreen(
+            group = openGroup,
+            isAlbum = view == PeekRatingsView.ALBUMS,
+            export = rankingExport,
+            onNavigateBack = { makingImage = false },
+            modifier = modifier,
+            contentPadding = contentPadding,
+        )
+        return
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -314,7 +332,20 @@ fun PeekRatingsScreen(
                                 }
                             },
                             search = {
-                                GroupPageButton(openGroup, view, songs, onArtistClick, onAlbumClick)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
+                                    if (rankingExport != null) {
+                                        FilledTonalButton(onClick = { makingImage = true }, shapes = ButtonDefaults.shapes()) {
+                                            Icon(
+                                                MetrolistIcons.Outlined.Image,
+                                                contentDescription = null,
+                                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                                            )
+                                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                                            Text(stringResource(Res.string.peek_ranking_create))
+                                        }
+                                    }
+                                    GroupPageButton(openGroup, view, songs, onArtistClick, onAlbumClick)
+                                }
                             },
                         )
                     }
