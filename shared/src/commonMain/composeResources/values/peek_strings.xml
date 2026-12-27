@@ -368,7 +368,7 @@
     <string name="peek_ranking_title">Ranking image</string>
     <!-- Translators: Title of the page where the user picks the artists for one picture, and the text below it. %1$d is the highest number of artists. -->
     <string name="peek_ranking_choose_artists">Choose artists</string>
-    <string name="peek_ranking_choose_artists_hint">Up to %1$d artists share one ranking</string>
+    <string name="peek_ranking_choose_artists_hint">Up to %1$d artists can share one ranking. With more, each gets their own.</string>
     <!-- Translators: Heading in the picture above the best rated songs of an artist. -->
     <string name="peek_ranking_top_songs">Top Songs</string>
     <!-- Translators: Heading in the picture above the songs of an album. -->
@@ -393,8 +393,46 @@
     <string name="peek_ranking_range_to">To</string>
     <!-- Translators: Switch: start with a picture that shows the cover. -->
     <string name="peek_ranking_cover_page">Cover page</string>
-    <!-- Translators: Switch: the user's Music Companion name appears on the cover page. -->
-    <string name="peek_ranking_show_name">Show my name</string>
+    <!-- Translators: Heading above the choice whose name appears on the cover page. The choices are the user's Music Companion name, a name they type, or "None". -->
+    <string name="peek_ranking_name">Name on the cover page</string>
+    <string name="peek_ranking_name_other">Other name</string>
+    <!-- Translators: Label of the text field for the name of the album in the picture. -->
+    <string name="peek_ranking_album_name">Album name in the image</string>
+    <!-- Translators: Heading above the choice whether several artists share one picture or each gets their own, and the two choices. -->
+    <string name="peek_ranking_artists">Several artists</string>
+    <string name="peek_ranking_artists_together">Together</string>
+    <string name="peek_ranking_artists_apart">Separately</string>
+    <!-- Translators: Heading above the colors the "Neon" look can glow in. -->
+    <string name="peek_ranking_neon_color">Neon color</string>
+    <!-- Translators: Read by screen readers for a color to pick. %1$d is its number. -->
+    <string name="peek_ranking_color_number">Color %1$d</string>
+    <!-- Translators: Heading above what lies behind the picture. The choices are "Automatic", one color, or the cover. -->
+    <string name="peek_ranking_background">Background</string>
+    <string name="peek_ranking_background_color">Color</string>
+    <string name="peek_ranking_background_cover">Cover</string>
+    <!-- Translators: Label of a slider for how blurred the cover in the background is. -->
+    <string name="peek_ranking_blur">Blur</string>
+    <!-- Translators: Heading in the picture above a text the user wrote about the artist or album, also the heading of the text field for it, and the hint in the empty field. -->
+    <string name="peek_ranking_thoughts">My thoughts</string>
+    <string name="peek_ranking_thoughts_hint">Appears on its own page</string>
+    <!-- Translators: Heading in the picture above other artists or albums the user rated, also the switch that adds this page. -->
+    <string name="peek_ranking_comparison">Comparison</string>
+    <!-- Translators: Labels in the picture and above the choices: something the user rated better, and something they rated worse. -->
+    <string name="peek_ranking_better">Better</string>
+    <string name="peek_ranking_worse">Worse</string>
+    <!-- Translators: Below an album to compare with. %1$s is its average rating, %2$s is "EP" or "Single". -->
+    <string name="peek_ranking_rival_type">%1$s · %2$s</string>
+    <string name="peek_ranking_type_ep">EP</string>
+    <string name="peek_ranking_type_single">Single</string>
+    <!-- Translators: Heading above the file formats, with the size and use of each. "JPEG" and "PNG" are not translated. -->
+    <string name="peek_ranking_format">File format</string>
+    <string name="peek_ranking_format_jpeg_hint">1400 × 1878, small and good for sharing</string>
+    <string name="peek_ranking_format_png_hint">2800 × 3756, full quality</string>
+    <!-- Translators: How many pictures will be saved or shared. -->
+    <plurals name="peek_ranking_image_count">
+        <item quantity="one">%1$d image</item>
+        <item quantity="other">%1$d images</item>
+    </plurals>
     <!-- Translators: Describes the preview to screen readers. %1$d is the shown picture, %2$d how many there are. -->
     <string name="peek_ranking_page">Image %1$d of %2$d</string>
     <!-- Translators: Short messages after saving or sharing the pictures. -->

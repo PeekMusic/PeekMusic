@@ -244,6 +244,7 @@ fun PeekRatingsScreen(
     if (makingImage && rankingGroups.isNotEmpty() && rankingExport != null) {
         PeekRankingScreen(
             groups = rankingGroups,
+            rivals = groups,
             isAlbum = view == PeekRatingsView.ALBUMS,
             export = rankingExport,
             onNavigateBack = { makingImage = false },

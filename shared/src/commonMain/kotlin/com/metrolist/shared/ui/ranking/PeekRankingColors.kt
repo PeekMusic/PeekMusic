@@ -73,22 +73,18 @@ internal class PeekRankingColors private constructor(
                 else -> Color(0xFFFFB4AB)
             }
 
+        /** The colors around one the user picked, with the main one of the cover as the second. */
+        fun around(
+            color: Color,
+            artwork: ImageBitmap?,
+        ): PeekRankingColors = PeekRankingColors(color.toHsl(), artwork?.let { swatches(sample(it)) }?.first?.toHsl())
+
         fun from(
             artwork: ImageBitmap?,
             edges: PeekRankingEdges?,
         ): PeekRankingColors {
-            val pixels = artwork?.toPixelMap() ?: return PeekRankingColors(DefaultSeed.toHsl(), null)
-            val sample =
-                buildList {
-                    for (row in 0 until SAMPLE_SIZE) {
-                        for (column in 0 until SAMPLE_SIZE) {
-                            val x = (column * 2 + 1) * pixels.width / (SAMPLE_SIZE * 2)
-                            val y = (row * 2 + 1) * pixels.height / (SAMPLE_SIZE * 2)
-                            add(pixels[x, y].convert(ColorSpaces.Srgb))
-                        }
-                    }
-                }
-            swatches(sample)?.let { (first, second) -> return PeekRankingColors(first.toHsl(), second?.toHsl()) }
+            if (artwork == null) return PeekRankingColors(DefaultSeed.toHsl(), null)
+            swatches(sample(artwork))?.let { (first, second) -> return PeekRankingColors(first.toHsl(), second?.toHsl()) }
             // A cover without color still gives its image a tint from its upper or lower edge
             val seed = edges?.soft()?.let { listOf(it.top, it.bottom) }?.firstOrNull { !it.isNearlyBlack() }
             return PeekRankingColors((seed ?: DefaultSeed).toHsl(), null)
@@ -250,3 +246,66 @@ internal fun Color.toHsl(): Hsl {
         }
     return Hsl(hue * 60 % 360, saturation.coerceIn(0f, 1f), lightness)
 }
+
+/** Colors evenly spread over the cover. */
+private fun sample(artwork: ImageBitmap): List<Color> {
+    val pixels = artwork.toPixelMap()
+    return List(SAMPLE_SIZE * SAMPLE_SIZE) { index ->
+        val x = (index % SAMPLE_SIZE * 2 + 1) * pixels.width / (SAMPLE_SIZE * 2)
+        val y = (index / SAMPLE_SIZE * 2 + 1) * pixels.height / (SAMPLE_SIZE * 2)
+        pixels[x, y].convert(ColorSpaces.Srgb)
+    }
+}
+
+/** Up to six background colors a cover offers: those of its edges, the most common and the strongest ones. */
+internal fun coverPalette(
+    artwork: ImageBitmap,
+    edges: PeekRankingEdges,
+): List<Color> {
+    val sample = sample(artwork).filter { it.alpha >= 0.5f }
+
+    fun Color.isNear(other: Color): Boolean {
+        val distance = listOf(red - other.red, green - other.green, blue - other.blue).sumOf { (it * it).toDouble() }
+        return distance < 0.038
+    }
+
+    fun List<Color>.different(count: Int) =
+        fold(emptyList<Color>()) { found, color ->
+            if (found.size == count || found.any { it.isNear(color) }) found else found + color
+        }
+    val common =
+        sample
+            .groupingBy { Triple((it.red * 7.9f).toInt(), (it.green * 7.9f).toInt(), (it.blue * 7.9f).toInt()) }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .map { (bucket, _) -> Color(bucket.first * 32, bucket.second * 32, bucket.third * 32) }
+
+    fun Color.strength() = maxOf(red, green, blue).let { if (it == 0f) 0f else (it - minOf(red, green, blue)) / it }
+    val strong = sample.filter { it.strength() > 0.3f && maxOf(it.red, it.green, it.blue) > 0.2f }.sortedByDescending { it.strength() }
+    return (edges.vivid().let { listOf(it.top, it.bottom) } + common.different(2) + strong.different(2)).different(6)
+}
+
+/** The colors for an image of several artists, which has no single cover to take them from. */
+internal val SharedPalette =
+    listOf(
+        0xFF1A1A2E,
+        0xFF2A2A4E,
+        0xFF1E3A5F,
+        0xFF2D4A3E,
+        0xFF3B2D4A,
+        0xFF4A2D2D,
+        0xFF2D3B4A,
+        0xFF3A2D1E,
+        0xFF4A3B2D,
+        0xFFF0C6D4,
+        0xFFC6D4F0,
+        0xFFD4F0C6,
+        0xFFF0D4C6,
+        0xFFD4C6F0,
+        0xFFC6F0D4,
+    ).map(::Color)
+
+/** Darkens a light color until white text on it can be read. */
+internal fun Color.behindWhiteText(): Color =
+    generateSequence(this) { Color(it.red * 0.9f, it.green * 0.9f, it.blue * 0.9f) }.first { it.luminance() <= 0.16f }
