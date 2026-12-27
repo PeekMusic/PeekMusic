@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.TextLayoutResult
@@ -55,6 +56,138 @@ internal class PeekRankingGlow(
         if (neon) neonTitle() else glassTitle()
     }
 
+    override fun DrawScope.drawArtists(texts: PeekRankingArtistTexts) {
+        background()
+        header()
+        val footerHeight = artistsFooter(texts)
+        val count = ranking.artists.size
+        val columns = if (count == 2 || count == 4) 2 else 3
+        val gap = if (neon) 20f else 16f
+        val size = tileSize(columns, gap, PEEK_RANKING_WIDTH - 60f, if (count == 2) 550f else 500f)
+        val rows = (count + columns - 1) / columns
+
+        val kind = this@PeekRankingGlow.texts.kind.uppercase()
+        val title =
+            if (neon) {
+                measure(kind, 28f, 900, accent, CONTENT_WIDTH, 0.16f, true, accent.copy(alpha = 0.53f), 6f)
+            } else {
+                measure(kind, 56f, 800, Color.White, CONTENT_WIDTH - 64, 0.07f)
+            }
+        val nameSize = if (neon) 20f else 28f
+        val nameColor = Color.White.copy(alpha = if (neon) 0.7f else 0.9f)
+        val name =
+            content.username?.let { measure("@$it", nameSize, if (neon) 700 else 500, nameColor, CONTENT_WIDTH - 64, monospace = neon) }
+        val padding = if (neon) 16f else 24f
+        val boxHeight = 2 * padding + title.size.height + if (name == null) 0f else 8f + name.size.height
+        val boxGap = if (neon) 24f else 16f
+        val top = (90 + PEEK_RANKING_HEIGHT - footerHeight - boxHeight - boxGap - rows * (size + gap) + gap) / 2
+        val boxWidth = maxOf(title.size.width, name?.size?.width ?: 0) + 64f
+        val box = Rect(Offset((PEEK_RANKING_WIDTH - boxWidth) / 2, top), Size(boxWidth, boxHeight))
+        if (neon) {
+            drawGlow(box, 4f, 8f, accent.copy(alpha = 0.2f), roundRect(box, 4f))
+            drawPanel(box, 4f, NeonPanel, accent.copy(alpha = 0.53f), 2f)
+        } else {
+            drawPanel(box, 28f, GlassCard, GlassBorder)
+        }
+        drawCentered(title, box.top + padding + title.size.height / 2f)
+        if (name != null) drawCentered(name, box.bottom - padding - name.size.height / 2f)
+
+        val places = tiles(count, columns, size, gap, box.bottom + boxGap)
+        // All shadows first, so that none lies on the picture next to it
+        places.forEach { tile ->
+            if (neon) {
+                drawGlow(tile, 4f, 8f, accent.copy(alpha = 0.27f), roundRect(tile, 4f))
+            } else {
+                drawGlow(tile.translate(0f, 8f), 16f, 16f, Color.Black.copy(alpha = 0.4f), roundRect(tile, 16f))
+            }
+        }
+        places.forEachIndexed {
+            index,
+            tile,
+            ->
+            artistTile(ranking.artists[index].name, texts.songCounts[index], content.artworks[index], tile)
+        }
+    }
+
+    private fun DrawScope.artistTile(
+        name: String,
+        songs: String,
+        picture: ImageBitmap?,
+        tile: Rect,
+    ) {
+        val radius = if (neon) 4f else 16f
+        drawArtwork(picture, tile, radius, if (neon) Color(0xFF080810) else Color(0xFF2A2A4E), accent.copy(alpha = 0.6f))
+        val shade = Color.Black
+        val captionTop = tile.bottom - 120
+        clipPath(roundRect(tile, radius)) {
+            drawRect(
+                Brush.verticalGradient(
+                    0f to shade.copy(alpha = 0f),
+                    0.45f to shade.copy(alpha = if (neon) 0.6f else 0.5f),
+                    1f to shade.copy(alpha = if (neon) 0.95f else 0.85f),
+                    startY = captionTop,
+                    endY = tile.bottom,
+                ),
+                Offset(tile.left, captionTop),
+                Size(tile.width, 120f),
+            )
+        }
+        drawPanel(tile, radius, Color.Transparent, if (neon) accent.copy(alpha = 0.53f) else Color.White.copy(alpha = 0.2f), 2f)
+        val title = measure(name, 26f, 700, Color.White, tile.width - 32)
+        val count =
+            measure(songs, 19f, 500, if (neon) accent else Color.White.copy(alpha = 0.75f), tile.width - 32, monospace = neon)
+        drawText(title, tile.center.x - title.size.width / 2f, tile.bottom - 58)
+        drawText(count, tile.center.x - count.size.width / 2f, tile.bottom - 26)
+    }
+
+    /** The names and numbers below the artists. Returns how much of the image they take. */
+    private fun DrawScope.artistsFooter(texts: PeekRankingArtistTexts): Float {
+        val shrink = (ranking.artist.length - 40).coerceAtLeast(0) / 20 * 2f
+        val nameWidth = CONTENT_WIDTH - if (neon) 8f else 74f
+        val names =
+            if (neon) {
+                val glow = Color.White.copy(alpha = 0.2f)
+                measure(ranking.artist, maxOf(24f, 40 - shrink), 900, Color.White, nameWidth, -0.02f, false, glow, 16f, lines = 2)
+            } else {
+                measure(ranking.artist, maxOf(24f, 36 - shrink), 800, Color.White, nameWidth, lines = 2)
+            }
+        val bottom = PEEK_RANKING_HEIGHT - 24f
+        val center = bottom - if (neon) 21f else 53f
+        val namesBottom = center - 24 - if (neon) 14f else 18f
+        val top = namesBottom - names.size.height - if (neon) 24f else 28f
+        if (neon) {
+            line(36f, top, PEEK_RANKING_WIDTH - 72f, 1f, 0.4f)
+        } else {
+            drawPanel(Rect(MARGIN, top, PEEK_RANKING_WIDTH - MARGIN, bottom), 28f, GlassCard, GlassBorder)
+        }
+        drawCentered(names, namesBottom - names.size.height / 2f)
+
+        val color = Color.White.copy(alpha = if (neon) 0.5f else 0.8f)
+        val counts =
+            listOf(texts.artistCount, this@PeekRankingGlow.texts.songCount).map { measure(it, 20f, 500, color, monospace = neon) }
+        val rating =
+            if (neon) {
+                measure(average, 22f, 800, accent, monospace = true, glow = accent.copy(alpha = 0.53f), glowSize = 5f)
+            } else {
+                measure(average, 20f, 800, accent)
+            }
+        val ratingWidth = rating.size.width + 34f
+        var left = (PEEK_RANKING_WIDTH - counts.sumOf { it.size.width } - 2 * 22f - ratingWidth) / 2
+        counts.forEach {
+            drawText(it, left, center)
+            left += it.size.width + 22
+        }
+        val box = Rect(Offset(left, center - 22), Size(ratingWidth, 44f))
+        if (neon) {
+            drawGlow(box, 4f, 6f, accent.copy(alpha = 0.13f), roundRect(box, 4f))
+            drawPanel(box, 4f, Color.Transparent, accent.copy(alpha = 0.4f))
+        } else {
+            drawPanel(box, 22f, accent.copy(alpha = 0.13f), accent.copy(alpha = 0.33f), 1.5f)
+        }
+        drawText(rating, box.left + 17, center)
+        return PEEK_RANKING_HEIGHT - top
+    }
+
     override fun DrawScope.drawSongs(page: PeekRankingPage.Songs) {
         background()
         header()
@@ -96,7 +229,14 @@ internal class PeekRankingGlow(
         }
 
     private fun DrawScope.background() {
-        if (edges == null) {
+        if (ranking.isShared) {
+            // No single cover to take the colors from
+            drawRect(SharedBackground)
+            if (neon) {
+                val dark = Color.Black
+                drawEllipseGradient(0.7072f, 0.7072f, 0.5f, 0.5f, 0.3f to dark.copy(alpha = 0f), 1f to dark.copy(alpha = 0.85f))
+            }
+        } else if (edges == null) {
             val stops = if (neon) listOf(0xFF080810, 0xFF0D0B18, 0xFF080810) else listOf(0xFF1C1B1F, 0xFF211F26, 0xFF161418)
             drawRect(imageGradient(if (neon) 160 else 135, 0f to Color(stops[0]), 0.5f to Color(stops[1]), 1f to Color(stops[2])))
         } else {
@@ -260,9 +400,9 @@ internal class PeekRankingGlow(
         val album = ranking.album?.let { measure(it, 34f, 500, Color.White.copy(alpha = 0.8f), CONTENT_WIDTH - 74, -0.01f) }
         val height = if (album == null) 177f else 230f
         val box = Rect(MARGIN, PEEK_RANKING_HEIGHT - 20 - height, PEEK_RANKING_WIDTH - MARGIN, PEEK_RANKING_HEIGHT - 20f)
-        drawPanel(box, 28f, Color(0xE01C1A20), GlassBorder)
-        centered(name, box.top + 56)
-        if (album != null) centered(album, box.top + 116)
+        drawPanel(box, 28f, GlassCard, GlassBorder)
+        drawCentered(name, box.top + 56)
+        if (album != null) drawCentered(album, box.top + 116)
         val count = measure(texts.songCount, 20f, 500, Color.White.copy(alpha = 0.55f))
         val rating = measure(average, 22f, 800, averageColor, spacing = -0.01f)
         val ratingWidth = rating.size.width + 39f
@@ -284,8 +424,8 @@ internal class PeekRankingGlow(
         val ratingCenter = PEEK_RANKING_HEIGHT - 41f
         val nameCenter = ratingCenter - 21 - 8 - 29 - if (album == null) 0f else 52f
         line(36f, nameCenter - 50, PEEK_RANKING_WIDTH - 72f, 1f, 0.4f)
-        centered(name, nameCenter)
-        if (album != null) centered(album, ratingCenter - 55)
+        drawCentered(name, nameCenter)
+        if (album != null) drawCentered(album, ratingCenter - 55)
         val count = measure(texts.songCount, 18f, 500, Color.White.copy(alpha = 0.35f), monospace = true)
         val rating = neonAverage(20f)
         val ratingWidth = rating.size.width + 30f
@@ -306,11 +446,6 @@ internal class PeekRankingGlow(
         drawPanel(box, 4f, Color.Transparent, averageColor.copy(alpha = borderAlpha))
         drawText(rating, box.center.x - rating.size.width / 2, box.center.y)
     }
-
-    private fun DrawScope.centered(
-        text: TextLayoutResult,
-        centerY: Float,
-    ) = drawText(text, (PEEK_RANKING_WIDTH - text.size.width) / 2f, centerY)
 
     private fun DrawScope.songRow(
         song: PeekRankingSong,
@@ -348,7 +483,8 @@ internal class PeekRankingGlow(
         val glow = accent.copy(alpha = 0.6f).takeIf { neon }
         val title =
             measure(song.title, titleSize, 600, if (neon) Color(0xFFF0EFFF) else Color.White, right - left, glow = glow, glowSize = 9f)
-        val album = song.album?.let { measure(it, titleSize - 4, 400, Color.White.copy(alpha = if (neon) 0.55f else 0.7f), right - left) }
+        val details = listOfNotNull(song.artist, song.album).joinToString(" • ").ifEmpty { null }
+        val album = details?.let { measure(it, titleSize - 4, 400, Color.White.copy(alpha = if (neon) 0.55f else 0.7f), right - left) }
         val titleCenter = if (album == null) center else center - 0.6f * (titleSize - 4)
         drawText(title, (left + right - title.size.width) / 2, titleCenter)
         if (album != null) drawText(album, (left + right - album.size.width) / 2, center + 0.6f * titleSize)
@@ -443,7 +579,9 @@ internal class PeekRankingGlow(
     }
 
     private companion object {
+        val SharedBackground = Color(0xFF1A1A2E)
         val GlassPanel = Color(0xE0211F26)
+        val GlassCard = Color(0xE01C1A20)
         val GlassBorder = Color(0x1AFFFFFF)
         val NeonPanel = Color(0xD9080810)
     }

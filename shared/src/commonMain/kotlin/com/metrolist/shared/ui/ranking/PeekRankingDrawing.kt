@@ -143,6 +143,29 @@ internal fun DrawScope.drawPanel(
     }
 }
 
+/** The places of [count] square tiles below [top], in centered rows of up to [columns]. */
+internal fun tiles(
+    count: Int,
+    columns: Int,
+    size: Float,
+    gap: Float,
+    top: Float,
+): List<Rect> =
+    List(count) { index ->
+        val row = index / columns
+        val inRow = minOf(columns, count - row * columns)
+        val left = (PEEK_RANKING_WIDTH - inRow * (size + gap) + gap) / 2
+        Rect(Offset(left + index % columns * (size + gap), top + row * (size + gap)), Size(size, size))
+    }
+
+/** The largest tile that fits [columns] times into [width]. */
+internal fun tileSize(
+    columns: Int,
+    gap: Float,
+    width: Float,
+    largest: Float,
+): Float = minOf(largest, (width - gap * (columns - 1)) / columns)
+
 /** Fills [rect] with [image], cut to a square, or with [fallback] and a note when there is none. */
 internal fun DrawScope.drawArtwork(
     image: ImageBitmap?,

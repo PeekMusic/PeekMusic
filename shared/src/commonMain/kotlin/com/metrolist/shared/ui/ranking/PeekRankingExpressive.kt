@@ -33,6 +33,79 @@ internal class PeekRankingExpressive(
         footer()
     }
 
+    override fun DrawScope.drawArtists(texts: PeekRankingArtistTexts) {
+        drawRect(colors.canvas)
+        drawShape(PeekRankingShape.FLOWER, colors.primaryContainer, PEEK_RANKING_WIDTH + 170f - 520, -170f, 520f, 15f)
+        header()
+
+        val statsTop = PEEK_RANKING_HEIGHT - 36f - 112
+        val names = measure(ranking.artist, 28f, 700, colors.onSurfaceVariant, CONTENT_WIDTH, lines = 2)
+        val namesTop = statsTop - 24 - names.size.height
+        // Ends above the names, which would be hard to read on it
+        drawShape(PeekRankingShape.BURST, colors.tertiaryContainer, -200f, namesTop - 12 - 420, 420f, -18f)
+        drawCentered(names, namesTop + names.size.height / 2f)
+
+        val count = ranking.artists.size
+        val columns = if (count <= 4) 2 else 3
+        val gap = if (count == 2) 48f else 36f
+        val size = tileSize(columns, gap, CONTENT_WIDTH, if (count == 2) 548f else 488f)
+        val rows = (count + columns - 1) / columns
+        val title = measure(this@PeekRankingExpressive.texts.kind, 64f, 850, colors.primary, CONTENT_WIDTH, -0.03f)
+        val name = content.username?.let { measure("@$it", 26f, 750, colors.onAccent2, CONTENT_WIDTH - 52) }
+        val headHeight = 67f + (if (name == null) 0f else 69f) + 44
+        val top = (HEADER_HEIGHT + namesTop - headHeight - rows * (size + gap) + gap) / 2
+        drawCentered(title, top + 34)
+        if (name != null) {
+            val width = name.size.width + 52f
+            drawPill(colors.accent2, (PEEK_RANKING_WIDTH - width) / 2, top + 81, width, 55f)
+            drawCentered(name, top + 108.5f)
+        }
+        val frames = listOf(colors.accent, colors.accent2, colors.primaryContainer, colors.tertiaryContainer)
+        tiles(count, columns, size, gap, top + headHeight).forEachIndexed { index, tile ->
+            drawPanel(tile, 52f, frames[index % frames.size])
+            val note = colors.onPrimaryContainer.copy(alpha = 0.6f)
+            drawArtwork(content.artworks[index], tile.deflate(14f), 40f, colors.primaryContainer, note)
+        }
+
+        val width = (CONTENT_WIDTH - 40) / 3
+        val cards =
+            with(colors) {
+                listOf(
+                    StatCard(count.toString(), texts.artists, surface, accent2, onAccent2, PeekRankingShape.FLOWER, 68f, 0f),
+                    StatCard(
+                        content.songCount.toString(),
+                        texts.songs,
+                        surface,
+                        secondaryContainer,
+                        onSecondaryContainer,
+                        PeekRankingShape.CLOVER,
+                        68f,
+                        0f,
+                    ),
+                    StatCard(
+                        ranking.average.toOneDecimal(),
+                        texts.rating,
+                        primaryContainer,
+                        accent,
+                        onAccent,
+                        PeekRankingShape.BURST,
+                        76f,
+                        10f,
+                    ),
+                )
+            }
+        cards.forEachIndexed { index, card ->
+            val box = Rect(Offset(MARGIN + index * (width + 20), statsTop), Size(width, 112f))
+            drawPanel(box, 32f, card.fill)
+            drawShape(card.shape, card.badge, box.left + 26, box.center.y - card.size / 2, card.size, card.rotation)
+            val value = measure(card.value, 26f, 900, card.onBadge)
+            drawText(value, box.left + 26 + (card.size - value.size.width) / 2, box.center.y)
+            val labelLeft = box.left + 44 + card.size
+            val labelColor = if (card.fill == colors.surface) colors.onSurfaceVariant else colors.onPrimaryContainer
+            drawText(measure(card.label, 22f, 700, labelColor, box.right - 20 - labelLeft), labelLeft, box.center.y)
+        }
+    }
+
     override fun DrawScope.drawSongs(page: PeekRankingPage.Songs) {
         drawRect(colors.canvas)
         drawShape(PeekRankingShape.FLOWER, colors.primaryContainer, PEEK_RANKING_WIDTH + 130f - 460, -150f, 460f, 20f)
@@ -125,23 +198,7 @@ internal class PeekRankingExpressive(
         drawText(rating, pillLeft + 18 + star + 5, center)
 
         val titleLeft = MARGIN + 34 + badge
-        drawText(
-            measure(
-                song.title,
-                titleSize,
-                if (song.place !=
-                    null
-                ) {
-                    750
-                } else {
-                    650
-                },
-                look.onRow,
-                pillLeft - 16 - titleLeft,
-            ),
-            titleLeft,
-            center,
-        )
+        drawSongTitle(song, titleSize, if (song.place != null) 750 else 650, look.onRow, titleLeft, pillLeft - 16, center)
     }
 
     private fun DrawScope.legend() {
@@ -202,5 +259,17 @@ private class RowLook(
     val badge: Color,
     val onBadge: Color,
     val shape: PeekRankingShape,
+    val rotation: Float,
+)
+
+/** A number in a shape with a word that says what it counts. */
+private class StatCard(
+    val value: String,
+    val label: String,
+    val fill: Color,
+    val badge: Color,
+    val onBadge: Color,
+    val shape: PeekRankingShape,
+    val size: Float,
     val rotation: Float,
 )
