@@ -156,6 +156,9 @@
     <string name="peek_party_listen_failed">You cannot listen in on %1$s right now</string>
     <string name="peek_party_listening_ended">%1$s stopped sharing. You are listening on your own again.</string>
     <string name="peek_party_failed">That did not work. Try again.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">What is your name?</string>
+    <string name="peek_party_name_hint">Your friends and everyone in the party see it.</string>
     <string name="peek_party_switch_message">You are in a party. Leave it and join %1$s?</string>
     <string name="peek_party_guest_title">Stop listening in?</string>
     <string name="peek_party_guest_message">You hear what your friend plays. To play your own music, stop listening in.</string>
@@ -254,6 +257,8 @@
     <string name="peek_lyrics_view_off">Off</string>
     <string name="peek_youtube_canvas_desktop_hint">Needs more processing power on desktop, especially above 480p. If the video stutters, pick a lower quality.</string>
     <string name="peek_animated_covers_desktop_desc">Show animated album covers from Apple Music when available. Uses more storage and data.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Desktop user</string>
     <string name="peek_listen_together_ios_user">iPhone user</string>
     <string name="peek_youtube_canvas_ios_hint">On iPhone this only works when YouTube offers an H.264 version of the video, which many videos lack, so it often stays off. Up to 720p.</string>
     <string name="peek_podcast_captions">Subtitles</string>

@@ -7,6 +7,9 @@ import com.metrolist.shared.deviceconnect.DeviceConnectManager
 object DesktopDeviceConnect {
     val manager: DeviceConnectManager =
         DeviceConnectManager(localDeviceType = DeviceConnectDeviceType.DESKTOP).also {
-            it.remote.transferBlocked = { ListenTogetherState.listenTogetherManager.hasActiveOrPendingRoom }
+            // PeekMusic: a room that only lets friends listen in never holds the user back; it closes on a transfer.
+            it.remote.transferBlocked = {
+                ListenTogetherState.listenTogetherManager.run { hasActiveOrPendingRoom && !peekSilentRoom }
+            }
         }
 }

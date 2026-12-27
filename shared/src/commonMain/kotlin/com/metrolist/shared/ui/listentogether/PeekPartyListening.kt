@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -25,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +38,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -46,10 +50,14 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.peek_party_ask
 import com.metrolist.shared.generated.resources.peek_party_ask_failed
 import com.metrolist.shared.generated.resources.peek_party_ask_hint
@@ -63,6 +71,8 @@ import com.metrolist.shared.generated.resources.peek_party_listeners
 import com.metrolist.shared.generated.resources.peek_party_listeners_hint
 import com.metrolist.shared.generated.resources.peek_party_listening_ended
 import com.metrolist.shared.generated.resources.peek_party_listening_to
+import com.metrolist.shared.generated.resources.peek_party_name_hint
+import com.metrolist.shared.generated.resources.peek_party_name_title
 import com.metrolist.shared.generated.resources.peek_party_not_now
 import com.metrolist.shared.generated.resources.peek_party_paused_all
 import com.metrolist.shared.generated.resources.peek_party_paused_here
@@ -79,6 +89,7 @@ import com.metrolist.shared.generated.resources.peek_party_song_too_many
 import com.metrolist.shared.generated.resources.peek_party_songs_added
 import com.metrolist.shared.generated.resources.peek_party_start
 import com.metrolist.shared.generated.resources.peek_party_stop_listening
+import com.metrolist.shared.generated.resources.username
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.peek.friends.PeekFriendsManager
@@ -90,6 +101,7 @@ import com.metrolist.shared.peek.party.PeekPause
 import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.peek.party.peekHostName
 import com.metrolist.shared.peek.party.peekListeners
+import com.metrolist.shared.peek.peekAccountUsername
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.getPluralString
@@ -277,7 +289,7 @@ private suspend fun songMessage(result: PeekPartySongResult): String =
         }
     }
 
-/** Messages about listening in and the party's songs, and a listener's wish for a party, anywhere in the app. */
+/** Messages about listening in and the party's songs, a listener's wish for a party and a missing name, anywhere in the app. */
 @Composable
 fun PeekPartyGlobalEvents(
     party: PeekPartyManager,
@@ -285,6 +297,7 @@ fun PeekPartyGlobalEvents(
     onMessage: suspend (String) -> Unit,
 ) {
     val requests by party.partyRequests.collectAsState()
+    val nameRequest by party.nameRequest.collectAsState()
     val currentOnMessage by rememberUpdatedState(onMessage)
     LaunchedEffect(party) {
         party.events.collect { event ->
@@ -333,6 +346,7 @@ fun PeekPartyGlobalEvents(
             )
         }
     }
+    PopupContent(nameRequest) { PeekNameDialog(onAnswer = party::answerName) }
     PopupContent(requests.firstOrNull()) { request ->
         AlertDialog(
             onDismissRequest = { party.answerPartyRequest(request.userId, accept = false) },
@@ -352,4 +366,34 @@ fun PeekPartyGlobalEvents(
             },
         )
     }
+}
+
+/** Asks for the name others see; a blank answer cancels. */
+@Composable
+private fun PeekNameDialog(onAnswer: (String) -> Unit) {
+    var name by remember { mutableStateOf(peekAccountUsername()) }
+    AlertDialog(
+        onDismissRequest = { onAnswer("") },
+        title = { Text(stringResource(Res.string.peek_party_name_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(Res.string.username)) },
+                supportingText = { Text(stringResource(Res.string.peek_party_name_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (name.isNotBlank()) onAnswer(name) }),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onAnswer(name) }, enabled = name.isNotBlank(), shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.done))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onAnswer("") }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+        },
+    )
 }

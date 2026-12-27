@@ -137,6 +137,7 @@ import com.metrolist.shared.ui.components.MetadataLink
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.peekControlsRoom
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -522,8 +523,8 @@ private fun StandardMiniplayer(
                         Spacer(Modifier.height(if (adaptive && !showMetadata) 16.dp else 8.dp))
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (!isListenTogetherGuest) {
-                                PlaybackControls(colorScheme)
+                            if (!isListenTogetherGuest || peekControlsRoom() != null) { // PeekMusic
+                                PlaybackControls(colorScheme, canSkip = !isListenTogetherGuest)
                                 Spacer(Modifier.width(8.dp))
                             }
                             MiniplayerVolume(
@@ -745,7 +746,7 @@ private fun FocusModeMiniplayer(
                                     ),
                         )
 
-                        if (!isListenTogetherGuest) {
+                        if (!isListenTogetherGuest || peekControlsRoom() != null) { // PeekMusic
                             Spacer(Modifier.height(24.dp))
 
                             Row(
@@ -754,7 +755,7 @@ private fun FocusModeMiniplayer(
                             ) {
                                 IconButton(
                                     onClick = { PlayerState.skipPrevious() },
-                                    enabled = PlayerState.canSkipPrevious,
+                                    enabled = PlayerState.canSkipPrevious && !isListenTogetherGuest,
                                     modifier = Modifier.size(40.dp),
                                     colors =
                                         IconButtonDefaults.iconButtonColors(
@@ -809,6 +810,7 @@ private fun FocusModeMiniplayer(
 
                                 IconButton(
                                     onClick = { PlayerState.skipNext() },
+                                    enabled = !isListenTogetherGuest, // PeekMusic
                                     modifier = Modifier.size(40.dp),
                                     colors =
                                         IconButtonDefaults.iconButtonColors(
@@ -858,7 +860,10 @@ private fun FocusModeMiniplayer(
 }
 
 @Composable
-private fun PlaybackControls(colorScheme: ColorScheme) {
+private fun PlaybackControls(
+    colorScheme: ColorScheme,
+    canSkip: Boolean, // PeekMusic: false for a guest in PeekParty, who can pause just this device
+) {
     val backInteractionSource = remember { MutableInteractionSource() }
     val nextInteractionSource = remember { MutableInteractionSource() }
     val playPauseInteractionSource = remember { MutableInteractionSource() }
@@ -902,27 +907,29 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
     )
 
     Row(
-        modifier = Modifier.width(180.dp).height(40.dp),
+        modifier = Modifier.width(if (canSkip) 180.dp else 80.dp).height(40.dp),
         horizontalArrangement = Arrangement.Absolute.Left,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FilledIconButton(
-            onClick = { PlayerState.skipPrevious() },
-            enabled = PlayerState.canSkipPrevious,
-            shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(50)),
-            interactionSource = backInteractionSource,
-            colors =
-                IconButtonDefaults.filledIconButtonColors(
-                    containerColor =
-                        colorScheme.surfaceContainerHighest.copy(
-                            alpha = 1.0f,
-                        ),
-                    contentColor = colorScheme.onSurface,
-                ),
-            modifier = Modifier.fillMaxHeight().weight(backButtonWeight),
-        ) { Icon(MetrolistIcons.Rounded.SkipPrevious, stringResource(Res.string.previous), modifier = Modifier.size(20.dp)) }
+        if (canSkip) {
+            FilledIconButton(
+                onClick = { PlayerState.skipPrevious() },
+                enabled = PlayerState.canSkipPrevious,
+                shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(50)),
+                interactionSource = backInteractionSource,
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor =
+                            colorScheme.surfaceContainerHighest.copy(
+                                alpha = 1.0f,
+                            ),
+                        contentColor = colorScheme.onSurface,
+                    ),
+                modifier = Modifier.fillMaxHeight().weight(backButtonWeight),
+            ) { Icon(MetrolistIcons.Rounded.SkipPrevious, stringResource(Res.string.previous), modifier = Modifier.size(20.dp)) }
 
-        Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(8.dp))
+        }
 
         val playDesc = stringResource(Res.string.play)
         val pauseDesc = stringResource(Res.string.pause)
@@ -951,6 +958,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
                     },
         )
 
+        if (!canSkip) return@Row
         Spacer(Modifier.width(8.dp))
 
         FilledIconButton(
