@@ -7,6 +7,8 @@ package com.metrolist.desktop.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -163,6 +165,8 @@ fun FrameWindowScope.DesktopMenuBar(
     val currentTrack = PlayerState.currentTrack
     val isTrackActive = currentTrack != null
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
+    val canPauseHere by ListenTogetherState.listenTogetherManager.peekCanPauseHere
+        .collectAsState() // PeekMusic
     val isLiked =
         currentTrack?.let {
             SongLikeState.isLikedAsState(it.id)
@@ -498,7 +502,7 @@ fun FrameWindowScope.DesktopMenuBar(
                     },
                 icon = menuIcon(if (PlayerState.isPlaying) pausePainter else playPainter),
                 onClick = { PlayerState.togglePlay() },
-                enabled = isTrackActive && !isListenTogetherGuest,
+                enabled = isTrackActive && (!isListenTogetherGuest || canPauseHere),
             )
             Item(
                 text = stringResource(Res.string.menu_stop),

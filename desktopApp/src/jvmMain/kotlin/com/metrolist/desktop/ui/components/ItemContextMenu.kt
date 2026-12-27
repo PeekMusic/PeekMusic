@@ -115,6 +115,7 @@ import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.make_available_offline
 import com.metrolist.shared.generated.resources.move_down
 import com.metrolist.shared.generated.resources.move_up
+import com.metrolist.shared.generated.resources.peek_party_menu_add
 import com.metrolist.shared.generated.resources.percent_symbol
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.play
@@ -159,6 +160,7 @@ import com.metrolist.shared.model.speedDialItemId
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
 import com.metrolist.shared.peek.PeekRatedSongs
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
@@ -317,6 +319,7 @@ fun SongContextMenu(
         val isLiked = SongLikeState.isLikedAsState(song.id)
         val isDisliked = SongLikeState.isDislikedAsState(song.id)
         val isGuest = PlayerState.isListenTogetherGuest()
+        val roomKind by ListenTogetherState.listenTogetherManager.peekRoomKind.collectAsState() // PeekMusic
         val downloadState = mediaDownloadState(song.id)
         val isPinned = song.id in HomeState.uiState.speedDialPinnedIds
         val queueSong = song.fromPlaylist(queuePlaylistId)
@@ -352,7 +355,8 @@ fun SongContextMenu(
                 onDismiss()
             },
             onShare = { shareSong(song) },
-            onSuggestToHost = { suggestToHost(song) },
+            // PeekMusic: whoever listens in leaves the friend's queue alone.
+            onSuggestToHost = { suggestToHost(song) }.takeUnless { roomKind == PeekRoomKind.LISTEN },
             onPlayNext = { sharedMenuQueueAdditions.enqueue(song, listOf(queueSong), playback) { playNext() } },
             onAddToQueue = { sharedMenuQueueAdditions.enqueue(song, listOf(queueSong), playback) { addToQueue() } },
             pinMoves = HomeState.speedDialPinMoves(song.id),
@@ -800,6 +804,7 @@ fun EpisodeContextMenu(
         val playback = LocalPlaybackController.current
         val song = episode.toSongItem()
         val isGuest = PlayerState.isListenTogetherGuest()
+        val roomKind by ListenTogetherState.listenTogetherManager.peekRoomKind.collectAsState() // PeekMusic
         MediaMenuModel(
             title = episode.title,
             subtitle = episode.author?.name,
@@ -828,7 +833,20 @@ fun EpisodeContextMenu(
                 ),
             actionGroups =
                 listOf(
-                    if (isGuest) {
+                    if (roomKind == PeekRoomKind.PARTY) {
+                        listOf(
+                            PlayerMenuAction(
+                                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                                stringResource(Res.string.peek_party_menu_add),
+                                enabled = !episode.isUnavailable,
+                            ) {
+                                PlayerState.addToQueue(song)
+                                onDismiss()
+                            },
+                        )
+                    } else if (isGuest && roomKind == PeekRoomKind.LISTEN) {
+                        emptyList()
+                    } else if (isGuest) {
                         listOf(
                             PlayerMenuAction(
                                 MetrolistIcons.AutoMirrored.Outlined.QueueMusic,

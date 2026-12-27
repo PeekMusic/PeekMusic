@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
+import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.WaylandScale
@@ -669,7 +670,7 @@ internal fun handleShortcut(
         }
 
         keyCodeMatches(keyCode, Key.V, AwtKeyEvent.VK_V) -> {
-            if (!Settings.shared.musicVideoPlaybackEnabled) return true
+            if (!Settings.shared.musicVideoPlaybackEnabled || ListenTogetherState.hidesMusicVideo) return true // PeekMusic
             if (PlayerState.isVideoActive) {
                 PlayerState.closeVideoViewer()
             } else {
