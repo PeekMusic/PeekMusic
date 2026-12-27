@@ -366,6 +366,9 @@
     <string name="peek_ranking_create">Create ranking image</string>
     <!-- Translators: Title of the page where the user makes that picture. -->
     <string name="peek_ranking_title">Ranking image</string>
+    <!-- Translators: Title of the page where the user picks the artists for one picture, and the text below it. %1$d is the highest number of artists. -->
+    <string name="peek_ranking_choose_artists">Choose artists</string>
+    <string name="peek_ranking_choose_artists_hint">Up to %1$d artists share one ranking</string>
     <!-- Translators: Heading in the picture above the best rated songs of an artist. -->
     <string name="peek_ranking_top_songs">Top Songs</string>
     <!-- Translators: Heading in the picture above the songs of an album. -->
@@ -379,6 +382,8 @@
     <string name="peek_ranking_style_glass">Glass</string>
     <string name="peek_ranking_style_neon">Neon</string>
     <string name="peek_ranking_style_liquid">Liquid</string>
+    <!-- Translators: Heading above the choice of songs when several artists share a picture. The choice counts for each artist. -->
+    <string name="peek_ranking_songs_each">Songs of each artist</string>
     <!-- Translators: Choice: only the ten best rated songs. -->
     <string name="peek_ranking_top_10">Top 10</string>
     <!-- Translators: Choice: only some places of the ranking, such as 11 to 20. -->

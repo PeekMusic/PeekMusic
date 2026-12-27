@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -39,6 +40,8 @@ internal enum class PeekRankingStyle(
 internal class PeekRankingSong(
     val number: Int,
     val title: String,
+    /** Whose song it is, if the image shows several artists. */
+    val artist: String?,
     val album: String?,
     val imageUrl: String?,
     val rating: Double,
@@ -63,37 +66,81 @@ internal class PeekRankingTexts(
     val kind: String,
     val songCount: String,
     val legend: List<Pair<Double, String>>,
+    val shared: PeekRankingArtistTexts? = null,
 )
 
-/** PeekMusic: the ranking of one artist or album as Music Companion exports it. Songs rated 0 are left out. */
+/** What only an image of several artists says. The numbers stand next to the labels or are already part of them. */
+internal class PeekRankingArtistTexts(
+    val artists: String,
+    val songs: String,
+    val rating: String,
+    val artistCount: String,
+    /** How many songs each artist has in the image, in the order of the artists. */
+    val songCounts: List<String>,
+)
+
+/**
+ * PeekMusic: the ranking of one album, one artist or several artists together as Music Companion exports it.
+ * Songs rated 0 are left out.
+ */
 internal class PeekRanking(
-    group: PeekRatingGroup,
+    groups: List<PeekRatingGroup>,
     val isAlbum: Boolean,
 ) {
-    val artist: String = if (isAlbum) group.artists.firstOrNull().orEmpty() else group.name
-    val album: String? = group.name.takeIf { isAlbum }
-    val imageUrl: String? = group.imageUrl
+    /** The artists who share the image, if there are several. */
+    val artists: List<PeekRatingGroup> = groups.takeIf { it.size > 1 }.orEmpty()
+    val isShared: Boolean = artists.isNotEmpty()
+    val name: String = groups.joinToString(" • ") { it.name }
+    val artist: String =
+        if (isAlbum) {
+            groups
+                .first()
+                .artists
+                .firstOrNull()
+                .orEmpty()
+        } else {
+            name
+        }
+    val album: String? = name.takeIf { isAlbum }
+    val imageUrls: List<String?> = groups.map { it.imageUrl }
 
-    /** Every song in the order of the image: an album as it plays, an artist from the best song down. */
-    val songs: List<PeekCompanionApi.RatedSong> =
-        group.songs.filter { it.rating > 0 }.sortedWith(
-            if (isAlbum) {
-                compareBy({ it.discNumber }, { it.trackNumber })
-            } else {
-                compareByDescending<PeekCompanionApi.RatedSong> { it.rating }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.title }
-            },
-        )
+    /** The songs of each group in the order of the image: an album as it plays, an artist from the best song down. */
+    private val songs: List<List<PeekCompanionApi.RatedSong>> =
+        groups.map { group ->
+            group.songs.filter { it.rating > 0 }.sortedWith(
+                if (isAlbum) compareBy({ it.discNumber }, { it.trackNumber }) else BestFirst,
+            )
+        }
+
+    /** The last place there is; with several artists that of the artist with the most songs. */
+    val places: Int = songs.maxOf { it.size }
 
     /** Music Companion pulls an artist with few ratings towards 7, so one loved song does not beat a whole career. */
     val average: Double =
-        songs.sumOf { it.rating }.let { sum -> if (isAlbum) sum / songs.size else (7 * 5 + sum) / (5 + songs.size) }
+        songs.sumOf { list ->
+            val sum = list.sumOf { it.rating }
+            if (isAlbum) sum else (7 * 5 + sum) / (5 + list.size) * list.size
+        } / songs.sumOf { it.size }
 
-    /** The pages for the songs in [range], counted from 1. */
+    /** How many songs of each artist are in [range]. */
+    fun counts(range: IntRange): List<Int> = songs.map { list -> list.indices.count { it + 1 in range } }
+
+    /** The songs on the places in [range], counted from 1 for each artist, with their number in the image. */
+    fun select(range: IntRange): List<IndexedValue<PeekCompanionApi.RatedSong>> {
+        if (!isShared) return songs.single().withIndex().filter { it.index + 1 in range }
+        // A song that two of the artists made together is there once
+        return songs
+            .flatMap { list -> list.filterIndexed { index, _ -> index + 1 in range } }
+            .distinctBy { it.songId }
+            .sortedWith(BestFirst)
+            .withIndex()
+            .toList()
+    }
+
     fun pages(
-        range: IntRange,
+        selected: List<IndexedValue<PeekCompanionApi.RatedSong>>,
         withCover: Boolean,
     ): List<PeekRankingPage> {
-        val selected = songs.withIndex().filter { it.index + 1 in range }
         val chunks = mutableListOf<List<IndexedValue<PeekCompanionApi.RatedSong>>>()
         var rest = selected
         while (rest.isNotEmpty()) {
@@ -110,6 +157,7 @@ internal class PeekRanking(
                             PeekRankingSong(
                                 number = index + 1,
                                 title = song.title,
+                                artist = song.artists.joinToString().takeIf { isShared },
                                 album = song.album.takeIf { !isAlbum },
                                 imageUrl = song.imageUrl,
                                 rating = song.rating,
@@ -121,6 +169,14 @@ internal class PeekRanking(
                 )
             }
         return if (withCover) listOf(PeekRankingPage.Cover) + songPages else songPages
+    }
+
+    companion object {
+        /** Music Companion puts no more artists into one image. */
+        const val MAX_ARTISTS = 5
+
+        private val BestFirst =
+            compareByDescending<PeekCompanionApi.RatedSong> { it.rating }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.title }
     }
 }
 
@@ -135,13 +191,17 @@ internal fun songsPerPage(songs: Int): Int =
 internal class PeekRankingContent(
     val ranking: PeekRanking,
     val texts: PeekRankingTexts,
+    val songCount: Int,
     val username: String?,
-    val artwork: ImageBitmap?,
+    /** The cover of the album or a picture of each artist. */
+    val artworks: List<ImageBitmap?>,
     /** The covers of the songs by their address, as far as they could be loaded. */
     val songCovers: Map<String, ImageBitmap>,
     val colors: PeekRankingColors,
     val edges: PeekRankingEdges?,
-)
+) {
+    val artwork: ImageBitmap? get() = artworks.first()
+}
 
 /** Draws the pages of a ranking image, for the preview and for the saved file alike. */
 internal abstract class PeekRankingRenderer(
@@ -154,7 +214,7 @@ internal abstract class PeekRankingRenderer(
         val size = Size(PEEK_RANKING_WIDTH.toFloat(), PEEK_RANKING_HEIGHT.toFloat())
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), size) {
             when (page) {
-                PeekRankingPage.Cover -> drawCover()
+                PeekRankingPage.Cover -> content.texts.shared?.let { drawArtists(it) } ?: drawCover()
                 is PeekRankingPage.Songs -> drawSongs(page)
             }
         }
@@ -162,6 +222,9 @@ internal abstract class PeekRankingRenderer(
     }
 
     protected abstract fun DrawScope.drawCover()
+
+    /** The cover page for several artists. */
+    protected abstract fun DrawScope.drawArtists(texts: PeekRankingArtistTexts)
 
     protected abstract fun DrawScope.drawSongs(page: PeekRankingPage.Songs)
 
@@ -175,6 +238,7 @@ internal abstract class PeekRankingRenderer(
         monospace: Boolean = false,
         glow: Color? = null,
         glowSize: Float = 0f,
+        lines: Int = 1,
     ): TextLayoutResult =
         measurer.measure(
             text,
@@ -187,14 +251,39 @@ internal abstract class PeekRankingRenderer(
                     fontFamily = if (monospace) FontFamily.Monospace else textStyle.fontFamily,
                     letterSpacing = spacing.em,
                     fontFeatureSettings = "tnum",
+                    textAlign = if (lines > 1) TextAlign.Center else TextAlign.Unspecified,
                     shadow = glow?.let { Shadow(it, Offset.Zero, glowSize) },
                 ),
-            maxLines = 1,
+            maxLines = lines,
             overflow = TextOverflow.Ellipsis,
             constraints = Constraints(maxWidth = maxWidth.toInt().coerceAtLeast(0)),
             layoutDirection = LayoutDirection.Ltr,
             density = Density(1f),
         )
+
+    protected fun DrawScope.drawCentered(
+        text: TextLayoutResult,
+        centerY: Float,
+    ) = drawText(text, (PEEK_RANKING_WIDTH - text.size.width) / 2f, centerY)
+
+    /** The title of a song from [left] to [right], followed by its artist if the image shows several. */
+    protected fun DrawScope.drawSongTitle(
+        song: PeekRankingSong,
+        size: Float,
+        weight: Int,
+        color: Color,
+        left: Float,
+        right: Float,
+        centerY: Float,
+    ) {
+        val gap = size * 0.7f
+        val artist =
+            song.artist?.let { measure(it, size - 3, 500, color.copy(alpha = color.alpha * 0.65f), (right - left) * 0.4f) }
+        val space = right - left - if (artist == null) 0f else artist.size.width + gap
+        val title = measure(song.title, size, weight, color, space)
+        drawText(title, left, centerY)
+        if (artist != null) drawText(artist, left + title.size.width + gap, centerY)
+    }
 
     /**
      * Explains the rating colors in one line around [centerY], smaller when a translation needs more than [maxWidth].

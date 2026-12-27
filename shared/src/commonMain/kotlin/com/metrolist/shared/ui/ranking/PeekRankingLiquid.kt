@@ -15,6 +15,7 @@ private const val MARGIN = 32f
 private const val LIST_MARGIN = 60f
 private const val LIST_WIDTH = PEEK_RANKING_WIDTH - 2 * LIST_MARGIN
 private const val HEADER_CENTER = 54f
+private val SharedBackground = Color(0xFF1A1A2E)
 
 /** Liquid Expression: dark glass over soft lights in the colors of the cover. */
 internal class PeekRankingLiquid(
@@ -58,6 +59,94 @@ internal class PeekRankingLiquid(
         footer()
     }
 
+    override fun DrawScope.drawArtists(texts: PeekRankingArtistTexts) {
+        drawRect(SharedBackground)
+        header()
+
+        val statsTop = PEEK_RANKING_HEIGHT - 40f - 105
+        val names = measure(ranking.artist, 30f, 800, subtitle, PEEK_RANKING_WIDTH - 80f, lines = 2)
+        val namesTop = statsTop - 30 - names.size.height
+        drawCentered(names, namesTop + names.size.height / 2f)
+        artistStats(texts, statsTop)
+
+        val count = ranking.artists.size
+        val columns = if (count <= 4) 2 else 3
+        val gap = if (count == 2) 60f else 40f
+        val size = tileSize(columns, gap, PEEK_RANKING_WIDTH - 80f, if (count == 2) 550f else 500f)
+        val rows = (count + columns - 1) / columns
+        val title = measure(this@PeekRankingLiquid.texts.kind.uppercase(), 60f, 900, Color.White, LIST_WIDTH, -0.017f)
+        val name = content.username?.let { measure("@$it", 32f, 800, Color.White, LIST_WIDTH - 50) }
+        val headHeight = title.size.height + (if (name == null) 0f else 76f) + 60
+        val top = (108 + namesTop - headHeight - rows * (size + gap) + gap) / 2
+        drawCentered(title, top + title.size.height / 2f)
+        if (name != null) {
+            val width = name.size.width + 50f
+            val pill = Rect(Offset((PEEK_RANKING_WIDTH - width) / 2, top + title.size.height + 10), Size(width, 66f))
+            glassPill(pill, 0.1f)
+            drawCentered(name, pill.center.y)
+        }
+        val places = tiles(count, columns, size, gap, top + headHeight)
+        places.forEach { tile ->
+            drawGlow(tile.inflate(15f), size / 2 + 15, 30f, accent.copy(alpha = 0.3f), roundRect(tile, size / 2))
+            drawGlow(tile.translate(0f, 20f), size / 2, 20f, Color.Black.copy(alpha = 0.5f), roundRect(tile, size / 2))
+        }
+        places.forEachIndexed { index, tile ->
+            drawArtwork(content.artworks[index], tile, size / 2, Color(0xFF2A2433), Color.White.copy(alpha = 0.5f))
+            drawPanel(tile, size / 2, Color.Transparent, Color.White.copy(alpha = 0.1f), 4f)
+        }
+    }
+
+    private fun DrawScope.artistStats(
+        texts: PeekRankingArtistTexts,
+        top: Float,
+    ) {
+        val stats =
+            listOf(
+                texts.artists to ranking.artists.size.toString(),
+                texts.songs to content.songCount.toString(),
+                texts.rating to ranking.average.toOneDecimal(),
+            ).map { (label, value) ->
+                measure(label.uppercase(), 16f, 700, subtitle, 300f, 0.1f) to measure(value, 32f, 900, Color.White)
+            }
+        val star = 24f
+        val widths =
+            stats.mapIndexed { index, (label, value) ->
+                maxOf(label.size.width.toFloat(), value.size.width + if (index == 2) star else 0f) + 66
+            }
+        var left = (PEEK_RANKING_WIDTH - widths.sum() - 40) / 2
+        stats.forEachIndexed { index, (label, value) ->
+            val box = Rect(Offset(left, top), Size(widths[index], 105f))
+            val isRating = index == 2
+            if (isRating) {
+                accentPanel(box, 30f)
+            } else {
+                drawGlow(box.translate(0f, 8f), 30f, 16f, Color.Black.copy(alpha = 0.3f), roundRect(box, 30f))
+                drawPanel(box, 30f, Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.1f))
+            }
+            drawText(label, box.center.x - label.size.width / 2f, top + 29)
+            val valueLeft = box.center.x - (value.size.width - if (isRating) star else 0f) / 2
+            if (isRating) drawIcon(StarIcon, accent, valueLeft - star / 2 - 2, top + 68, 18f)
+            drawText(value, valueLeft, top + 67)
+            left = box.right + 20
+        }
+    }
+
+    /** A see-through box that glows in the accent color. */
+    private fun DrawScope.accentPanel(
+        box: Rect,
+        radius: Float,
+    ) {
+        drawGlow(box, radius, 10f, accent.copy(alpha = 0.27f), roundRect(box, radius))
+        clipPath(roundRect(box, radius)) {
+            drawRect(
+                Brush.linearGradient(listOf(accent.copy(alpha = 0.4f), accent.copy(alpha = 0f)), box.topLeft, box.bottomRight),
+                box.topLeft,
+                box.size,
+            )
+        }
+        drawPanel(box, radius, Color.Transparent, accent.copy(alpha = 0.53f))
+    }
+
     override fun DrawScope.drawSongs(page: PeekRankingPage.Songs) {
         listBackground()
         header()
@@ -98,6 +187,10 @@ internal class PeekRankingLiquid(
         }
 
     private fun DrawScope.listBackground() {
+        if (ranking.isShared) {
+            drawRect(SharedBackground)
+            return
+        }
         drawRect(imageGradient(180, 0f to edges.top, 1f to edges.bottom))
         drawRect(Color.Black.copy(alpha = 0.48f))
         drawLayer(BlendMode.Screen) {
@@ -177,7 +270,7 @@ internal class PeekRankingLiquid(
         drawText(rating, pill.left + 23.5f + ratingSize, center)
 
         val left = box.left + maxOf(81f, 47f + number.size.width)
-        drawText(measure(song.title, titleSize, 700, Color.White, pill.left - 12 - left), left, center)
+        drawSongTitle(song, titleSize, 700, Color.White, left, pill.left - 12, center)
     }
 
     private fun DrawScope.legend() {
@@ -207,15 +300,7 @@ internal class PeekRankingLiquid(
         val center = (footerTop + PEEK_RANKING_HEIGHT - 20) / 2
         val average = measure(ranking.average.toOneDecimal(), 36f, 900, Color.White, glow = accent, glowSize = 8f)
         val badge = Rect(PEEK_RANKING_WIDTH - MARGIN - average.size.width - 42, center - 25, PEEK_RANKING_WIDTH - MARGIN, center + 25)
-        drawGlow(badge, 25f, 10f, accent.copy(alpha = 0.27f), roundRect(badge, 25f))
-        clipPath(roundRect(badge, 25f)) {
-            drawRect(
-                Brush.linearGradient(listOf(accent.copy(alpha = 0.4f), accent.copy(alpha = 0f)), badge.topLeft, badge.bottomRight),
-                badge.topLeft,
-                badge.size,
-            )
-        }
-        drawPanel(badge, 25f, Color.Transparent, accent.copy(alpha = 0.53f))
+        accentPanel(badge, 25f)
         drawText(average, badge.left + 21, center)
 
         val count = measure(texts.songCount.uppercase(), 22f, 700, subtitle, spacing = 0.05f)

@@ -50,6 +50,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -131,6 +132,7 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.listState
+import com.metrolist.shared.ui.ranking.PeekRankingArtistPicker
 import com.metrolist.shared.ui.ranking.PeekRankingExport
 import com.metrolist.shared.ui.ranking.PeekRankingScreen
 import com.metrolist.shared.ui.theme.MdSpacing
@@ -186,6 +188,8 @@ fun PeekRatingsScreen(
     var openGroupId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var makingImage by rememberSaveable { mutableStateOf(false) }
+    var choosingArtists by rememberSaveable { mutableStateOf(false) }
+    var chosenArtists by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var rating by remember { mutableStateOf<PeekCompanionApi.RatedSong?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val title = stringResource(Res.string.peek_ratings_title)
@@ -232,15 +236,38 @@ fun PeekRatingsScreen(
         }
     }
 
-    if (makingImage && openGroup != null && rankingExport != null) {
+    val pickerState = rememberSaveableStateHolder()
+    val rankingGroups =
+        remember(groups, openGroup, choosingArtists, chosenArtists) {
+            if (choosingArtists) chosenArtists.mapNotNull { id -> groups.find { it.id == id } } else listOfNotNull(openGroup)
+        }
+    if (makingImage && rankingGroups.isNotEmpty() && rankingExport != null) {
         PeekRankingScreen(
-            group = openGroup,
+            groups = rankingGroups,
             isAlbum = view == PeekRatingsView.ALBUMS,
             export = rankingExport,
             onNavigateBack = { makingImage = false },
             modifier = modifier,
             contentPadding = contentPadding,
         )
+        return
+    }
+    if (choosingArtists && rankingExport != null) {
+        // Search and position stay while the image is open
+        pickerState.SaveableStateProvider("artists") {
+            PeekRankingArtistPicker(
+                artists = groups,
+                selected = chosenArtists,
+                onSelectedChange = { chosenArtists = it },
+                onContinue = { makingImage = true },
+                onNavigateBack = {
+                    choosingArtists = false
+                    chosenArtists = emptyList()
+                },
+                modifier = modifier,
+                contentPadding = contentPadding,
+            )
+        }
         return
     }
 
@@ -334,15 +361,7 @@ fun PeekRatingsScreen(
                             search = {
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
                                     if (rankingExport != null) {
-                                        FilledTonalButton(onClick = { makingImage = true }, shapes = ButtonDefaults.shapes()) {
-                                            Icon(
-                                                MetrolistIcons.Outlined.Image,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(ButtonDefaults.IconSize),
-                                            )
-                                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                                            Text(stringResource(Res.string.peek_ranking_create))
-                                        }
+                                        CreateImageButton { makingImage = true }
                                     }
                                     GroupPageButton(openGroup, view, songs, onArtistClick, onAlbumClick)
                                 }
@@ -383,6 +402,7 @@ fun PeekRatingsScreen(
                             contentPadding = listPadding,
                             intro = viewPicker,
                             onOpen = { openGroupId = it.id },
+                            onCreateImage = { choosingArtists = true }.takeIf { view == PeekRatingsView.ARTISTS && rankingExport != null },
                         )
                     }
                 }
@@ -580,6 +600,7 @@ private fun RatingGroupList(
     contentPadding: PaddingValues,
     intro: @Composable () -> Unit,
     onOpen: (PeekRatingGroup) -> Unit,
+    onCreateImage: (() -> Unit)?,
 ) {
     var sort by rememberSaveable { mutableStateOf(PeekRatingGroupSort.AVERAGE) }
     var direction by rememberSaveable { mutableStateOf(sort.defaultDirection) }
@@ -604,6 +625,7 @@ private fun RatingGroupList(
             ) {
                 intro()
                 InlineSearchField(query, onQueryChange, stringResource(Res.string.peek_ratings_search))
+                if (onCreateImage != null) CreateImageButton(onCreateImage)
                 SortSplitButton(
                     options = PeekRatingGroupSort.entries,
                     selectedOption = sort,
@@ -659,6 +681,15 @@ private fun RatingGroupList(
                 RatingPill(group.average.roundedToTenth())
             }
         }
+    }
+}
+
+@Composable
+private fun CreateImageButton(onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick, shapes = ButtonDefaults.shapes()) {
+        Icon(MetrolistIcons.Outlined.Image, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        Text(stringResource(Res.string.peek_ranking_create))
     }
 }
 
