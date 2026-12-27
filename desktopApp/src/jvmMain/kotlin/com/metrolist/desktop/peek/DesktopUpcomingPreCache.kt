@@ -38,6 +38,9 @@ object DesktopUpcomingPreCache {
         if (started) return
         started = true
         AppState.scope.launch {
+            // Initialize PlayerState here: startup creates it on another thread, and states created after the snapshotFlow
+            // took its read snapshot throw.
+            PlayerState.isPlaying
             // Nothing until the user plays something, so a restored queue does not download on app start.
             snapshotFlow { PlayerState.isPlaying }.first { it }
             val limits =
