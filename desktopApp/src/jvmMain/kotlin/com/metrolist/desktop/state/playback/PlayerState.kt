@@ -1605,6 +1605,8 @@ object PlayerState {
         }
         // PeekMusic
         scope.launch {
+            // Initialize ListenTogetherState before the read snapshot, but not outside the coroutine: it needs a finished PlayerState.
+            ListenTogetherState.hidesMusicVideo
             snapshotFlow { ListenTogetherState.hidesMusicVideo }.collectLatest { if (it) leaveMusicVideoForParty() }
         }
         scope.launch {
@@ -2568,6 +2570,9 @@ object PlayerState {
         }
 
         scope.launch {
+            // As above. This also waits for the sleep timer states, which PlayerState creates after this block.
+            ListenTogetherState.crossfadeMs
+            sleepTimerStopAfterCurrentSong
             combine(
                 player.duration,
                 queue.state,
