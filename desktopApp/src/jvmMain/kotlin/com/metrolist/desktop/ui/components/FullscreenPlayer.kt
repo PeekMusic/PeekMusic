@@ -93,6 +93,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import androidx.compose.ui.zIndex
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
@@ -120,6 +121,9 @@ import com.metrolist.shared.ui.components.LocalPlayerControlBlendMode
 import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.PeekPlayerListening
+import com.metrolist.shared.ui.listentogether.belowPeekPlayerListening
+import com.metrolist.shared.ui.listentogether.rememberPeekPlayerListeningState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
@@ -313,7 +317,12 @@ fun FullscreenPlayerView(
                     )
                 }
 
-                BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(captionInsets)) {
+                // PeekMusic: the party or who listens in, above the player. Reactions float over the artwork.
+                val peekListening = rememberPeekPlayerListeningState()
+                Box(Modifier.zIndex(1f).fillMaxWidth().windowInsetsPadding(captionInsets)) { PeekPlayerListening(peekListening) }
+                BoxWithConstraints(
+                    Modifier.fillMaxSize().windowInsetsPadding(captionInsets).belowPeekPlayerListening(peekListening),
+                ) {
                     val content = @Composable {
                         // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
                         PlayerControlColors(

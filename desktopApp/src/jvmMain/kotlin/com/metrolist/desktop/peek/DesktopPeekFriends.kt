@@ -31,7 +31,9 @@ object DesktopPeekFriends {
             }
         }
 
-    val manager: PeekFriendsManager by lazy { PeekFriendsManager(callerScope = AppState.scope, httpClient = httpClient) }
+    val manager: PeekFriendsManager by lazy {
+        PeekFriendsManager(callerScope = AppState.scope, httpClient = httpClient, partyRooms = true)
+    }
 
     private var started = false
 

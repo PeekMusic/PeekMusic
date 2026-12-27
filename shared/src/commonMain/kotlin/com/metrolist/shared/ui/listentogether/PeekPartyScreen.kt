@@ -132,7 +132,7 @@ import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** PeekMusic: listening in and parties; null where the platform only has the classic rooms (desktop and iOS for now). */
+/** PeekMusic: listening in and parties; null where the platform only has the classic rooms (iOS for now). */
 val LocalPeekParty = staticCompositionLocalOf<PeekPartyManager?> { null }
 
 private const val ROOM_CODE_LENGTH = 8
