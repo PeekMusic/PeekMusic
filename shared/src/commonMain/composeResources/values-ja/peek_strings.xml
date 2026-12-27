@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">現在 %1$s と一緒に聴くことはできません</string>
     <string name="peek_party_listening_ended">%1$s が共有を終了しました。ここからは自分だけで聴いています。</string>
     <string name="peek_party_failed">うまくいきませんでした。もう一度お試しください。</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">お名前は？</string>
+    <string name="peek_party_name_hint">フレンドとパーティーの参加者全員に表示されます。</string>
     <string name="peek_party_switch_message">現在パーティーに参加しています。退出して %1$s に参加しますか？</string>
     <string name="peek_party_guest_title">一緒に聴くのをやめますか？</string>
     <string name="peek_party_guest_message">フレンドが再生している曲を聴いています。自分の音楽を再生するには、一緒に聴くのをやめてください。</string>
@@ -248,6 +251,8 @@
     <string name="peek_lyrics_view_off">オフ</string>
     <string name="peek_youtube_canvas_desktop_hint">デスクトップでは、特に 480p を超えると処理能力が必要です。動画がカクつく場合は画質を下げてください。</string>
     <string name="peek_animated_covers_desktop_desc">利用可能な場合、Apple Music の動くアルバムジャケットを表示します。ストレージとデータの使用量が増えます。</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">PC ユーザー</string>
     <string name="peek_listen_together_ios_user">iPhone ユーザー</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone では、YouTube が動画の H.264 版を提供している場合のみ動作します。多くの動画にはないため、オフのままになることがよくあります。最大 720p。</string>
     <string name="peek_podcast_captions">字幕</string>

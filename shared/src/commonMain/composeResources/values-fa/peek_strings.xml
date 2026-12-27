@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">اکنون نمی‌توانید همراه با %1$s گوش دهید</string>
     <string name="peek_party_listening_ended">%1$s اشتراک‌گذاری را متوقف کرد. دوباره به‌تنهایی گوش می‌دهید.</string>
     <string name="peek_party_failed">انجام نشد. دوباره امتحان کنید.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">نام شما چیست؟</string>
+    <string name="peek_party_name_hint">دوستان شما و همهٔ افراد مهمانی آن را می‌بینند.</string>
     <string name="peek_party_switch_message">شما در یک مهمانی هستید. از آن خارج می‌شوید و به %1$s می‌پیوندید؟</string>
     <string name="peek_party_guest_title">گوش دادن همراه پایان یابد؟</string>
     <string name="peek_party_guest_message">چیزی را می‌شنوید که دوستتان پخش می‌کند. برای پخش موسیقی خودتان، گوش دادن همراه را پایان دهید.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">خاموش</string>
     <string name="peek_youtube_canvas_desktop_hint">روی رایانه به توان بیشتری نیاز دارد، به‌ویژه بالای 480p. اگر ویدیو گیر می‌کند، کیفیت پایین‌تری انتخاب کنید.</string>
     <string name="peek_animated_covers_desktop_desc">جلدهای متحرک آلبوم از Apple Music را در صورت وجود نمایش می‌دهد. فضا و داده بیشتری مصرف می‌کند.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">کاربر رایانه</string>
     <string name="peek_listen_together_ios_user">کاربر iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">روی iPhone فقط وقتی کار می‌کند که YouTube نسخه H.264 ویدیو را ارائه دهد. بسیاری از ویدیوها آن را ندارند، پس اغلب نمایش داده نمی‌شود. تا 720p.</string>
     <string name="peek_podcast_captions">زیرنویس</string>

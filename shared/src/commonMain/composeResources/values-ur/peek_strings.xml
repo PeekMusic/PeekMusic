@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">آپ ابھی %1$s کے ساتھ نہیں سن سکتے</string>
     <string name="peek_party_listening_ended">%1$s نے شیئر کرنا بند کر دیا۔ اب آپ پھر سے اکیلے سن رہے ہیں۔</string>
     <string name="peek_party_failed">یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">آپ کا نام کیا ہے؟</string>
+    <string name="peek_party_name_hint">یہ آپ کے دوستوں اور پارٹی میں موجود سب کو نظر آتا ہے۔</string>
     <string name="peek_party_switch_message">آپ ایک پارٹی میں ہیں۔ اسے چھوڑ کر %1$s کے ساتھ شامل ہوں؟</string>
     <string name="peek_party_guest_title">ساتھ سننا بند کریں؟</string>
     <string name="peek_party_guest_message">آپ وہ سن رہے ہیں جو آپ کے دوست چلا رہے ہیں۔ اپنی موسیقی چلانے کے لیے ساتھ سننا بند کریں۔</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">بند</string>
     <string name="peek_youtube_canvas_desktop_hint">کمپیوٹر پر زیادہ پرفارمنس چاہیے، خاص طور پر 480p سے اوپر۔ اگر ویڈیو اٹکے تو کم کوالٹی چنیں۔</string>
     <string name="peek_animated_covers_desktop_desc">دستیاب ہونے پر Apple Music سے اینیمیٹڈ البم کورز دکھاتا ہے۔ زیادہ اسٹوریج اور ڈیٹا استعمال ہوتا ہے۔</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">کمپیوٹر صارف</string>
     <string name="peek_listen_together_ios_user">iPhone صارف</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone پر یہ صرف تب کام کرتا ہے جب YouTube ویڈیو کا H.264 ورژن دیتا ہے۔ کئی ویڈیوز میں یہ نہیں ہوتا، اس لیے یہ اکثر نظر نہیں آتا۔ 720p تک۔</string>
     <string name="peek_podcast_captions">سب ٹائٹلز</string>

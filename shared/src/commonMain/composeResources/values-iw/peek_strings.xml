@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">אי אפשר להאזין יחד עם %1$s כרגע</string>
     <string name="peek_party_listening_ended">השיתוף של %1$s הסתיים. אתם שוב מאזינים לבד.</string>
     <string name="peek_party_failed">זה לא הצליח. נסו שוב.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">מה השם שלכם?</string>
+    <string name="peek_party_name_hint">החברים שלכם וכל מי שבמסיבה רואים אותו.</string>
     <string name="peek_party_switch_message">אתם במסיבה. לצאת ממנה ולהצטרף אל %1$s?</string>
     <string name="peek_party_guest_title">להפסיק את ההאזנה המשותפת?</string>
     <string name="peek_party_guest_message">אתם שומעים את מה שמתנגן אצל מישהו מהחברים. כדי להשמיע מוזיקה משלכם, הפסיקו את ההאזנה המשותפת.</string>
@@ -256,6 +259,8 @@
     <string name="peek_lyrics_view_off">כבוי</string>
     <string name="peek_youtube_canvas_desktop_hint">במחשב זה דורש יותר ביצועים, במיוחד מעל 480p. אם הסרטון מגמגם, בחרו איכות נמוכה יותר.</string>
     <string name="peek_animated_covers_desktop_desc">מציג עטיפות אלבום מונפשות מ-Apple Music כשהן זמינות. צורך יותר אחסון ונתונים.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">משתמש מחשב</string>
     <string name="peek_listen_together_ios_user">משתמש iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">ב-iPhone זה עובד רק כש-YouTube מציע גרסת H.264 של הסרטון. להרבה סרטונים אין, לכן זה הרבה פעמים לא מופיע. עד 720p.</string>
     <string name="peek_podcast_captions">כתוביות</string>

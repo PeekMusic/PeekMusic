@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Du kannst bei %1$s gerade nicht mithören</string>
     <string name="peek_party_listening_ended">%1$s teilt nicht mehr. Du hörst wieder allein.</string>
     <string name="peek_party_failed">Das hat nicht geklappt. Versuch es nochmal.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Wie heißt du?</string>
+    <string name="peek_party_name_hint">Deine Freunde und alle in der Party sehen den Namen.</string>
     <string name="peek_party_switch_message">Du bist in einer Party. Verlassen und %1$s beitreten?</string>
     <string name="peek_party_guest_title">Nicht mehr mithören?</string>
     <string name="peek_party_guest_message">Du hörst, was dein Freund oder deine Freundin abspielt. Um deine eigene Musik zu hören, beende das Mithören.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">Aus</string>
     <string name="peek_youtube_canvas_desktop_hint">Braucht am Desktop mehr Leistung, vor allem über 480p. Ruckelt das Video, wähle eine niedrigere Qualität.</string>
     <string name="peek_animated_covers_desktop_desc">Zeigt animierte Album-Cover von Apple Music, wenn verfügbar. Braucht mehr Speicher und Daten.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">PC-Benutzer</string>
     <string name="peek_listen_together_ios_user">iPhone-Benutzer</string>
     <string name="peek_youtube_canvas_ios_hint">Klappt auf dem iPhone nur, wenn YouTube das Video als H.264 anbietet. Das fehlt bei vielen Videos, deshalb bleibt es oft aus. Höchstens 720p.</string>
     <string name="peek_podcast_captions">Untertitel</string>

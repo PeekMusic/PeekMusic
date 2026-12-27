@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Δεν μπορείτε να ακούσετε μαζί με %1$s αυτή τη στιγμή</string>
     <string name="peek_party_listening_ended">Ο χρήστης %1$s σταμάτησε την κοινή χρήση. Ακούτε ξανά μόνο τη δική σας μουσική.</string>
     <string name="peek_party_failed">Κάτι δεν πήγε καλά. Δοκιμάστε ξανά.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Πώς σας λένε;</string>
+    <string name="peek_party_name_hint">Το όνομα το βλέπουν οι φίλοι σας και όλοι στο πάρτι.</string>
     <string name="peek_party_switch_message">Βρίσκεστε σε πάρτι. Θέλετε να αποχωρήσετε και να συνδεθείτε με %1$s;</string>
     <string name="peek_party_guest_title">Διακοπή ζωντανής ακρόασης;</string>
     <string name="peek_party_guest_message">Ακούτε τη μουσική ενός άλλου ατόμου. Για να παίξετε τη δική σας, διακόψτε τη ζωντανή ακρόαση.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">Ανενεργό</string>
     <string name="peek_youtube_canvas_desktop_hint">Στον υπολογιστή χρειάζεται περισσότερη ισχύ, ειδικά πάνω από 480p. Αν το βίντεο κολλάει, επιλέξτε χαμηλότερη ποιότητα.</string>
     <string name="peek_animated_covers_desktop_desc">Εμφανίζει κινούμενα εξώφυλλα άλμπουμ από το Apple Music όταν υπάρχουν. Χρησιμοποιεί περισσότερο χώρο και δεδομένα.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Χρήστης υπολογιστή</string>
     <string name="peek_listen_together_ios_user">Χρήστης iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Στο iPhone λειτουργεί μόνο όταν το YouTube προσφέρει έκδοση H.264 του βίντεο. Πολλά βίντεο δεν την έχουν, οπότε συχνά παραμένει απενεργοποιημένο. Έως 720p.</string>
     <string name="peek_podcast_captions">Υπότιτλοι</string>

@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">আপনি এখন %1$s-এর সঙ্গে শুনতে পারবেন না</string>
     <string name="peek_party_listening_ended">%1$s শেয়ার করা বন্ধ করেছে। আপনি আবার একা শুনছেন।</string>
     <string name="peek_party_failed">কাজটা হল না। আবার চেষ্টা করুন।</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">আপনার নাম কী?</string>
+    <string name="peek_party_name_hint">আপনার বন্ধুরা এবং পার্টির সবাই এটা দেখতে পায়।</string>
     <string name="peek_party_switch_message">আপনি একটা পার্টিতে আছেন। সেটা ছেড়ে %1$s-এর সঙ্গে যোগ দেবেন?</string>
     <string name="peek_party_guest_title">সঙ্গে শোনা বন্ধ করবেন?</string>
     <string name="peek_party_guest_message">আপনার বন্ধু যা চালায়, আপনি সেটাই শোনেন। নিজের গান চালাতে সঙ্গে শোনা বন্ধ করুন।</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">বন্ধ</string>
     <string name="peek_youtube_canvas_desktop_hint">কম্পিউটারে বেশি পারফরম্যান্স লাগে, বিশেষ করে 480p-এর উপরে। ভিডিও আটকে গেলে কম কোয়ালিটি বাছুন।</string>
     <string name="peek_animated_covers_desktop_desc">থাকলে Apple Music থেকে অ্যানিমেটেড অ্যালবাম কভার দেখায়। বেশি স্টোরেজ আর ডেটা লাগে।</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">পিসি ব্যবহারকারী</string>
     <string name="peek_listen_together_ios_user">iPhone ব্যবহারকারী</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone-এ এটা তখনই কাজ করে যখন YouTube ভিডিওর H.264 ভার্সন দেয়। অনেক ভিডিওতে সেটা নেই, তাই প্রায়ই দেখা যায় না। 720p পর্যন্ত।</string>
     <string name="peek_podcast_captions">সাবটাইটেল</string>

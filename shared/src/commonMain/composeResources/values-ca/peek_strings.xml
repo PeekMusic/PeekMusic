@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Ara mateix no pots escoltar amb %1$s</string>
     <string name="peek_party_listening_ended">%1$s ha deixat de compartir. Tornes a escoltar pel teu compte.</string>
     <string name="peek_party_failed">No ha funcionat. Torna-ho a provar.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Com et dius?</string>
+    <string name="peek_party_name_hint">El veuen els teus amics i tothom qui és a la festa.</string>
     <string name="peek_party_switch_message">Ets en una festa. Vols sortir-ne i unir-te a %1$s?</string>
     <string name="peek_party_guest_title">Vols deixar d'escoltar en directe?</string>
     <string name="peek_party_guest_message">Estàs sentint la música d'una altra persona. Per posar la teva, deixa d'escoltar en directe.</string>
@@ -256,6 +259,8 @@
     <string name="peek_lyrics_view_off">Desactivat</string>
     <string name="peek_youtube_canvas_desktop_hint">A l'ordinador demana més potència, sobretot per sobre de 480p. Si el vídeo va a batzegades, tria una qualitat més baixa.</string>
     <string name="peek_animated_covers_desktop_desc">Mostra portades d'àlbum animades d'Apple Music quan n'hi ha. Fa servir més emmagatzematge i dades.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Usuari d'ordinador</string>
     <string name="peek_listen_together_ios_user">Usuari d'iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">A l'iPhone només funciona quan YouTube ofereix una versió H.264 del vídeo. Molts vídeos no en tenen, així que sovint queda desactivat. Fins a 720p.</string>
     <string name="peek_podcast_captions">Subtítols</string>

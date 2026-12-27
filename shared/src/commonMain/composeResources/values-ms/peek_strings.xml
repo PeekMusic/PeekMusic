@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Anda tidak boleh turut mendengar bersama %1$s sekarang</string>
     <string name="peek_party_listening_ended">%1$s berhenti berkongsi. Anda kembali mendengar sendiri.</string>
     <string name="peek_party_failed">Itu tidak berjaya. Cuba lagi.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Siapakah nama anda?</string>
+    <string name="peek_party_name_hint">Rakan anda dan semua orang dalam parti dapat melihatnya.</string>
     <string name="peek_party_switch_message">Anda berada dalam parti. Tinggalkannya dan sertai %1$s?</string>
     <string name="peek_party_guest_title">Berhenti turut mendengar?</string>
     <string name="peek_party_guest_message">Anda mendengar apa yang dimainkan oleh rakan anda. Untuk memainkan muzik anda sendiri, berhenti turut mendengar.</string>
@@ -248,6 +251,8 @@
     <string name="peek_lyrics_view_off">Mati</string>
     <string name="peek_youtube_canvas_desktop_hint">Pada komputer memerlukan prestasi lebih, terutamanya melebihi 480p. Jika video tersekat-sekat, pilih kualiti lebih rendah.</string>
     <string name="peek_animated_covers_desktop_desc">Memaparkan kulit album animasi daripada Apple Music jika tersedia. Menggunakan lebih banyak storan dan data.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">Pengguna PC</string>
     <string name="peek_listen_together_ios_user">Pengguna iPhone</string>
     <string name="peek_youtube_canvas_ios_hint">Pada iPhone ini hanya berfungsi apabila YouTube menyediakan versi H.264 video. Banyak video tidak memilikinya, jadi ia sering tidak muncul. Sehingga 720p.</string>
     <string name="peek_podcast_captions">Sari kata</string>

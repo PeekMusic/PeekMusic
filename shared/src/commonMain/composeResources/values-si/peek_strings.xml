@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">ඔබට මේ මොහොතේ %1$s සමඟ සවන් දිය නොහැක</string>
     <string name="peek_party_listening_ended">%1$s බෙදාගැනීම නැවැත්වුවා. ඔබ නැවත තනිව සවන් දෙයි.</string>
     <string name="peek_party_failed">එය සාර්ථක වූයේ නැත. නැවත උත්සාහ කරන්න.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">ඔබේ නම කුමක්ද?</string>
+    <string name="peek_party_name_hint">ඔබේ මිතුරන්ට සහ සාදයේ සිටින සියලු දෙනාට එය පෙනේ.</string>
     <string name="peek_party_switch_message">ඔබ සාදයක සිටී. එයින් ඉවත් වී %1$s සමඟ එක්වන්නද?</string>
     <string name="peek_party_guest_title">එක්ව සවන් දීම නවත්වන්නද?</string>
     <string name="peek_party_guest_message">ඔබට ඇසෙන්නේ ඔබගේ මිතුරා වාදනය කරන දේයි. ඔබගේම සංගීතය වාදනය කිරීමට, එක්ව සවන් දීම නවත්වන්න.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">අක්‍රියයි</string>
     <string name="peek_youtube_canvas_desktop_hint">ඩෙස්ක්ටොප් පරිගණකයේදී වැඩි සැකසුම් බලයක් අවශ්‍ය වේ, විශේෂයෙන් 480p ට වැඩි විට. වීඩියෝව හිරවෙමින් ධාවනය වේ නම් අඩු ගුණත්වයක් තෝරන්න.</string>
     <string name="peek_animated_covers_desktop_desc">තිබේ නම් Apple Music වෙතින් සජීවිකරණ ඇල්බම කවර පෙන්වන්න. වැඩි ආචයනයක් සහ දත්ත ප්‍රමාණයක් භාවිත කරයි.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">පරිගණක පරිශීලක</string>
     <string name="peek_listen_together_ios_user">iPhone පරිශීලක</string>
     <string name="peek_youtube_canvas_ios_hint">iPhone හි මෙය ක්‍රියා කරන්නේ YouTube විසින් වීඩියෝවේ H.264 අනුවාදයක් ලබා දෙන විට පමණි. බොහෝ වීඩියෝවල එය නොමැති බැවින් මෙය බොහෝ විට අක්‍රියව පවතී. උපරිමය 720p.</string>
     <string name="peek_podcast_captions">උපසිරැසි</string>

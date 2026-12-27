@@ -154,6 +154,9 @@
     <string name="peek_party_listen_failed">Hindi ka makakasabay kay %1$s ngayon</string>
     <string name="peek_party_listening_ended">Huminto na sa pag-share si %1$s. Mag-isa ka na ulit na nakikinig.</string>
     <string name="peek_party_failed">Hindi iyon gumana. Subukan ulit.</string>
+    <!-- Translators: Title of the dialog that asks for the name others see in PeekParty. -->
+    <string name="peek_party_name_title">Ano ang pangalan mo?</string>
+    <string name="peek_party_name_hint">Nakikita ito ng mga kaibigan mo at ng lahat ng nasa party.</string>
     <string name="peek_party_switch_message">Nasa party ka. Umalis dito at sumali kay %1$s?</string>
     <string name="peek_party_guest_title">Itigil ang pakikisabay?</string>
     <string name="peek_party_guest_message">Naririnig mo ang pinapatugtog ng kaibigan mo. Para patugtugin ang sarili mong musika, itigil ang pakikisabay.</string>
@@ -252,6 +255,8 @@
     <string name="peek_lyrics_view_off">Naka-off</string>
     <string name="peek_youtube_canvas_desktop_hint">Mas maraming performance ang kailangan sa computer, lalo na lampas 480p. Kung nauutal ang video, pumili ng mas mababang kalidad.</string>
     <string name="peek_animated_covers_desktop_desc">Nagpapakita ng animated na album cover mula sa Apple Music kapag mayroon. Mas maraming storage at data ang gamit.</string>
+    <!-- Translators: The name others see in PeekParty while the user has not chosen one on a computer. -->
+    <string name="peek_listen_together_desktop_user">PC user</string>
     <string name="peek_listen_together_ios_user">iPhone user</string>
     <string name="peek_youtube_canvas_ios_hint">Sa iPhone, gumagana lang ito kapag may H.264 na bersyon ng video ang YouTube. Maraming video ang wala nito, kaya madalas itong hindi lumalabas. Hanggang 720p.</string>
     <string name="peek_podcast_captions">Mga subtitle</string>
