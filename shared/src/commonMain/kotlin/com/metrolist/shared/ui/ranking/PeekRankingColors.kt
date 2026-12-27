@@ -73,7 +73,10 @@ internal class PeekRankingColors private constructor(
                 else -> Color(0xFFFFB4AB)
             }
 
-        fun from(artwork: ImageBitmap?): PeekRankingColors {
+        fun from(
+            artwork: ImageBitmap?,
+            edges: PeekRankingEdges?,
+        ): PeekRankingColors {
             val pixels = artwork?.toPixelMap() ?: return PeekRankingColors(DefaultSeed.toHsl(), null)
             val sample =
                 buildList {
@@ -87,7 +90,7 @@ internal class PeekRankingColors private constructor(
                 }
             swatches(sample)?.let { (first, second) -> return PeekRankingColors(first.toHsl(), second?.toHsl()) }
             // A cover without color still gives its image a tint from its upper or lower edge
-            val seed = listOf(sample.take(SAMPLE_SIZE), sample.takeLast(SAMPLE_SIZE)).map(::edgeColor).firstOrNull { !it.isNearlyBlack() }
+            val seed = edges?.soft()?.let { listOf(it.top, it.bottom) }?.firstOrNull { !it.isNearlyBlack() }
             return PeekRankingColors((seed ?: DefaultSeed).toHsl(), null)
         }
 
@@ -110,14 +113,6 @@ internal class PeekRankingColors private constructor(
                     bin.weight > 0 && bin.weight >= top.weight * 0.12f && hueDistance(bin.color.toHsl().h, topHue) >= 50
                 }
             return top.color to second?.color
-        }
-
-        private fun edgeColor(row: List<Color>): Color {
-            fun mix(
-                base: Int,
-                channel: (Color) -> Float,
-            ) = row.map(channel).average().toFloat() * 0.38f * 0.52f + base / 255f * 0.48f
-            return Color(mix(24) { it.red }, mix(24) { it.green }, mix(32) { it.blue })
         }
 
         private fun Color.isNearlyBlack(): Boolean {
@@ -164,6 +159,54 @@ internal class PeekRankingColors private constructor(
     }
 }
 
+/** The average colors along the upper and lower edge of a cover, which its backgrounds blend between. */
+internal class PeekRankingEdges(
+    val top: Color,
+    val bottom: Color,
+) {
+    /** Muted, for Expressive and Liquid. */
+    fun soft() = PeekRankingEdges(soften(top), soften(bottom))
+
+    /** Stronger and with more contrast, for Glass and Neon. */
+    fun vivid() = PeekRankingEdges(top.darken(0.72f), bottom.darken(0.3f))
+
+    private fun soften(color: Color): Color {
+        fun mix(
+            channel: Float,
+            base: Int,
+        ) = channel * 0.38f * 0.52f + base / 255f * 0.48f
+        return Color(mix(color.red, 24), mix(color.green, 24), mix(color.blue, 32))
+    }
+
+    private fun Color.darken(factor: Float) = Color(red * factor, green * factor, blue * factor)
+
+    companion object {
+        private const val ROWS = 5
+
+        fun from(artwork: ImageBitmap): PeekRankingEdges {
+            val pixels = artwork.toPixelMap()
+            val rows = minOf(ROWS, pixels.height)
+
+            fun average(first: Int): Color {
+                var red = 0.0
+                var green = 0.0
+                var blue = 0.0
+                for (y in first until first + rows) {
+                    for (x in 0 until pixels.width) {
+                        val color = pixels[x, y].convert(ColorSpaces.Srgb)
+                        red += color.red
+                        green += color.green
+                        blue += color.blue
+                    }
+                }
+                val count = rows * pixels.width
+                return Color((red / count).toFloat(), (green / count).toFloat(), (blue / count).toFloat())
+            }
+            return PeekRankingEdges(average(0), average(pixels.height - rows))
+        }
+    }
+}
+
 private const val SAMPLE_SIZE = 64
 
 private class HueBin {
@@ -186,13 +229,13 @@ private class HueBin {
     }
 }
 
-private data class Hsl(
+internal data class Hsl(
     val h: Float,
     val s: Float,
     val l: Float,
 )
 
-private fun Color.toHsl(): Hsl {
+internal fun Color.toHsl(): Hsl {
     val max = maxOf(red, green, blue)
     val min = minOf(red, green, blue)
     val lightness = (max + min) / 2
