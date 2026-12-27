@@ -238,6 +238,10 @@ internal class PeekPartyQueueKeeper(
     /** Host: puts the party's songs in front of the own ones, whatever changed the queue, and starts them when nothing plays. */
     suspend fun arrange() {
         val song = playback.currentSong.value
+        if (song == null && playback.waitsToResume) {
+            startOwnSong = false
+            return
+        }
         onSongStarted(song)
         val entries = _queue.value?.entries ?: return
         val upcoming = upcoming(song)

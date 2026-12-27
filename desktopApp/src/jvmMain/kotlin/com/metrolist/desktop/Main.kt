@@ -100,6 +100,7 @@ import com.metrolist.desktop.input.desktopSmoothWheelStep
 import com.metrolist.desktop.input.initializeLinuxX11Threading
 import com.metrolist.desktop.peek.DesktopPeekFriends
 import com.metrolist.desktop.peek.DesktopPeekLinks
+import com.metrolist.desktop.peek.DesktopPeekParty
 import com.metrolist.desktop.peek.DesktopUpcomingPreCache
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.app.AppState
@@ -255,6 +256,7 @@ import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.listentogether.LocalPeekFriends
+import com.metrolist.shared.ui.listentogether.LocalPeekParty
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.NavigationContentProvider
@@ -345,6 +347,7 @@ fun DesktopWindowScope.App(
         LocalDownloadedSongIds provides downloadedSongIds,
         LocalMouseScrollFactors provides desktopMouseScrollFactors(LocalDensity.current),
         LocalPeekFriends provides DesktopPeekFriends.manager, // PeekMusic: PeekParty friends
+        LocalPeekParty provides DesktopPeekParty.manager, // PeekMusic
         desktopScrollConfig(),
         LocalSmoothWheelStep provides desktopSmoothWheelStep(),
     ) {
@@ -1302,6 +1305,7 @@ private fun runDesktopApp(args: Array<String>) {
                     DesktopDeviceConnect.manager
                     ListenTogetherState.listenTogetherManager
                     DesktopPeekFriends.start() // PeekMusic: PeekParty friends online while the app runs
+                    DesktopPeekParty.start() // PeekMusic: friends can listen in
                 }
                 launch {
                     DesktopUpcomingPreCache.start() // PeekMusic: Storage › Song cache › Cache ahead

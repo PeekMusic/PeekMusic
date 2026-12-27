@@ -30,6 +30,9 @@ interface ListenTogetherPlayback {
     /** PeekMusic: the last song of the queue ended, so a song added to the party has to be started. */
     val ended: Boolean get() = false
 
+    /** PeekMusic: the song from the last run is shown but only loads once the user plays it, so [currentSong] is still null. */
+    val waitsToResume: Boolean get() = false
+
     fun currentPositionMs(): Long = positionMs.value
 
     fun currentQueueTitle(): String?
