@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.peek.DesktopPeekFriends
+import com.metrolist.desktop.peek.DesktopPeekParty
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
@@ -75,7 +76,10 @@ import com.metrolist.shared.generated.resources.listen_together_guest_choice_mes
 import com.metrolist.shared.generated.resources.listen_together_guest_choice_title
 import com.metrolist.shared.generated.resources.listen_together_guest_queue
 import com.metrolist.shared.generated.resources.listen_together_guest_solo
+import com.metrolist.shared.generated.resources.peek_party_guest_message
+import com.metrolist.shared.generated.resources.peek_party_guest_title
 import com.metrolist.shared.peek.PEEK_RATINGS_COLLECTION
+import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.playback.ffmpeg.LinuxAudioOutput
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
@@ -87,6 +91,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherBlockedUsersScreen
 import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.metrolist.shared.ui.listentogether.PeekFriendsGlobalEvents
+import com.metrolist.shared.ui.listentogether.PeekPartyGlobalEvents
 import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
 import com.metrolist.shared.ui.menu.settingsPage
@@ -150,6 +155,12 @@ fun AppContentHost(
             UiState.showSettings = false
             DesktopNavigation.openListenTogetherInvitation(roomCode) { ListenTogetherState.listenTogetherManager.joinRoom(it) }
         },
+    )
+    // PeekMusic: listening in and the party's songs, anywhere in the app, as on Android.
+    PeekPartyGlobalEvents(
+        party = DesktopPeekParty.manager,
+        friends = DesktopPeekFriends.manager,
+        onMessage = { AppState.snackbarHostState.showSnackbar(it) },
     )
     // PeekMusic: friends see a new PeekParty name right away.
     LaunchedEffect(Unit) {
@@ -282,6 +293,9 @@ fun AppContentHost(
                 }
             }
         }
+        // PeekMusic: whoever listens in leaves the friend's queue alone, so there is nothing to add to.
+        val roomKind by ListenTogetherState.listenTogetherManager.peekRoomKind.collectAsState()
+        val listeningIn = roomKind == PeekRoomKind.LISTEN
         PopupContent(pendingPlaybackRequest) { request ->
             AlertDialog(
                 onDismissRequest = { pendingPlaybackRequest = null },
@@ -292,17 +306,31 @@ fun AppContentHost(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 },
-                title = { Text(stringResource(Res.string.listen_together_guest_choice_title)) },
-                text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
+                title = {
+                    Text(
+                        stringResource(
+                            if (listeningIn) Res.string.peek_party_guest_title else Res.string.listen_together_guest_choice_title,
+                        ),
+                    )
+                },
+                text = {
+                    Text(
+                        stringResource(
+                            if (listeningIn) Res.string.peek_party_guest_message else Res.string.listen_together_guest_choice_message,
+                        ),
+                    )
+                },
                 confirmButton = {
-                    Button(
-                        onClick = {
-                            ListenTogetherState.listenTogetherManager.suggestTrack(request.song)
-                            pendingPlaybackRequest = null
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.listen_together_guest_queue))
+                    if (!listeningIn) {
+                        Button(
+                            onClick = {
+                                ListenTogetherState.listenTogetherManager.suggestTrack(request.song)
+                                pendingPlaybackRequest = null
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.listen_together_guest_queue))
+                        }
                     }
                 },
                 dismissButton = {

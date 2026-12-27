@@ -120,6 +120,8 @@ import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.listentogether.PeekPartyControls
+import com.metrolist.shared.ui.listentogether.peekControlsRoom
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -859,7 +861,29 @@ private fun FullscreenVideoControls(
                         modifier = sectionModifier,
                         contentAlignment = if (swapControls) Alignment.CenterStart else Alignment.Center,
                     ) {
-                        if (!isListenTogetherGuest) {
+                        val peekRoom = peekControlsRoom()
+                        if (peekRoom != null) {
+                            // PeekMusic: in a party the others vote to skip, and everyone pauses just their device.
+                            PeekPartyControls(
+                                manager = peekRoom,
+                                isPlaying = PlayerState.isPlaying,
+                                isLoading = PlayerState.isPlaybackLoading,
+                                onTogglePlay = {
+                                    onUserInteract()
+                                    PlayerState.togglePlay()
+                                },
+                                onSkipPrevious = {
+                                    onUserInteract()
+                                    PlayerState.skipPrevious()
+                                },
+                                onSkipNext = {
+                                    onUserInteract()
+                                    PlayerState.skipNext()
+                                },
+                                height = 52.dp,
+                                modifier = Modifier.widthIn(max = if (isWideControls) 280.dp else 200.dp),
+                            )
+                        } else if (!isListenTogetherGuest) {
                             if (isClassic) {
                                 PlayerControlColors(darkBackdrop = true) {
                                     ClassicPlayerTransportControls(

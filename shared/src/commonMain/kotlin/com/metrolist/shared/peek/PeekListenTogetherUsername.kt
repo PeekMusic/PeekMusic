@@ -12,11 +12,14 @@ import com.metrolist.shared.settings.Settings
  * name, else [fallback]. Joining a room with a blank name fails, so iOS calls this before it builds its manager.
  */
 fun ensurePeekListenTogetherUsername(fallback: String) {
-    val settings = Settings.shared
-    if (settings.listenTogetherUsername.isNotBlank()) return
-    settings.listenTogetherUsername =
-        settings.accountName
-            .ifBlank { settings.accountChannelHandle }
-            .ifBlank { settings.accountEmail.substringBefore('@') }
-            .ifBlank { fallback }
+    if (Settings.shared.listenTogetherUsername.isNotBlank()) return
+    Settings.shared.listenTogetherUsername = peekAccountUsername().ifBlank { fallback }
 }
+
+/** The account name, channel handle or e-mail name; blank without an account. */
+fun peekAccountUsername(): String =
+    Settings.shared.run {
+        accountName
+            .ifBlank { accountChannelHandle }
+            .ifBlank { accountEmail.substringBefore('@') }
+    }

@@ -286,14 +286,15 @@ object ComposeTrayManager {
                             Separator()
                         }
 
-                        if (!isListenTogetherGuest) {
+                        // PeekMusic: a guest in PeekParty can pause just this device.
+                        if (!isListenTogetherGuest || mediaControls.playPause) {
                             Item(
                                 text = playPauseLabel,
                                 enabled = mediaControls.playPause,
                                 onClick = { PlayerState.togglePlay() },
                             )
 
-                            if (currentTrack != null) {
+                            if (currentTrack != null && !isListenTogetherGuest) {
                                 Item(
                                     text = strNextTrack,
                                     enabled = mediaControls.next,
@@ -354,7 +355,8 @@ object ComposeTrayManager {
                         Divider()
                     }
 
-                    if (!isListenTogetherGuest) {
+                    // PeekMusic: a guest in PeekParty can pause just this device.
+                    if (!isListenTogetherGuest || mediaControls.playPause) {
                         Item(
                             label = playPauseLabel,
                             isEnabled = mediaControls.playPause,
@@ -362,7 +364,7 @@ object ComposeTrayManager {
                             PlayerState.togglePlay()
                         }
 
-                        if (currentTrack != null) {
+                        if (currentTrack != null && !isListenTogetherGuest) {
                             Item(label = strNextTrack, isEnabled = mediaControls.next) {
                                 PlayerState.skipNext()
                             }
