@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.core.content.FileProvider
+import com.metrolist.shared.ui.ranking.PeekRankingFormat
 import com.metrolist.shared.ui.ranking.PeekRankingImages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,7 +21,7 @@ suspend fun savePeekRankingImages(
     images: PeekRankingImages,
 ) {
     val files = writeImages(context, images)
-    withContext(Dispatchers.IO) { files.forEach { ArtistPhotoSaver.publish(context, it, it.name, MIME_TYPE) } }
+    withContext(Dispatchers.IO) { files.forEach { ArtistPhotoSaver.publish(context, it, it.name, images.format.mimeType) } }
 }
 
 suspend fun sharePeekRankingImages(
@@ -32,7 +33,7 @@ suspend fun sharePeekRankingImages(
         ArrayList(writeImages(context, images).map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) })
     val intent =
         Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {
-            type = MIME_TYPE
+            type = images.format.mimeType
             if (uris.size == 1) {
                 putExtra(Intent.EXTRA_STREAM, uris.single())
             } else {
@@ -57,21 +58,29 @@ private suspend fun writeImages(
         // An app that got images earlier may still be reading them
         directory.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - KEEP_MILLIS }?.forEach { it.delete() }
     }
-    val name =
-        images.name
-            .replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_")
-            .trim()
-            .take(60)
     val time = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())
+    val compression =
+        when (images.format) {
+            PeekRankingFormat.JPEG -> Bitmap.CompressFormat.JPEG
+            PeekRankingFormat.PNG -> Bitmap.CompressFormat.PNG
+        }
     return List(images.count) { index ->
         val image = images.image(index)
+        val name =
+            image.name
+                .replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_")
+                .trim()
+                .take(60)
         withContext(Dispatchers.IO) {
-            File(directory, "$name $time ${index + 1}.png").also { file ->
-                file.outputStream().use { check(image.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            File(directory, "$name $time ${index + 1}.${images.format.extension}").also { file ->
+                val bitmap = image.bitmap.asAndroidBitmap()
+                file.outputStream().use { check(bitmap.compress(compression, JPEG_QUALITY, it)) }
+                // Large ones would otherwise pile up until the next garbage collection
+                bitmap.recycle()
             }
         }
     }
 }
 
-private const val MIME_TYPE = "image/png"
+private const val JPEG_QUALITY = 95
 private const val KEEP_MILLIS = 24 * 60 * 60 * 1000L

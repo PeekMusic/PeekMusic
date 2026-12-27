@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 
@@ -15,7 +16,6 @@ private const val MARGIN = 32f
 private const val LIST_MARGIN = 60f
 private const val LIST_WIDTH = PEEK_RANKING_WIDTH - 2 * LIST_MARGIN
 private const val HEADER_CENTER = 54f
-private val SharedBackground = Color(0xFF1A1A2E)
 
 /** Liquid Expression: dark glass over soft lights in the colors of the cover. */
 internal class PeekRankingLiquid(
@@ -33,13 +33,15 @@ internal class PeekRankingLiquid(
     private val footerTop = PEEK_RANKING_HEIGHT - 20f - if (ranking.album == null) 94f else 132f
 
     override fun DrawScope.drawCover() {
-        val middle = lerpRgb(topLight, bottomLight, 0.5f)
-        drawRect(imageGradient(160, 0f to edges.top, 1f to edges.bottom))
-        drawRect(Color.Black.copy(alpha = 0.48f))
-        drawLayer(BlendMode.Screen) {
-            drawEllipseGradient(0.68f, 0.58f, 0.52f, 0.52f, 0f to middle.copy(alpha = 0.52f), 0.72f to middle.copy(alpha = 0f))
-            drawLight(bottomLight, 0.92f, 0.72f, 0.78f, 0.72f, 0.68f, 0.24f, 0.44f, 0.76f)
-            drawLight(topLight, 0.88f, 0.68f, 0.35f, 0.28f, 0.72f, 0.28f, 0.46f, 0.78f)
+        if (!chosenBackground()) {
+            val middle = lerpRgb(topLight, bottomLight, 0.5f)
+            drawRect(imageGradient(160, 0f to edges.top, 1f to edges.bottom))
+            drawRect(Color.Black.copy(alpha = 0.48f))
+            drawLayer(BlendMode.Screen) {
+                drawEllipseGradient(0.68f, 0.58f, 0.52f, 0.52f, 0f to middle.copy(alpha = 0.52f), 0.72f to middle.copy(alpha = 0f))
+                drawLight(bottomLight, 0.92f, 0.72f, 0.78f, 0.72f, 0.68f, 0.24f, 0.44f, 0.76f)
+                drawLight(topLight, 0.88f, 0.68f, 0.35f, 0.28f, 0.72f, 0.28f, 0.46f, 0.78f)
+            }
         }
         header()
 
@@ -60,7 +62,7 @@ internal class PeekRankingLiquid(
     }
 
     override fun DrawScope.drawArtists(texts: PeekRankingArtistTexts) {
-        drawRect(SharedBackground)
+        listBackground()
         header()
 
         val statsTop = PEEK_RANKING_HEIGHT - 40f - 105
@@ -177,6 +179,81 @@ internal class PeekRankingLiquid(
         footer()
     }
 
+    override fun DrawScope.drawWords(page: PeekRankingPage.Words) {
+        listBackground()
+        header()
+        drawText(measure(wordsHeading(page).uppercase(), 52f, 900, Color.White, LIST_WIDTH, -0.03f), LIST_MARGIN, 156f)
+        drawWordsIn(
+            area = Rect(LIST_MARGIN, 214f, PEEK_RANKING_WIDTH - LIST_MARGIN, footerTop - 24),
+            page = page,
+            padding = 36f,
+            titleSpace = 0f,
+            textSize = 30f,
+            textColor = Color.White.copy(alpha = 0.9f),
+            monospace = false,
+            cardGap = 16f,
+            panel = { box ->
+                drawGlow(box.translate(0f, 4f), 24f, 10f, Color.Black.copy(alpha = 0.28f), roundRect(box, 24f))
+                drawPanel(box, 24f, Color.Black.copy(alpha = 0.42f), Color.White.copy(alpha = 0.12f))
+            },
+            card = { card, box -> card(card, box) },
+        )
+        footer()
+    }
+
+    private fun DrawScope.card(
+        card: PeekRankingCard,
+        box: Rect,
+    ) {
+        val current = card.isCurrent
+        val padding = if (current) 30f else 20f
+        val width = box.width - 2 * padding
+        val center = box.center.x
+        val color = ratingColor(card.average)
+        val label = measure(card.label.uppercase(), if (current) 24f else 21f, 800, subtitle, width, 0.05f)
+        val name = measure(card.name, if (current) 30f else 23f, 900, Color.White, width, lines = 2)
+        val artist = card.artist?.let { measure(it, if (current) 21f else 18f, 500, Color(0xFFC4B5E0), width) }
+        val average = measure(card.average.toOneDecimal(), 28f, 900, Color.White)
+
+        fun text(
+            text: TextLayoutResult,
+            gap: Float,
+        ) = StackPart(text.size.height.toFloat(), gap) { drawText(text, center - text.size.width / 2f, it + text.size.height / 2f) }
+        val below =
+            listOfNotNull(
+                text(name, 16f),
+                artist?.let { text(it, 4f) },
+                StackPart(52f, 16f) { top ->
+                    val pill = Rect(Offset(center - average.size.width / 2f - 37, top), Size(average.size.width + 74f, 52f))
+                    drawPanel(pill, 20f, Color.Black.copy(alpha = 0.5f))
+                    drawIcon(StarIcon, color, pill.left + 32, pill.center.y, 22f)
+                    drawText(average, pill.left + 50, pill.center.y)
+                },
+            )
+        val image = minOf(width, box.height - 2 * padding - label.size.height - below.height() - 16)
+        val picture =
+            StackPart(image, 16f) { top ->
+                val place = Rect(Offset(center - image / 2, top), Size(image, image))
+                drawGlow(place.translate(0f, 10f), 24f, 15f, Color.Black.copy(alpha = 0.4f), roundRect(place, 24f))
+                drawArtwork(card.image, place, 24f, Color(0xFF2A2433), Color.White.copy(alpha = 0.5f))
+            }
+        val parts = listOf(text(label, 0f), picture) + below
+        val height = parts.height() + 2 * padding
+        val panel = Rect(Offset(box.left, box.center.y - height / 2), Size(box.width, height))
+        // Filled as far as the rating goes
+        val fillTop = panel.bottom - panel.height * (card.average / 10).toFloat()
+        drawPanel(panel, 40f, Color.Black.copy(alpha = if (current) 0.3f else 0.38f))
+        clipPath(roundRect(panel, 40f)) {
+            drawRect(
+                Brush.verticalGradient(listOf(color.copy(alpha = 0.03f), color.copy(alpha = 0.27f)), fillTop, panel.bottom),
+                Offset(panel.left, fillTop),
+                Size(panel.width, panel.bottom - fillTop),
+            )
+        }
+        drawPanel(panel, 40f, Color.Transparent, Color.White.copy(alpha = if (current) 0.2f else 0.1f), if (current) 2f else 1f)
+        drawStack(parts, panel.top + padding)
+    }
+
     private fun ratingColor(rating: Double): Color =
         when {
             rating >= 9 -> Color(0xFF00F0FF)
@@ -186,11 +263,29 @@ internal class PeekRankingLiquid(
             else -> Color(0xFFFF003C)
         }
 
-    private fun DrawScope.listBackground() {
-        if (ranking.isShared) {
-            drawRect(SharedBackground)
-            return
+    /** Fills the image with the color or cover the user chose. False if they left it to the style. */
+    private fun DrawScope.chosenBackground(): Boolean {
+        val color = content.solid ?: SharedPalette.first().takeIf { ranking.isShared }
+        val backdrop = content.backdrop
+        when {
+            color != null -> {
+                drawRect(color)
+            }
+
+            backdrop != null -> {
+                drawBackdrop(backdrop, if (isBlurred) 0.48f else 0.5f)
+                drawRect(Color.Black.copy(alpha = 0.6f))
+            }
+
+            else -> {
+                return false
+            }
         }
+        return true
+    }
+
+    private fun DrawScope.listBackground() {
+        if (chosenBackground()) return
         drawRect(imageGradient(180, 0f to edges.top, 1f to edges.bottom))
         drawRect(Color.Black.copy(alpha = 0.48f))
         drawLayer(BlendMode.Screen) {

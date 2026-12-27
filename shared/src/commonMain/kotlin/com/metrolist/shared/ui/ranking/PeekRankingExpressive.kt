@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 
@@ -25,7 +26,7 @@ internal class PeekRankingExpressive(
     private val colors = content.colors
 
     override fun DrawScope.drawCover() {
-        drawRect(colors.canvas)
+        background(0.45f, 0.6f)
         drawShape(PeekRankingShape.FLOWER, colors.primaryContainer, PEEK_RANKING_WIDTH + 170f - 520, -170f, 520f, 18f)
         drawShape(PeekRankingShape.BURST, colors.tertiaryContainer, -200f, PEEK_RANKING_HEIGHT - 150f - 420, 420f, -14f)
         header()
@@ -107,12 +108,108 @@ internal class PeekRankingExpressive(
     }
 
     override fun DrawScope.drawSongs(page: PeekRankingPage.Songs) {
-        drawRect(colors.canvas)
+        background()
         drawShape(PeekRankingShape.FLOWER, colors.primaryContainer, PEEK_RANKING_WIDTH + 130f - 460, -150f, 460f, 20f)
         drawShape(PeekRankingShape.CLOVER, colors.tertiaryContainer, -190f, PEEK_RANKING_HEIGHT - 120f - 360, 360f, -12f)
         header()
         songs(page)
         footer()
+    }
+
+    override fun DrawScope.drawWords(page: PeekRankingPage.Words) {
+        background()
+        drawShape(PeekRankingShape.CLOVER, colors.primaryContainer, PEEK_RANKING_WIDTH + 130f - 460, -150f, 460f, 14f)
+        drawShape(PeekRankingShape.BURST, colors.tertiaryContainer, -190f, PEEK_RANKING_HEIGHT - 130f - 360, 360f, -10f)
+        header()
+        val title = measure(wordsHeading(page), 52f, 850, colors.primary, CONTENT_WIDTH, -0.03f)
+        drawText(title, MARGIN, HEADER_HEIGHT + 34)
+        drawWordsIn(
+            area = Rect(MARGIN, HEADER_HEIGHT + 90, PEEK_RANKING_WIDTH - MARGIN, FOOTER_TOP - 12),
+            page = page,
+            padding = 36f,
+            titleSpace = 0f,
+            textSize = 30f,
+            textColor = colors.onSurface,
+            monospace = false,
+            cardGap = 18f,
+            panel = { box ->
+                drawPanel(box, 36f, colors.surface)
+                clipPath(roundRect(box, 36f)) { drawRect(colors.accent, box.topLeft, Size(10f, box.height)) }
+            },
+            card = { card, box -> card(card, box) },
+        )
+        footer()
+    }
+
+    private fun DrawScope.card(
+        card: PeekRankingCard,
+        box: Rect,
+    ) {
+        val current = card.isCurrent
+        val padding = if (current) 28f else 20f
+        val width = box.width - 2 * padding
+        val center = box.center.x
+        val label = measure(card.label, 20f, 750, if (current) colors.accent else colors.onSurfaceVariant, width - 32)
+        val textColor = if (current) colors.onPrimaryContainer else colors.onSurface
+        val name = measure(card.name, if (current) 30f else 24f, 800, textColor, width, lines = 2)
+        val artistColor = if (current) colors.onPrimaryContainer else colors.onSurfaceVariant
+        val artist = card.artist?.let { measure(it, if (current) 22f else 19f, 550, artistColor, width) }
+        val badge = if (current) 96f else 76f
+        val average =
+            measure(card.average.toOneDecimal(), if (current) 31f else 25f, 900, if (current) colors.accent else colors.onTertiaryContainer)
+        val above =
+            StackPart(36f) { top ->
+                val pill = label.size.width + 36f
+                drawPill(if (current) colors.canvas else colors.surfaceHigh, center - pill / 2, top, pill, 36f)
+                drawText(label, center - label.size.width / 2f, top + 18)
+            }
+        val below =
+            listOfNotNull(
+                StackPart(name.size.height.toFloat(), 14f) { drawText(name, center - name.size.width / 2f, it + name.size.height / 2f) },
+                artist?.let { text ->
+                    StackPart(text.size.height.toFloat(), 4f) { drawText(text, center - text.size.width / 2f, it + text.size.height / 2f) }
+                },
+                StackPart(badge, 14f) { top ->
+                    val shape =
+                        when (card.relation) {
+                            PeekRankingRelation.BETTER -> PeekRankingShape.FLOWER
+                            PeekRankingRelation.CURRENT -> PeekRankingShape.BURST
+                            PeekRankingRelation.WORSE -> PeekRankingShape.CLOVER
+                        }
+                    drawShape(
+                        shape,
+                        if (current) colors.canvas else colors.tertiaryContainer,
+                        center - badge / 2,
+                        top,
+                        badge,
+                        if (current) 10f else 0f,
+                    )
+                    drawText(average, center - average.size.width / 2f, top + badge / 2)
+                },
+            )
+        val image = minOf(width, box.height - 2 * padding - above.height - below.height() - 14)
+        val picture =
+            StackPart(image, 14f) { top ->
+                val note = colors.onPrimaryContainer.copy(alpha = 0.6f)
+                val place = Rect(Offset(center - image / 2, top), Size(image, image))
+                drawArtwork(card.image, place, if (current) 30f else 22f, colors.secondaryContainer, note)
+            }
+        val parts = listOf(above, picture) + below
+        val height = parts.height() + 2 * padding
+        val panel = Rect(Offset(box.left, box.center.y - height / 2), Size(box.width, height))
+        drawPanel(panel, if (current) 40f else 30f, if (current) colors.primaryContainer else colors.surface)
+        drawStack(parts, panel.top + padding)
+    }
+
+    private fun DrawScope.background(
+        imageAlpha: Float = 0.4f,
+        surfaceAlpha: Float = 0.67f,
+    ) {
+        drawRect(colors.canvas)
+        content.backdrop?.let {
+            drawBackdrop(it, if (isBlurred) 0.48f else 0.5f, imageAlpha)
+            drawRect(colors.surface.copy(alpha = surfaceAlpha))
+        }
     }
 
     private fun DrawScope.header() {

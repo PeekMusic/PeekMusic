@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -68,6 +69,8 @@ internal val PersonIcon by lazy { icon("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c
 internal val LockIcon by lazy {
     icon("M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2ZM8.9 8V6a3.1 3.1 0 0 1 6.2 0v2Z")
 }
+internal val UpIcon by lazy { icon("m4 12 1.4 1.4L11 7.8V20h2V7.8l5.6 5.6L20 12l-8-8Z") }
+internal val DownIcon by lazy { icon("m20 12-1.4-1.4L13 16.2V4h-2v12.2l-5.6-5.6L4 12l8 8Z") }
 internal val SoundIcon by lazy { icon("M7 18h2V6H7Zm4 4h2V2h-2Zm-8-8h2v-4H3Zm12 4h2V6h-2Zm4-8v4h2v-4Z") }
 
 private fun icon(path: String): Path = PathParser().parsePathString(path).toPath()
@@ -312,3 +315,67 @@ internal fun cssStops(
         from.first + (to.first - from.first) * fraction to
             Color(mix { it.red }.coerceIn(0f, 1f), mix { it.green }.coerceIn(0f, 1f), mix { it.blue }.coerceIn(0f, 1f), alpha)
     }
+
+/** One part of a stack, [gap] below the one before it. */
+internal class StackPart(
+    val height: Float,
+    val gap: Float = 0f,
+    val draw: DrawScope.(top: Float) -> Unit,
+)
+
+internal fun List<StackPart>.height(): Float = sumOf { (it.height + it.gap).toDouble() }.toFloat()
+
+internal fun DrawScope.drawStack(
+    parts: List<StackPart>,
+    top: Float,
+) {
+    var next = top
+    parts.forEach {
+        it.draw(this, next + it.gap)
+        next += it.gap + it.height
+    }
+}
+
+/**
+ * Cuts [image] to the shape of a ranking image and blurs it. Every halving and doubling with a linear filter
+ * blurs by about 0.6 · 2ⁿ pixels, so the size to start from sets how strong the blur gets.
+ */
+internal fun rankingBackdrop(
+    image: ImageBitmap,
+    blur: Int,
+): ImageBitmap {
+    val deviation = blur * 0.92f
+    val halvings =
+        when {
+            blur == 0 -> 0
+            deviation < 3 -> 1
+            deviation < 6 -> 2
+            else -> 3
+        }
+    val step = 1 shl halvings
+    val ratio = PEEK_RANKING_HEIGHT.toFloat() / PEEK_RANKING_WIDTH
+    val wanted = if (blur == 0) image.height / ratio else PEEK_RANKING_WIDTH * 0.6f * step / deviation
+    val columns = (wanted.coerceIn(1f, PEEK_RANKING_WIDTH.toFloat()) / step).roundToInt().coerceAtLeast(1)
+    val rows = (columns * ratio).roundToInt()
+
+    val cropWidth = minOf(image.width.toFloat(), image.height / ratio).toInt().coerceAtLeast(1)
+    val cropHeight = minOf(image.height.toFloat(), image.width * ratio).toInt().coerceAtLeast(1)
+    val offset = IntOffset((image.width - cropWidth) / 2, (image.height - cropHeight) / 2)
+    var result = image.resized(columns * step, rows * step, offset, IntSize(cropWidth, cropHeight), FilterQuality.Medium)
+    val sizes = (halvings - 1 downTo 0).map { 1 shl it }.let { it + it.reversed().drop(1) + listOfNotNull(step.takeIf { halvings > 0 }) }
+    sizes.forEach { result = result.resized(columns * it, rows * it) }
+    return result
+}
+
+private fun ImageBitmap.resized(
+    width: Int,
+    height: Int,
+    offset: IntOffset = IntOffset.Zero,
+    size: IntSize = IntSize(this.width, this.height),
+    quality: FilterQuality = FilterQuality.Low,
+): ImageBitmap {
+    val result = ImageBitmap(width, height)
+    val paint = Paint().apply { filterQuality = quality }
+    Canvas(result).drawImageRect(this, offset, size, IntOffset.Zero, IntSize(width, height), paint)
+    return result
+}

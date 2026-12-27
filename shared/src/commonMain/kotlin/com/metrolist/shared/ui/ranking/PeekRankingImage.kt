@@ -1,9 +1,11 @@
 package com.metrolist.shared.ui.ranking
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
@@ -11,12 +13,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -56,6 +60,12 @@ internal sealed interface PeekRankingPage {
         val number: Int,
         val count: Int,
     ) : PeekRankingPage
+
+    /** What the user thinks of the artist or album and what else they rated. At least one of the two is there. */
+    class Words(
+        val thoughts: String?,
+        val comparison: PeekRankingComparison?,
+    ) : PeekRankingPage
 }
 
 /** What a ranking image says, already in the user's language. */
@@ -66,6 +76,7 @@ internal class PeekRankingTexts(
     val kind: String,
     val songCount: String,
     val legend: List<Pair<Double, String>>,
+    val words: PeekRankingWordTexts,
     val shared: PeekRankingArtistTexts? = null,
 )
 
@@ -86,11 +97,13 @@ internal class PeekRankingArtistTexts(
 internal class PeekRanking(
     groups: List<PeekRatingGroup>,
     val isAlbum: Boolean,
+    /** What the user calls the album in the image. */
+    albumName: String? = null,
 ) {
     /** The artists who share the image, if there are several. */
     val artists: List<PeekRatingGroup> = groups.takeIf { it.size > 1 }.orEmpty()
     val isShared: Boolean = artists.isNotEmpty()
-    val name: String = groups.joinToString(" • ") { it.name }
+    val name: String = albumName?.takeIf { isAlbum } ?: groups.joinToString(" • ") { it.name }
     val artist: String =
         if (isAlbum) {
             groups
@@ -115,12 +128,7 @@ internal class PeekRanking(
     /** The last place there is; with several artists that of the artist with the most songs. */
     val places: Int = songs.maxOf { it.size }
 
-    /** Music Companion pulls an artist with few ratings towards 7, so one loved song does not beat a whole career. */
-    val average: Double =
-        songs.sumOf { list ->
-            val sum = list.sumOf { it.rating }
-            if (isAlbum) sum else (7 * 5 + sum) / (5 + list.size) * list.size
-        } / songs.sumOf { it.size }
+    val average: Double = groups.sumOf { score(it, isAlbum) * it.count } / groups.sumOf { it.count }
 
     /** How many songs of each artist are in [range]. */
     fun counts(range: IntRange): List<Int> = songs.map { list -> list.indices.count { it + 1 in range } }
@@ -140,6 +148,7 @@ internal class PeekRanking(
     fun pages(
         selected: List<IndexedValue<PeekCompanionApi.RatedSong>>,
         withCover: Boolean,
+        words: PeekRankingPage.Words? = null,
     ): List<PeekRankingPage> {
         val chunks = mutableListOf<List<IndexedValue<PeekCompanionApi.RatedSong>>>()
         var rest = selected
@@ -168,12 +177,18 @@ internal class PeekRanking(
                     count = chunks.size,
                 )
             }
-        return if (withCover) listOf(PeekRankingPage.Cover) + songPages else songPages
+        return listOfNotNull(PeekRankingPage.Cover.takeIf { withCover }) + songPages + listOfNotNull(words)
     }
 
     companion object {
         /** Music Companion puts no more artists into one image. */
         const val MAX_ARTISTS = 5
+
+        /** Music Companion pulls an artist with few ratings towards 7, so one loved song does not beat a whole career. */
+        fun score(
+            group: PeekRatingGroup,
+            isAlbum: Boolean,
+        ): Double = if (isAlbum) group.average else (7 * 5 + group.average * group.count) / (5 + group.count)
 
         private val BestFirst =
             compareByDescending<PeekCompanionApi.RatedSong> { it.rating }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.title }
@@ -187,6 +202,10 @@ internal fun songsPerPage(songs: Int): Int =
         else -> 20
     }
 
+/** The colors Neon can glow in, the one of Music Companion first. */
+internal val PeekRankingNeonAccents =
+    listOf(0xFFFF2D78, 0xFF00E5FF, 0xFF69FF47, 0xFFFFD600, 0xFFFF6B35, 0xFFB388FF).map(::Color)
+
 /** What the images of a ranking show, whatever their style. */
 internal class PeekRankingContent(
     val ranking: PeekRanking,
@@ -199,7 +218,14 @@ internal class PeekRankingContent(
     val songCovers: Map<String, ImageBitmap>,
     val colors: PeekRankingColors,
     val edges: PeekRankingEdges?,
+    val background: PeekRankingBackground = PeekRankingBackground.Automatic,
+    /** The cover prepared as [PeekRankingBackground.Picture], if that is chosen and there is a cover. */
+    val backdrop: ImageBitmap? = null,
+    val neonAccent: Color = PeekRankingNeonAccents.first(),
+    /** The covers of what the image compares with, by their address. */
+    val rivalCovers: Map<String, ImageBitmap> = emptyMap(),
 ) {
+    val solid: Color? get() = (background as? PeekRankingBackground.Solid)?.color
     val artwork: ImageBitmap? get() = artworks.first()
 }
 
@@ -209,13 +235,19 @@ internal abstract class PeekRankingRenderer(
     private val measurer: TextMeasurer,
     private val textStyle: TextStyle,
 ) {
-    fun render(page: PeekRankingPage): ImageBitmap {
-        val bitmap = ImageBitmap(PEEK_RANKING_WIDTH, PEEK_RANKING_HEIGHT)
+    /** Draws [page] with [scale] times the usual number of pixels on each side. */
+    fun render(
+        page: PeekRankingPage,
+        scale: Int = 1,
+    ): ImageBitmap {
+        val bitmap = ImageBitmap(PEEK_RANKING_WIDTH * scale, PEEK_RANKING_HEIGHT * scale)
+        val canvas = Canvas(bitmap).apply { scale(scale.toFloat(), scale.toFloat()) }
         val size = Size(PEEK_RANKING_WIDTH.toFloat(), PEEK_RANKING_HEIGHT.toFloat())
-        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), size) {
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, size) {
             when (page) {
                 PeekRankingPage.Cover -> content.texts.shared?.let { drawArtists(it) } ?: drawCover()
                 is PeekRankingPage.Songs -> drawSongs(page)
+                is PeekRankingPage.Words -> drawWords(page)
             }
         }
         return bitmap
@@ -227,6 +259,120 @@ internal abstract class PeekRankingRenderer(
     protected abstract fun DrawScope.drawArtists(texts: PeekRankingArtistTexts)
 
     protected abstract fun DrawScope.drawSongs(page: PeekRankingPage.Songs)
+
+    protected abstract fun DrawScope.drawWords(page: PeekRankingPage.Words)
+
+    /** Fills the image with its cover, as far as [brightness] lets it through. */
+    protected fun DrawScope.drawBackdrop(
+        image: ImageBitmap,
+        brightness: Float,
+        alpha: Float = 1f,
+    ) {
+        val size = IntSize(PEEK_RANKING_WIDTH, PEEK_RANKING_HEIGHT)
+        drawImage(image, dstSize = size, alpha = alpha, filterQuality = FilterQuality.Medium)
+        drawRect(Color.Black.copy(alpha = (1 - brightness) * alpha))
+    }
+
+    protected val isBlurred: Boolean get() = (content.background as? PeekRankingBackground.Picture)?.let { it.blur > 0 } == true
+
+    protected fun wordsHeading(page: PeekRankingPage.Words): String =
+        with(content.texts.words) {
+            listOfNotNull(thoughts.takeIf { page.thoughts != null }, comparison.takeIf { page.comparison != null }).joinToString(" & ")
+        }
+
+    /**
+     * Puts the thoughts above the comparison into [area]. [panel] draws the box around the text, which keeps [padding]
+     * to it and leaves [titleSpace] above; [card] draws one of the compared things, centered in its box.
+     */
+    protected fun DrawScope.drawWordsIn(
+        area: Rect,
+        page: PeekRankingPage.Words,
+        padding: Float,
+        titleSpace: Float,
+        textSize: Float,
+        textColor: Color,
+        monospace: Boolean,
+        cardGap: Float,
+        panel: DrawScope.(Rect) -> Unit,
+        card: DrawScope.(PeekRankingCard, Rect) -> Unit,
+    ) {
+        val comparison = page.comparison
+        var top = area.top
+        page.thoughts?.let { thoughts ->
+            val space = (if (comparison == null) area.height else area.height * 0.42f) - 2 * padding - titleSpace
+            val text = measureParagraph(thoughts, textSize, textColor, area.width - 2 * padding, space, monospace)
+            val height = text.size.height + 2 * padding + titleSpace
+            if (comparison == null) top += (area.height - height) / 2
+            panel(Rect(Offset(area.left, top), Size(area.width, height)))
+            drawText(text, topLeft = Offset(area.left + padding, top + padding + titleSpace))
+            top += height + 24
+        }
+        if (comparison == null) return
+        val unit = (area.width - 2 * cardGap) / 3
+        val side = unit * 0.85f
+        val center = unit * 1.3f
+        val words = content.texts.words
+
+        fun rival(
+            rival: PeekRankingRival,
+            relation: PeekRankingRelation,
+            label: String,
+        ) = PeekRankingCard(relation, label, rival.name, rival.artist, rival.imageUrl?.let(content.rivalCovers::get), rival.average)
+
+        fun box(
+            left: Float,
+            width: Float,
+        ) = Rect(left, top, left + width, area.bottom)
+        comparison.better?.let { card(rival(it, PeekRankingRelation.BETTER, words.better), box(area.left, side)) }
+        val ranking = content.ranking
+        card(
+            PeekRankingCard(
+                PeekRankingRelation.CURRENT,
+                words.current,
+                ranking.name,
+                ranking.artist.takeIf { ranking.isAlbum },
+                content.artwork,
+                ranking.average,
+            ),
+            box(area.left + side + cardGap, center),
+        )
+        comparison.worse?.let { card(rival(it, PeekRankingRelation.WORSE, words.worse), box(area.right - side, side)) }
+    }
+
+    /** A text over several lines, smaller when it needs more than [maxHeight] and cut off if that is not enough. */
+    private fun measureParagraph(
+        text: String,
+        size: Float,
+        color: Color,
+        maxWidth: Float,
+        maxHeight: Float,
+        monospace: Boolean,
+    ): TextLayoutResult {
+        fun layout(
+            size: Float,
+            lines: Int,
+        ) = measurer.measure(
+            text,
+            style =
+                textStyle.copy(
+                    color = color,
+                    fontSize = size.sp,
+                    lineHeight = (size * 1.6f).sp,
+                    fontWeight = FontWeight(500),
+                    fontFamily = if (monospace) FontFamily.Monospace else textStyle.fontFamily,
+                ),
+            maxLines = lines,
+            overflow = TextOverflow.Ellipsis,
+            constraints = Constraints(maxWidth = maxWidth.toInt()),
+            layoutDirection = LayoutDirection.Ltr,
+            density = Density(1f),
+        )
+        return generateSequence(size) { it - 1 }
+            .takeWhile { it >= SMALLEST_PARAGRAPH }
+            .map { layout(it, Int.MAX_VALUE) }
+            .firstOrNull { it.size.height <= maxHeight }
+            ?: layout(SMALLEST_PARAGRAPH, (maxHeight / (SMALLEST_PARAGRAPH * 1.6f)).toInt().coerceAtLeast(1))
+    }
 
     protected fun measure(
         text: String,
@@ -319,6 +465,8 @@ internal abstract class PeekRankingRenderer(
     }
 
     companion object {
+        private const val SMALLEST_PARAGRAPH = 18f
+
         fun create(
             style: PeekRankingStyle,
             content: PeekRankingContent,

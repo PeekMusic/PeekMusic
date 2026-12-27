@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.text.TextLayoutResult
@@ -32,7 +33,7 @@ internal class PeekRankingGlow(
     private val ranking = content.ranking
     private val texts = content.texts
     private val edges = content.edges?.vivid()
-    private val accent = if (neon) Color(0xFFFF2D78) else Color(0xFFD0BCFF)
+    private val accent = if (neon) content.neonAccent else Color(0xFFD0BCFF)
     private val average = "Ø ${ranking.average.toOneDecimal()}"
     private val averageColor = ratingColor(ranking.average.roundToInt().toDouble())
     private val footerTop = PEEK_RANKING_HEIGHT - if (neon) 111f else 107f
@@ -209,6 +210,92 @@ internal class PeekRankingGlow(
         if (neon) neonFooter() else glassFooter()
     }
 
+    override fun DrawScope.drawWords(page: PeekRankingPage.Words) {
+        background()
+        header()
+        val title = measure(texts.words.thoughts, 30f, 700, TitleColor, CONTENT_WIDTH - 72, monospace = neon)
+        drawWordsIn(
+            area = Rect(MARGIN, 104f, PEEK_RANKING_WIDTH - MARGIN, footerTop - 8),
+            page = page,
+            padding = 36f,
+            titleSpace = title.size.height + 24f,
+            textSize = 30f,
+            textColor = Color.White.copy(alpha = if (neon) 0.75f else 0.8f),
+            monospace = neon,
+            cardGap = 24f,
+            panel = { box ->
+                wordsPanel(box, 24f, 0.27f, 0.13f)
+                drawText(title, box.left + 36, box.top + 36 + title.size.height / 2f)
+            },
+            card = { card, box -> card(card, box) },
+        )
+        if (neon) neonFooter() else glassFooter()
+    }
+
+    private fun DrawScope.wordsPanel(
+        box: Rect,
+        radius: Float,
+        borderAlpha: Float,
+        glowAlpha: Float,
+    ) {
+        if (neon) {
+            drawGlow(box, 4f, 9f, accent.copy(alpha = glowAlpha), roundRect(box, 4f))
+            drawPanel(box, 4f, NeonPanel, accent.copy(alpha = borderAlpha))
+        } else {
+            drawPanel(box, radius, GlassCard, GlassBorder)
+        }
+    }
+
+    private fun DrawScope.card(
+        card: PeekRankingCard,
+        box: Rect,
+    ) {
+        val current = card.isCurrent
+        val center = box.center.x
+        val textSize = if (current) 28f else 24f
+        val width = box.width - 28
+
+        fun line(
+            text: TextLayoutResult,
+            gap: Float,
+            icon: Path? = null,
+            color: Color = TitleColor,
+        ) = StackPart(text.size.height.toFloat(), gap) { top ->
+            val space = if (icon == null) 0f else textSize + 4
+            val left = center - (text.size.width + space) / 2
+            if (icon != null) drawIcon(icon, color, left + textSize / 2, top + text.size.height / 2f, textSize)
+            drawText(text, left + space, top + text.size.height / 2f)
+        }
+        val name = measure(card.name, textSize, 700, TitleColor, width, monospace = neon)
+        val artist = card.artist?.let { measure(it, textSize - 3, 400, Color.White.copy(alpha = 0.6f), width, monospace = neon) }
+        val average = measure(card.average.toOneDecimal(), textSize, 700, TitleColor, monospace = neon)
+        val label =
+            when (card.relation) {
+                PeekRankingRelation.BETTER -> UpIcon to Color(0xFF81C784)
+                PeekRankingRelation.CURRENT -> null
+                PeekRankingRelation.WORSE -> DownIcon to Color(0xFFFFB74D)
+            }?.let { (icon, color) ->
+                line(measure(card.label, textSize, 600, TitleColor, width - textSize - 4, monospace = neon), 0f, icon, color)
+            }
+        val lines =
+            listOfNotNull(
+                label,
+                line(name, if (label == null) 0f else 4f),
+                artist?.let { line(it, 2f) },
+                line(average, 4f, StarIcon, Color(0xFFD0BCFF)),
+            )
+        val panelHeight = lines.height() + 24
+        val image = minOf(box.width, box.height - panelHeight - 12)
+        val top = box.center.y - (image + 12 + panelHeight) / 2
+        val place = Rect(Offset(center - image / 2, top), Size(image, image))
+        drawGlow(place.translate(0f, 5f), 12f, 8f, Color.Black.copy(alpha = 0.4f), roundRect(place, 12f))
+        drawArtwork(card.image, place, 12f, if (neon) Color(0xFF14121F) else Color(0xFF2A2A4E), accent.copy(alpha = 0.6f))
+        drawPanel(place, 12f, Color.Transparent, Color.White.copy(alpha = if (current) 0.5f else 0.3f), if (current) 3f else 2f)
+        val panel = Rect(box.left, place.bottom + 12, box.right, place.bottom + 12 + panelHeight)
+        if (current) wordsPanel(panel, 14f, 0.53f, 0.27f) else wordsPanel(panel, 14f, 0.27f, 0.13f)
+        drawStack(lines, panel.top + 12)
+    }
+
     private fun ratingColor(rating: Double): Color =
         if (neon) {
             when {
@@ -229,13 +316,23 @@ internal class PeekRankingGlow(
         }
 
     private fun DrawScope.background() {
+        val backdrop = content.backdrop
         if (ranking.isShared) {
             // No single cover to take the colors from
-            drawRect(SharedBackground)
+            drawRect(content.solid ?: SharedPalette.first())
             if (neon) {
                 val dark = Color.Black
                 drawEllipseGradient(0.7072f, 0.7072f, 0.5f, 0.5f, 0.3f to dark.copy(alpha = 0f), 1f to dark.copy(alpha = 0.85f))
             }
+        } else if (content.solid != null) {
+            drawRect(content.solid ?: return)
+            return
+        } else if (backdrop != null) {
+            drawBackdrop(backdrop, if (isBlurred) 0.48f else 0.58f)
+            val dim = if (neon) 0.5f else 0.26f
+            if (neon || !isBlurred) drawRect(Color.Black.copy(alpha = dim))
+            val edge = Color.Black.copy(alpha = if (neon) 0.65f else 0.55f)
+            drawEllipseGradient(0.7072f, 0.7072f, 0.5f, 0.5f, (if (neon) 0.25f else 0.3f) to edge.copy(alpha = 0f), 1f to edge)
         } else if (edges == null) {
             val stops = if (neon) listOf(0xFF080810, 0xFF0D0B18, 0xFF080810) else listOf(0xFF1C1B1F, 0xFF211F26, 0xFF161418)
             drawRect(imageGradient(if (neon) 160 else 135, 0f to Color(stops[0]), 0.5f to Color(stops[1]), 1f to Color(stops[2])))
@@ -456,7 +553,7 @@ internal class PeekRankingGlow(
     ) {
         val box = Rect(Offset(MARGIN, top), Size(CONTENT_WIDTH, height))
         val center = box.center.y
-        val dark = Color.Black.copy(alpha = 0.45f)
+        val dark = Color.Black.copy(alpha = if (content.backdrop == null) 0.45f else 0.74f)
         val stops = cssStops(0.85f to dark, 1f to ratingColor(song.rating))
         drawRoundRect(
             Brush.horizontalGradient(0f to dark, *stops, startX = box.left, endX = box.right),
@@ -506,7 +603,21 @@ internal class PeekRankingGlow(
             gap = 20f,
             background = { _, _ ->
                 val box = Rect(Offset(MARGIN, center - 30), Size(CONTENT_WIDTH, 60f))
-                drawPanel(box, 30f, Color.Black.copy(alpha = 0.55f), Color.White.copy(alpha = 0.2f))
+                drawPanel(
+                    box,
+                    30f,
+                    Color.Black.copy(
+                        alpha =
+                            if (content.backdrop ==
+                                null
+                            ) {
+                                0.55f
+                            } else {
+                                0.78f
+                            },
+                    ),
+                    Color.White.copy(alpha = 0.2f),
+                )
             },
             swatch = { rating, position ->
                 drawPanel(Rect(position, 11f), 8f, ratingColor(rating), Color.White.copy(alpha = 0.3f))
@@ -579,7 +690,7 @@ internal class PeekRankingGlow(
     }
 
     private companion object {
-        val SharedBackground = Color(0xFF1A1A2E)
+        val TitleColor = Color(0xFFF0EFFF)
         val GlassPanel = Color(0xE0211F26)
         val GlassCard = Color(0xE01C1A20)
         val GlassBorder = Color(0x1AFFFFFF)

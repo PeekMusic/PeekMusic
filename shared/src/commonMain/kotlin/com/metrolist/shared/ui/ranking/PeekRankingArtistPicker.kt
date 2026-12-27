@@ -36,7 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,7 +63,7 @@ import com.metrolist.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** PeekMusic: picks the artists who share one ranking image, by their ID and in the order they appear in it. */
+/** PeekMusic: picks the artists to make ranking images of, by their ID and in the order they appear in. */
 @Composable
 internal fun PeekRankingArtistPicker(
     artists: List<PeekRatingGroup>,
@@ -123,7 +122,7 @@ internal fun PeekRankingArtistPicker(
                 }
                 items(shown, key = { it.id }) { artist ->
                     val checked = artist.id in selected
-                    ArtistRow(artist, checked, enabled = checked || selected.size < PeekRanking.MAX_ARTISTS) {
+                    ArtistRow(artist, checked) {
                         onSelectedChange(if (checked) selected - artist.id else selected + artist.id)
                     }
                 }
@@ -159,7 +158,6 @@ internal fun PeekRankingArtistPicker(
 private fun ArtistRow(
     artist: PeekRatingGroup,
     checked: Boolean,
-    enabled: Boolean,
     onToggle: () -> Unit,
 ) {
     Row(
@@ -169,8 +167,7 @@ private fun ArtistRow(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
-                .alpha(if (enabled) 1f else 0.45f)
+                .toggleable(checked, role = Role.Checkbox, onValueChange = { onToggle() })
                 .padding(MdSpacing.xs),
     ) {
         Artwork(
@@ -195,6 +192,6 @@ private fun ArtistRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
+        Checkbox(checked = checked, onCheckedChange = null)
     }
 }
