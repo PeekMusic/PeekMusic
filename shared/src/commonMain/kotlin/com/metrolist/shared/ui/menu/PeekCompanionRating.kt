@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -72,6 +73,9 @@ import com.metrolist.shared.generated.resources.peek_companion_choose
 import com.metrolist.shared.generated.resources.peek_companion_choose_description
 import com.metrolist.shared.generated.resources.peek_companion_choose_external_description
 import com.metrolist.shared.generated.resources.peek_companion_community
+import com.metrolist.shared.generated.resources.peek_companion_ignore
+import com.metrolist.shared.generated.resources.peek_companion_ignore_failed
+import com.metrolist.shared.generated.resources.peek_companion_ignored
 import com.metrolist.shared.generated.resources.peek_companion_not_in_catalog
 import com.metrolist.shared.generated.resources.peek_companion_other_ratings
 import com.metrolist.shared.generated.resources.peek_companion_rate
@@ -92,6 +96,7 @@ import com.metrolist.shared.generated.resources.peek_companion_rating_increase
 import com.metrolist.shared.generated.resources.peek_companion_rating_out_of
 import com.metrolist.shared.generated.resources.peek_companion_rating_remove
 import com.metrolist.shared.generated.resources.peek_companion_rating_zero_note
+import com.metrolist.shared.generated.resources.peek_companion_show_again
 import com.metrolist.shared.generated.resources.peek_companion_unavailable
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.model.SongItem
@@ -102,6 +107,7 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.toPolygonShape
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -132,7 +138,7 @@ fun PeekCompanionRatingDialog(
     var state by remember(song.id) { mutableStateOf(rated?.let { PeekCompanion.SongState.Matched(it) } ?: PeekCompanion.SongState.Loading) }
     var draft by remember(song.id) { mutableStateOf(rated?.rating) }
     var saving by remember(song.id) { mutableStateOf(false) }
-    var failed by remember(song.id) { mutableStateOf(false) }
+    var failure by remember(song.id) { mutableStateOf<StringResource?>(null) }
     LaunchedEffect(song.id) {
         if (rated != null) return@LaunchedEffect
         val loaded = PeekCompanion.songState(song)
@@ -145,15 +151,31 @@ fun PeekCompanionRatingDialog(
         rating: Double?,
     ) {
         saving = true
-        failed = false
+        failure = null
         scope.launch {
             val saved = PeekCompanion.rate(song, matched, rating)
             saving = false
-            if (saved == null) failed = true else onDismiss()
+            if (saved == null) failure = Res.string.peek_companion_rating_failed else onDismiss()
+        }
+    }
+
+    fun setHidden(
+        matched: PeekCompanionApi.Song,
+        hidden: Boolean,
+    ) {
+        saving = true
+        failure = null
+        scope.launch {
+            val saved = PeekCompanion.setHidden(song, matched, hidden)
+            saving = false
+            // Stays open, so a slip can be taken back right away
+            if (saved == null) failure = Res.string.peek_companion_ignore_failed else state = saved
         }
     }
 
     val current = state
+    val ignored = (current as? PeekCompanion.SongState.Matched)?.song?.hidden == true
+    val canRate = current is PeekCompanion.SongState.Matched && !ignored
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = {
@@ -171,11 +193,24 @@ fun PeekCompanionRatingDialog(
                     }
 
                     is PeekCompanion.SongState.Matched -> {
-                        RatingPanel(value = draft, onValueChange = { draft = it }, enabled = !saving)
+                        if (ignored) {
+                            Text(stringResource(Res.string.peek_companion_ignored), style = MaterialTheme.typography.bodyMedium)
+                        } else {
+                            RatingPanel(value = draft, onValueChange = { draft = it }, enabled = !saving)
+                        }
+                        TextButton(onClick = { setHidden(current.song, !ignored) }, enabled = !saving) {
+                            Icon(
+                                if (ignored) MetrolistIcons.Filled.Visibility else MetrolistIcons.Filled.VisibilityOff,
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(stringResource(if (ignored) Res.string.peek_companion_show_again else Res.string.peek_companion_ignore))
+                        }
                         OtherRatings(current.song.songId)
-                        if (failed) {
+                        failure?.let {
                             Text(
-                                stringResource(Res.string.peek_companion_rating_failed),
+                                stringResource(it),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -224,7 +259,7 @@ fun PeekCompanionRatingDialog(
             }
         },
         confirmButton = {
-            if (current is PeekCompanion.SongState.Matched) {
+            if (current is PeekCompanion.SongState.Matched && !ignored) {
                 TextButton(onClick = { save(current.song, draft) }, enabled = !saving && draft != null && draft != current.storedRating()) {
                     Text(stringResource(Res.string.save))
                 }
@@ -232,7 +267,7 @@ fun PeekCompanionRatingDialog(
         },
         dismissButton = {
             Row {
-                if (current is PeekCompanion.SongState.Matched && current.storedRating() != null) {
+                if (current is PeekCompanion.SongState.Matched && !ignored && current.storedRating() != null) {
                     TextButton(
                         onClick = { save(current.song, null) },
                         enabled = !saving,
@@ -242,7 +277,7 @@ fun PeekCompanionRatingDialog(
                     }
                 }
                 TextButton(onClick = onDismiss, enabled = !saving) {
-                    Text(stringResource(if (current is PeekCompanion.SongState.Matched) Res.string.cancel else Res.string.close))
+                    Text(stringResource(if (canRate) Res.string.cancel else Res.string.close))
                 }
             }
         },

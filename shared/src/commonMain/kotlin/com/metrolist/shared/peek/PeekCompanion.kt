@@ -336,13 +336,40 @@ object PeekCompanion {
         val state = SongState.Matched(matched.copy(rating = saved.rating))
         if (YOUTUBE_VIDEO_ID.matches(song.id)) matchMutex.withLock { matches[song.id] = state }
         updateRatings(matched.songId, saved.rating)
+        ratingsChanged()
+        return state
+    }
+
+    /** Ignores the song everywhere on Music Companion or shows it again; returns the stored state, or null when it failed. */
+    suspend fun setHidden(
+        song: SongItem,
+        matched: PeekCompanionApi.Song,
+        hidden: Boolean,
+    ): SongState.Matched? {
+        val token = Settings.shared.peekCompanionToken
+        val saved = request { api.setHidden(token, matched.songId, hidden) } ?: return null
+        val state = SongState.Matched(matched.copy(hidden = saved.hidden))
+        if (YOUTUBE_VIDEO_ID.matches(song.id)) matchMutex.withLock { matches[song.id] = state }
+        if (saved.hidden) {
+            updateRatings(matched.songId, null)
+        } else if (_ratings.value != null) {
+            // The page with all ratings has to get the song back
+            scope.launch {
+                loadRatings()
+                loadRatedAlbums()
+            }
+        }
+        ratingsChanged()
+        return state
+    }
+
+    private fun ratingsChanged() {
         _revision.value++
         // Several songs are often rated in a row; the playlists follow once
         scope.launch {
             delay(RATING_SETTLE)
             playlistsWake.trySend(Unit)
         }
-        return state
     }
 
     /** Loads [ratings] again; false when Music Companion could not be asked. */
