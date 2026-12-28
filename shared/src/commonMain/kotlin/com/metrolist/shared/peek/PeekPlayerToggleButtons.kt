@@ -245,7 +245,9 @@ private fun companionRateButton(song: SongItem?): PeekButton? {
     val rating by produceState<Double?>(null, song.id, revision) {
         // The previous song's rating must not linger while this one loads
         value = null
-        value = (PeekCompanion.songState(song) as? PeekCompanion.SongState.Matched)?.song?.rating?.takeIf { it >= 0 }
+        val matched = (PeekCompanion.songState(song) as? PeekCompanion.SongState.Matched)?.song
+        // The rating of an ignored song does not count
+        value = matched?.takeUnless { it.hidden }?.rating?.takeIf { it >= 0 }
     }
     var showDialog by remember(song.id) { mutableStateOf(false) }
     if (showDialog) PeekCompanionRatingDialog(song) { showDialog = false }

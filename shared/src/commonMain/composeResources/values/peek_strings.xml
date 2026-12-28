@@ -466,6 +466,10 @@
     <string name="peek_companion_rate">Rate on Music Companion</string>
     <string name="peek_companion_rating_remove">Remove rating</string>
     <string name="peek_companion_rating_failed">The rating could not be saved.</string>
+    <string name="peek_companion_ignore">Ignore song</string>
+    <string name="peek_companion_show_again">Show again</string>
+    <string name="peek_companion_ignored">You ignore this song on Music Companion. A rating you gave is kept but does not count.</string>
+    <string name="peek_companion_ignore_failed">That could not be saved.</string>
     <string name="peek_companion_choose">Which song is this?</string>
     <string name="peek_companion_choose_description">Music Companion found several matches. Your choice is remembered.</string>
     <string name="peek_companion_choose_external_description">This song is not on Music Companion yet. Pick the right one and it is added to the catalogue.</string>

@@ -175,6 +175,12 @@ class PeekCompanionApi internal constructor(
     )
 
     @Serializable
+    data class HiddenState(
+        val songId: String,
+        val hidden: Boolean,
+    )
+
+    @Serializable
     data class Listen(
         val videoId: String,
         val title: String,
@@ -221,6 +227,10 @@ class PeekCompanionApi internal constructor(
 
     @Serializable private data class RatingBody(
         val rating: Double?,
+    )
+
+    @Serializable private data class HiddenBody(
+        val hidden: Boolean,
     )
 
     @Serializable private data class ListensBody(
@@ -286,6 +296,19 @@ class PeekCompanionApi internal constructor(
             httpClient.put(url("/peek/ratings/${songId.encodeURLPathPart()}")) {
                 auth(token)
                 json(RatingBody(rating))
+            }
+        }
+
+    /** Ignores the song on all its releases or shows it again; its rating is kept. */
+    suspend fun setHidden(
+        token: String,
+        songId: String,
+        hidden: Boolean,
+    ): HiddenState =
+        call(HiddenState.serializer()) {
+            httpClient.put(url("/peek/songs/${songId.encodeURLPathPart()}/hidden")) {
+                auth(token)
+                json(HiddenBody(hidden))
             }
         }
 
