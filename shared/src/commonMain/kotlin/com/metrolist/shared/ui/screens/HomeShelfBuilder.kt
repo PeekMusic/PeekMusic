@@ -1,6 +1,5 @@
 package com.metrolist.shared.ui.screens
 
-import androidx.compose.ui.unit.Dp
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.HomeSection
@@ -56,7 +55,6 @@ object HomeShelfBuilder {
     fun build(
         state: HomeUiState,
         text: HomeContentText,
-        pageWidth: Dp,
         includeHidden: Boolean = false,
     ): List<HomeShelf> {
         fun isVisible(
@@ -531,7 +529,7 @@ object HomeShelfBuilder {
         }.sortedBy { it.first }
             .map { it.second }
             .withRatingPlaylistsNearTop()
-            .filterRenderable(pageWidth)
+            .filterRenderable()
             .filter { isVisible(it.visibilityKey, it.title, it.legacyVisibilityKey) } +
             state.chipFeeds.flatMapIndexed { feedIndex, feed ->
                 feed.sections
@@ -577,7 +575,7 @@ private fun List<HomeShelf>.withRatingPlaylistsNearTop(): List<HomeShelf> {
     return others.take(position) + ratings + others.drop(position)
 }
 
-internal fun List<HomeShelf>.filterRenderable(pageWidth: Dp): List<HomeShelf> =
+internal fun List<HomeShelf>.filterRenderable(): List<HomeShelf> =
     filter { shelf ->
         shelf.items.isNotEmpty()
     }
@@ -593,7 +591,6 @@ class HomeShelfCache {
     fun build(
         state: HomeUiState,
         text: HomeContentText,
-        pageWidth: Dp,
     ): List<HomeShelf> {
         val visibility = Settings.shared.homeSectionVisibility
         val selectedOnly = Settings.shared.showOnlySelectedHomeSections
@@ -613,7 +610,7 @@ class HomeShelfCache {
                 error = null,
             )
         if (this.state != content || this.text != text || visibilityChanged) {
-            shelves = HomeShelfBuilder.build(content, text, pageWidth)
+            shelves = HomeShelfBuilder.build(content, text)
             this.state = content
             this.text = text
             this.visibility = visibility

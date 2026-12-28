@@ -33,6 +33,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,7 +49,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -109,6 +109,7 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
+import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.peek.PeekCanvasLikeButtons
 import com.metrolist.shared.peek.PeekCommentsPlayerButton
 import com.metrolist.shared.peek.peekShowsCommentsButton
@@ -117,6 +118,7 @@ import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.LocalPlayerControlAlpha
@@ -237,6 +239,16 @@ fun FullscreenArtwork(
         contentAlignment = Alignment.Center,
     ) {
         var hasAnimatedFrame by remember(PlayerState.animatedCoverUrl) { mutableStateOf(false) }
+        val mix = PlayerState.mix.collectAsState()
+        val nextArtworkUrl by remember(currentTrack?.id) {
+            derivedStateOf {
+                mix.value
+                    ?.nextSong
+                    ?.takeIf { it.id != currentTrack?.id }
+                    ?.previewThumbnailUrl
+            }
+        }
+        val contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit
         AsyncImage(
             url = PlayerState.currentArtworkUrl ?: "",
             artworkPreview = PlayerState.artworkPreview,
@@ -244,12 +256,24 @@ fun FullscreenArtwork(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .alpha(coverAlpha * if (hasAnimatedFrame) 0f else 1f)
+                    .alpha(coverAlpha * if (hasAnimatedFrame || nextArtworkUrl != null) 0f else 1f)
                     .clip(shape),
-            contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+            contentScale = contentScale,
         )
+        if (nextArtworkUrl != null) {
+            CrossfadeArtwork(
+                currentUrl = PlayerState.currentArtworkUrl,
+                nextUrl = nextArtworkUrl,
+                progress = { mix.value?.progress ?: 0f },
+                contentDescription = null,
+                contentScale = contentScale,
+                modifier = Modifier.fillMaxSize().alpha(coverAlpha).clip(shape),
+                mix = true,
+            )
+        }
         AnimatedCover(
-            url = PlayerState.animatedCoverUrl.takeUnless { canvasBehindPlayer },
+            // A blend shows both still covers, so the animated one makes room and stops decoding.
+            url = PlayerState.animatedCoverUrl.takeIf { nextArtworkUrl == null && !canvasBehindPlayer },
             headers = PlayerState.animatedCoverHeaders,
             clips = PlayerState.animatedCoverClips,
             active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,

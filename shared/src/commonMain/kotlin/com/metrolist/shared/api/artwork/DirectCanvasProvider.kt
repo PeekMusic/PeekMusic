@@ -1,64 +1,64 @@
 package com.metrolist.shared.api.artwork
 
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.TextResponse
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.normalizeNfkd
-import com.metrolist.shared.utils.systemCountryCode
-import com.metrolist.shared.utils.systemLanguageTag
 import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.request.HttpRequestBuilder
-import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.prepareGet
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.isSuccess
-import io.ktor.http.takeFrom
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withTimeout
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import meow.nyx.spotlib.LogLevel
 import meow.nyx.spotlib.SpotifyClient
 import meow.nyx.spotlib.SpotifyConfig
 import meow.nyx.spotlib.SpotifySession
-import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
+import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 
-@OptIn(ExperimentalEncodingApi::class)
-private val jwtPartDecoder = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
+/** The names one catalog language uses for a track. */
+private data class TrackNames(
+    val title: String,
+    val artist: String,
+    val primaryArtist: String?,
+    val album: String?,
+)
 
+// PeekMusic: in commonMain, so that iOS has Spotify Canvas too. Upstream's file is JVM only.
 class DirectCanvasProvider(
     client: HttpClient,
-    private val country: () -> String = {
-        Settings.shared.contentCountry.takeUnless { it == "SYSTEM" } ?: systemCountryCode()
-    },
-    private val language: () -> String = {
-        Settings.shared.contentLanguage.takeUnless { it == "SYSTEM" } ?: systemLanguageTag()
-    },
     private val session: () -> String = { Settings.shared.spotifySession },
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val saveSession: (String) -> Unit = { Settings.shared.spotifySession = it },
+    private val songInLanguage: suspend (
+        videoId: String,
+        language: String,
+    ) -> SongItem? = GlobalYouTube.repository::getSongMetadataInLanguage,
 ) {
     private val http =
         HttpClient(client.engine) {
@@ -73,84 +73,79 @@ class DirectCanvasProvider(
         }
     private val json = Json { ignoreUnknownKeys = true }
     private val mutex = Mutex()
-    private var token: Pair<String, Long>? = null
     private var anonymousSpotifySession = SpotifySession()
 
     // Least recently used first: a hit moves its entry to the end (common LinkedHashMap has no access order).
-    private val cache = LinkedHashMap<List<Any?>, Pair<DirectCanvasUrls, Long>>()
+    @Volatile
+    private var cache = LinkedHashMap<List<Any?>, Pair<String?, Long>>()
 
+    /** Forgets earlier results so that the next lookup asks Spotify again. */
+    fun clearCache() {
+        cache = LinkedHashMap()
+    }
+
+    /** [videoId] lets the lookup find songs that YouTube Music and Spotify name in different languages. */
     suspend fun getSpotifyCanvas(
         title: String,
         artist: String,
         duration: Long?,
         album: String? = null,
         primaryArtist: String? = null,
-    ): String? = getCanvasesInternal(title, artist, duration, album, primaryArtist, includeAppleMusic = false).spotify
-
-    suspend fun getCanvases(
-        title: String,
-        artist: String,
-        duration: Long?,
-        album: String? = null,
-        primaryArtist: String? = null,
-    ): DirectCanvasUrls = getCanvasesInternal(title, artist, duration, album, primaryArtist, includeAppleMusic = true)
-
-    private suspend fun getCanvasesInternal(
-        title: String,
-        artist: String,
-        duration: Long?,
-        album: String?,
-        primaryArtist: String?,
-        includeAppleMusic: Boolean,
-    ): DirectCanvasUrls {
-        if (title.isBlank() || artist.isBlank()) return DirectCanvasUrls()
-        val storefront = country().lowercase()
-        val lang = language()
+        videoId: String? = null,
+    ): String? {
+        if (title.isBlank() || artist.isBlank()) return null
         val login = session()
-        val key = listOf(title, artist, primaryArtist, duration, album, storefront, lang, includeAppleMusic, login.isNotBlank())
+        val language = GlobalYouTube.contentLocale.hl
+        val names = TrackNames(title, artist, primaryArtist, album)
+        val key = listOf(names, duration, videoId, login.isNotBlank(), language)
         // shortcut: One lock serializes cold lookups; use per-key jobs if artwork throughput becomes a problem.
         return mutex.withLock {
             cache.remove(key)?.takeIf { it.second > now() }?.let { hit ->
                 cache[key] = hit
                 return@withLock hit.first
             }
-            val result =
-                coroutineScope {
-                    val spotify = async { attempt { spotify(title, artist, primaryArtist, album, duration, login, lang) } }
-                    val apple =
-                        async {
-                            if (includeAppleMusic) {
-                                attempt { apple(title, artist, primaryArtist, album, duration, storefront, lang) }
-                            } else {
-                                null
-                            }
-                        }
-                    DirectCanvasUrls(spotify = spotify.await(), appleMusic = apple.await())
-                }
-            cache[key] = result to (now() + if (result.spotify == null && result.appleMusic == null) 60_000 else 300_000)
-            while (cache.size > 32) cache.remove(cache.keys.first())
+            val failures = Failures()
+            val result = attempt(failures, LOOKUP_TIMEOUT_MS) { spotify(names, duration, videoId, login, language, failures) }
+            // A timeout, rate limit or server error says nothing about the track, so only complete lookups count as a miss.
+            if (result != null || !failures.any) {
+                cache[key] = result to (now() + if (result == null) 60_000 else 300_000)
+                while (cache.size > 32) cache.remove(cache.keys.first())
+            }
             result
         }
     }
 
-    private suspend fun attempt(block: suspend () -> String?): String? =
+    private class Failures {
+        var any = false
+    }
+
+    private suspend fun <T : Any> attempt(
+        failures: Failures,
+        timeoutMs: Long = REQUEST_TIMEOUT_MS,
+        block: suspend () -> T?,
+    ): T? =
         try {
-            withTimeoutOrNull(8_000) { block() }
+            withTimeout(timeoutMs) { block() }
+        } catch (_: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            failures.any = true
+            YtLogger.w("Canvas", "Artwork lookup timed out")
+            null
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
+            failures.any = true
             YtLogger.w("Canvas", "Artwork lookup failed (${error::class.simpleName})")
             null
         }
 
     private suspend fun spotify(
-        title: String,
-        artist: String,
-        primaryArtist: String?,
-        album: String?,
+        names: TrackNames,
         duration: Long?,
+        videoId: String?,
         login: String,
         language: String,
+        failures: Failures,
     ): String? {
         // Spotify returns no canvas to anonymous sessions. Signed-in import sessions ask Spotify first; everyone else
         // finds the track anonymously and reads its canvas from public canvas indexes.
@@ -160,17 +155,16 @@ class DirectCanvasProvider(
                 ?.let { runCatching { json.decodeFromString<SpotifySession>(it) }.getOrNull() }
                 ?.takeIf { it.hasLoginCookie }
         return SpotifyClient
-            .create(
-                SpotifyConfig(
-                    engine = http.engine,
-                    logLevel = LogLevel.NONE,
-                    allowAnonymous = stored == null,
-                    acceptLanguage = language,
-                ),
-            ).use { client ->
+            .create(SpotifyConfig(engine = http.engine, logLevel = LogLevel.NONE, allowAnonymous = stored == null))
+            .use { client ->
                 client.attachSession(stored ?: anonymousSpotifySession)
                 try {
-                    spotifyCanvas(client, title, artist, primaryArtist, album, duration)
+                    val attemptedTrackIds = mutableSetOf<String>()
+                    spotifyCanvas(client, names, language, duration, attemptedTrackIds, failures)?.let { return@use it }
+                    if (attemptedTrackIds.isNotEmpty() || language.substringBefore('-') == ALIAS_LANGUAGE) return@use null
+                    // Each catalog translates different names, so a song can have no name in common in the user's language.
+                    val aliases = videoId?.let { attempt(failures) { aliasNames(it) } } ?: names
+                    spotifyCanvas(client, aliases, ALIAS_LANGUAGE, duration, attemptedTrackIds, failures)
                 } finally {
                     if (stored == null) {
                         anonymousSpotifySession = client.session
@@ -182,17 +176,24 @@ class DirectCanvasProvider(
             }
     }
 
+    private suspend fun aliasNames(videoId: String): TrackNames? {
+        val song = songInLanguage(videoId, ALIAS_LANGUAGE) ?: return null
+        val artist = song.artists.joinToString(", ") { it.name }
+        if (song.title.isBlank() || artist.isBlank()) return null
+        return TrackNames(song.title, artist, song.artists.first().name, song.album?.name)
+    }
+
     private suspend fun spotifyCanvas(
         client: SpotifyClient,
-        title: String,
-        artist: String,
-        primaryArtist: String?,
-        album: String?,
+        names: TrackNames,
+        language: String,
         duration: Long?,
+        attemptedTrackIds: MutableSet<String>,
+        failures: Failures,
     ): String? {
         val variables =
             buildJsonObject {
-                put("query", "$title $artist")
+                put("query", "${names.title} ${names.artist}")
                 put("limit", 10)
                 put("offset", 0)
                 put("numberOfTopResults", 10)
@@ -210,7 +211,7 @@ class DirectCanvasProvider(
                     },
                 )
             }
-        val search = client.canvasQuery("searchTopResultsList", SPOTIFY_SEARCH_HASH, variables)
+        val search = client.canvasQuery("searchTopResultsList", SPOTIFY_SEARCH_HASH, variables, language)
         val items =
             search
                 .obj("data")
@@ -218,8 +219,7 @@ class DirectCanvasProvider(
                 ?.obj("topResultsV2")
                 ?.array("itemsV2")
                 .orEmpty()
-        val attemptedTrackIds = mutableSetOf<String>()
-        for (candidateAlbum in listOf(album, null).distinct()) {
+        for (candidateAlbum in listOf(names.album, null).distinct()) {
             for (item in items.take(10)) {
                 val track = (item as? JsonObject)?.obj("item")?.obj("data") ?: continue
                 if (track.text("__typename") != "Track") continue
@@ -234,15 +234,15 @@ class DirectCanvasProvider(
                         }
                 val artists = artistNames.joinToString(", ")
                 if (!matches(
-                        title,
-                        artist,
+                        names.title,
+                        names.artist,
                         candidateAlbum,
                         duration,
                         track.text("name"),
                         artists,
                         track.obj("albumOfTrack")?.text("name"),
                         track.obj("duration")?.text("totalMilliseconds")?.toLongOrNull(),
-                        primaryArtist,
+                        names.primaryArtist,
                         artistNames.firstOrNull(),
                     )
                 ) {
@@ -250,9 +250,10 @@ class DirectCanvasProvider(
                 }
                 if (!attemptedTrackIds.add(id)) continue
                 val canvas =
-                    (if (client.session.hasLoginCookie) attempt { spotifyTrackCanvas(client, id) } else null)
-                        ?: attempt { publicCanvas(id) }
-                if (trustedMedia(canvas, false)) {
+                    (if (client.session.hasLoginCookie) attempt(failures) { spotifyTrackCanvas(client, id) } else null)
+                        ?: attempt(failures) { spicyCanvas(id) }
+                        ?: attempt(failures) { auraCanvas(id) }
+                if (trustedMedia(canvas)) {
                     YtLogger.d("Canvas", "Resolved Spotify Canvas")
                     return canvas
                 }
@@ -265,7 +266,7 @@ class DirectCanvasProvider(
         client: SpotifyClient,
         trackId: String,
     ): String? {
-        if (!trackId.matches(Regex("[A-Za-z0-9]{22}"))) return null
+        if (!trackId.matches(TRACK_ID)) return null
         val response =
             client.canvasQuery("canvas", SPOTIFY_CANVAS_HASH, buildJsonObject { put("trackUri", "spotify:track:$trackId") })
         return response
@@ -273,187 +274,57 @@ class DirectCanvasProvider(
             ?.obj("trackUnion")
             ?.obj("canvas")
             ?.text("url")
-            ?.takeIf { trustedMedia(it, false) }
+            ?.takeIf { trustedMedia(it) }
     }
 
-    private suspend fun publicCanvas(trackId: String): String? {
-        if (!trackId.matches(Regex("[A-Za-z0-9]{22}"))) return null
-        val spicy =
+    private suspend fun spicyCanvas(trackId: String): String? {
+        if (!trackId.matches(TRACK_ID)) return null
+        val response =
             http.prepareGet("https://regional.canvasstore.slnode.spicylyrics.org/provider/canvaslist/$trackId").readTextLimited(64 * 1024)
-        if (spicy.status.isSuccess()) {
-            val url =
-                spicy.body
-                    ?.let { json.parseToJsonElement(it) as? JsonObject }
-                    ?.obj("data")
-                    ?.obj(trackId)
-                    ?.text("url")
-            if (trustedMedia(url, false)) return url
-        }
-        val aura =
+        return response
+            .canvasIndexBody()
+            ?.obj("data")
+            ?.obj(trackId)
+            ?.text("url")
+            ?.takeIf(::trustedMedia)
+    }
+
+    private suspend fun auraCanvas(trackId: String): String? {
+        if (!trackId.matches(TRACK_ID)) return null
+        val response =
             http
                 .prepareGet("https://canvas.auramusic.site/api/canvas") {
                     attributes.put(ExpectedHttpFailureStatusCodes, setOf(HttpStatusCode.NotFound.value))
                     parameter("trackId", trackId)
                 }.readTextLimited(256 * 1024)
-        if (!aura.status.isSuccess()) return null
-        return aura.body
-            ?.let { json.parseToJsonElement(it) as? JsonObject }
-            ?.text("canvasUrl")
-            ?.takeIf { trustedMedia(it, false) }
+        return response.canvasIndexBody()?.text("canvasUrl")?.takeIf(::trustedMedia)
     }
 
-    private suspend fun apple(
-        title: String,
-        artist: String,
-        primaryArtist: String?,
-        album: String?,
-        duration: Long?,
-        storefront: String,
-        lang: String,
-    ): String? {
-        if (!storefront.matches(Regex("[a-z]{2}")) || lang.isBlank()) return null
-        val auth = developerToken(storefront) ?: return null
-        val search =
-            appleJson("https://amp-api.music.apple.com/v1/catalog/$storefront/search", auth, storefront) {
-                parameter("types", "songs")
-                parameter("term", "$title $artist")
-                parameter("limit", 10)
-                parameter("l", lang)
-            } ?: return null
-        val songs =
-            search
-                .obj("results")
-                ?.obj("songs")
-                ?.array("data")
-                .orEmpty()
-        for (song in songs.take(10)) {
-            val item = song as? JsonObject ?: continue
-            val id = item.text("id")?.takeIf { it.matches(Regex("[0-9]+")) } ?: continue
-            val attrs = item.obj("attributes") ?: continue
-            if (!matches(
-                    title,
-                    artist,
-                    album,
-                    duration,
-                    attrs.text("name"),
-                    attrs.text("artistName"),
-                    attrs.text("albumName"),
-                    attrs.text("durationInMillis")?.toLongOrNull(),
-                    primaryArtist,
-                    attrs.text("artistName"),
-                )
-            ) {
-                continue
-            }
-            val detail =
-                appleJson("https://amp-api.music.apple.com/v1/catalog/$storefront/songs/$id", token?.first ?: auth, storefront) {
-                    parameter("include", "albums")
-                    parameter("extend", "editorialVideo")
-                    parameter("l", lang)
-                } ?: continue
-            for (record in detail.array("data").orEmpty()) {
-                val albums =
-                    (record as? JsonObject)
-                        ?.obj("relationships")
-                        ?.obj("albums")
-                        ?.array("data")
-                        .orEmpty()
-                for (entry in albums) {
-                    val videos = (entry as? JsonObject)?.obj("attributes")?.obj("editorialVideo") ?: continue
-                    for (kind in listOf("motionSquareVideo1x1", "motionDetailSquare", "motionTallVideo3x4", "motionDetailTall")) {
-                        val url = videos.obj(kind)?.text("video")
-                        if (trustedMedia(url, true)) return url
-                    }
-                }
-            }
-        }
-        return null
-    }
-
-    private suspend fun appleJson(
-        url: String,
-        auth: String,
-        storefront: String,
-        params: HttpRequestBuilder.() -> Unit,
-    ): JsonObject? {
-        var authorization = auth
-        repeat(2) { attempt ->
-            val response =
-                http
-                    .prepareGet(url) {
-                        if (attempt == 0) {
-                            attributes.put(ExpectedHttpFailureStatusCodes, setOf(HttpStatusCode.Unauthorized.value))
-                        }
-                        header("Authorization", "Bearer $authorization")
-                        header("Origin", "https://music.apple.com")
-                        header("User-Agent", USER_AGENT)
-                        params()
-                    }.readTextLimited(256 * 1024)
-            if (response.status.value == 401 && attempt == 0) {
-                token = null
-                authorization = developerToken(storefront) ?: return null
-            } else {
-                if (!response.status.isSuccess()) return null
-                return response.body?.let { json.parseToJsonElement(it) as? JsonObject }
-            }
-        }
-        return null
-    }
-
-    private suspend fun developerToken(storefront: String): String? {
-        token?.takeIf { it.second > now() + 300_000 }?.let { return it.first }
-        var pageUrl = "https://music.apple.com/$storefront/browse"
-        var home = http.prepareGet(pageUrl) { header("User-Agent", USER_AGENT) }.readTextLimited(4 * 1024 * 1024)
-        var redirects = 0
-        while (home.status.value in 300..399 && redirects++ < 2) {
-            val location = home.headers[HttpHeaders.Location] ?: return null
-            val next = runCatching { URLBuilder(pageUrl).takeFrom(location).buildString() }.getOrNull() ?: return null
-            if (!trustedHost(next, setOf("music.apple.com")) || Url(next).host != "music.apple.com") return null
-            pageUrl = next
-            home = http.prepareGet(pageUrl) { header("User-Agent", USER_AGENT) }.readTextLimited(4 * 1024 * 1024)
-        }
-        if (!home.status.isSuccess()) return null
-        val html = home.body ?: return null
-        val script =
-            Regex("""<script type="module" crossorigin src="([^"]+\.js)"""").find(html)?.groupValues?.get(1)
-                ?: Regex("""/assets/index[^"'\s]*\.js""").find(html)?.value ?: return null
-        val scriptUrl = if (script.startsWith('/')) "https://music.apple.com$script" else script
-        if (!trustedHost(scriptUrl, setOf("music.apple.com"))) return null
-        val bundle = http.prepareGet(scriptUrl) { header("User-Agent", USER_AGENT) }.readTextLimited(16 * 1024 * 1024)
-        if (!bundle.status.isSuccess()) return null
-        val js = bundle.body ?: return null
-        val candidate =
-            Regex("""eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}""")
-                .findAll(js)
-                .mapNotNull { match ->
-                    val payload =
-                        runCatching {
-                            val part = match.value.split('.')[1]
-                            json.parseToJsonElement(jwtPartDecoder.decode(part).decodeToString()).jsonObject
-                        }.getOrNull() ?: return@mapNotNull null
-                    val expiry = payload.text("exp")?.toLongOrNull()?.times(1_000) ?: return@mapNotNull null
-                    match.value.takeIf { payload.text("iss") == "AMPWebPlay" && expiry > now() + 300_000 }?.let { it to expiry }
-                }.maxByOrNull { it.second }
-        token = candidate
-        return candidate?.first
+    /** Throws when the index is unavailable, because that is no answer about the track. */
+    private fun TextResponse.canvasIndexBody(): JsonObject? {
+        if (status == HttpStatusCode.TooManyRequests || status.value >= 500) throw IOException("Canvas index: HTTP ${status.value}")
+        return body?.takeIf { status.isSuccess() }?.let { json.parseToJsonElement(it) as? JsonObject }
     }
 
     companion object {
-        private const val USER_AGENT =
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        private const val REQUEST_TIMEOUT_MS = 8_000L
+        private const val LOOKUP_TIMEOUT_MS = 20_000L
+        private val TRACK_ID = Regex("[A-Za-z0-9]{22}")
+        private val COMBINING_MARKS = Regex("\\p{M}+")
+        private val WORD_SEPARATORS = Regex("[^\\p{L}\\p{N}]+")
+
+        // YouTube Music publishes a song's translated title only in its English metadata. These names only find the
+        // Spotify track after the user's language found none. They are never shown.
+        private const val ALIAS_LANGUAGE = "en"
+
+        // A shared title does not make a remix or an instrumental the same recording.
+        private val versionWords =
+            setOf("acoustic", "cover", "demo", "instrumental", "karaoke", "live", "nightcore", "remix", "slowed", "sped")
+        private val ignoredWords = setOf("feat", "ft", "featuring", "official", "video", "audio")
         private const val SPOTIFY_CANVAS_HASH = "575138ab27cd5c1b3e54da54d0a7cc8d85485402de26340c2145f0f6bb5e7a9f"
         private const val SPOTIFY_SEARCH_HASH = "12d940b3f7381506a82ff5382eb59b0ed65118656e6bcdfbe4cebc528f75d29d"
 
-        internal fun trustedMedia(
-            url: String?,
-            apple: Boolean,
-        ): Boolean =
-            url != null &&
-                trustedHost(
-                    url,
-                    if (apple) setOf("itunes.apple.com", "apple.com", "mzstatic.com", "akamaized.net") else setOf("scdn.co"),
-                )
+        internal fun trustedMedia(url: String?): Boolean = url != null && trustedHost(url, setOf("scdn.co"))
 
         private fun trustedHost(
             url: String,
@@ -476,14 +347,6 @@ class DirectCanvasProvider(
             primaryArtist: String? = null,
             foundPrimaryArtist: String? = null,
         ): Boolean {
-            fun words(value: String?): Set<String> =
-                normalizeNfkd(value.orEmpty())
-                    .replace(Regex("\\p{M}+"), "")
-                    .lowercase()
-                    .split(Regex("[^\\p{L}\\p{N}]+"))
-                    .filter { it.isNotBlank() && it !in setOf("feat", "ft", "featuring", "official", "video", "audio") }
-                    .toSet()
-
             fun similarity(
                 left: String?,
                 right: String?,
@@ -494,22 +357,40 @@ class DirectCanvasProvider(
             }
             val requestedArtist = words(artist)
             val actualArtist = words(foundArtist)
-            val requestedPrimary = words(primaryArtist)
-            val actualPrimary = words(foundPrimaryArtist)
+            val actualPrimary = words(foundPrimaryArtist ?: foundArtist)
             val completeMatch = requestedArtist == actualArtist
-            val primaryMatch = requestedPrimary.isNotEmpty() && requestedPrimary == actualPrimary
+            // An alias alone can be another artist's name, so only the full name and its first part count.
+            val primaryMatch =
+                artistNameCandidates(primaryArtist ?: artist).take(2).any { name ->
+                    words(name).let { it.isNotEmpty() && it == actualPrimary }
+                }
             if (requestedArtist.isEmpty() || !(completeMatch || primaryMatch)) return false
-            return similarity(title, foundTitle) >= 0.75 &&
+            if (words(title).intersect(versionWords) != words(foundTitle).intersect(versionWords)) return false
+            return titleCandidates(title).any { similarity(it, foundTitle) >= 0.75 } &&
                 (duration == null || duration <= 0 || foundDuration == null || kotlin.math.abs(duration - foundDuration) <= 10_000) &&
                 (album.isNullOrBlank() || foundAlbum.isNullOrBlank() || similarity(album, foundAlbum) >= 0.5)
         }
+
+        private fun words(value: String?): Set<String> =
+            normalizeNfkd(value.orEmpty())
+                .replace(COMBINING_MARKS, "")
+                .lowercase()
+                .split(WORD_SEPARATORS)
+                .filter { it.isNotBlank() && it !in ignoredWords }
+                .toSet()
+
+        /** YouTube Music joins an original title and its translation, such as "マリーゴールド - Marigold". Spotify lists one of them. */
+        private fun titleCandidates(title: String): List<String> {
+            val parts = title.split(" - ")
+            val translated =
+                parts.size == 2 &&
+                    parts.none { words(it).isEmpty() } &&
+                    hasNonLatinLetter(parts[0]) != hasNonLatinLetter(parts[1]) &&
+                    words(title).none(versionWords::contains)
+            return if (translated) listOf(title) + parts else listOf(title)
+        }
     }
 }
-
-data class DirectCanvasUrls(
-    val spotify: String? = null,
-    val appleMusic: String? = null,
-)
 
 private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
 

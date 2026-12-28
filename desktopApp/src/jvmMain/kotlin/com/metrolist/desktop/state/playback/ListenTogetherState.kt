@@ -46,6 +46,7 @@ import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServer
 import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.network.WindowsTrustStore
 import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.peek.peekAccountUsername
@@ -107,6 +108,7 @@ object ListenTogetherState {
                 engine {
                     WindowsTrustStore.trustManager?.let { manager -> https { trustManager = manager } }
                 }
+                install(OfflineModeGuard)
                 install(HttpFailureLog)
                 install(WebSockets) {
                     maxFrameSize = MAX_FRAME_SIZE_BYTES

@@ -44,7 +44,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.hours
@@ -69,6 +68,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.playerControlContentColor
+import com.metrolist.shared.ui.components.playerGroupButtonWidth
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -100,9 +100,6 @@ internal fun PlayerBottomControls(
     onShowPlayerMenu: () -> Unit,
     isLyricsVisible: Boolean,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
-    isVideoAvailable: Boolean = false,
-    onFullscreenClick: (() -> Unit)? = null,
-    isFullscreen: Boolean = false,
     onDeviceConnectClick: (() -> Unit)? = null,
     isDeviceConnectActive: Boolean = false,
     onCastClick: (() -> Unit)? = null,
@@ -116,7 +113,6 @@ internal fun PlayerBottomControls(
     compactHandleSpace: Boolean = false,
     modifier: Modifier = Modifier,
     isListenTogetherGuest: Boolean = false,
-    controlHeight: Dp = QueuePeekHeight,
     touchTarget: Dp = 40.dp,
     showQueueHandle: Boolean = true,
 ) {
@@ -211,8 +207,6 @@ internal fun PlayerBottomControls(
                     isLyricsActive = isLyricsVisible,
                     isQueueActive = false,
                     compact = false,
-                    volume = volume,
-                    onVolumeChange = { newVolume -> playerConnection?.setVolume(newVolume) },
                     onShuffleClick =
                         onToggleShuffle?.takeUnless { isListenTogetherGuest }?.let { toggleShuffle ->
                             {
@@ -261,6 +255,8 @@ internal fun PlayerBottomControls(
                     isVideoActive = isVideoActive,
                     isVideoEnabled = isVideoEnabled,
                     touchTarget = touchTarget,
+                    // The collapse button takes a slot, so narrower buttons keep cast and video out of the overflow menu.
+                    buttonWidth = if (onCollapse != null) touchTarget + 2.dp else playerGroupButtonWidth(touchTarget),
                 )
             }
 
@@ -337,7 +333,6 @@ internal fun shouldShowVideoButton(
     hideVideoSongs: Boolean,
     videoPlaybackEnabled: Boolean,
     songId: String?,
-    musicVideoType: String?,
     isLocalSong: Boolean,
     isUploadedSong: Boolean,
     isInParty: Boolean,

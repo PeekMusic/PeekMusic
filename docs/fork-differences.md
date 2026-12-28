@@ -1,6 +1,6 @@
 # Differences from Metrolist
 
-PeekMusic is a fork of [Metrolist](https://github.com/MetrolistGroup/Metrolist). This page lists what we do differently, why, and what to do about it when merging upstream. It covers the state after the merge up to `2aee50ccd` (24 December 2026).
+PeekMusic is a fork of [Metrolist](https://github.com/MetrolistGroup/Metrolist). This page lists what we do differently, why, and what to do about it when merging upstream. It covers the state after the merge up to `425302ae2` (28 December 2026).
 
 The code is the reference. Search for `PeekMusic:` to find the exact places.
 
@@ -34,7 +34,7 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 
 | Difference | Why | Where | On merge |
 | --- | --- | --- | --- |
-| Crash reports | Upstream's Sentry project is not ours | `PeekFork.CRASH_REPORTING_AVAILABLE`, `CrashReporting.kt` | Keep |
+| Crash reports | Upstream's Sentry project is not ours. Upstream now reads its address from `SENTRY_DSN`, which we do not set | `PeekFork.CRASH_REPORTING_AVAILABLE`, `CrashReporting.kt` | Keep as a second lock |
 | Nightly builds | We publish none | `PeekFork.NIGHTLY_BUILDS_AVAILABLE`, `UpdatesScreen.kt`, `UpdatesSettingsScreen.kt` | Keep |
 | Donation dialog | It asks for donations to Metrolist | `PeekFork.SUPPORT_PROMPT_AVAILABLE`, `SupportPrompt.kt` | Keep |
 | Refusal to start on Omarchy | It also hits our own Linux desktop | `PeekFork.DESKTOP_BLOCKS_OMARCHY`, desktop `Main.kt` | Keep |
@@ -68,10 +68,10 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 
 | Difference | Why | Where | On merge |
 | --- | --- | --- | --- |
-| Peek and Canvas buttons replace the share button | Sharing is still in the menu | `PeekPlayerToggleButtons.kt`, `PeekPlayerToggles.kt` | Keep |
-| Shorter menus in one order for songs, albums, artists and playlists | Less clutter | `PeekSongMenu.kt`, `PeekPlayerMenu.kt`, `MediaMenuModel.kt`, `MobileItemMenu.kt`, `ItemContextMenu.kt` | Adapt. Place each new upstream entry on purpose |
+| Canvas, rating and like buttons replace the share button in every layout except on TV; landscape and its fullscreen Canvas also show the Peek and the comments button | Sharing is still in the menu | `PeekPlayerToggleButtons.kt`, `PeekPlayerToggles.kt`, `PlayerLayout.kt` | Keep |
+| Shorter menus in one order for songs, albums, artists and playlists; editing song details is not in the player's menu | Less clutter | `PeekSongMenu.kt`, `PeekPlayerMenu.kt`, `MediaMenuModel.kt`, `MobileItemMenu.kt`, `ItemContextMenu.kt` | Adapt. Place each new upstream entry on purpose |
 | Download button in the album and playlist header | One tap instead of a menu | `PeekHeaderDownload.kt`, `CollectionHeader.kt` | Keep |
-| Canvas has its own switch, apart from animated covers, and can use the YouTube music video on every platform | They are different things | `AnimatedArtworkService.kt`, `DesktopAnimatedArtwork.kt`, `DesktopCanvasBackground.kt`, `AppearanceSettingsRegistration.kt` | Adapt |
+| Canvas has its own switch, apart from animated covers, and can use the YouTube music video on every platform. Spotify comes first and YouTube defaults to 1080p (720p at most on desktop and iOS), upstream starts with YouTube at 480p | They are different things | `AnimatedArtworkService.kt`, `DesktopAnimatedArtwork.kt`, `DesktopCanvasBackground.kt`, `AppearanceSettingsRegistration.kt` | Adapt |
 | No message when refreshing saved playlists in the background fails | Upstream shows its sync error for a short network drop although the library is fine | `YouTubeSyncSnackbar.kt` | Keep until upstream only reports failures the user can act on |
 | Desktop: the controls keep their normal size beside the cover | Upstream's were too large and titles ran through ([#91](https://github.com/PeekMusic/PeekMusic/pull/91)) | `PlayerContentComponents.kt`, `FullscreenContentLayout.kt` | Keep. Can be switched in the settings |
 | Android: videos play in a floating card while the player is closed | Upstream has this on desktop only | `PeekVideoMiniCard.kt`, `MiniPlayer.kt` | Keep, unless upstream adds its own |
@@ -85,9 +85,9 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 
 | Difference | Why | Where | On merge |
 | --- | --- | --- | --- |
-| **PeekParty friends**: friend codes, requests, invitations, own server | Listening together without passing room codes | `peek/friends/`, `PeekFriendsSection.kt`, `ListenTogetherManager.kt`, `PortableMessageCodec.kt`, `server/` | Keep. Protocol changes from upstream go into app and server, see `server/README.md` |
+| **PeekParty friends**: friend codes, requests, invitations, own server. Offline mode closes the connection | Listening together without passing room codes | `peek/friends/`, `PeekFriendsSection.kt`, `ListenTogetherManager.kt`, `PortableMessageCodec.kt`, `server/` | Keep. Protocol changes from upstream go into app and server, see `server/README.md` |
 | **Listening in and parties**: friends hear what one person plays, or have a party with a shared queue, votes for songs and for skipping, without approval by the host; guests can pause just their own device, see [listen-together.md](listen-together.md#peekparty-peekmusic) | Listening along and choosing music together are two different things | `peek/party/`, `PeekParty*.kt`, `AndroidPeekParty.kt`, `DesktopPeekParty.kt`, hooks marked PeekMusic in `ListenTogetherManager.kt`, `ListenTogetherScreen.kt`, `PlayerScreen.kt`, `PlayerLayout.kt`, `PlayerBottomControls.kt`, `QueueScreen.kt`, `MediaMenuModel.kt`, `MiniPlayer.kt`, `PlayerConnection.kt`, `MediaSessionPlayer.kt`, `AndroidListenTogetherManager.kt`, `MusicService.kt` and `AndroidQueueCoordinator.kt`, `server/` | Keep |
-| The host's crossfade counts for everyone in PeekParty; classic rooms and rooms with older apps have none | Guests would hear the old song while the host plays the next | `AndroidQueueTransitions.kt`, `ExoPlaybackPlayer.kt`, `DesktopQueueTransitions.kt` | Keep |
+| The host's crossfade counts for everyone in PeekParty; classic rooms and rooms with older apps have none. Upstream's Mix is off in every room | Guests would hear the old song while the host plays the next | `AndroidQueueTransitions.kt`, `ExoPlaybackPlayer.kt`, `DesktopQueueTransitions.kt`, `PlayerState.kt` | Keep. New code must use `crossfadeMs` of the room, not `Settings.shared.crossfadeEnabled` |
 | Guests in PeekParty prepare the next song and start it with the host | Songs started late and took up to 20 seconds to line up | `PeekStartSync.kt`, `ListenTogetherManager.kt`, `AndroidQueueTransitions.kt`, `DesktopQueueTransitions.kt` | Keep |
 | **Music Companion**: rate songs, send listening history, playlists, a page and ranking images from ratings, what friends and the community think | Connects the app to our rating site | `PeekCompanion*.kt`, `PeekRat*.kt`, `PeekRanking*.kt` (looks like `src/components/export/` on the site), `HistoryDao.kt` | Keep |
 | **YouTube comments** | Deliberate exception from the rejected features in `AGENTS.md`. Never propose it upstream | `PeekComments.kt`, `PeekCommentsSheet.kt`, `YouTubeRepository.kt` | Keep |
@@ -101,7 +101,6 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 | Android: right colors for Samsung's preset palettes | Samsung reports a wrong base color | `SystemDynamicColorScheme.kt`, `Theme.kt` | Keep |
 | Windows records no dynamic start archive | The first start took 28 instead of 2.5 seconds ([#82](https://github.com/PeekMusic/PeekMusic/pull/82)) | `desktopApp/build.gradle.kts`, `packaging-integrity.gradle.kts` | Keep |
 | Desktop has more memory for compiled code | Upstream's 12 MB made the app stutter ([#78](https://github.com/PeekMusic/PeekMusic/pull/78)) | `desktopApp/build.gradle.kts` | Keep, unless upstream raises it |
-| Linux: Escape closes menus and dialogs under Wayland | Missing in the window library | `DesktopWindow.kt` | Drop ours once upstream fixes it |
 | iOS: music videos play with their own sound | Picture and sound stay in step, as on Android | `IosPlaybackController.kt`, `IosMusicVideoSurfacePlayer.kt` | Adapt |
 | iOS: Spotify Canvas, so its code moved to `commonMain` | It was JVM only | `meow/nyx/spotlib/`, `DirectCanvasProvider.kt` | Upstream still edits these files under `jvmSharedMain`. Carry each change over by hand and replace JVM-only classes, for example with `kotlinx.io.IOException` and `kotlin.time.Clock` |
 

@@ -31,11 +31,15 @@ import androidx.compose.ui.window.rememberWindowState
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.metrolist.desktop.crash.WaylandFailure
+import com.metrolist.desktop.input.desktopWheelScrolling
+import com.metrolist.desktop.utils.LinuxPortalStartup
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.utils.OsUtil
+import dev.nucleusframework.window.ExperimentalNucleusApi
 import dev.nucleusframework.window.tao.DecoratedDialog
 import dev.nucleusframework.window.tao.DecoratedWindow
 import dev.nucleusframework.window.tao.TaoWindow
+import dev.nucleusframework.window.tao.isRepeat
 import dev.nucleusframework.window.tao.taoApplication
 import kotlinx.coroutines.Dispatchers
 import java.awt.EventQueue
@@ -104,19 +108,22 @@ internal fun runOnDesktopUiThread(action: () -> Unit) {
 
 internal fun desktopApplication(content: @Composable DesktopApplicationScope.() -> Unit) {
     if (WaylandScale.isNativeWaylandActive()) {
-        taoApplication(exitProcessOnExit = false) {
-            val taoScope = this
-            val scope =
-                remember(taoScope) {
-                    object : DesktopApplicationScope {
-                        override val awtApplicationScope: AwtApplicationScope? = null
-                        override val taoApplicationScope: TaoApplicationScope = taoScope
+        LinuxPortalStartup.withoutGtkInhibitProxy { gtkStarted ->
+            taoApplication(exitProcessOnExit = false) {
+                LaunchedEffect(Unit) { gtkStarted() }
+                val taoScope = this
+                val scope =
+                    remember(taoScope) {
+                        object : DesktopApplicationScope {
+                            override val awtApplicationScope: AwtApplicationScope? = null
+                            override val taoApplicationScope: TaoApplicationScope = taoScope
 
-                        override fun exitApplication() = taoScope.exitApplication()
+                            override fun exitApplication() = taoScope.exitApplication()
+                        }
                     }
+                CompositionLocalProvider(LocalTaoApplicationScope provides taoScope) {
+                    LinuxPortalStartup.WithoutSystemThemeLookup { scope.content() }
                 }
-            CompositionLocalProvider(LocalTaoApplicationScope provides taoScope) {
-                scope.content()
             }
         }
         exitProcess(0)
@@ -133,9 +140,49 @@ internal fun desktopApplication(content: @Composable DesktopApplicationScope.() 
                     override fun exitApplication() = awtScope.exitApplication()
                 }
             }
-        scope.content()
+        LinuxPortalStartup.WithoutSystemThemeLookup { scope.content() }
     }
 }
+
+/**
+ * Sends Back to one Tao window.
+ *
+ * Compose's AWT window turns an Escape press that nothing in the window used into Back. Nucleus (checked up to
+ * 3.1.0-dev-202612270838) gives each window a back dispatcher but sends nothing to it, so handlers, dialogs and
+ * popups never hear Escape. Remove this when Nucleus sends Back itself, or one press would go back twice.
+ */
+@OptIn(ExperimentalNucleusApi::class)
+internal class TaoBackInput {
+    private val input = DirectNavigationEventInput()
+
+    /** For the window's onPreviewKeyEvent: a held Escape must close only one level. */
+    fun dropRepeat(event: KeyEvent): Boolean = event.isEscapePress && event.isRepeat
+
+    /** For the window's onKeyEvent, which runs only when no popup, dialog or focused component used the key. */
+    fun onUnusedKey(event: KeyEvent): Boolean {
+        if (!event.isEscapePress) return false
+        goBack()
+        return true
+    }
+
+    fun goBack() {
+        if (input.hasEnabledBackHandlers) input.backCompleted()
+    }
+
+    @Composable
+    fun Connect() {
+        val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
+        DisposableEffect(dispatcher) {
+            dispatcher.addInput(input)
+            onDispose { dispatcher.removeInput(input) }
+        }
+    }
+
+    private val KeyEvent.isEscapePress get() = type == KeyEventType.KeyDown && key == Key.Escape
+}
+
+/** The back input of the enclosing Tao window, or null on AWT, where Compose has its own. */
+internal val LocalTaoBackInput = staticCompositionLocalOf<TaoBackInput?> { null }
 
 internal enum class WindowFrameStyle {
     System,
@@ -170,16 +217,17 @@ internal fun DesktopWindow(
     val taoAppScope = LocalTaoApplicationScope.current
     if (taoAppScope != null) {
         val compositionLocalContext = currentCompositionLocalContext
-        // PeekMusic: Escape as back under Wayland, see onKeyEvent below. Remove once upstream or Tao handles it.
-        val backInput = remember { DirectNavigationEventInput() }
         // Runs before DecoratedWindow creates the native window. A hidden window has nothing to open yet.
         val _ =
             remember(visible) {
                 if (visible) WaylandFailure.windowOpening()
                 visible
             }
+        val backInput = remember { TaoBackInput() }
         taoAppScope.DecoratedWindow(
             onCloseRequest = onCloseRequest,
+            onPreviewKeyEvent = backInput::dropRepeat,
+            onKeyEvent = backInput::onUnusedKey,
             state = state,
             title = title,
             icon = icon,
@@ -190,20 +238,9 @@ internal fun DesktopWindow(
             // Only Tao's custom frame requests client-side decorations from KWin.
             undecorated = frameStyle == WindowFrameStyle.Borderless,
             transparent = transparent,
-            // Compose's own windows turn Escape into a back event for menus, dialogs and back handlers. Tao's don't.
-            onKeyEvent = { event ->
-                val isBack = event.type == KeyEventType.KeyDown && event.key == Key.Escape
-                if (isBack) backInput.backCompleted()
-                isBack
-            },
             compositionLocalContext = compositionLocalContext,
             systemDecorations = frameStyle == WindowFrameStyle.System,
         ) {
-            val backDispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
-            DisposableEffect(backDispatcher, backInput) {
-                backDispatcher?.addInput(backInput)
-                onDispose { backDispatcher?.removeInput(backInput) }
-            }
             val tao = window
             val scope =
                 remember(tao) {
@@ -221,7 +258,8 @@ internal fun DesktopWindow(
                 repeat(2) { withFrameNanos {} }
                 WaylandFailure.windowSettled()
             }
-            scope.content()
+            backInput.Connect()
+            CompositionLocalProvider(LocalTaoBackInput provides backInput, *desktopWheelScrolling()) { scope.content() }
         }
         return
     }
@@ -259,7 +297,9 @@ internal fun DesktopWindow(
                     }
                 }
             }
-        scope.content()
+        CompositionLocalProvider(*desktopWheelScrolling()) {
+            ProvideDesktopClipboard { scope.content() }
+        }
     }
 }
 
@@ -275,13 +315,15 @@ internal fun DesktopDialogWindow(
     val taoAppScope = LocalTaoApplicationScope.current
     if (taoAppScope != null) {
         val compositionLocalContext = currentCompositionLocalContext
+        val backInput = remember { TaoBackInput() }
         taoAppScope.DecoratedDialog(
             onCloseRequest = onCloseRequest,
             state = state,
             visible = visible,
             title = title,
             resizable = false,
-            onPreviewKeyEvent = onPreviewKeyEvent,
+            onPreviewKeyEvent = { backInput.dropRepeat(it) || onPreviewKeyEvent(it) },
+            onKeyEvent = backInput::onUnusedKey,
             compositionLocalContext = compositionLocalContext,
             systemDecorations = true,
         ) {
@@ -296,6 +338,7 @@ internal fun DesktopDialogWindow(
                         override fun requestFocus() = tao.focus()
                     }
                 }
+            backInput.Connect()
             scope.content()
         }
         return
@@ -321,6 +364,6 @@ internal fun DesktopDialogWindow(
                     }
                 }
             }
-        scope.content()
+        ProvideDesktopClipboard { scope.content() }
     }
 }

@@ -7,6 +7,7 @@ package com.metrolist.desktop.peek
 
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.peek.friends.PeekFriendsManager
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -22,6 +23,7 @@ import io.ktor.client.plugins.websocket.WebSockets
 object DesktopPeekFriends {
     private val httpClient =
         HttpClient(CIO) {
+            install(OfflineModeGuard)
             install(HttpFailureLog)
             install(WebSockets) { maxFrameSize = 256L * 1024 }
             install(HttpTimeout) {

@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -32,7 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -70,6 +68,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -117,7 +116,6 @@ fun FullscreenPlayerContent(
     duration: Long,
     isLiked: Boolean,
     uiState: PlayerViewModel.PlayerUiState,
-    textBackgroundColor: Color,
     showVideoSurface: Boolean,
     onNavigateToArtist: (String) -> Unit,
     onToggleLike: () -> Unit,
@@ -366,7 +364,6 @@ private fun FullscreenControlsOverlay(
     isVideoActive: Boolean = false,
     isVideoEnabled: Boolean = true,
     isCasting: Boolean,
-    isBuffering: Boolean = false,
     canControlPlayback: Boolean,
     visible: Boolean,
     onVisibilityChange: (Boolean) -> Unit,
@@ -445,7 +442,7 @@ private fun FullscreenControlsOverlay(
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.5f)),
             ) {
-                val systemBarsPadding = WindowInsets.systemBars.asPaddingValues()
+                val systemBarsPadding = playerSystemBars().asPaddingValues()
                 val topPadding = systemBarsPadding.calculateTopPadding()
                 val bottomPadding = systemBarsPadding.calculateBottomPadding()
                 val leftPadding = systemBarsPadding.calculateStartPadding(LayoutDirection.Ltr)

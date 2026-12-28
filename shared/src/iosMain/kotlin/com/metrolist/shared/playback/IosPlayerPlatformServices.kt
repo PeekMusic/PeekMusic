@@ -8,6 +8,8 @@ import coil3.request.SuccessResult
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.settings.MusicVideoQuality
+import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.ui.components.clearLiquidBackgroundArtCache
 import com.metrolist.shared.ui.player.clearFullscreenArtworkBleedCache
@@ -94,17 +96,22 @@ internal class IosPlayerPlatformServices(
         album: String?,
         durationMs: Long?,
         primaryArtist: String?,
-    ): String? = canvasProvider.getSpotifyCanvas(title, artist, durationMs, album, primaryArtist)
+        videoId: String?,
+    ): String? = canvasProvider.getSpotifyCanvas(title, artist, durationMs, album, primaryArtist, videoId)
 
     // PeekMusic: above 720p YouTube rarely offers an H.264 stream AVPlayer can play, so the Canvas stops there.
     override val maxMusicVideoCanvasHeight: Int = IOS_MAX_CANVAS_HEIGHT
 
     // AVPlayer only plays a plain video file here: no SABR or HLS for the Canvas video.
-    override fun musicVideoCanvasHints(song: SongItem): ContentHints =
+    override fun musicVideoCanvasHints(
+        song: SongItem,
+        quality: MusicVideoQuality,
+    ): ContentHints =
         song
             .toContentHints(wantVideo = true)
             .copy(sabrFirst = false)
             .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true, allowWebmVideo = false)
+            .let { it.copy(maxVideoHeight = quality.targetHeight ?: it.maxVideoHeight) }
 }
 
 internal const val IOS_MAX_CANVAS_HEIGHT = 720

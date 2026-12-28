@@ -23,6 +23,7 @@ import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.ArtistSource
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalInnerTube
@@ -107,7 +108,6 @@ object ArtistState {
     private var artistSubscription by mutableStateOf(ArtistSubscriptionState())
     val artistIsSubscribed get() = artistSubscription.isSubscribed
     val artistSubscribeSuccessCount get() = artistSubscription.subscribeSuccessCount
-    var topBarScrollOffset by mutableStateOf(Int.MAX_VALUE)
 
     var artistGenres by mutableStateOf<List<String>>(emptyList())
     var artistLastFmListeners by mutableStateOf<String?>(null)
@@ -445,12 +445,12 @@ object ArtistState {
     fun startArtistRadio() {
         val artistInfo = artistData["header"]?.firstOrNull() as? ArtistItem ?: return
         AppState.scope.launch {
-            try {
-                val radioSongs = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.startArtistRadio(artistInfo.id) }
-                if (radioSongs.isNotEmpty()) {
-                    PlayerState.playTrack(radioSongs[0], radioSongs)
-                }
-            } catch (_: Exception) {
+            val radioSongs = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.startArtistRadio(artistInfo.id) }
+            if (radioSongs.isEmpty()) {
+                AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+            } else {
+                val queue = radioSongs.fromPlaylist(id = null, title = artistInfo.title)
+                PlayerState.playTrack(queue[0], queue)
             }
         }
     }

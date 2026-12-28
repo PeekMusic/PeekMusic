@@ -127,6 +127,7 @@ import com.metrolist.shared.ui.listentogether.rememberPeekPlayerListeningState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.player.PlayerArtworkCrop
 import com.metrolist.shared.ui.player.PlayerFullscreenArtworkBackground
 import com.metrolist.shared.ui.player.PlayerGradientBackground
 import com.metrolist.shared.ui.theme.getGradientColors
@@ -140,7 +141,6 @@ import kotlin.time.Duration.Companion.milliseconds
 fun FullscreenPlayerView(
     seedColor: Color,
     toggleFullscreen: () -> Unit,
-    onFocus: (() -> Unit)? = null,
     onBackgroundFocusChanged: (Boolean) -> Unit = {},
 ) {
     val playerBackgroundStyle = Settings.shared.playerBackgroundStyle
@@ -592,7 +592,7 @@ private fun BleedingArtwork(
                     url = url ?: "",
                     artworkPreview = PlayerState.artworkPreview.takeIf { url == PlayerState.currentArtworkUrl },
                     modifier = Modifier.fillMaxSize().alpha(if (hasAnimatedFrame) 0f else 1f),
-                    contentScale = ContentScale.Crop,
+                    contentScale = PlayerArtworkCrop,
                 )
             }
             AnimatedCover(

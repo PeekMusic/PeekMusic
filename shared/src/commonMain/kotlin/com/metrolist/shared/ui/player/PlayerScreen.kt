@@ -53,7 +53,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -63,15 +62,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.mandatorySystemGestures
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidthIn
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -124,7 +120,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -136,6 +132,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
@@ -172,6 +169,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -293,6 +291,7 @@ import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.tv.requestFocusWhenReady
+import com.metrolist.shared.ui.utils.derivedInset
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -360,7 +359,7 @@ private fun FullscreenSwipePreviewArtwork(url: String) {
         AsyncImage(
             url = url,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = PlayerArtworkCrop,
             modifier = Modifier.fillMaxSize(),
         )
         Box(
@@ -390,30 +389,43 @@ private fun Modifier.fullscreenSwipeReveal(
     fromLeft: Boolean,
     reveal: () -> Float,
 ): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
+    graphicsLayer {
+        val t = reveal().coerceIn(0f, 1f)
+        compositingStrategy = if (t > 0f && t < 1f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    }.drawWithCache {
+        val feather = (size.width * FULLSCREEN_SWIPE_FEATHER).coerceAtLeast(1f)
+        val brush =
+            if (fromLeft) {
+                Brush.horizontalGradient(
+                    listOf(Color.Black, Color.Transparent),
+                    startX = -feather / 2f,
+                    endX = feather / 2f,
+                )
+            } else {
+                Brush.horizontalGradient(
+                    listOf(Color.Transparent, Color.Black),
+                    startX = -feather / 2f,
+                    endX = feather / 2f,
+                )
+            }
+        onDrawWithContent {
             val t = reveal().coerceIn(0f, 1f)
-            val feather = (size.width * FULLSCREEN_SWIPE_FEATHER).coerceAtLeast(1f)
+            if (t <= 0f) return@onDrawWithContent
+            drawContent()
+            if (t >= 1f) return@onDrawWithContent
             // The edge starts and ends fully outside the screen so the cover is fully hidden at 0 and fully shown at 1.
             val travel = -feather / 2f + t * (size.width + feather)
             val edge = if (fromLeft) travel else size.width - travel
-            val brush =
-                if (fromLeft) {
-                    Brush.horizontalGradient(
-                        listOf(Color.Black, Color.Transparent),
-                        startX = edge - feather / 2f,
-                        endX = edge + feather / 2f,
-                    )
-                } else {
-                    Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.Black),
-                        startX = edge - feather / 2f,
-                        endX = edge + feather / 2f,
-                    )
-                }
-            drawRect(brush = brush, blendMode = BlendMode.DstIn)
+            translate(left = edge) {
+                drawRect(
+                    brush = brush,
+                    topLeft = Offset(-edge, 0f),
+                    size = size,
+                    blendMode = BlendMode.DstIn,
+                )
+            }
         }
+    }
 
 @Composable
 private fun FullscreenSwipeAdjacentOverlay(
@@ -454,7 +466,25 @@ private fun FullscreenSwipeAdjacentOverlay(
     }
 }
 
-/** Shows neighboring artwork during swipes, respecting RTL and optional landscape padding. */
+/** Lets the modifiers after this one receive touches in the margins beside the element, without changing its layout. */
+internal fun Modifier.widenTouchArea(
+    start: Dp,
+    end: Dp,
+): Modifier =
+    layout { measurable, constraints ->
+        val startPx = start.roundToPx()
+        val extra = startPx + end.roundToPx()
+        val placeable = measurable.measure(constraints.offset(horizontal = extra))
+        val width = (placeable.width - extra).coerceAtLeast(0)
+        layout(width, placeable.height) { placeable.placeRelative(-startPx, 0) }
+    }
+
+/**
+ * Shows neighboring artwork during swipes, respecting RTL and optional landscape padding.
+ *
+ * [startTouchMargin] and [endTouchMargin] are the empty space beside the artwork where a swipe may also start, so one
+ * from the screen edge is not lost in the player's padding.
+ */
 @Composable
 internal fun ArtworkSwipeBox(
     enabled: Boolean,
@@ -476,6 +506,9 @@ internal fun ArtworkSwipeBox(
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.Center,
     swipeEdgePadding: Dp = 0.dp,
+    startTouchMargin: Dp = 0.dp,
+    endTouchMargin: Dp = 0.dp,
+    clipsPanes: Boolean = false,
     fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
     adjacentArtwork: @Composable BoxScope.(url: String?, artworkModifier: Modifier, songPreview: @Composable BoxScope.() -> Unit) -> Unit,
     overlay: @Composable BoxScope.() -> Unit,
@@ -590,15 +623,14 @@ internal fun ArtworkSwipeBox(
         contentAlignment = contentAlignment,
         modifier =
             modifier
-                .then(if (swipeEdgePadding > 0.dp) Modifier.clipToBounds() else Modifier)
-                .onSizeChanged { containerWidthPx = it.width.toFloat() }
+                .widenTouchArea(startTouchMargin, endTouchMargin)
                 .pointerInput(enabled, sensitivity, swipeEdgePadding, isRtl) {
                     if (!enabled) return@pointerInput
                     val velocityTracker = VelocityTracker()
                     var cardReveal: Job? = null
 
                     fun clampDragOffset(value: Float): Float {
-                        val travel = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f) + currentPaneSpacingPx
+                        val travel = (containerWidthPx - 2 * edgePaddingPx).coerceAtLeast(0f) + currentPaneSpacingPx
                         val minOffset = if (currentCanSettleFromRight) -travel else 0f
                         val maxOffset = if (currentCanSettleFromLeft) travel else 0f
                         return value.coerceIn(minOffset, maxOffset)
@@ -801,7 +833,7 @@ internal fun ArtworkSwipeBox(
                             }
                             val velocityX = velocityTracker.calculateVelocity().x
                             velocityTracker.resetTracking()
-                            val paneWidth = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f)
+                            val paneWidth = (containerWidthPx - 2 * edgePaddingPx).coerceAtLeast(0f)
                             val threshold = artworkSwipeThresholdPx(paneWidth + currentPaneSpacingPx, sensitivity)
                             val isFling =
                                 velocityX >= ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND ||
@@ -855,7 +887,9 @@ internal fun ArtworkSwipeBox(
                             offset.snapTo(0f)
                         }
                     }
-                },
+                }.padding(start = startTouchMargin, end = endTouchMargin)
+                .then(if (clipsPanes) Modifier.clipToBounds() else Modifier)
+                .onSizeChanged { containerWidthPx = it.width.toFloat() },
     ) {
         // Keep neighboring images loaded so they appear immediately during a swipe.
         if (enabled && fullscreenSwipeState == null) {
@@ -1208,7 +1242,9 @@ fun PlayerScreen(
     val isVideoViewerVisible by playerConnection?.isVideoViewerVisible?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible)
         ?: remember { mutableStateOf(true) }
     val isListenTogetherGuest = platform.isListenTogetherGuest()
-    val castState by playerConnection?.castState?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible) ?: remember {
+    val castState by playerConnection?.castState?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible) {
+        it.copy(positionMs = 0L)
+    } ?: remember {
         mutableStateOf(
             CastState(),
         )
@@ -1229,7 +1265,6 @@ fun PlayerScreen(
                 hideVideoSongs = Settings.shared.hideVideoSongs,
                 videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
                 songId = currentSong?.id,
-                musicVideoType = currentSong?.musicVideoType,
                 isLocalSong = currentSong?.isLocal == true,
                 isUploadedSong = currentSong?.isUploaded == true,
                 isInParty = peekIsInParty(), // PeekMusic
@@ -1242,6 +1277,7 @@ fun PlayerScreen(
     val peekToggles = rememberPeekPlayerToggles(viewModel) { showLyricsMenu = true }
     var showLyricsOffsetEditor by rememberSaveable(currentSong?.id) { mutableStateOf(false) }
     val hapticManager = rememberMetrolistHaptics()
+    val transport = rememberPlayerTransport(viewModel, hapticManager)
     var seekFeedback by remember { mutableStateOf<SeekFeedback?>(null) }
     var seekFeedbackVisible by remember { mutableStateOf(false) }
     val artworkSeekStepMs = Settings.shared.seekDurationSeconds * 1000L
@@ -1295,20 +1331,24 @@ fun PlayerScreen(
             isTv = isTv,
             touchExplorationEnabled = platform.isTouchExplorationEnabled(),
         ) && !isListenTogetherGuest
+    val ignoresSystemBars = isImmersive && platform.canHideSystemBars()
     val shouldHideSystemBars =
         (isFullscreen && isPlayerContentVisible) ||
             (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded))
 
     val playerType = Settings.shared.playerType
-    val onCollapse = onClose.takeIf { showCollapseButton }
     val onTopCollapse = onClose.takeIf { showTopCollapseButton }
     // Opt-in layout that moves the top bar actions into the bottom controls.
     val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
+    val onBottomCollapse = onClose.takeIf { playerActionsAtBottom && (showCollapseButton || showTopCollapseButton) }
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
     val prefersTallCover = usesFullscreenThumbnail && !isLandscape
     val playbackNetwork by PlaybackNetworkStateStore.state.collectAsState()
     val artworkAllowedOnNetwork = Settings.shared.isAnimatedArtworkAllowedOnNetwork(playbackNetwork)
+    val blockedByOfflineMode by PlaybackNetworkStateStore.blocked.collectAsState()
     val canvasLayers = remember(artworkAllowedOnNetwork) { CanvasLayers() }
+    // Covers that failed because offline mode blocked them get another try. Visible ones stay as they are.
+    LaunchedEffect(blockedByOfflineMode) { canvasLayers.failed = emptySet() }
     LaunchedEffect(
         playerThumbnailStyle,
         Settings.shared.enableAnimatedCovers,
@@ -1337,8 +1377,10 @@ fun PlayerScreen(
         Settings.shared.isCanvasEnabled && currentCanvasLayer != null && currentCanvasLayer.source != CanvasContentSource.APPLE_MUSIC
     val isArtworkCover = currentCanvasLayer?.source == CanvasContentSource.APPLE_MUSIC
     val renderAnimatedCover = artworkAllowedOnNetwork && canvasLayers.shouldRender(currentCanvasLayer, playerContentState)
+    // A blend shows both still covers, so the animated one makes room and stops decoding.
+    var mixing by remember { mutableStateOf(false) }
     val artworkOverlayContent by rememberUpdatedState<@Composable (Modifier) -> Unit> { artworkModifier ->
-        if (renderAnimatedCover && isArtworkCover && (!isTv || !uiState.isLyricsVisible)) {
+        if (renderAnimatedCover && isArtworkCover && !mixing && (!isTv || !uiState.isLyricsVisible)) {
             canvasLayers.Render(
                 current = currentCanvasLayer,
                 playing = isPlaying && !uiState.isLyricsVisible,
@@ -1530,6 +1572,7 @@ fun PlayerScreen(
         LocalPlayerAdaptiveBackdrop provides usesAdaptiveControls,
         LocalPlayerBackdropIsDark provides backdropIsDark,
         LocalPlayerImmersiveMode provides shouldHideSystemBars,
+        LocalPlayerIgnoresSystemBars provides ignoresSystemBars,
         LocalCompactPlayerLyrics provides compactLyrics,
         darkBackdrop = playerColorScheme.surface.luminance() < 0.5f,
         colorScheme = playerColorScheme,
@@ -1611,15 +1654,19 @@ fun PlayerScreen(
                     72.dp
                 }
             val showFullscreenThumbnailBackground = usesFullscreenThumbnail
-            val navigationBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-            val displayCutoutTopPadding = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
+            val systemBars = playerSystemBars()
+            val statusBars = if (ignoresSystemBars) WindowInsets() else WindowInsets.statusBars
+            val displayCutout = WindowInsets.displayCutout
+            val navigationBarBottomPadding = derivedInset(systemBars) { systemBars.getBottom(this).toDp() }
             val queueSheetTopPadding =
-                maxOf(
-                    statusBarTopPadding,
-                    if (displayCutoutTopPadding > 0.dp) displayCutoutTopPadding + 4.dp else 0.dp,
-                    if (isImmersive) 16.dp else 0.dp,
-                )
+                derivedInset(statusBars, displayCutout, isImmersive) {
+                    val displayCutoutTopPadding = displayCutout.getTop(this).toDp()
+                    maxOf(
+                        statusBars.getTop(this).toDp(),
+                        if (displayCutoutTopPadding > 0.dp) displayCutoutTopPadding + 4.dp else 0.dp,
+                        if (isImmersive) 16.dp else 0.dp,
+                    )
+                }
             // Without the TV drag handle, the bottom controls with the moved actions fit the plain peek height.
             val usesCompactQueuePeek = playerActionsAtBottom && !isTv
             val queueCollapsedBound =
@@ -1635,20 +1682,11 @@ fun PlayerScreen(
                     expandedBound = if (useLandscapeLayout) maxHeight else maxHeight - queueSheetTopPadding,
                     initialAnchor = COLLAPSED_ANCHOR,
                 )
-            val queueCoversStatusBar by remember(queueSheetState, useLandscapeLayout) {
-                derivedStateOf { !useLandscapeLayout && queueSheetState.progress >= 0.5f }
-            }
-            val lightStatusBars =
-                if (queueCoversStatusBar && !canvasMinimalUi) {
-                    playerAppColorScheme.surfaceContainerLow.luminance() >= 0.5f
-                } else {
-                    textBackgroundColor.luminance() < 0.5f
-                }
             platform.PlayerWindowEffects(
                 hideSystemBars = shouldHideSystemBars,
                 lockLandscape =
                     !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed,
-                lightStatusBars = lightStatusBars.takeIf { playerContentState.isVisible },
+                lightStatusBars = (textBackgroundColor.luminance() < 0.5f).takeIf { playerContentState.isVisible },
             )
 
             fun openQueueSheet() {
@@ -1787,6 +1825,7 @@ fun PlayerScreen(
                     ((useLandscapeLayout && !landscapeLyricsExpanded) || (!uiState.isLyricsVisible && !playerActionsAtBottom)) &&
                     !canvasMinimalUi
             val artworkCrossfade = if (contentActive) platform.artworkCrossfade(currentSong?.id) else PlayerArtworkCrossfade()
+            SideEffect { mixing = artworkCrossfade.isMix }
             val crossfadeNextArtworkUrl = artworkCrossfade.nextArtworkUrl
             val artworkCrossfadeProgress = artworkCrossfade.progressProvider
 
@@ -1908,7 +1947,6 @@ fun PlayerScreen(
                                 PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
                                     PlayerBlurredArtworkBackground(
                                         thumbnailUrl = backgroundUrl,
-                                        alpha = 1f,
                                         isLyricsVisible = uiState.isLyricsVisible,
                                     )
                                 }
@@ -2128,7 +2166,7 @@ fun PlayerScreen(
                                 .padding(end = if (landscapeQueueVisible) queuePanelWidth else 0.dp)
                                 .then(
                                     if (landscapeQueueVisible) {
-                                        Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                                        Modifier.consumeWindowInsets(playerSafeDrawing().only(WindowInsetsSides.End))
                                     } else {
                                         Modifier
                                     },
@@ -2155,7 +2193,6 @@ fun PlayerScreen(
                                 duration = duration,
                                 isLiked = isLiked,
                                 uiState = uiState,
-                                textBackgroundColor = textBackgroundColor,
                                 showVideoSurface = shouldPresentMusicVideo,
                                 onNavigateToArtist = onNavigateToArtist,
                                 onToggleLike = toggleDisplayedLike,
@@ -2200,6 +2237,7 @@ fun PlayerScreen(
                                     replacementArtworkReady = replacementArtworkReady,
                                     crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
                                     artworkCrossfadeProgress = artworkCrossfadeProgress,
+                                    mixing = artworkCrossfade.isMix,
                                     isPlaying = isPlaying,
                                     duration = duration,
                                     isLiked = isLiked,
@@ -2235,8 +2273,6 @@ fun PlayerScreen(
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
                                     isVideoModeResolving = isVideoModeResolving,
-                                    usesFullscreenThumbnail = showFullscreenThumbnailBackground,
-                                    usesCanvasThumbnail = usesCanvasThumbnail,
                                 )
                             } else {
                                 LandscapePlayerContent(
@@ -2252,6 +2288,7 @@ fun PlayerScreen(
                                     replacementArtworkReady = replacementArtworkReady,
                                     crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
                                     artworkCrossfadeProgress = artworkCrossfadeProgress,
+                                    mixing = artworkCrossfade.isMix,
                                     isPlaying = isPlaying,
                                     duration = duration,
                                     isLiked = isLiked,
@@ -2295,6 +2332,7 @@ fun PlayerScreen(
                         } else {
                             // Split-screen windows can be shorter than the controls; scroll instead of overlapping them.
                             val portraitScroll = rememberScrollState()
+                            val portraitHorizontalPadding = if (compactLyrics) 10.dp else 24.dp
                             val scrollsPortrait = maxHeight < MinPortraitPlayerHeight
                             // Open on the playback controls; the bottom bar would otherwise cover them.
                             LaunchedEffect(scrollsPortrait) {
@@ -2316,10 +2354,10 @@ fun PlayerScreen(
                                             } else {
                                                 Modifier.fillMaxHeight()
                                             },
-                                        ).windowInsetsPadding(WindowInsets.safeDrawing)
+                                        ).windowInsetsPadding(playerSafeDrawing())
                                         .windowInsetsPadding(
                                             WindowInsets.mandatorySystemGestures.only(WindowInsetsSides.Bottom),
-                                        ).padding(horizontal = if (compactLyrics) 10.dp else 24.dp)
+                                        ).padding(horizontal = portraitHorizontalPadding)
                                         .padding(top = 4.dp),
                             ) {
                                 AnimatedContent(
@@ -2895,6 +2933,8 @@ fun PlayerScreen(
                                                     playbackTrackKey = viewModel::currentTrackKey,
                                                     onPrevious = viewModel::previousTrackFromSwipe,
                                                     onNext = viewModel::nextTrack,
+                                                    startTouchMargin = portraitHorizontalPadding,
+                                                    endTouchMargin = portraitHorizontalPadding,
                                                     fullscreenSwipeState = activeFullscreenSwipeState,
                                                     modifier =
                                                         Modifier
@@ -2961,7 +3001,7 @@ fun PlayerScreen(
                                                                 AsyncImage(
                                                                     url = it,
                                                                     contentDescription = null,
-                                                                    contentScale = ContentScale.Crop,
+                                                                    contentScale = PlayerArtworkCrop,
                                                                     modifier = artworkModifier.fillMaxSize(),
                                                                 )
                                                             }
@@ -3001,6 +3041,7 @@ fun PlayerScreen(
                                                                     currentUrl = currentSong.displayThumbnail,
                                                                     nextUrl = crossfadeNextArtworkUrl,
                                                                     progress = artworkCrossfadeProgress,
+                                                                    mix = artworkCrossfade.isMix,
                                                                     contentDescription = stringResource(Res.string.album_art),
                                                                     modifier = Modifier.fillMaxSize(),
                                                                     contentScale = ContentScale.Crop,
@@ -3129,8 +3170,7 @@ fun PlayerScreen(
                                         ) {
                                             val titleEffectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                                             AnimatedContent(
-                                                targetState = currentSong,
-                                                contentKey = { it?.id },
+                                                targetState = currentSong?.id,
                                                 transitionSpec = {
                                                     (fadeIn(titleEffectsSpec) togetherWith fadeOut(titleEffectsSpec))
                                                         .using(SizeTransform(clip = false))
@@ -3150,7 +3190,12 @@ fun PlayerScreen(
                                                     } else {
                                                         Modifier
                                                     },
-                                            ) { displayedSong ->
+                                            ) { displayedId ->
+                                                // Animating the song itself recomposes forever when its details
+                                                // change in the background, where the animation cannot finish.
+                                                val lastShown = remember { arrayOf(currentSong) }
+                                                if (displayedId == currentSong?.id) lastShown[0] = currentSong
+                                                val displayedSong = lastShown[0]
                                                 Column(
                                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                                 ) {
@@ -3382,33 +3427,11 @@ fun PlayerScreen(
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             viewModel.toggleRepeat()
                                                         },
-                                                        onSkipPrevious = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.previous()
-                                                        },
-                                                        onTogglePlay = {
-                                                            Logger.d(
-                                                                "Haptics",
-                                                                "Trigger PlayerScreen play pause click isPlaying=$isPlaying",
-                                                            )
-                                                            viewModel.togglePlayPause()
-                                                        },
-                                                        onSkipNext = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.next()
-                                                        },
-                                                        onLongSkipPrevious = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.previousTrack()
-                                                        },
-                                                        onLongSkipNext = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.nextTrack()
-                                                        },
+                                                        onSkipPrevious = transport::skipPrevious,
+                                                        onTogglePlay = transport::togglePlay,
+                                                        onSkipNext = transport::skipNext,
+                                                        onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                        onLongSkipNext = transport::skipToNextTrack,
                                                         onToggleLike = {
                                                             Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
                                                             hapticManager.toggle(!isLiked)
@@ -3435,33 +3458,11 @@ fun PlayerScreen(
                                                         isPlaying = isPlaying,
                                                         isLoading = isPlayerLoading && contentActive,
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
-                                                        onSkipPrevious = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.previous()
-                                                        },
-                                                        onTogglePlay = {
-                                                            Logger.d(
-                                                                "Haptics",
-                                                                "Trigger PlayerScreen play pause click isPlaying=$isPlaying",
-                                                            )
-                                                            viewModel.togglePlayPause()
-                                                        },
-                                                        onSkipNext = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.next()
-                                                        },
-                                                        onLongSkipPrevious = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.previousTrack()
-                                                        },
-                                                        onLongSkipNext = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.nextTrack()
-                                                        },
+                                                        onSkipPrevious = transport::skipPrevious,
+                                                        onTogglePlay = transport::togglePlay,
+                                                        onSkipNext = transport::skipNext,
+                                                        onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                        onLongSkipNext = transport::skipToNextTrack,
                                                         sideButtonColor = playerAccentContentColor(),
                                                         modifier = Modifier.fillMaxWidth(),
                                                     )
@@ -3474,33 +3475,11 @@ fun PlayerScreen(
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
                                                         playText = stringResource(Res.string.play),
                                                         pauseText = stringResource(Res.string.pause),
-                                                        onSkipPrevious = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.previous()
-                                                        },
-                                                        onTogglePlay = {
-                                                            Logger.d(
-                                                                "Haptics",
-                                                                "Trigger PlayerScreen play pause click isPlaying=$isPlaying",
-                                                            )
-                                                            viewModel.togglePlayPause()
-                                                        },
-                                                        onSkipNext = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.next()
-                                                        },
-                                                        onLongSkipPrevious = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.previousTrack()
-                                                        },
-                                                        onLongSkipNext = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.nextTrack()
-                                                        },
+                                                        onSkipPrevious = transport::skipPrevious,
+                                                        onTogglePlay = transport::togglePlay,
+                                                        onSkipNext = transport::skipNext,
+                                                        onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                        onLongSkipNext = transport::skipToNextTrack,
                                                         showLabels = true,
                                                         sideButtonContainerColor = sideButtonContainerColor,
                                                         sideButtonContentColor = sideButtonContentColor,
@@ -3557,20 +3536,9 @@ fun PlayerScreen(
                                         Modifier
                                             .fillMaxSize()
                                             .drawBehind {
-                                                val queueProgress = queueSheetState.progress.coerceIn(0f, 1f)
                                                 drawRect(
-                                                    Color.Black.copy(alpha = 0.5f * queueProgress),
+                                                    Color.Black.copy(alpha = 0.5f * queueSheetState.progress.coerceIn(0f, 1f)),
                                                 )
-                                                if (queueSheetTopPadding > 0.dp) {
-                                                    // Fills the gaps beside the sheet's rounded corners as it reaches the inset.
-                                                    val cornerFill =
-                                                        (QueueSheetCornerRadius - (queueSheetState.expandedBound - queueSheetState.value))
-                                                            .coerceIn(0.dp, QueueSheetCornerRadius)
-                                                    drawRect(
-                                                        color = playerAppColorScheme.surfaceContainerLow.copy(alpha = queueProgress),
-                                                        size = size.copy(height = (queueSheetTopPadding + cornerFill).toPx()),
-                                                    )
-                                                }
                                             }.focusProperties { canFocus = false }
                                             .clickable(
                                                 interactionSource = remember { MutableInteractionSource() },
@@ -3641,7 +3609,6 @@ fun PlayerScreen(
                                                         uiState.isLyricsVisible
                                                     },
                                                 onIsLyricsVisibleChange = { showLyricsMenu = true },
-                                                isVideoAvailable = uiState.isVideoAvailable,
                                                 isListenTogetherGuest = isListenTogetherGuest,
                                                 onCastClick =
                                                     if (playerActionsAtBottom &&
@@ -3672,7 +3639,7 @@ fun PlayerScreen(
                                                     },
                                                 isVideoActive = isVideoModeActive,
                                                 isVideoEnabled = !isVideoModeResolving,
-                                                onCollapse = onCollapse?.takeIf { playerActionsAtBottom },
+                                                onCollapse = onBottomCollapse,
                                                 showSleepTimerButton = !playerActionsAtBottom,
                                                 compactHandleSpace = usesCompactQueuePeek,
                                             )
@@ -3761,7 +3728,11 @@ fun PlayerScreen(
                             text = stringResource(Res.string.playback_reconnecting),
                             style = MaterialTheme.typography.labelLarge,
                             color = if (isOnAppSurface) playerAppColorScheme.onSurface else textBackgroundColor,
-                            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(8.dp),
+                            modifier =
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .windowInsetsPadding(playerSystemBars().only(WindowInsetsSides.Top))
+                                    .padding(8.dp),
                         )
                     }
 
@@ -3786,7 +3757,7 @@ fun PlayerScreen(
                                 .width(queuePanelWidth)
                                 .fillMaxHeight()
                                 .windowInsetsPadding(
-                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
+                                    playerSafeDrawing().only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
                                 ),
                         ) {
                             MaterialTheme(colorScheme = playerAppColorScheme) {
@@ -3826,6 +3797,7 @@ fun PlayerScreen(
                                                     nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
                                                     backHandlerEnabled = isPlayerBackHandlerEnabled,
                                                     handleDismissalBack = false,
+                                                    hideBarsOnScroll = !isTv,
                                                 )
                                             }
                                         }
@@ -3973,4 +3945,6 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
-private val QueueSheetCornerRadius = 28.dp
+
+// Matches ComponentShapes.BottomSheetShape, which TopRoundedSurfaceShape draws without a path clip.
+private val QueueSheetCornerRadius = 32.dp

@@ -32,16 +32,15 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
@@ -51,10 +50,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -103,6 +103,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -163,6 +165,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
+import com.metrolist.shared.ui.components.PlayerGroupToggleButton
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.VintageAudioVideoModeSwitcher
@@ -188,11 +191,12 @@ import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionSt
 import com.metrolist.shared.ui.components.lyrics.resolveLyricsTextColor
 import com.metrolist.shared.ui.components.nextArtworkUrl
 import com.metrolist.shared.ui.components.nextQueueItem
-import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.playerAccentContainerColor
 import com.metrolist.shared.ui.components.playerAccentContentColor
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.playerControlContentColor
+import com.metrolist.shared.ui.components.playerGroupButtonShapes
+import com.metrolist.shared.ui.components.playerGroupButtonWidth
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
@@ -233,6 +237,7 @@ internal fun TabletPlayerContent(
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
+    mixing: Boolean,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -268,14 +273,13 @@ internal fun TabletPlayerContent(
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
     isVideoModeResolving: Boolean,
-    usesFullscreenThumbnail: Boolean = false,
-    usesCanvasThumbnail: Boolean = false,
 ) {
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
     val isTv = LocalIsTv.current
     val peekRoom = peekControlsRoom() // PeekMusic
     val hapticManager = rememberMetrolistHaptics()
+    val transport = rememberPlayerTransport(viewModel, hapticManager)
     val platform = LocalPlayerPlatform.current
     val playerConnection = LocalPlayerSession.current
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive()
@@ -324,6 +328,10 @@ internal fun TabletPlayerContent(
                 (maxHeight - chromeHeight).coerceAtLeast(if (shortHeight) 96.dp else 160.dp),
                 (maxWidth - horizontalPadding * 2).coerceAtLeast(0.dp),
             )
+        val startInset = playerSafeDrawing().asPaddingValues().calculateStartPadding(LocalLayoutDirection.current)
+        // The empty space between the artwork and the edges of the player.
+        val swipeTouchMargin = (maxWidth - artworkSize) / 2
+        val contentScroll = rememberScrollState()
         val topButtonSize = 48.dp
         val lyricsFraction by animateFloatAsState(
             targetValue = if (uiState.isLyricsVisible && !compactWidth) 1f else 0f,
@@ -361,7 +369,12 @@ internal fun TabletPlayerContent(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .verticalScrollWithDrag(rememberScrollState()),
+                            .fillMaxWidth()
+                            // Scrolling clips touches too, so the scroll area has to reach the edges of the player.
+                            .widenTouchArea(startInset + horizontalPadding, horizontalPadding)
+                            // Without overflow, vertical drags belong to the player sheet.
+                            .verticalScrollWithDrag(contentScroll, enabled = contentScroll.maxValue > 0)
+                            .padding(start = startInset + horizontalPadding, end = horizontalPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.widthIn(max = contentMaxWidth).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -490,6 +503,8 @@ internal fun TabletPlayerContent(
                                     playbackTrackKey = viewModel::currentTrackKey,
                                     onPrevious = viewModel::previousTrackFromSwipe,
                                     onNext = viewModel::nextTrack,
+                                    startTouchMargin = startInset + swipeTouchMargin,
+                                    endTouchMargin = swipeTouchMargin,
                                     modifier =
                                         Modifier
                                             .requiredSize(artworkSize)
@@ -529,6 +544,7 @@ internal fun TabletPlayerContent(
                                             currentUrl = requireNotNull(currentSong?.displayThumbnail),
                                             nextUrl = crossfadeNextArtworkUrl,
                                             progress = artworkCrossfadeProgress,
+                                            mix = mixing,
                                             contentDescription = stringResource(Res.string.album_art),
                                             modifier =
                                                 Modifier
@@ -598,15 +614,27 @@ internal fun TabletPlayerContent(
                             )
 
                             Spacer(modifier = Modifier.height(if (shortHeight) 8.dp else 12.dp))
-                            PlayerLikeShareButtons(
-                                isLiked = isLiked,
-                                onLikeClick = onToggleLike,
-                                onShareClick = onShareSong,
-                                onAltShareClick = onAltShareSong,
-                                groupHeight = if (compactWidth) 40.dp else 48.dp,
-                                buttonWidth = if (compactWidth) 48.dp else 56.dp,
-                                iconSize = if (compactWidth) 20.dp else 24.dp,
-                            )
+                            if (isTv) {
+                                PlayerLikeShareButtons(
+                                    isLiked = isLiked,
+                                    onLikeClick = onToggleLike,
+                                    onShareClick = onShareSong,
+                                    onAltShareClick = onAltShareSong,
+                                    groupHeight = if (compactWidth) 40.dp else 48.dp,
+                                    buttonWidth = if (compactWidth) 48.dp else 56.dp,
+                                    iconSize = if (compactWidth) 20.dp else 24.dp,
+                                )
+                            } else {
+                                // PeekMusic: Canvas, rating and like replace the share button (share stays in the menu).
+                                PeekActionButtonGroup(
+                                    toggles = rememberPeekPlayerToggles(viewModel, onShowLyricsMenu),
+                                    isLiked = isLiked,
+                                    onLikeClick = onToggleLike,
+                                    groupHeight = if (compactWidth) 40.dp else 48.dp,
+                                    buttonWidth = if (compactWidth) 48.dp else 56.dp,
+                                    iconSize = if (compactWidth) 20.dp else 24.dp,
+                                )
+                            }
                             Spacer(modifier = Modifier.height(sectionGap))
 
                             Column(
@@ -655,30 +683,11 @@ internal fun TabletPlayerContent(
                                             isPlaying = isPlaying,
                                             isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
                                             showLoadingIndicator = !(showVideoButton && isVideoModeResolving),
-                                            onSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previous()
-                                            },
-                                            onTogglePlay = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                viewModel.togglePlayPause()
-                                            },
-                                            onSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.next()
-                                            },
-                                            onLongSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previousTrack()
-                                            },
-                                            onLongSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.nextTrack()
-                                            },
+                                            onSkipPrevious = transport::skipPrevious,
+                                            onTogglePlay = transport::togglePlay,
+                                            onSkipNext = transport::skipNext,
+                                            onLongSkipPrevious = transport::skipToPreviousTrack,
+                                            onLongSkipNext = transport::skipToNextTrack,
                                             sideButtonColor = playerAccentContentColor(),
                                             modifier = Modifier.fillMaxWidth(),
                                         )
@@ -689,30 +698,11 @@ internal fun TabletPlayerContent(
                                             showLoadingIndicator = !(showVideoButton && isVideoModeResolving),
                                             playText = stringResource(Res.string.play),
                                             pauseText = stringResource(Res.string.pause),
-                                            onSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previous()
-                                            },
-                                            onTogglePlay = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                viewModel.togglePlayPause()
-                                            },
-                                            onSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.next()
-                                            },
-                                            onLongSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previousTrack()
-                                            },
-                                            onLongSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.nextTrack()
-                                            },
+                                            onSkipPrevious = transport::skipPrevious,
+                                            onTogglePlay = transport::togglePlay,
+                                            onSkipNext = transport::skipNext,
+                                            onLongSkipPrevious = transport::skipToPreviousTrack,
+                                            onLongSkipNext = transport::skipToNextTrack,
                                             showLabels = true,
                                             sideButtonContainerColor = sideButtonContainerColor,
                                             sideButtonContentColor = sideButtonContentColor,
@@ -751,10 +741,8 @@ internal fun TabletPlayerContent(
                                 uiState.isLyricsVisible
                             },
                         onIsLyricsVisibleChange = { onShowLyricsMenu() },
-                        isVideoAvailable = uiState.isVideoAvailable,
                         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
                         isListenTogetherGuest = isListenTogetherGuest,
-                        controlHeight = if (compactHeight) 48.dp else 56.dp,
                         touchTarget = if (compactWidth) 40.dp else 48.dp,
                     )
                 }
@@ -809,7 +797,7 @@ internal fun TabletPlayerContent(
 
 /** Mandatory gesture insets persist with hidden system bars and would shift centered content upward. */
 @Composable
-private fun Modifier.landscapePlayerInsets(): Modifier = windowInsetsPadding(WindowInsets.safeDrawing)
+private fun Modifier.landscapePlayerInsets(): Modifier = windowInsetsPadding(playerSafeDrawing())
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -1010,6 +998,7 @@ internal fun LandscapePlayerContent(
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
+    mixing: Boolean,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -1078,6 +1067,7 @@ internal fun LandscapePlayerContent(
         MaterialTheme.motionScheme.defaultEffectsSpec(),
     )
     val hapticManager = rememberMetrolistHaptics()
+    val transport = rememberPlayerTransport(viewModel, hapticManager)
     val platform = LocalPlayerPlatform.current
     val lyricsExpanded = canExpandLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
     val controlsVisible = !uiState.isLyricsExpanded || !Settings.shared.lyricsHideStatusBarInFullscreen
@@ -1157,6 +1147,7 @@ internal fun LandscapePlayerContent(
                 104.dp
             }
         val horizontalPadding = if (compactHeight) 16.dp else LandscapePlayerHorizontalPadding
+        val startInset = playerSafeDrawing().asPaddingValues().calculateStartPadding(LocalLayoutDirection.current)
         val verticalPadding = if (compactHeight) 8.dp else LandscapePlayerVerticalPadding
         val topButtonSize = if (compactHeight) 36.dp else 40.dp
         // Phones keep cast and the audio/video switch in the player menu; only TV has room for the switch on top.
@@ -1209,8 +1200,6 @@ internal fun LandscapePlayerContent(
                 isQueueActive = false,
                 modifier = modifier,
                 compact = compactHeight,
-                volume = volume,
-                onVolumeChange = { newVolume -> playerConnection?.setVolume(newVolume) },
                 onShuffleClick =
                     if (!isListenTogetherGuest) {
                         {
@@ -1248,6 +1237,42 @@ internal fun LandscapePlayerContent(
                         ?.let(::formatSleepTimerRemaining),
                 sleepTimerContentDescription = sleepTimerContentDescription(sleepTimerState),
                 touchTarget = if (compactHeight) 36.dp else 40.dp,
+            )
+        }
+        val landscapePeek: @Composable (Float, Dp, Modifier) -> Unit = { textSizeSp, minHeight, modifier ->
+            PeekLyricsLine(
+                viewModel = viewModel,
+                lyrics = uiState.lyrics,
+                songId = currentSong?.id,
+                timingOffsetMs = uiState.lyricsOffsetMs,
+                isPlaying = isPlaying,
+                isLoading = uiState.isLyricsLoading,
+                textColor = controlsColor,
+                isCasting = castState.isConnected,
+                onShowLyrics = {
+                    if (isPodcast) {
+                        onShowLyricsMenu()
+                    } else {
+                        onIsLyricsVisibleChange(true)
+                    }
+                },
+                onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
+                textSizeSp = textSizeSp,
+                minHeight = minHeight,
+                withBackground = usesCanvasThumbnail && !showVideoSurface,
+                isPodcast = isPodcast,
+                modifier = modifier,
+            )
+        }
+        val commentsButton: @Composable () -> Unit = {
+            // PeekMusic: comments of the playing song
+            PeekCommentsPlayerButton(
+                song =
+                    LocalPlayerSession.current
+                        ?.currentSong
+                        ?.collectAsState()
+                        ?.value,
+                modifier = Modifier.size(if (compactHeight) 36.dp else 40.dp),
             )
         }
         // Title, artist and small transport placed over the canvas or the cover beside fullscreen lyrics.
@@ -1367,15 +1392,7 @@ internal fun LandscapePlayerContent(
                         buttonGroup(Modifier.weight(1f, fill = false))
 
                         Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            // PeekMusic: comments of the playing song
-                            PeekCommentsPlayerButton(
-                                song =
-                                    LocalPlayerSession.current
-                                        ?.currentSong
-                                        ?.collectAsState()
-                                        ?.value,
-                                modifier = Modifier.size(if (compactHeight) 36.dp else 40.dp),
-                            )
+                            commentsButton()
                             overflowButton()
                         }
                     }
@@ -1519,6 +1536,10 @@ internal fun LandscapePlayerContent(
                                     ((maxWidth - artworkSize) / 2).coerceAtLeast(0.dp),
                                 )
                             }
+                        val swipeLaneWidth =
+                            if (usesFullscreenThumbnail || usesCanvasThumbnail) maxWidth else artworkSize + artworkSwipeEdgePadding * 2
+                        // The empty space between the swipe lane and the edges of this pane.
+                        val swipeTouchMargin = ((maxWidth - swipeLaneWidth) / 2).coerceAtLeast(0.dp) + horizontalPadding
                         AnimatedContent(
                             targetState = uiState.isLyricsVisible,
                             transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -1562,6 +1583,9 @@ internal fun LandscapePlayerContent(
                                     onPrevious = viewModel::previousTrackFromSwipe,
                                     onNext = viewModel::nextTrack,
                                     swipeEdgePadding = artworkSwipeEdgePadding,
+                                    startTouchMargin = startInset + swipeTouchMargin,
+                                    endTouchMargin = swipeTouchMargin,
+                                    clipsPanes = true,
                                     fullscreenSwipeState = fullscreenSwipeState,
                                     modifier =
                                         (
@@ -1573,7 +1597,7 @@ internal fun LandscapePlayerContent(
                                                     height = artworkSize,
                                                 )
                                             }
-                                        ).clipToBounds().artworkSeekGestures(
+                                        ).artworkSeekGestures(
                                             seekEnabled = !isListenTogetherGuest,
                                             stepMs = artworkSeekStepMs,
                                             onTap = null,
@@ -1602,7 +1626,7 @@ internal fun LandscapePlayerContent(
                                                 AsyncImage(
                                                     url = it,
                                                     contentDescription = null,
-                                                    contentScale = ContentScale.Crop,
+                                                    contentScale = PlayerArtworkCrop,
                                                     modifier = artworkModifier.fillMaxSize(),
                                                 )
                                             }
@@ -1616,6 +1640,7 @@ internal fun LandscapePlayerContent(
                                             currentUrl = requireNotNull(currentSong?.displayThumbnail),
                                             nextUrl = crossfadeNextArtworkUrl,
                                             progress = artworkCrossfadeProgress,
+                                            mix = mixing,
                                             contentDescription = stringResource(Res.string.album_art),
                                             modifier =
                                                 Modifier
@@ -1669,7 +1694,7 @@ internal fun LandscapePlayerContent(
                             progress = artworkCrossfadeProgress,
                             contentDescription = stringResource(Res.string.album_art),
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
+                            contentScale = PlayerArtworkCrop,
                         )
                     }
                     Box(
@@ -1688,6 +1713,7 @@ internal fun LandscapePlayerContent(
                                     icon = MetrolistIcons.Default.FullscreenExit,
                                     contentDescription = stringResource(Res.string.collapse),
                                     onClick = { viewModel.setLyricsExpanded(false) },
+                                    size = if (compactHeight) 36.dp else 40.dp,
                                 )
                                 overflowButton()
                             }
@@ -1724,28 +1750,11 @@ internal fun LandscapePlayerContent(
                             },
                     ) {
                         if (showPeek) {
-                            // PeekMusic: in landscape the Peek sits above title, progress and controls.
-                            PeekLyricsLine(
-                                viewModel = viewModel,
-                                lyrics = uiState.lyrics,
-                                songId = currentSong?.id,
-                                timingOffsetMs = uiState.lyricsOffsetMs,
-                                isPlaying = isPlaying,
-                                isLoading = uiState.isLyricsLoading,
-                                textColor = controlsColor,
-                                isCasting = castState.isConnected,
-                                onShowLyrics = {
-                                    if (isPodcast) {
-                                        onShowLyricsMenu()
-                                    } else {
-                                        onIsLyricsVisibleChange(true)
-                                    }
-                                },
-                                onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
-                                compact = compactHeight,
-                                withBackground = usesCanvasThumbnail && !showVideoSurface,
-                                isPodcast = isPodcast,
-                                modifier = Modifier.padding(bottom = if (compactHeight) 4.dp else 16.dp),
+                            // PeekMusic: in landscape the Peek sits above title, progress and controls and uses the free height.
+                            landscapePeek(
+                                (contentHeight.value * 0.074f).coerceIn(20f, 30f),
+                                (contentHeight * 0.3f).coerceIn(64.dp, 160.dp),
+                                Modifier.padding(bottom = if (compactHeight) 4.dp else 16.dp),
                             )
                         }
                         Column(modifier = Modifier.fillMaxWidth()) {
@@ -1852,34 +1861,39 @@ internal fun LandscapePlayerContent(
                                         onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         showExpandButton = false,
                                     )
-                                } else if (uiState.isLyricsVisible) {
-                                    // Like portrait, lyrics controls replace like/share so the title keeps its width.
-                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        if (canExpandLyrics && overlayControls) {
-                                            LyricsHeaderButton(
-                                                icon = MetrolistIcons.Default.Fullscreen,
-                                                contentDescription = stringResource(Res.string.expand),
-                                                onClick = { viewModel.setLyricsExpanded(true) },
-                                            )
-                                        }
-                                        LyricsHeaderButton(
-                                            icon = MetrolistIcons.Default.MoreHoriz,
-                                            contentDescription = stringResource(Res.string.more_lyrics_options),
-                                            onClick = onShowLyricsMenu,
-                                        )
-                                    }
                                 } else {
                                     // PeekMusic: Canvas and like toggles replace the share button (share stays in the menu).
-                                    PeekActionButtonGroup(
-                                        toggles = rememberPeekPlayerToggles(viewModel, onShowLyricsMenu),
+                                    PlayerActionRow(
+                                        isLyricsVisible = uiState.isLyricsVisible,
+                                        isLyricsExpanded = false,
+                                        onToggleLyricsExpanded = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            viewModel.setLyricsExpanded(true)
+                                        },
+                                        onShowLyricsMenu = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            onShowLyricsMenu()
+                                        },
                                         isLiked = isLiked,
                                         onLikeClick = {
                                             hapticManager.perform(HapticEvent.PRESS)
                                             onToggleLike()
                                         },
+                                        onShareClick = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            onShareSong()
+                                        },
+                                        onAltShareClick =
+                                            onAltShareSong?.let { copySongLink ->
+                                                { onCopied ->
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    copySongLink(onCopied)
+                                                }
+                                            },
+                                        showExpandButton = canExpandLyrics && overlayControls,
+                                        peekToggles = rememberPeekPlayerToggles(viewModel, onShowLyricsMenu),
+                                        showLyricsMenuButton = true,
                                         groupHeight = if (compactHeight) 36.dp else 40.dp,
-                                        buttonWidth = if (compactHeight) 44.dp else 48.dp,
-                                        iconSize = 20.dp,
                                     )
                                 }
                             }
@@ -1951,30 +1965,11 @@ internal fun LandscapePlayerContent(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.toggleRepeat()
                                                 },
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 onToggleLike = {
                                                     Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
                                                     hapticManager.perform(HapticEvent.PRESS)
@@ -2014,30 +2009,11 @@ internal fun LandscapePlayerContent(
                                                 isPlaying = isPlaying,
                                                 isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
                                                 showLoadingIndicator = !(showTopVideoSwitch && isVideoModeResolving),
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 sideButtonColor = playerAccentContentColor(),
                                                 modifier = Modifier.fillMaxWidth(),
                                             )
@@ -2050,30 +2026,11 @@ internal fun LandscapePlayerContent(
                                                 showLoadingIndicator = !(showTopVideoSwitch && isVideoModeResolving),
                                                 playText = stringResource(Res.string.play),
                                                 pauseText = stringResource(Res.string.pause),
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 showLabels = true,
                                                 sideButtonContainerColor =
                                                     if (isTv) MaterialTheme.colorScheme.secondaryContainer else sideButtonContainerColor,
@@ -2133,26 +2090,19 @@ internal fun LandscapePlayerContent(
                         .fillMaxWidth()
                         .padding(horizontal = horizontalPadding, vertical = verticalPadding),
             ) {
+                // PeekMusic: the Peek stays readable over the canvas, also while the controls are hidden.
+                if (showPeek) landscapePeek(if (compactHeight) 21f else 26f, 64.dp, Modifier.padding(bottom = 8.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
                     overlayNowPlaying(Modifier.weight(1f))
                     AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
-                        PlayerLikeShareButtons(
+                        // PeekMusic: Canvas, rating and like replace the share button (share stays in the menu).
+                        PeekActionButtonGroup(
+                            toggles = rememberPeekPlayerToggles(viewModel, onShowLyricsMenu),
                             isLiked = isLiked,
                             onLikeClick = {
                                 hapticManager.perform(HapticEvent.PRESS)
                                 onToggleLike()
                             },
-                            onShareClick = {
-                                hapticManager.perform(HapticEvent.PRESS)
-                                onShareSong()
-                            },
-                            onAltShareClick =
-                                onAltShareSong?.let { copySongLink ->
-                                    { onCopied ->
-                                        hapticManager.perform(HapticEvent.PRESS)
-                                        copySongLink(onCopied)
-                                    }
-                                },
                             groupHeight = 40.dp,
                             buttonWidth = 48.dp,
                             iconSize = 20.dp,
@@ -2164,6 +2114,9 @@ internal fun LandscapePlayerContent(
                     Box(Modifier.weight(1f)) { overlaySeekBar() }
                     AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
                         buttonGroup(Modifier.padding(start = 16.dp))
+                    }
+                    AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
+                        Box(Modifier.padding(start = 8.dp)) { commentsButton() }
                     }
                     Spacer(Modifier.width(8.dp))
                     overflowButton()
@@ -2178,6 +2131,7 @@ private fun LyricsHeaderButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
+    size: Dp,
 ) {
     val hapticManager = rememberMetrolistHaptics()
     FilledIconButton(
@@ -2193,11 +2147,11 @@ private fun LyricsHeaderButton(
             ),
         modifier =
             Modifier
-                .size(40.dp)
+                .size(size)
                 .focusedPlayerBorder(CircleShape, color = MaterialTheme.colorScheme.onSecondaryContainer, borderWidth = 3.dp)
                 .playerControlBlend(),
     ) {
-        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -2213,45 +2167,114 @@ internal fun PlayerActionRow(
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    showExpandButton: Boolean = true,
+    groupHeight: Dp = 40.dp,
     peekToggles: PeekPlayerToggles? = null,
+    // PeekMusic: portrait opens the lyrics menu from the lyrics button below, so only expand stays here.
+    showLyricsMenuButton: Boolean = peekToggles == null,
 ) {
+    val buttonWidth = playerGroupButtonWidth(groupHeight)
     if (isLyricsVisible) {
-        val colors =
-            if (LocalIsTv.current) {
-                FilledTonalToggleButtonDefaults.colors()
-            } else {
-                // Match the share button these replace while lyrics are visible.
-                FilledTonalToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
         val expandDescription = stringResource(Res.string.expand)
         val collapseDescription = stringResource(Res.string.collapse)
+        val moreLyricsOptionsDescription = stringResource(Res.string.more_lyrics_options)
         val expandInteractionSource = remember { MutableInteractionSource() }
+        val menuInteractionSource = remember { MutableInteractionSource() }
 
-        ToggleButton(
-            checked = isLyricsExpanded,
-            onCheckedChange = { onToggleLyricsExpanded() },
-            shapes = ToggleButtonDefaults.shapesFor(40.dp),
-            contentPadding = PaddingValues(0.dp),
-            colors = colors,
-            interactionSource = expandInteractionSource,
-            modifier =
-                modifier
-                    .size(width = 48.dp, height = 40.dp)
-                    .playerControlBlend()
-                    .semantics {
-                        contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
-                    },
+        ButtonGroup(
+            overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+            expandedRatio = 1f,
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = modifier.height(groupHeight).playerControlBlend(),
         ) {
-            Icon(
-                if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
+            if (showExpandButton) {
+                customItem(
+                    buttonGroupContent = {
+                        PlayerGroupToggleButton(
+                            // Keeps the resting colour while expanded; the semantics below carry the real state.
+                            checked = false,
+                            onCheckedChange = { onToggleLyricsExpanded() },
+                            leading = true,
+                            trailing = !showLyricsMenuButton,
+                            height = groupHeight,
+                            interactionSource = expandInteractionSource,
+                            modifier =
+                                Modifier
+                                    .animateWidth(expandInteractionSource, 12.dp)
+                                    .width(buttonWidth)
+                                    .tvFocusHighlight(
+                                        playerGroupButtonShapes(leading = true, trailing = !showLyricsMenuButton).shape,
+                                        bringIntoView = false,
+                                    ).semantics {
+                                        contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
+                                        toggleableState = ToggleableState(isLyricsExpanded)
+                                    },
+                        ) {
+                            Icon(
+                                if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            leadingIcon = {
+                                Icon(
+                                    if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                                    contentDescription = null,
+                                )
+                            },
+                            text = { Text(stringResource(if (isLyricsExpanded) Res.string.collapse else Res.string.expand)) },
+                            onClick = {
+                                onToggleLyricsExpanded()
+                                menuState.dismiss()
+                            },
+                        )
+                    },
+                )
+            }
+            if (showLyricsMenuButton) {
+                customItem(
+                    buttonGroupContent = {
+                        PlayerGroupToggleButton(
+                            checked = false,
+                            onCheckedChange = { onShowLyricsMenu() },
+                            leading = !showExpandButton,
+                            trailing = true,
+                            height = groupHeight,
+                            interactionSource = menuInteractionSource,
+                            modifier =
+                                Modifier
+                                    .animateWidth(menuInteractionSource, 12.dp)
+                                    .width(buttonWidth)
+                                    .tvFocusHighlight(
+                                        playerGroupButtonShapes(leading = !showExpandButton, trailing = true).shape,
+                                        bringIntoView = false,
+                                    ).semantics { contentDescription = moreLyricsOptionsDescription }
+                                    .navigationPopupSource(),
+                        ) {
+                            Icon(
+                                MetrolistIcons.Default.MoreHoriz,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            modifier = Modifier.navigationPopupSource(),
+                            leadingIcon = { Icon(MetrolistIcons.Default.MoreHoriz, contentDescription = null) },
+                            text = { Text(moreLyricsOptionsDescription) },
+                            onClick = {
+                                onShowLyricsMenu()
+                                menuState.dismiss()
+                            },
+                        )
+                    },
+                )
+            }
         }
     } else if (peekToggles != null) {
         // PeekMusic: translation, romanization and artwork toggles replace the share button.
@@ -2259,8 +2282,8 @@ internal fun PlayerActionRow(
             toggles = peekToggles,
             isLiked = isLiked,
             onLikeClick = onLikeClick,
-            groupHeight = 40.dp,
-            buttonWidth = 48.dp,
+            groupHeight = groupHeight,
+            buttonWidth = buttonWidth,
             iconSize = 20.dp,
             modifier = modifier,
         )
@@ -2270,8 +2293,8 @@ internal fun PlayerActionRow(
             onLikeClick = onLikeClick,
             onShareClick = onShareClick,
             onAltShareClick = onAltShareClick,
-            groupHeight = 40.dp,
-            buttonWidth = 48.dp,
+            groupHeight = groupHeight,
+            buttonWidth = buttonWidth,
             iconSize = 20.dp,
             modifier = modifier,
         )
@@ -2456,7 +2479,6 @@ internal fun ActiveLyricsLine(
                             lineEndTimeMs = displayedLineEndTime,
                             isPlaying = isPlaying,
                             textColor = lyricColor,
-                            useFixedTone = false,
                             lyricStyle = style,
                             textMeasurer = rememberTextMeasurer(),
                             maxLines = 2,

@@ -57,6 +57,8 @@ on:
     secrets:
       SENTRY_AUTH_TOKEN:
         required: false
+      SENTRY_DSN:
+        required: false
       GRADLE_ENCRYPTION_KEY:
         required: false
       LYPRIO_BASE_URL:
@@ -241,12 +243,22 @@ jobs:
           test -n "$LYPRIO_BASE_URL" || { echo "LYPRIO_BASE_URL is required for tester releases" >&2; exit 1; }
           test -n "$LYPRIO_HMAC_KEY" || { echo "LYPRIO_HMAC_KEY is required for tester releases" >&2; exit 1; }
 
+      - name: Validate Sentry configuration
+        if: inputs.upload-sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
+          test -n "$SENTRY_DSN" || { echo "SENTRY_DSN is required when Sentry upload is enabled" >&2; exit 1; }
+
       - name: Compile iOS framework
         env:
           CONFIGURATION: ${{ inputs.ipa-configuration }}
           ORG_GRADLE_PROJECT_metrolist.verifyPackaging: ${{ inputs.run-verification }}
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: ./gradlew ":shared:link${CONFIGURATION}FrameworkIosArm64" --no-configuration-cache
 
       - name: Build iOS IPA
@@ -255,6 +267,7 @@ jobs:
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
           IPA_CONFIGURATION: ${{ inputs.ipa-configuration }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           if [ "$IPA_CONFIGURATION" = "Debug" ]; then ./scripts/build_ios.sh --ipa-debug; else ./scripts/build_ios.sh --ipa; fi
 
@@ -264,7 +277,6 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
           version="3.8.4"
           case "$RUNNER_ARCH" in
             ARM64)
