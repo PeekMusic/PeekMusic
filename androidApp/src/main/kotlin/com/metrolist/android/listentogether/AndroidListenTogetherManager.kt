@@ -23,6 +23,7 @@ import com.metrolist.shared.listentogether.ListenTogetherText
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.peek.PeekPlayerMenu
 import com.metrolist.shared.peek.party.PeekRoomKind
 import com.metrolist.shared.playback.MusicQueueSnapshot
@@ -274,6 +275,7 @@ object AndroidListenTogetherManager {
 
     private fun createHttpClient() =
         HttpClient(CIO) {
+            install(OfflineModeGuard)
             install(HttpFailureLog)
             install(WebSockets) {
                 maxFrameSize = MAX_FRAME_SIZE_BYTES

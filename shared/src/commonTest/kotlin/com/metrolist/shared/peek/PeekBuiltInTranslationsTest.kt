@@ -45,7 +45,7 @@ class PeekBuiltInTranslationsTest {
     fun theMenuNamesTheProviderOfAShippedTranslation() {
         Settings.shared.lyricsAiTargetLanguage = "en"
         val mlx = parseTtmlToMlx(ttml, "Song", "Artist", "BetterLyrics")
-        assertEquals(listOf("Just sit and talk (oh)", "Follow me"), LyricsUtils.parseLyrics(mlx).map { it.translatedText })
+        assertEquals(listOf("Just sit and talk", "Follow me"), LyricsUtils.parseLyrics(mlx).map { it.translatedText })
         assertEquals("BetterLyrics", PeekBuiltInTranslations.builtInSource(mlx))
     }
 

@@ -923,6 +923,8 @@ compose.desktop {
                         <array>
                             <string>_fcast._tcp</string>
                             <string>_googlecast._tcp</string>
+                            <string>_sendspin._tcp</string>
+                            <string>_sendspin-server._tcp</string>
                         </array>
                         <key>CFBundleURLTypes</key>
                         <array>

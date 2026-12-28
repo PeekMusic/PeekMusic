@@ -27,6 +27,7 @@ struct MetrolistApp: App {
         configureAppAudioSession()
         IosNowPlayingAnimatedArtworkBridge.shared.register(provider: IosNowPlayingAnimatedArtworkHost())
         IosDisplayRegions.shared.register(provider: IosDisplayRegionHost())
+        IosCompactNumbers.shared.register(provider: IosCompactNumberHost())
         IosWidgets.shared.register(reloader: WidgetTimelineReloader())
         if #available(iOS 17.0, *) {
             PlaybackControlIntent.handler = { IosNowPlayingWidget.shared.handle(command: $0) }
@@ -254,9 +255,9 @@ private struct AppHostView: View {
 
 private func startSentryReporting() {
     guard IosSentryKt.iosCrashReportingAvailable() else { return }
+    IosSentryKt.applyOfflineModeToIosCrashReports()
     SentrySDK.start { options in
-        // PeekMusic: no crash reports, upstream's Sentry project is not ours.
-        options.dsn = ""
+        options.dsn = IosSentryKt.iosSentryDsn()
         options.debug = false
         options.environment = "production"
         options.sendDefaultPii = false
@@ -271,6 +272,9 @@ private func startSentryReporting() {
         options.attachScreenshot = false
         options.attachViewHierarchy = false
         options.releaseName = IosSentryKt.iosSentryRelease()
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [OfflineModeURLProtocol.self] + (configuration.protocolClasses ?? [])
+        options.urlSession = URLSession(configuration: configuration)
         options.beforeBreadcrumb = { breadcrumb in
             redactBreadcrumb(breadcrumb)
             return breadcrumb
@@ -297,6 +301,23 @@ private func startSentryReporting() {
             return event
         }
     }
+}
+
+/// Refuses crash report uploads while offline mode blocks the internet. Sentry keeps a report that got no response and retries it later.
+private final class OfflineModeURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool {
+        IosSentryKt.iosCrashReportsBlockedByOfflineMode()
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+        request
+    }
+
+    override func startLoading() {
+        client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+    }
+
+    override func stopLoading() {}
 }
 
 private func redactDiagnostic(_ text: String) -> String {
@@ -341,6 +362,17 @@ private final class IosDisplayRegionHost: NSObject, IosDisplayRegionProvider {
     func usesVerticalBars(view: UIView) -> Bool {
         guard #available(iOS 27.1, *) else { return false }
         return MainActor.assumeIsolated { view.traitCollection.verticalBarEdge != .unspecified }
+    }
+}
+
+private final class IosCompactNumberHost: NSObject, IosCompactNumberProvider {
+    func format(value: Int64, localeIdentifier: String) -> String {
+        value.formatted(
+            .number
+                .notation(.compactName)
+                .precision(.significantDigits(1...3))
+                .locale(Locale(identifier: localeIdentifier))
+        )
     }
 }
 

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
@@ -81,6 +79,7 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.ui.components.ArtworkCropRect
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
@@ -164,7 +163,6 @@ internal fun LyricsPlayerBackground(
                 PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
                     PlayerBlurredArtworkBackground(
                         thumbnailUrl = currentUrl,
-                        alpha = alpha,
                     )
                 }
             } else {
@@ -221,7 +219,6 @@ internal fun LyricsPlayerBackground(
                     artworkUrl = thumbnailUrl,
                     modifier = Modifier.fillMaxSize().alpha(alpha),
                     animate = LocalPlayerBackgroundAnimating.current,
-                    isLyricsVisible = true,
                 )
             } else {
                 Box(
@@ -239,7 +236,6 @@ internal fun LyricsPlayerBackground(
 @Composable
 internal fun PlayerBlurredArtworkBackground(
     thumbnailUrl: String,
-    alpha: Float,
     isLyricsVisible: Boolean = true,
 ) {
     val density = LocalDensity.current
@@ -344,7 +340,7 @@ internal fun FullscreenThumbnailBackground(
         rawEnd
             .coerceAtLeast(rawStart.coerceIn(0f, 0.75f) + 0.06f)
             .coerceIn(0f, 0.85f)
-    val statusBarFadeHeight = WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + 56.dp
+    val statusBarFadeHeight = playerSystemBars().asPaddingValues().calculateTopPadding() + 56.dp
 
     BoxWithConstraints(
         modifier =
@@ -415,9 +411,8 @@ internal fun FullscreenThumbnailBackground(
                         drawContent()
                         drawRect(brush = videoMask, blendMode = BlendMode.DstIn)
                     }
-            // Android samples frames only while a callback is set, and that sampling also crops baked-in letterboxing.
             if (canvasContent != null) {
-                canvasContent(videoModifier) {}
+                canvasContent(videoModifier, null)
             } else if (animatedCoverUrl != null) {
                 AnimatedCoverVideo(
                     url = animatedCoverUrl,
@@ -431,7 +426,7 @@ internal fun FullscreenThumbnailBackground(
                         onAnimatedCoverError(animatedCoverUrl)
                     },
                     onReadyChanged = { coverReady = it },
-                    onFrame = {},
+                    onFrame = null,
                     modifier = videoModifier,
                 )
             }
@@ -483,7 +478,6 @@ private fun LandscapeFullscreenThumbnailBackground(
     val videoVisible by key(thumbnailUrl, canvasKey, animatedCoverUrl) {
         animateFloatAsState(if (canvasReady || coverReady) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     }
-    val hasVideo = animatedCoverUrl != null || canvasContent != null
     // Stacked tablet and queue layouts put the controls over the artwork; phone landscape keeps them in the right pane.
     val artworkScrimAlpha by animateFloatAsState(if (controlsBesideArtwork) 0f else LANDSCAPE_CONTROLS_SCRIM_ALPHA)
 
@@ -532,14 +526,16 @@ private fun LandscapeFullscreenThumbnailBackground(
                 val bh = backdropBitmap.height.toFloat()
                 val cropOverride =
                     if (bw > 0f && bh > 0f) {
-                        val scale = maxOf(fullWidthPx.toFloat() / bw, fullHeightPx.toFloat() / bh)
+                        val contentScale = if (canvasFrame == null) PlayerArtworkCrop else ContentScale.Crop
+                        val scale =
+                            contentScale.computeScaleFactor(Size(bw, bh), Size(fullWidthPx.toFloat(), fullHeightPx.toFloat())).scaleX
                         val imgW = bw * scale
                         val imgH = bh * scale
-                        floatArrayOf(
-                            (fullWidthPx.toFloat() - imgW) / 2f,
-                            (fullHeightPx.toFloat() - imgH) / 2f,
-                            imgW,
-                            imgH,
+                        ArtworkCropRect(
+                            x = (fullWidthPx.toFloat() - imgW) / 2f,
+                            y = (fullHeightPx.toFloat() - imgH) / 2f,
+                            width = imgW,
+                            height = imgH,
                         )
                     } else {
                         null
@@ -570,7 +566,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                     ),
         )
 
-        val statusBarFadeHeight = WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + 24.dp
+        val statusBarFadeHeight = playerSystemBars().asPaddingValues().calculateTopPadding() + 24.dp
         Box(
             modifier =
                 Modifier
@@ -647,24 +643,8 @@ private fun LandscapeFullscreenThumbnailBackground(
                     ),
         ) {
             PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
-                if (hasVideo) {
-                    val videoReady = (canvasContent != null && canvasReady) || (animatedCoverUrl != null && coverReady)
-                    if (!videoReady) {
-                        AsyncImage(
-                            url = currentUrl,
-                            contentDescription = null,
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                                    .drawWithContent {
-                                        drawContent()
-                                        drawRect(brush = artworkFadeMask, blendMode = BlendMode.DstIn)
-                                    },
-                            contentScale = ContentScale.Crop,
-                        )
-                    }
-                } else {
+                val videoReady = (canvasContent != null && canvasReady) || (animatedCoverUrl != null && coverReady)
+                if (!videoReady) {
                     AsyncImage(
                         url = currentUrl,
                         contentDescription = null,
@@ -676,7 +656,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                                     drawContent()
                                     drawRect(brush = artworkFadeMask, blendMode = BlendMode.DstIn)
                                 },
-                        contentScale = ContentScale.Crop,
+                        contentScale = PlayerArtworkCrop,
                     )
                 }
             }
@@ -777,7 +757,7 @@ private fun FullscreenBlurredBackdropCanvas(
     artwork: ImageBitmap,
     blurRadius: Dp = FullscreenBackdropBlurRadius,
     scrimAlpha: Float = 0f,
-    cropOverride: FloatArray? = null,
+    cropOverride: ArtworkCropRect? = null,
 ) {
     BlurredArtworkBackground(
         artwork = artwork,
@@ -796,6 +776,14 @@ internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
 val PlayerArtworkCornerRadius = 12.dp
 val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
+
+// A wide pane can expose black bars on either side of the square cover in a video thumbnail.
+object PlayerArtworkCrop : ContentScale {
+    override fun computeScaleFactor(
+        srcSize: Size,
+        dstSize: Size,
+    ) = ContentScale.Crop.computeScaleFactor(Size(minOf(srcSize.width, srcSize.height), srcSize.height), dstSize)
+}
 
 private val FullscreenBackdropBlurRadius = 48.dp
 

@@ -21,6 +21,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.peek.PeekLinks
 import com.metrolist.shared.peek.friends.PeekFriendsEvent
 import com.metrolist.shared.peek.friends.PeekFriendsManager
@@ -81,6 +82,7 @@ object AndroidPeekFriends {
             partyRooms = true,
             httpClient =
                 HttpClient(CIO) {
+                    install(OfflineModeGuard)
                     install(HttpFailureLog)
                     install(WebSockets) { maxFrameSize = 256L * 1024 }
                     install(HttpTimeout) {

@@ -60,7 +60,7 @@ import com.metrolist.android.ui.screens.settings.StorageSettingsScreen
 import com.metrolist.android.ui.screens.settings.UpdateDetailsScreen
 import com.metrolist.android.ui.screens.settings.UpdatesScreen
 import com.metrolist.android.update.AppUpdateManager
-import com.metrolist.android.update.AppUpdateState
+import com.metrolist.android.update.pendingRelease
 import com.metrolist.android.utils.AppFontManager
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
@@ -148,9 +148,13 @@ fun SettingsScreen(
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val appUpdateState by AppUpdateManager.state.collectAsState()
+    val updateAvailable = appUpdateState.pendingRelease != null
     val configuration = LocalConfiguration.current
     var availableAppIcons by remember(context, configuration) {
-        mutableStateOf(getAvailableAppIcons(context))
+        mutableStateOf(listOf(AppIcon.fromPreference(SharedPreferences.shared.appIcon)))
+    }
+    LaunchedEffect(context, configuration) {
+        availableAppIcons = withContext(Dispatchers.IO) { getAvailableAppIcons(context) }
     }
     val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
@@ -202,7 +206,10 @@ fun SettingsScreen(
             )
         }
     val customFontFile = SharedPreferences.shared.androidCustomFontFile
-    val hasCustomFont = AppFontManager.hasImportedFont(context, customFontFile)
+    var hasCustomFont by remember(context, customFontFile) { mutableStateOf(!customFontFile.isNullOrBlank()) }
+    LaunchedEffect(context, customFontFile) {
+        hasCustomFont = withContext(Dispatchers.IO) { AppFontManager.hasImportedFont(context, customFontFile) }
+    }
     var downloadingFontId by remember { mutableStateOf<String?>(null) }
     var installedFontIds by remember { mutableStateOf<Set<String>?>(null) }
     val importCustomFontLabel = stringResource(Res.string.app_font_import_custom)
@@ -338,7 +345,9 @@ fun SettingsScreen(
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
                     updateStorageStats()
-                    availableAppIcons = getAvailableAppIcons(context)
+                    scope.launch {
+                        availableAppIcons = withContext(Dispatchers.IO) { getAvailableAppIcons(context) }
+                    }
                 }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -423,16 +432,12 @@ fun SettingsScreen(
                             )
                         },
                     updateSummary =
-                        if (
-                            appUpdateState is AppUpdateState.Available ||
-                            appUpdateState is AppUpdateState.Downloading ||
-                            appUpdateState is AppUpdateState.Downloaded ||
-                            (appUpdateState as? AppUpdateState.Error)?.release != null
-                        ) {
+                        if (updateAvailable) {
                             stringResource(Res.string.settings_updates_available_description)
                         } else {
                             stringResource(Res.string.updates_no_updates)
                         },
+                    updateAvailable = updateAvailable,
                     availablePages = availablePages,
                     initialPage = initialPage,
                     externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
@@ -530,11 +535,13 @@ fun SettingsScreen(
                                 }
 
                                 SettingsPageId.UPDATES -> {
-                                    UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                                    if (BuildConfig.UPDATER_ENABLED) {
+                                        UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                                    }
                                 }
 
                                 SettingsPageId.UPDATE_DETAILS -> {
-                                    UpdateDetailsScreen(onNavigateBack = onBack)
+                                    if (BuildConfig.UPDATER_ENABLED) UpdateDetailsScreen(onNavigateBack = onBack)
                                 }
 
                                 SettingsPageId.ABOUT -> {

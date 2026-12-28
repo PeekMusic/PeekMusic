@@ -1,6 +1,6 @@
 package com.metrolist.shared.network
 
-import com.metrolist.shared.youtube.playback.ExtractionHttpCooldown
+import com.metrolist.shared.youtube.playback.withExtractionCooldown
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.darwin.Darwin
@@ -15,8 +15,8 @@ actual val sharedHttpTransportHandlesFailures = false
 actual fun Throwable.isHttpTransportException(): Boolean = false
 
 actual fun createHttpClient(): HttpClient =
-    HttpClient(Darwin) {
-        install(ExtractionHttpCooldown)
+    HttpClient(Darwin.withExtractionCooldown()) {
+        install(OfflineModeGuard)
         install(HttpFailureLog)
         install(ContentNegotiation) {
             json(

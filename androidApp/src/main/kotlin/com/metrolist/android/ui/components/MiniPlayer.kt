@@ -116,8 +116,8 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.theme.PlayerColorExtractor
 import com.metrolist.android.utils.isAndroidAutomotive
-import com.metrolist.shared.constants.MiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerHorizontalPadding
+import com.metrolist.shared.constants.classicMiniPlayerHeight
 import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
@@ -161,7 +161,7 @@ import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.components.sliders.progressAtPixel
 import com.metrolist.shared.ui.components.sliders.progressStepDelayMs
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
-import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
+import com.metrolist.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -215,7 +215,10 @@ fun MiniPlayer(
     val playbackResource by playerConnection.currentPlaybackResource.collectAsState(initial = null)
     val isLive = currentSong?.isLive == true || playbackResource?.isLive == true
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val miniPlayerActive = bottomSheetState?.isCollapsed != false && lifecycleState == Lifecycle.State.RESUMED
+    val isSheetExpanded by remember(bottomSheetState) {
+        derivedStateOf { bottomSheetState?.isExpanded == true }
+    }
+    val miniPlayerActive = !isSheetExpanded && lifecycleState == Lifecycle.State.RESUMED
     val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopLayout
     val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
     val expressiveProgressEnabled = isExpressiveMiniPlayer && Settings.shared.showExpressiveMiniPlayerProgress
@@ -348,22 +351,20 @@ fun MiniPlayer(
             targetValue = if (isPlaying) 1f else 0.5f,
             label = "arcAlpha",
         )
+    val miniPlayerHeight =
+        when {
+            useDesktopLayout -> DesktopMiniPlayerHeight
+            isExpressiveMiniPlayer -> expressiveMiniPlayerHeight()
+            isModern -> modernMiniPlayerHeight(LocalDensity.current)
+            else -> classicMiniPlayerHeight()
+        }
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(
-                    if (useDesktopLayout) {
-                        DesktopMiniPlayerHeight
-                    } else if (isExpressiveMiniPlayer) {
-                        ExpressiveMiniPlayerHeight
-                    } else if (isModern) {
-                        modernMiniPlayerHeight(LocalDensity.current)
-                    } else {
-                        MiniPlayerHeight
-                    },
-                ).then(
+                .height(miniPlayerHeight)
+                .then(
                     if (isModern || isExpressiveMiniPlayer) {
                         Modifier
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -697,11 +698,20 @@ internal fun MiniPlayerCard(
             label = "miniPlayerScale",
         )
 
+    val miniPlayerHeight =
+        if (useDesktopLayout) {
+            DesktopMiniPlayerHeight
+        } else if (isModern) {
+            modernMiniPlayerHeight(LocalDensity.current)
+        } else {
+            classicMiniPlayerHeight()
+        }
+
     val cornerRadius =
         if (useDesktopLayout) {
             0.dp
         } else if (isModern) {
-            modernMiniPlayerHeight(LocalDensity.current) / 2
+            miniPlayerHeight / 2
         } else {
             16.dp
         }
@@ -710,15 +720,8 @@ internal fun MiniPlayerCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(
-                    if (useDesktopLayout) {
-                        DesktopMiniPlayerHeight
-                    } else if (isModern) {
-                        modernMiniPlayerHeight(LocalDensity.current)
-                    } else {
-                        MiniPlayerHeight
-                    },
-                ).graphicsLayer {
+                .height(miniPlayerHeight)
+                .graphicsLayer {
                     translationX = dragOffset.value.x
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
@@ -772,24 +775,12 @@ internal fun MiniPlayerCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (useBlurMiniPlayer) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = artworkUrl,
-                        modifier = Modifier.matchParentSize(),
-                        blurRadiusPx = miniPlayerBlurRadiusPx,
-                        crossfade = true,
-                    )
-                } else {
-                    AsyncImage(
-                        url = artworkUrl,
-                        contentDescription = null,
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .nativeBlurCompat(miniPlayerBlurRadiusPx),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
+                BlurredArtworkBackground(
+                    url = artworkUrl,
+                    modifier = Modifier.matchParentSize(),
+                    blurRadiusPx = miniPlayerBlurRadiusPx,
+                    crossfade = true,
+                )
                 Box(
                     modifier =
                         Modifier

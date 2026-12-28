@@ -27,6 +27,8 @@ val SponsorBlockEnabledKey = "sponsorBlockEnabled"
 val SleepTimerDefaultMinutesKey = "sleepTimerDefaultMinutes"
 val SleepTimerDefaultFinishCurrentSongKey = "sleepTimerDefaultFinishCurrentSong"
 val SleepTimerDefaultFadeOutKey = "sleepTimerDefaultFadeOut"
+val AudioOutputDeviceKey = "audioOutputDevice"
+val AudioOutputDeviceNameKey = "audioOutputDeviceName"
 
 val CastEnabledKey = "castEnabled"
 val CastVolumeStepKey = "castVolumeStep"
@@ -143,6 +145,7 @@ val AudioTrackPlaybackParamsKey = "audioTrackPlaybackParams"
 val LoudnessLevelKey = "loudnessLevel"
 val SwipeToSongKey = "swipeToSong"
 val ClassicRecommendationsKey = "classicRecommendations"
+val AddToQueueBeforeUpcomingKey = "addToQueueBeforeUpcoming"
 val SwipeToRemoveSongKey = "swipeToRemoveSong"
 val SwipeToRemoveFromQueueKey = "swipeToRemoveFromQueue"
 val SpeedDialArtworkRefreshTimesKey = "speedDialArtworkRefreshTimes"
@@ -167,6 +170,7 @@ val KnownUploadIdsJsonKey = "knownUploadIdsJson"
 val HasNewUploadsKey = "hasNewUploads"
 val DefaultOpenTabKey = "defaultOpenTab"
 val ListenBrainzApiUrlKey = "listenBrainzApiUrl"
+val ScrobblingEnabledKey = "scrobblingEnabled"
 val SonosphereTokenKey = "sonosphereToken"
 val SonosphereUsernameKey = "sonosphereUsername"
 val SonosphereEnabledKey = "sonosphereEnabled"
@@ -205,13 +209,13 @@ val LikedSongsCustomOrdersJsonKey = "likedSongsCustomOrdersJson"
 val LikedSongsRecencyJsonKey = "likedSongsRecencyJson"
 val DatabaseLikesRecoveryVersionKey = "databaseLikesRecoveryVersion"
 
-val GitHubNTransformEnabledKey = "githubNTransformEnabled"
 val GitHubNTransformConfigUrlKey = "githubNTransformConfigUrl"
 val PlayerConfigRemoteSourceUrlKey = "playerConfigRemoteSourceUrl"
 val PlayerConfigRemoteEtagKey = "playerConfigRemoteEtag"
 val DeviceConnectDefaultDeviceIdKey = "deviceConnectDefaultDeviceId"
 val DeviceConnectExperimentalEnabledKey = "deviceConnectExperimentalEnabled"
 val DeviceConnectServerPortKey = "deviceConnectServerPort"
+val SendspinCredentialsKey = "sendspinCredentials"
 val RemoteApiEnabledKey = "remoteApiEnabled"
 val RemoteApiMcpEnabledKey = "remoteApiMcpEnabled"
 val RemoteApiAllowNetworkKey = "remoteApiAllowNetwork"
@@ -228,6 +232,9 @@ val DownloadQueueJsonKey = "downloadQueueJson"
 val AutoDownloadPlaylistAdditionsKey = "autoDownloadPlaylistAdditions"
 val KeepDownloadedPlaylistsJsonKey = "keepDownloadedPlaylistsJson"
 val DesktopStoppedDownloadIdsJsonKey = "desktopStoppedDownloadIdsJson"
+val MixedPlaylistsJsonKey = "mixedPlaylistsJson"
+val OfflineModeKey = "offlineMode"
+val AutomixMobileDataKey = "automixMobileData"
 val LastLibraryRefreshEpochKey = "lastLibraryRefreshEpoch"
 val LastLibraryRefreshAccountKey = "lastLibraryRefreshAccount"
 val LastRemoteLibraryItemKeysJsonKey = "lastRemoteLibraryItemKeysJson"
@@ -281,6 +288,12 @@ enum class ArtistSortType {
     PLAY_TIME,
 }
 
+// Entry names match 13.x so its settings backups restore; LIKED is shown as "Subscribed".
+enum class ArtistFilter {
+    LIKED,
+    LIBRARY,
+}
+
 enum class AlbumFilter {
     LIKED,
     LIBRARY,
@@ -325,6 +338,7 @@ val PlaylistCollectionSortingsKey = "playlistCollectionSortingsJson"
 val LibraryViewsByFilterKey = "library_views_by_filter"
 val LibrarySortingByFilterKey = "library_sorting_by_filter"
 val AlbumFilterKey = "albumFilter"
+val ArtistFilterKey = "artistFilter"
 val LibrarySortDirectionKey = "library_sort_direction"
 val GridItemSizeKey = "grid_item_size"
 

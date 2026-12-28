@@ -165,7 +165,7 @@ fun PeekFullscreenLikeButton(
     modifier: Modifier = Modifier,
     onCommentsClick: (() -> Unit)? = null,
 ) {
-    val comments = onCommentsClick?.let { PeekButton(MetrolistIcons.Outlined.Forum, stringResource(Res.string.peek_comments), false, it) }
+    val comments = onCommentsClick?.let { PeekButton(PeekIcons.Forum, stringResource(Res.string.peek_comments), false, it) }
     PeekConnectedButtonGroup(
         buttons = listOfNotNull(likeButton(isLiked, onLikeClick), comments),
         groupHeight = groupHeight,
@@ -284,7 +284,7 @@ fun PeekCommentsPlayerButton(
         modifier = modifier.playerControlBlend(),
     ) {
         Icon(
-            MetrolistIcons.Outlined.Forum,
+            PeekIcons.Forum,
             contentDescription = stringResource(Res.string.peek_comments),
             modifier = Modifier.size(iconSize),
         )

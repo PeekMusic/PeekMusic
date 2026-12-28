@@ -141,42 +141,46 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                 ) { settings.blockScreenshots = it }
             }
         }
-        group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
-            // PeekMusic: anonymous daily device count
-            if (PeekActiveCount.isAvailable) {
-                switch(
-                    id = "peekActiveCount",
-                    title = stringResource(Res.string.peek_active_count_setting),
-                    description = stringResource(Res.string.peek_active_count_setting_description),
-                    checked = settings.peekActiveCountEnabled,
-                ) {
-                    settings.peekActiveCountEnabled = it
-                    settings.peekActiveCountAsked = true
+        if (host.crashReportingAvailable || PeekActiveCount.isAvailable || host.platform != SettingsPlatform.ANDROID ||
+            host.privacyDiagnosticActions.isNotEmpty()
+        ) {
+            group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
+                // PeekMusic: anonymous daily device count
+                if (PeekActiveCount.isAvailable) {
+                    switch(
+                        id = "peekActiveCount",
+                        title = stringResource(Res.string.peek_active_count_setting),
+                        description = stringResource(Res.string.peek_active_count_setting_description),
+                        checked = settings.peekActiveCountEnabled,
+                    ) {
+                        settings.peekActiveCountEnabled = it
+                        settings.peekActiveCountAsked = true
+                    }
                 }
-            }
-            if (host.crashReportingAvailable) {
-                switch(
-                    id = "sentry",
-                    title = stringResource(Res.string.sentry_reporting),
-                    description = stringResource(Res.string.sentry_reporting_desc),
-                    checked = settings.sentryEnabled,
-                ) {
-                    host.onSettingChanged(SettingsChangeEffect.SENTRY, it)
+                if (host.crashReportingAvailable) {
+                    switch(
+                        id = "sentry",
+                        title = stringResource(Res.string.sentry_reporting),
+                        description = stringResource(Res.string.sentry_reporting_desc),
+                        checked = settings.sentryEnabled,
+                    ) {
+                        host.onSettingChanged(SettingsChangeEffect.SENTRY, it)
+                    }
                 }
-            }
-            if (host.platform != SettingsPlatform.ANDROID) {
-                switch(
-                    id = "diagnosticLogging",
-                    title = stringResource(Res.string.settings_diagnostic_logging),
-                    description = stringResource(Res.string.settings_diagnostic_logging_description),
-                    checked = settings.enableLogging,
-                ) {
-                    settings.enableLogging = it
-                    host.onSettingChanged(SettingsChangeEffect.LOGGING, it)
+                if (host.platform != SettingsPlatform.ANDROID) {
+                    switch(
+                        id = "diagnosticLogging",
+                        title = stringResource(Res.string.settings_diagnostic_logging),
+                        description = stringResource(Res.string.settings_diagnostic_logging_description),
+                        checked = settings.enableLogging,
+                    ) {
+                        settings.enableLogging = it
+                        host.onSettingChanged(SettingsChangeEffect.LOGGING, it)
+                    }
                 }
-            }
-            host.privacyDiagnosticActions.forEach { item ->
-                action(item.id, item.title, item.description, enabled = item.enabled, onClick = item.onClick)
+                host.privacyDiagnosticActions.forEach { item ->
+                    action(item.id, item.title, item.description, enabled = item.enabled, onClick = item.onClick)
+                }
             }
         }
         group("blocklists", stringResource(Res.string.privacy_blocklists)) {

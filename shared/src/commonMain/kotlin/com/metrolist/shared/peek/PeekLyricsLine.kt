@@ -755,7 +755,6 @@ private fun PeekLine(
                 textMeasurer = textMeasurer,
                 alignment = TextAlign.Center,
                 fillWidth = false,
-                useFixedTone = false,
             )
         }
     } else {
@@ -866,7 +865,6 @@ private fun PeekAdlibLayer(
                         alignment = adlibAlignment,
                         maxLines = 2,
                         fillWidth = false,
-                        useFixedTone = false,
                     )
                 }
                 Box(

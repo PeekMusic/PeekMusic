@@ -85,6 +85,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.SendspinPairingHost
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -169,6 +170,7 @@ fun AppContentHost(
             .collect { DesktopPeekFriends.manager.refreshName() }
     }
     val deviceConnectState by DesktopDeviceConnect.manager.state.collectAsState()
+    SendspinPairingHost()
     DeviceConnectPairingHost(
         state = deviceConnectState,
         onApprovePairing = DesktopDeviceConnect.manager::approvePairing,
@@ -213,11 +215,11 @@ fun AppContentHost(
                 }
 
                 is Screen.Album -> {
-                    AlbumScreen(destination.id, colorScheme)
+                    AlbumScreen(destination.id)
                 }
 
                 is Screen.HomeSection -> {
-                    BrowseScreen(colorScheme, destination)
+                    BrowseScreen(destination)
                 }
 
                 is Screen.Browse -> {
@@ -226,20 +228,19 @@ fun AppContentHost(
                         BrowseState.selectedBrowseParams == destination.params &&
                         BrowseState.selectedArtistId == destination.artistId
                     ) {
-                        BrowseScreen(colorScheme)
+                        BrowseScreen()
                     } else {
                         CollectionHeaderNavigation({ navigator.goBack() }) { LoadingScreen() }
                     }
                 }
 
                 is Screen.Podcast -> {
-                    if (PodcastState.selectedPodcastId == destination.id) PodcastScreen(colorScheme) else LoadingScreen()
+                    if (PodcastState.selectedPodcastId == destination.id) PodcastScreen() else LoadingScreen()
                 }
 
                 Screen.Search -> {
                     SearchResultsList(
                         requestBackgroundFocus = requestBackgroundFocus,
-                        colorScheme = colorScheme,
                         onBack = {
                             SearchState.reset()
                             onSearchChange("")

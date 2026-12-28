@@ -101,6 +101,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.peek.PeekComment
 import com.metrolist.shared.peek.PeekCommentSection
 import com.metrolist.shared.peek.PeekComments
+import com.metrolist.shared.peek.PeekIcons
 import com.metrolist.shared.peek.playingVideoId
 import com.metrolist.shared.peek.rememberPeekPressSource
 import com.metrolist.shared.peek.shownVideoOf
@@ -147,7 +148,7 @@ fun peekCommentsMenuAction(
     onDismiss: () -> Unit,
 ): PlayerMenuAction? {
     if (song == null || !PeekComments.isAvailable(song)) return null
-    return PlayerMenuAction(MetrolistIcons.Outlined.Forum, stringResource(Res.string.peek_comments)) {
+    return PlayerMenuAction(PeekIcons.Forum, stringResource(Res.string.peek_comments)) {
         onDismiss()
         PeekComments.open(song)
     }
