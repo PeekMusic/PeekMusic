@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -72,6 +73,7 @@ import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -357,7 +359,8 @@ internal fun RivalChoice(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(vertical = MdSpacing.xs),
     )
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
+    val state = rememberLazyListState()
+    LazyRow(Modifier.carouselScroll(state), state, horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
         items(rivals, key = { it.id }) { rival ->
             val isSelected = rival.id == selected?.id
             val shape = RoundedCornerShape(16.dp)

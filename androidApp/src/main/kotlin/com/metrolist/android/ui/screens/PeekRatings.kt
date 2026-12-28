@@ -87,6 +87,7 @@ private fun rememberRankingExport(): PeekRankingExport {
                             }.await()
                 check(granted) { "Storage permission denied" }
                 savePeekRankingImages(context, images)
+                true
             },
             share = { images -> sharePeekRankingImages(context, images, shareTitle) },
         )

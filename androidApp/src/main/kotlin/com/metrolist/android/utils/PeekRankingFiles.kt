@@ -66,13 +66,8 @@ private suspend fun writeImages(
         }
     return List(images.count) { index ->
         val image = images.image(index)
-        val name =
-            image.name
-                .replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_")
-                .trim()
-                .take(60)
         withContext(Dispatchers.IO) {
-            File(directory, "$name $time ${index + 1}.${images.format.extension}").also { file ->
+            File(directory, "${image.fileName} $time ${index + 1}.${images.format.extension}").also { file ->
                 val bitmap = image.bitmap.asAndroidBitmap()
                 file.outputStream().use { check(bitmap.compress(compression, JPEG_QUALITY, it)) }
                 // Large ones would otherwise pile up until the next garbage collection
