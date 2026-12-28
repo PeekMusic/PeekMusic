@@ -6,10 +6,13 @@
 package com.metrolist.shared.peek
 
 import com.metrolist.shared.constants.AppleMusicArtistVideosKey
+import com.metrolist.shared.constants.CanvasContentOrderKey
 import com.metrolist.shared.constants.FloatingNavBarKey
 import com.metrolist.shared.constants.FloatingTopBarKey
 import com.metrolist.shared.constants.LyricsProgressiveBlurKey
+import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.model.LyricsProvider
+import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
@@ -22,7 +25,7 @@ import com.metrolist.shared.settings.ThemePaletteStyle
  * defaults in Settings stay untouched, which keeps upstream merges and tests unaffected.
  */
 object PeekDefaults {
-    internal const val VERSION = 5
+    internal const val VERSION = 6
 
     fun apply(settings: Settings = Settings.shared) {
         switchToPeekLyricsOnce(settings)
@@ -47,6 +50,9 @@ object PeekDefaults {
             setIfUnset("lyricsAiTargetLanguage") { lyricsAiTargetLanguage = "en" }
             // Version 4: upstream switched its default to Dynamic; PeekMusic keeps Tonal spot.
             setIfUnset("themePaletteStyle") { themePaletteStyle = ThemePaletteStyle.TONAL_SPOT }
+            // Version 6: Spotify's Canvas first, and YouTube's music video sharp enough to fill the screen.
+            setIfUnset(CanvasContentOrderKey) { canvasContentOrder = "SPOTIFY_CANVAS,YOUTUBE_MUSIC_VIDEO,APPLE_MUSIC" }
+            setIfUnset(YouTubeCanvasQualityKey) { youtubeCanvasQuality = MusicVideoQuality.P1080 }
             // Version 5: follow upstream's legacy shuffle default (true) and migrate installs that got false from version 2.
             if (previousVersion in 2..4) {
                 useLegacyShuffle = true

@@ -68,10 +68,10 @@ The code is the reference. Search for `PeekMusic:` to find the exact places.
 
 | Difference | Why | Where | On merge |
 | --- | --- | --- | --- |
-| Peek and Canvas buttons replace the share button | Sharing is still in the menu | `PeekPlayerToggleButtons.kt`, `PeekPlayerToggles.kt` | Keep |
+| Canvas, rating and like buttons replace the share button in every layout except on TV; landscape and its fullscreen Canvas also show the Peek and the comments button | Sharing is still in the menu | `PeekPlayerToggleButtons.kt`, `PeekPlayerToggles.kt`, `PlayerLayout.kt` | Keep |
 | Shorter menus in one order for songs, albums, artists and playlists; editing song details is not in the player's menu | Less clutter | `PeekSongMenu.kt`, `PeekPlayerMenu.kt`, `MediaMenuModel.kt`, `MobileItemMenu.kt`, `ItemContextMenu.kt` | Adapt. Place each new upstream entry on purpose |
 | Download button in the album and playlist header | One tap instead of a menu | `PeekHeaderDownload.kt`, `CollectionHeader.kt` | Keep |
-| Canvas has its own switch, apart from animated covers, and can use the YouTube music video on every platform | They are different things | `AnimatedArtworkService.kt`, `DesktopAnimatedArtwork.kt`, `DesktopCanvasBackground.kt`, `AppearanceSettingsRegistration.kt` | Adapt |
+| Canvas has its own switch, apart from animated covers, and can use the YouTube music video on every platform. Spotify comes first and YouTube defaults to 1080p (720p at most on desktop and iOS), upstream starts with YouTube at 480p | They are different things | `AnimatedArtworkService.kt`, `DesktopAnimatedArtwork.kt`, `DesktopCanvasBackground.kt`, `AppearanceSettingsRegistration.kt` | Adapt |
 | No message when refreshing saved playlists in the background fails | Upstream shows its sync error for a short network drop although the library is fine | `YouTubeSyncSnackbar.kt` | Keep until upstream only reports failures the user can act on |
 | Desktop: the controls keep their normal size beside the cover | Upstream's were too large and titles ran through ([#91](https://github.com/PeekMusic/PeekMusic/pull/91)) | `PlayerContentComponents.kt`, `FullscreenContentLayout.kt` | Keep. Can be switched in the settings |
 | Android: videos play in a floating card while the player is closed | Upstream has this on desktop only | `PeekVideoMiniCard.kt`, `MiniPlayer.kt` | Keep, unless upstream adds its own |

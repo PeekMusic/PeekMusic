@@ -614,15 +614,27 @@ internal fun TabletPlayerContent(
                             )
 
                             Spacer(modifier = Modifier.height(if (shortHeight) 8.dp else 12.dp))
-                            PlayerLikeShareButtons(
-                                isLiked = isLiked,
-                                onLikeClick = onToggleLike,
-                                onShareClick = onShareSong,
-                                onAltShareClick = onAltShareSong,
-                                groupHeight = if (compactWidth) 40.dp else 48.dp,
-                                buttonWidth = if (compactWidth) 48.dp else 56.dp,
-                                iconSize = if (compactWidth) 20.dp else 24.dp,
-                            )
+                            if (isTv) {
+                                PlayerLikeShareButtons(
+                                    isLiked = isLiked,
+                                    onLikeClick = onToggleLike,
+                                    onShareClick = onShareSong,
+                                    onAltShareClick = onAltShareSong,
+                                    groupHeight = if (compactWidth) 40.dp else 48.dp,
+                                    buttonWidth = if (compactWidth) 48.dp else 56.dp,
+                                    iconSize = if (compactWidth) 20.dp else 24.dp,
+                                )
+                            } else {
+                                // PeekMusic: Canvas, rating and like replace the share button (share stays in the menu).
+                                PeekActionButtonGroup(
+                                    toggles = rememberPeekPlayerToggles(viewModel, onShowLyricsMenu),
+                                    isLiked = isLiked,
+                                    onLikeClick = onToggleLike,
+                                    groupHeight = if (compactWidth) 40.dp else 48.dp,
+                                    buttonWidth = if (compactWidth) 48.dp else 56.dp,
+                                    iconSize = if (compactWidth) 20.dp else 24.dp,
+                                )
+                            }
                             Spacer(modifier = Modifier.height(sectionGap))
 
                             Column(
@@ -1227,6 +1239,42 @@ internal fun LandscapePlayerContent(
                 touchTarget = if (compactHeight) 36.dp else 40.dp,
             )
         }
+        val landscapePeek: @Composable (Float, Dp, Modifier) -> Unit = { textSizeSp, minHeight, modifier ->
+            PeekLyricsLine(
+                viewModel = viewModel,
+                lyrics = uiState.lyrics,
+                songId = currentSong?.id,
+                timingOffsetMs = uiState.lyricsOffsetMs,
+                isPlaying = isPlaying,
+                isLoading = uiState.isLyricsLoading,
+                textColor = controlsColor,
+                isCasting = castState.isConnected,
+                onShowLyrics = {
+                    if (isPodcast) {
+                        onShowLyricsMenu()
+                    } else {
+                        onIsLyricsVisibleChange(true)
+                    }
+                },
+                onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
+                textSizeSp = textSizeSp,
+                minHeight = minHeight,
+                withBackground = usesCanvasThumbnail && !showVideoSurface,
+                isPodcast = isPodcast,
+                modifier = modifier,
+            )
+        }
+        val commentsButton: @Composable () -> Unit = {
+            // PeekMusic: comments of the playing song
+            PeekCommentsPlayerButton(
+                song =
+                    LocalPlayerSession.current
+                        ?.currentSong
+                        ?.collectAsState()
+                        ?.value,
+                modifier = Modifier.size(if (compactHeight) 36.dp else 40.dp),
+            )
+        }
         // Title, artist and small transport placed over the canvas or the cover beside fullscreen lyrics.
         val overlayNowPlaying: @Composable (Modifier) -> Unit = { modifier ->
             Column(modifier) {
@@ -1344,15 +1392,7 @@ internal fun LandscapePlayerContent(
                         buttonGroup(Modifier.weight(1f, fill = false))
 
                         Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            // PeekMusic: comments of the playing song
-                            PeekCommentsPlayerButton(
-                                song =
-                                    LocalPlayerSession.current
-                                        ?.currentSong
-                                        ?.collectAsState()
-                                        ?.value,
-                                modifier = Modifier.size(if (compactHeight) 36.dp else 40.dp),
-                            )
+                            commentsButton()
                             overflowButton()
                         }
                     }
@@ -1710,28 +1750,11 @@ internal fun LandscapePlayerContent(
                             },
                     ) {
                         if (showPeek) {
-                            // PeekMusic: in landscape the Peek sits above title, progress and controls.
-                            PeekLyricsLine(
-                                viewModel = viewModel,
-                                lyrics = uiState.lyrics,
-                                songId = currentSong?.id,
-                                timingOffsetMs = uiState.lyricsOffsetMs,
-                                isPlaying = isPlaying,
-                                isLoading = uiState.isLyricsLoading,
-                                textColor = controlsColor,
-                                isCasting = castState.isConnected,
-                                onShowLyrics = {
-                                    if (isPodcast) {
-                                        onShowLyricsMenu()
-                                    } else {
-                                        onIsLyricsVisibleChange(true)
-                                    }
-                                },
-                                onReload = { currentSong?.let { viewModel.loadLyrics(it, skipCache = true) } },
-                                compact = compactHeight,
-                                withBackground = usesCanvasThumbnail && !showVideoSurface,
-                                isPodcast = isPodcast,
-                                modifier = Modifier.padding(bottom = if (compactHeight) 4.dp else 16.dp),
+                            // PeekMusic: in landscape the Peek sits above title, progress and controls and uses the free height.
+                            landscapePeek(
+                                (contentHeight.value * 0.074f).coerceIn(20f, 30f),
+                                (contentHeight * 0.3f).coerceIn(64.dp, 160.dp),
+                                Modifier.padding(bottom = if (compactHeight) 4.dp else 16.dp),
                             )
                         }
                         Column(modifier = Modifier.fillMaxWidth()) {
@@ -2067,26 +2090,19 @@ internal fun LandscapePlayerContent(
                         .fillMaxWidth()
                         .padding(horizontal = horizontalPadding, vertical = verticalPadding),
             ) {
+                // PeekMusic: the Peek stays readable over the canvas, also while the controls are hidden.
+                if (showPeek) landscapePeek(if (compactHeight) 21f else 26f, 64.dp, Modifier.padding(bottom = 8.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
                     overlayNowPlaying(Modifier.weight(1f))
                     AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
-                        PlayerLikeShareButtons(
+                        // PeekMusic: Canvas, rating and like replace the share button (share stays in the menu).
+                        PeekActionButtonGroup(
+                            toggles = rememberPeekPlayerToggles(viewModel, onShowLyricsMenu),
                             isLiked = isLiked,
                             onLikeClick = {
                                 hapticManager.perform(HapticEvent.PRESS)
                                 onToggleLike()
                             },
-                            onShareClick = {
-                                hapticManager.perform(HapticEvent.PRESS)
-                                onShareSong()
-                            },
-                            onAltShareClick =
-                                onAltShareSong?.let { copySongLink ->
-                                    { onCopied ->
-                                        hapticManager.perform(HapticEvent.PRESS)
-                                        copySongLink(onCopied)
-                                    }
-                                },
                             groupHeight = 40.dp,
                             buttonWidth = 48.dp,
                             iconSize = 20.dp,
@@ -2098,6 +2114,9 @@ internal fun LandscapePlayerContent(
                     Box(Modifier.weight(1f)) { overlaySeekBar() }
                     AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
                         buttonGroup(Modifier.padding(start = 16.dp))
+                    }
+                    AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
+                        Box(Modifier.padding(start = 8.dp)) { commentsButton() }
                     }
                     Spacer(Modifier.width(8.dp))
                     overflowButton()

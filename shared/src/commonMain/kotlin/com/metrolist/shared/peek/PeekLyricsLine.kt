@@ -162,6 +162,9 @@ internal fun PeekLyricsLine(
     onReload: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    // Replace the sizes that [compact] picks, for layouts that know how much room the Peek has.
+    textSizeSp: Float = if (compact) PEEK_COMPACT_TEXT_SIZE_SP else PEEK_TEXT_SIZE_SP,
+    minHeight: Dp = if (compact) PeekCompactMinHeight else PeekMinHeight,
     matchesPlayback: Boolean = true,
     alwaysVisible: Boolean = false,
     withBackground: Boolean = false,
@@ -185,6 +188,8 @@ internal fun PeekLyricsLine(
         onSearchLyrics = { searching = true },
         modifier = modifier,
         compact = compact,
+        textSizeSp = textSizeSp,
+        minHeight = minHeight,
         matchesPlayback = matchesPlayback,
         alwaysVisible = alwaysVisible,
         withBackground = withBackground,
@@ -213,6 +218,9 @@ fun PeekLyricsLine(
     onSearchLyrics: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    // Replace the sizes that [compact] picks, for layouts that know how much room the Peek has.
+    textSizeSp: Float = if (compact) PEEK_COMPACT_TEXT_SIZE_SP else PEEK_TEXT_SIZE_SP,
+    minHeight: Dp = if (compact) PeekCompactMinHeight else PeekMinHeight,
     matchesPlayback: Boolean = true,
     // Shown even with the Peek setting off, as the canvas-only view shows its lyric line regardless.
     alwaysVisible: Boolean = false,
@@ -306,7 +314,6 @@ fun PeekLyricsLine(
         val color = if (withBackground) Color.White else resolveLyricsTextColor(textColor)
         val pillColor = if (withBackground) peekPillColor() else Color.Unspecified
         val adlibs = remember(peekLyrics) { peekAdlibs(peekLyrics) }
-        val textSizeSp = if (compact) PEEK_COMPACT_TEXT_SIZE_SP else PEEK_TEXT_SIZE_SP
         val peekAnimatedContent: @Composable () -> Unit = {
             AnimatedContent(
                 targetState = content,
@@ -362,7 +369,7 @@ fun PeekLyricsLine(
             }
         }
         Box(
-            modifier = Modifier.fillMaxWidth().heightIn(min = if (compact) PeekCompactMinHeight else PeekMinHeight),
+            modifier = Modifier.fillMaxWidth().heightIn(min = minHeight),
             contentAlignment = Alignment.Center,
         ) {
             if (withBackground) {
