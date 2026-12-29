@@ -5,6 +5,7 @@ package com.metrolist.shared.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -75,6 +77,8 @@ import com.metrolist.shared.generated.resources.album
 import com.metrolist.shared.generated.resources.albums
 import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.back
+import com.metrolist.shared.generated.resources.chip_content_description
+import com.metrolist.shared.generated.resources.filter_all
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.peek_companion_unavailable
@@ -116,6 +120,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.Artwork
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.HeaderPlaybackButtons
 import com.metrolist.shared.ui.components.InlineSearchField
 import com.metrolist.shared.ui.components.PlaylistCoverImage
@@ -138,6 +143,7 @@ import com.metrolist.shared.ui.ranking.PeekRankingScreen
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
+import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
@@ -464,12 +470,15 @@ private fun RatedSongList(
     val searching by PeekRatedSongs.searching.collectAsState()
     var sort by rememberSaveable { mutableStateOf(initialSort) }
     var direction by rememberSaveable { mutableStateOf(sort.defaultDirection) }
-    var bucket by rememberSaveable { mutableStateOf<Int?>(null) }
+    var chosenRatings by rememberSaveable { mutableStateOf(emptyList<Double>()) }
+    val ratings = remember(rated) { rated.map { it.rating }.distinct().sortedDescending() }
+    // Rating the last song of a value again takes the value away
+    val filter = remember(ratings, chosenRatings) { chosenRatings.filterTo(mutableSetOf()) { it in ratings } }
     val shown =
-        remember(rated, query, sort, direction, bucket) {
+        remember(rated, query, sort, direction, filter) {
             val term = query.trim().normalizeForSearch()
             rated
-                .filter { bucket == null || it.rating.toInt() == bucket }
+                .filter { filter.isEmpty() || it.rating in filter }
                 .filter { song ->
                     term.isEmpty() || song.title.containsNormalized(term) || song.artists.any { it.containsNormalized(term) } ||
                         song.album?.containsNormalized(term) == true
@@ -490,7 +499,13 @@ private fun RatedSongList(
                 verticalArrangement = Arrangement.spacedBy(MdSpacing.sm),
             ) {
                 intro()
-                RatingSummary(rated, bucket, cover) { bucket = it.takeIf { it != bucket } }
+                RatingSummary(rated, filter.mapTo(mutableSetOf()) { it.toInt() }, cover) { value ->
+                    val ofBar = ratings.filter { it.toInt() == value }
+                    chosenRatings = if (filter == ofBar.toSet()) emptyList() else ofBar
+                }
+                if (ratings.size > 1) {
+                    RatingFilter(ratings, filter) { chosenRatings = it.toList() }
+                }
                 search()
                 HeaderPlaybackButtons(
                     onPlayAll = { play(null) },
@@ -867,7 +882,7 @@ private fun Message(
 @Composable
 private fun RatingSummary(
     rated: List<PeekCompanionApi.RatedSong>,
-    selected: Int?,
+    selected: Set<Int>,
     cover: @Composable () -> Unit,
     onSelect: (Int) -> Unit,
 ) {
@@ -899,7 +914,7 @@ private fun RatingSummary(
             val highest = counts.max().coerceAtLeast(1)
             counts.forEachIndexed { value, count ->
                 val description = stringResource(Res.string.peek_ratings_bar_description, value, count)
-                val active = selected == null || selected == value
+                val active = selected.isEmpty() || value in selected
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier =
@@ -910,7 +925,7 @@ private fun RatingSummary(
                             .clearAndSetSemantics {
                                 contentDescription = description
                                 role = Role.Button
-                                this.selected = selected == value
+                                this.selected = value in selected
                                 if (count > 0) {
                                     onClick {
                                         onSelect(value)
@@ -944,12 +959,48 @@ private fun RatingSummary(
                         value.toString(),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = if (selected == value) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (value in selected) FontWeight.Bold else FontWeight.Medium,
                     )
                 }
             }
         }
     }
+}
+
+/** One chip for each rating the user gave, so that 8 and 8.5 can be told apart; several can be chosen. */
+@Composable
+private fun RatingFilter(
+    ratings: List<Double>,
+    selected: Set<Double>,
+    onSelect: (Set<Double>) -> Unit,
+) {
+    val scrollState = rememberScrollState()
+    Row(
+        Modifier.fillMaxWidth().carouselScroll(scrollState).horizontalScroll(scrollState),
+        horizontalArrangement = Arrangement.spacedBy(MdSpacing.xs),
+    ) {
+        RatingChip(stringResource(Res.string.filter_all), selected.isEmpty()) { onSelect(emptySet()) }
+        ratings.forEach { rating ->
+            RatingChip(formatPeekRating(rating), rating in selected) {
+                onSelect(if (rating in selected) selected - rating else selected + rating)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RatingChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val description = stringResource(Res.string.chip_content_description, text)
+    ExpressiveFilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1) },
+        modifier = Modifier.semantics { contentDescription = description },
+    )
 }
 
 @Composable
