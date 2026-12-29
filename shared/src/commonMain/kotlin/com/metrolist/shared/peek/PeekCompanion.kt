@@ -104,6 +104,9 @@ object PeekCompanion {
     /** The releases the rated songs are on; null until they were loaded once or if Music Companion does not know them. */
     val ratedAlbums: StateFlow<List<PeekCompanionApi.RatedAlbum>?> = store.albums
 
+    /** The ratings to look up for any song of a list. */
+    internal val ratingIndex: StateFlow<PeekRatingIndex> = store.index
+
     private fun storedAccount(): Account? {
         val settings = Settings.shared
         if (settings.peekCompanionToken.isBlank()) return null

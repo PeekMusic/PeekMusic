@@ -9,8 +9,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -78,6 +83,15 @@ internal class PeekRatingStore(
 
     private val _revision = MutableStateFlow(0)
     val revision: StateFlow<Int> = _revision.asStateFlow()
+
+    /** Changes with every answer, also with those the player got returned and needs no [revision] for. */
+    private val answers = MutableStateFlow(0)
+
+    val index: StateFlow<PeekRatingIndex> =
+        combine(_revision, answers) { _, _ -> buildIndex() }
+            .conflate()
+            .flowOn(Dispatchers.Default)
+            .stateIn(scope, SharingStarted.Eagerly, PeekRatingIndex())
 
     /** Reads the saved copy once; [username] is null when this device may not have one. */
     suspend fun restore(username: String?) =
@@ -166,6 +180,7 @@ internal class PeekRatingStore(
         synchronized(lock) {
             if (request.session != session) return PeekCompanion.SongState.Unavailable
             val before = matches[videoId]?.state
+            answers.update { it + 1 }
             if (answer !is PeekCompanion.SongState.Matched) {
                 matches[videoId] = Match(answer, Clock.System.now())
                 if (before != null && before != answer) changed()
@@ -256,6 +271,22 @@ internal class PeekRatingStore(
         val listed =
             _albums.value?.flatMapTo(mutableSetOf()) { album -> album.songs.map { it.songId } } ?: return _ratings.value != null
         return _ratings.value.orEmpty().any { it.albumId != null && it.songId !in listed }
+    }
+
+    private fun buildIndex(): PeekRatingIndex {
+        val (rated, byVideo) =
+            synchronized(lock) {
+                val rated = _ratings.value ?: return PeekRatingIndex()
+                val bySong = ratedSongs()
+                val byVideo = mutableMapOf<String, Double?>()
+                rated.forEach { song -> song.videoId?.let { byVideo[it] = song.rating } }
+                videos.forEach { (videoId, songId) -> bySong[songId]?.let { byVideo[videoId] = it.rating } }
+                matches.forEach { (videoId, match) ->
+                    if (match.state is PeekCompanion.SongState.Matched) byVideo[videoId] = bySong[match.state.song.songId]?.rating
+                }
+                rated to byVideo
+            }
+        return PeekRatingIndex(byVideo, rated)
     }
 
     private fun ratedSongs() = _ratings.value.orEmpty().associateBy { it.songId }

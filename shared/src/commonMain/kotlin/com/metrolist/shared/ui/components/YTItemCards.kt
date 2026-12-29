@@ -335,6 +335,7 @@ fun SongListItem(
     showAlbum: Boolean = false,
     longClickEnabled: Boolean = true,
     enabled: Boolean = !song.isUnavailable,
+    showRating: Boolean = true,
 ) {
     val effectiveSong = SongMetadataState.displayed(song)
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
@@ -481,6 +482,7 @@ fun SongListItem(
             if (song.isPodcast) EpisodePlayedIndicator(song.id, song.duration)
         }
 
+        if (showRating) PeekSongRating(song)
         if (trailingContent != null) {
             trailingContent()
         } else {
@@ -1026,6 +1028,7 @@ fun YTListItem(
             if (item is EpisodeItem) EpisodePlayedIndicator(item.id, item.duration, serverProgressPercent = item.playbackProgressPercent)
         }
 
+        if (item is SongItem) PeekSongRating(item)
         if (trailingContent != null) {
             trailingContent()
         } else if (onShowMenu != null) {
