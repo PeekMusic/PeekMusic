@@ -102,9 +102,11 @@ val PeekCompanionUsernameKey = "peekCompanionUsername"
 val PeekCompanionScopesKey = "peekCompanionScopes"
 val PeekCompanionHistoryCursorKey = "peekCompanionHistoryCursor"
 
-// PeekMusic: playlists built from Music Companion ratings (switch, songs YouTube Music did not have this week)
+// PeekMusic: playlists built from Music Companion ratings (switch, songs YouTube Music did not have
+// this week, and those rated too low for a playlist that it did not have these four weeks)
 val PeekRatingPlaylistsEnabledKey = "peekRatingPlaylistsEnabled"
 val PeekRatingPlaylistMissesKey = "peekRatingPlaylistMisses"
+val PeekLowRatedMissesKey = "peekLowRatedMisses"
 val PeekShowCanvasButtonKey = "peekShowCanvasButton"
 val PeekShowRatingButtonKey = "peekShowRatingButton"
 val PeekShowCommentsButtonKey = "peekShowCommentsButton"
