@@ -18,16 +18,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import org.koin.mp.KoinPlatform
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -97,22 +93,16 @@ object PeekCompanion {
     private val historyWake = Channel<Unit>(Channel.CONFLATED)
     private var playlistsJob: Job? = null
     private val playlistsWake = Channel<Unit>(Channel.CONFLATED)
-    private val matchMutex = Mutex()
-    private val matches = mutableMapOf<String, SongState>()
-    private val _revision = MutableStateFlow(0)
+    private val store = PeekRatingStore(scope)
 
     /** Changes whenever a stored match or rating changes, so player buttons can read [songState] again. */
-    val revision: StateFlow<Int> = _revision.asStateFlow()
+    val revision: StateFlow<Int> = store.revision
 
-    private val _ratings = MutableStateFlow<List<PeekCompanionApi.RatedSong>?>(null)
+    /** Every rated song for the page with all ratings; null until they were loaded once on this device. */
+    val ratings: StateFlow<List<PeekCompanionApi.RatedSong>?> = store.ratings
 
-    /** Every rated song, best first, for the page with all ratings; null until [loadRatings] ran. */
-    val ratings: StateFlow<List<PeekCompanionApi.RatedSong>?> = _ratings.asStateFlow()
-
-    private val _ratedAlbums = MutableStateFlow<List<PeekCompanionApi.RatedAlbum>?>(null)
-
-    /** The releases the rated songs are on; null until [loadRatedAlbums] ran or if Music Companion does not know them. */
-    val ratedAlbums: StateFlow<List<PeekCompanionApi.RatedAlbum>?> = _ratedAlbums.asStateFlow()
+    /** The releases the rated songs are on; null until they were loaded once or if Music Companion does not know them. */
+    val ratedAlbums: StateFlow<List<PeekCompanionApi.RatedAlbum>?> = store.albums
 
     private fun storedAccount(): Account? {
         val settings = Settings.shared
@@ -126,10 +116,11 @@ object PeekCompanion {
         )
     }
 
-    /** Starts the permission check, the upload of plays and the rating playlists; safe to call more than once. */
+    /** Starts the permission check, the upload of plays, the refresh of the ratings and the rating playlists; safe to call more than once. */
     fun start() {
         if (historyJob?.isActive == true) return
         scope.launch {
+            restoreRatings()
             while (isActive) {
                 delay(if (refreshAccount()) ACCOUNT_INTERVAL else ACCOUNT_RETRY)
             }
@@ -149,11 +140,12 @@ object PeekCompanion {
                 while (isActive) {
                     val complete =
                         try {
-                            playlists.refresh()
+                            val rated = refreshRatings()
+                            playlists.refresh(rated) && (rated != null || _account.value?.canRate != true)
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {
-                            Logger.w("PeekCompanion", "Rating playlists failed: ${error.message}")
+                            Logger.w("PeekCompanion", "Rating refresh failed: ${error.message}")
                             false
                         }
                     withTimeoutOrNull(if (complete) PLAYLISTS_INTERVAL else PLAYLISTS_RETRY) { playlistsWake.receive() }
@@ -211,7 +203,7 @@ object PeekCompanion {
         settings.peekCompanionUsername = me.username
         settings.peekCompanionScopes = me.scopes.joinToString(",")
         settings.peekCompanionToken = token
-        matchMutex.withLock { matches.clear() }
+        store.clear()
         _account.value = storedAccount()
         _pairing.value = Pairing.Idle
         historyWake.trySend(Unit)
@@ -241,12 +233,7 @@ object PeekCompanion {
         settings.peekCompanionUsername = now.username
         settings.peekCompanionScopes = now.scopes.joinToString(",")
         _account.value = now
-        if (!now.canRate) {
-            matchMutex.withLock { matches.clear() }
-            _ratings.value = null
-            _ratedAlbums.value = null
-        }
-        _revision.value++
+        if (now.canRate) store.changed() else store.clear()
         playlistsWake.trySend(Unit)
         return true
     }
@@ -268,20 +255,42 @@ object PeekCompanion {
         settings.peekCompanionUsername = ""
         settings.peekCompanionScopes = ""
         settings.peekCompanionHistoryCursor = -1L
-        matches.clear()
-        _ratings.value = null
-        _ratedAlbums.value = null
         _account.value = null
-        _revision.value++
+        store.clear()
         playlistsWake.trySend(Unit)
     }
 
-    /** The catalogue song for [song], asking Music Companion once per song and session. */
+    /** Reads the ratings kept on this device, if that has not happened yet. */
+    internal suspend fun restoreRatings() = store.restore(_account.value?.takeIf { it.canRate }?.username)
+
+    /** The catalogue song for [song]. A known one is returned at once and checked again in the background. */
     suspend fun songState(song: SongItem): SongState {
+        if (!canMatch(song)) return SongState.Unavailable
+        restoreRatings()
+        val known = store.match(song.id) ?: return ask(song) ?: SongState.Unavailable
+        recheck(song)
+        return known
+    }
+
+    /** Asks again about a known song, whose rating may have changed on the website; [revision] tells when it did. */
+    fun recheck(song: SongItem) {
+        if (!canMatch(song) || !store.startRecheck(song.id)) return
+        scope.launch {
+            try {
+                ask(song)
+            } finally {
+                store.endRecheck(song.id)
+            }
+        }
+    }
+
+    private fun canMatch(song: SongItem) = _account.value?.canRate == true && YOUTUBE_VIDEO_ID.matches(song.id)
+
+    private suspend fun ask(song: SongItem): SongState? {
+        val started = store.startRequest()
         val token = Settings.shared.peekCompanionToken
-        if (token.isBlank() || _account.value?.canRate != true || !YOUTUBE_VIDEO_ID.matches(song.id)) return SongState.Unavailable
-        matchMutex.withLock { matches[song.id] }?.let { return it }
-        val state =
+        if (token.isBlank()) return null
+        val answer =
             request {
                 val match = api.match(token, listOf(song.toTrack())).firstOrNull()
                 when (match?.status) {
@@ -290,9 +299,8 @@ object PeekCompanion {
                     "external" -> SongState.External(match.external)
                     else -> SongState.NotInCatalog
                 }
-            } ?: return SongState.Unavailable
-        matchMutex.withLock { matches[song.id] = state }
-        return state
+            } ?: return null
+        return store.answered(started, song.id, answer)
     }
 
     /** Remembers which of the offered catalogue songs [song] is. */
@@ -300,14 +308,14 @@ object PeekCompanion {
         song: SongItem,
         candidate: PeekCompanionApi.Song,
     ): SongState {
+        restoreRatings()
+        val started = store.startRequest()
         val token = Settings.shared.peekCompanionToken
         val state =
             request {
                 api.choose(token, song.id, candidate.songId).song?.let { SongState.Matched(it) } ?: SongState.NotInCatalog
             } ?: return SongState.Unavailable
-        matchMutex.withLock { matches[song.id] = state }
-        _revision.value++
-        return state
+        return store.answered(started, song.id, state).also { store.changed() }
     }
 
     /** Adds the picked provider track to the catalogue as [song]. */
@@ -315,14 +323,14 @@ object PeekCompanion {
         song: SongItem,
         candidate: PeekCompanionApi.ExternalSong,
     ): SongState {
+        restoreRatings()
+        val started = store.startRequest()
         val token = Settings.shared.peekCompanionToken
         val state =
             request {
                 api.chooseExternal(token, song.id, candidate).song?.let { SongState.Matched(it) } ?: SongState.NotInCatalog
             } ?: return SongState.Unavailable
-        matchMutex.withLock { matches[song.id] = state }
-        _revision.value++
-        return state
+        return store.answered(started, song.id, state).also { store.changed() }
     }
 
     /** Saves [rating] (0 to 10 in half steps, null removes it) and returns the stored state, or null when it failed. */
@@ -331,11 +339,12 @@ object PeekCompanion {
         matched: PeekCompanionApi.Song,
         rating: Double?,
     ): SongState? {
+        restoreRatings()
+        val started = store.startRequest()
         val token = Settings.shared.peekCompanionToken
         val saved = request { api.rate(token, matched.songId, rating) } ?: return null
         val state = SongState.Matched(matched.copy(rating = saved.rating))
-        if (YOUTUBE_VIDEO_ID.matches(song.id)) matchMutex.withLock { matches[song.id] = state }
-        updateRatings(matched.songId, saved.rating)
+        store.changedHere(started, song.id.takeIf(YOUTUBE_VIDEO_ID::matches), state.song)
         ratingsChanged()
         return state
     }
@@ -346,14 +355,14 @@ object PeekCompanion {
         matched: PeekCompanionApi.Song,
         hidden: Boolean,
     ): SongState.Matched? {
+        restoreRatings()
+        val started = store.startRequest()
         val token = Settings.shared.peekCompanionToken
         val saved = request { api.setHidden(token, matched.songId, hidden) } ?: return null
         val state = SongState.Matched(matched.copy(hidden = saved.hidden))
-        if (YOUTUBE_VIDEO_ID.matches(song.id)) matchMutex.withLock { matches[song.id] = state }
-        if (saved.hidden) {
-            updateRatings(matched.songId, null)
-        } else if (_ratings.value != null) {
-            // The page with all ratings has to get the song back
+        store.changedHere(started, song.id.takeIf(YOUTUBE_VIDEO_ID::matches), state.song)
+        if (!saved.hidden && ratings.value != null) {
+            // The page with all ratings has to get the song back with its albums
             scope.launch {
                 loadRatings()
                 loadRatedAlbums()
@@ -364,42 +373,37 @@ object PeekCompanion {
     }
 
     private fun ratingsChanged() {
-        _revision.value++
-        // Several songs are often rated in a row; the playlists follow once
+        // Several songs are often rated in a row; the list and the playlists follow once
         scope.launch {
             delay(RATING_SETTLE)
             playlistsWake.trySend(Unit)
         }
     }
 
-    /** Loads [ratings] again; false when Music Companion could not be asked. */
-    suspend fun loadRatings(): Boolean {
-        if (_account.value?.canRate != true) return false
-        _ratings.value = ratedSongs(0.0) ?: return false
-        return true
-    }
+    /** Loads [ratings] again and keeps the old ones when Music Companion could not be asked; false in that case. */
+    suspend fun loadRatings(): Boolean = freshRatings() != null
 
     /** Loads [ratedAlbums] again and keeps the old ones when Music Companion could not be asked. */
     suspend fun loadRatedAlbums() {
         if (_account.value?.canRate != true) return
-        request { api.ratedAlbums(Settings.shared.peekCompanionToken) }?.let { _ratedAlbums.value = it }
+        restoreRatings()
+        val started = store.startRequest()
+        request { api.ratedAlbums(Settings.shared.peekCompanionToken) }?.let { store.loadedAlbums(started, it) }
     }
 
-    private fun updateRatings(
-        songId: String,
-        rating: Double?,
-    ) {
-        _ratings.update { songs ->
-            val stored = rating?.takeIf { it >= 0 }
-            // A song rated for the first time is missing here until the page loads the ratings again
-            songs?.mapNotNull { song ->
-                if (song.songId == songId) stored?.let { song.copy(rating = it, ratedAt = Clock.System.now()) } else song
-            }
-        }
+    private suspend fun freshRatings(): List<PeekCompanionApi.RatedSong>? {
+        if (_account.value?.canRate != true) return null
+        restoreRatings()
+        val started = store.startRequest()
+        return request { api.ratedSongs(Settings.shared.peekCompanionToken, 0.0) }?.let { store.loaded(started, it) }
     }
 
-    internal suspend fun ratedSongs(min: Double): List<PeekCompanionApi.RatedSong>? =
-        request { api.ratedSongs(Settings.shared.peekCompanionToken, min) }
+    /** The ratings as they are now, with the albums when a song is new; null when Music Companion could not be asked. */
+    private suspend fun refreshRatings(): List<PeekCompanionApi.RatedSong>? {
+        val rated = freshRatings() ?: return null
+        if (store.needsAlbums()) loadRatedAlbums()
+        return rated
+    }
 
     /** What friends and the community gave [songId]; null without the permission or when it could not be loaded. */
     suspend fun otherRatings(songId: String): PeekCompanionApi.OtherRatings? {

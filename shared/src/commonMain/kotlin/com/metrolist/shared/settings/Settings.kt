@@ -188,6 +188,7 @@ import com.metrolist.shared.constants.PeekActiveCountDayKey
 import com.metrolist.shared.constants.PeekActiveCountEnabledKey
 import com.metrolist.shared.constants.PeekCommentsEnabledKey
 import com.metrolist.shared.constants.PeekCompanionHistoryCursorKey
+import com.metrolist.shared.constants.PeekCompanionRatingsKey
 import com.metrolist.shared.constants.PeekCompanionScopesKey
 import com.metrolist.shared.constants.PeekCompanionTokenKey
 import com.metrolist.shared.constants.PeekCompanionUsernameKey
@@ -579,6 +580,7 @@ class Settings(
     var peekCompanionUsername by preference(PeekCompanionUsernameKey, "")
     var peekCompanionScopes by preference(PeekCompanionScopesKey, "")
     var peekCompanionHistoryCursor by preference(PeekCompanionHistoryCursorKey, -1L)
+    var peekCompanionRatings by blobPreference(PeekCompanionRatingsKey)
     var peekRatingPlaylistsEnabled by preference(PeekRatingPlaylistsEnabledKey, true)
     var peekRatingPlaylistMisses by preference(PeekRatingPlaylistMissesKey, "")
     var peekLowRatedMisses by preference(PeekLowRatedMissesKey, "")
@@ -1753,6 +1755,7 @@ class Settings(
                 setOf(
                     "lastFmSessionExpired",
                     PeekCompanionHistoryCursorKey,
+                    PeekCompanionRatingsKey,
                     PeekRatingPlaylistMissesKey,
                     PeekLowRatedMissesKey,
                     PeekActiveCountEnabledKey,

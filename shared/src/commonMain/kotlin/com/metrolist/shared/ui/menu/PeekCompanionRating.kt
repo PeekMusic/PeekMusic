@@ -139,11 +139,13 @@ fun PeekCompanionRatingDialog(
     var draft by remember(song.id) { mutableStateOf(rated?.rating) }
     var saving by remember(song.id) { mutableStateOf(false) }
     var failure by remember(song.id) { mutableStateOf<StringResource?>(null) }
-    LaunchedEffect(song.id) {
-        if (rated != null) return@LaunchedEffect
+    val revision by PeekCompanion.revision.collectAsState()
+    LaunchedEffect(song.id, revision) {
+        if (rated != null || saving) return@LaunchedEffect
         val loaded = PeekCompanion.songState(song)
+        // What the user is choosing right now stays
+        if (draft == state.storedRating()) draft = loaded.storedRating()
         state = loaded
-        draft = loaded.storedRating()
     }
 
     fun save(

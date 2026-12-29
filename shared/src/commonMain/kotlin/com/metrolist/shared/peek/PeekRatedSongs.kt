@@ -96,6 +96,7 @@ object PeekRatedSongs {
 
     /** The known songs in the order of the page's default sorting, for menus outside the page. */
     suspend fun playableSongs(): List<SongItem> {
+        PeekCompanion.restoreRatings()
         if (PeekCompanion.ratings.value == null) PeekCompanion.loadRatings()
         val rated = PeekCompanion.ratings.value.orEmpty()
         prepare(rated)

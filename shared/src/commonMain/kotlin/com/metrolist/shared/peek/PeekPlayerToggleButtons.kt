@@ -33,6 +33,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.canvas
@@ -248,6 +252,11 @@ private fun companionRateButton(song: SongItem?): PeekButton? {
         val matched = (PeekCompanion.songState(song) as? PeekCompanion.SongState.Matched)?.song
         // The rating of an ignored song does not count
         value = matched?.takeUnless { it.hidden }?.rating?.takeIf { it >= 0 }
+    }
+    // Back from the website, where the song may just have been rated
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(song.id, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { PeekCompanion.recheck(song) }
     }
     var showDialog by remember(song.id) { mutableStateOf(false) }
     if (showDialog) PeekCompanionRatingDialog(song) { showDialog = false }
