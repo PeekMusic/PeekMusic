@@ -128,14 +128,14 @@ internal class PeekRatingPlaylists(
     private val wanted: Boolean
         get() = Settings.shared.peekRatingPlaylistsEnabled && companion.account.value?.canRate == true
 
-    /** Rebuilds the playlists; false when another run should follow soon. */
-    suspend fun refresh(): Boolean {
+    /** Rebuilds the playlists from [ratings], null when they could not be loaded; false when another run should follow soon. */
+    suspend fun refresh(ratings: List<PeekCompanionApi.RatedSong>?): Boolean {
         if (!wanted) {
             delete()
             return true
         }
         // Without the songs rated 0, mostly intros and instrumentals
-        val (rated, lowRated) = companion.ratedSongs(LOWEST_RATING)?.partition { it.rating >= MIN_RATING } ?: return false
+        val (rated, lowRated) = ratings?.filter { it.rating >= LOWEST_RATING }?.partition { it.rating >= MIN_RATING } ?: return false
         companion.lovedByFriends()?.let { loved = it }
         val week = currentWeek()
         PLAYLISTS_WITH_MATCHES.forEach { playlist ->

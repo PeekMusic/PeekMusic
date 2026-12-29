@@ -6,6 +6,7 @@
 package com.metrolist.shared.settings
 
 import com.metrolist.shared.constants.DownloadQueueJsonKey
+import com.metrolist.shared.constants.PeekCompanionRatingsKey
 import com.metrolist.shared.constants.PersistentPlaybackStateKey
 import com.russhwolf.settings.Settings as MultiplatformSettings
 
@@ -24,6 +25,7 @@ internal val largeSettingKeys =
         "playbackClientHealthJson",
         "likedSongsJson",
         DownloadQueueJsonKey,
+        PeekCompanionRatingsKey,
     )
 
 internal interface FlushableSettings {
