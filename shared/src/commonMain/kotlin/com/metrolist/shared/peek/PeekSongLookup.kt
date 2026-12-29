@@ -138,6 +138,7 @@ internal class PeekSongLookup(
 
     companion object {
         private const val MAX_CANDIDATES = 5
+        private const val LOW_RATED_RETRY_WEEKS = 4
         private const val DURATION_TOLERANCE_SECONDS = 3
         private val LOOKUP_TIMEOUT = 20.seconds
         private val GUESTS = Regex("""[(\[](feat|ft|with)\b[^)\]]*[)\]]""", RegexOption.IGNORE_CASE)
@@ -159,14 +160,25 @@ internal class PeekSongLookup(
         fun PeekCompanionApi.RatedSong.missKey() = songId.substringBefore('-') + videoId.orEmpty()
 
         // Songs YouTube Music does not have are searched again only once a week
-        fun storedMisses(week: Long): MutableSet<String> {
-            val stored = Settings.shared.peekRatingPlaylistMisses
-            if (stored.substringBefore(':') != week.toString()) return mutableSetOf()
-            return stored
-                .substringAfter(':')
-                .split(',')
-                .filterTo(mutableSetOf(), String::isNotBlank)
+        fun storedMisses(week: Long): MutableSet<String> = Settings.shared.peekRatingPlaylistMisses.missesOf(week)
+
+        // Songs too low rated for a playlist can wait longer; they are only searched to complete the matches
+        fun storedLowRatedMisses(week: Long): Set<String> = Settings.shared.peekLowRatedMisses.missesOf(week / LOW_RATED_RETRY_WEEKS)
+
+        fun addLowRatedMisses(
+            week: Long,
+            misses: Set<String>,
+        ) {
+            val all = storedLowRatedMisses(week) + misses
+            Settings.shared.peekLowRatedMisses = "${week / LOW_RATED_RETRY_WEEKS}:${all.joinToString(",")}"
         }
+
+        private fun String.missesOf(period: Long): MutableSet<String> =
+            if (substringBefore(':') != period.toString()) {
+                mutableSetOf()
+            } else {
+                substringAfter(':').split(',').filterTo(mutableSetOf(), String::isNotBlank)
+            }
 
         /** Keeps what the playlists and the page with all ratings found out in between. */
         fun addMisses(

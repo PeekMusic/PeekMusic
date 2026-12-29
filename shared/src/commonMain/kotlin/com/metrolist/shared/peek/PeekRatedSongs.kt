@@ -166,7 +166,7 @@ object PeekRatedSongs {
                 _searching.value = null
             } ?: return
         preparedAlbums += album.id
-        val unknown = found.filterKeys { it !in _songs.value }.values.toList()
+        val unknown = found.filterKeys { it !in _songs.value }
         _songs.update { it + found }
         if (unknown.isNotEmpty()) scope.launch(Dispatchers.IO) { PeekCompanion.reportVideos(unknown) }
     }
@@ -242,7 +242,7 @@ object PeekRatedSongs {
         val found = result.getOrNull()
         if (found != null) {
             _songs.update { it + (song.songId to found) }
-            scope.launch(Dispatchers.IO) { PeekCompanion.reportVideos(listOf(found)) }
+            scope.launch(Dispatchers.IO) { PeekCompanion.reportVideos(mapOf(song.songId to found)) }
         } else if (result.isSuccess) {
             PeekSongLookup.addMisses(PeekSongLookup.currentWeek(), setOf(song.missKey()))
             scope.launch(Dispatchers.IO) {

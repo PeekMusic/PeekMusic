@@ -58,6 +58,8 @@ class PeekCompanionApi internal constructor(
         val artists: List<String>,
         val album: String? = null,
         val durationMs: Long? = null,
+        /** The rated song this track was found for, when reporting found videos */
+        val songId: String? = null,
     )
 
     @Serializable

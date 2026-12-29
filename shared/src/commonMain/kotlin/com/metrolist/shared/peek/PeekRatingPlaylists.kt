@@ -32,9 +32,11 @@ import com.metrolist.shared.generated.resources.peek_rating_playlist_weekly_desc
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.peek.PeekSongLookup.Companion.LOOKUP_PAUSE
+import com.metrolist.shared.peek.PeekSongLookup.Companion.addLowRatedMisses
 import com.metrolist.shared.peek.PeekSongLookup.Companion.addMisses
 import com.metrolist.shared.peek.PeekSongLookup.Companion.currentWeek
 import com.metrolist.shared.peek.PeekSongLookup.Companion.missKey
+import com.metrolist.shared.peek.PeekSongLookup.Companion.storedLowRatedMisses
 import com.metrolist.shared.peek.PeekSongLookup.Companion.storedMisses
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.settings.Settings
@@ -74,7 +76,7 @@ internal enum class PeekRatingPlaylist(
     FORGOTTEN("LP_PEEK_RATED_FORGOTTEN", Res.string.peek_rating_playlist_forgotten, Res.string.peek_rating_playlist_forgotten_description),
     TENS("LP_PEEK_RATED_TENS", Res.string.peek_rating_playlist_tens, Res.string.peek_rating_playlist_tens_description),
 
-    /** Holds every rated song of the others except [LOVED], so the matches between ratings and YouTube songs are stored with it. */
+    /** Holds every rated song of the others except [LOVED], so the matches of all ratings, lower ones too, are stored with it. */
     FAVORITES("LP_PEEK_RATED_FAVORITES", Res.string.peek_rating_playlist_favorites, Res.string.peek_rating_playlist_favorites_description),
     UNRATED("LP_PEEK_UNRATED", Res.string.peek_rating_playlist_unrated, Res.string.peek_rating_playlist_unrated_description),
 }
@@ -103,7 +105,8 @@ fun isPeekRatingPlaylistId(id: String): Boolean = id in PEEK_RATING_PLAYLIST_IDS
 
 /**
  * PeekMusic: local playlists built from the user's Music Companion ratings. Music Companion knows songs, not
- * YouTube videos, so songs without a known video are searched once and the match is kept.
+ * YouTube videos, so songs without a known video are searched once and the match is kept. Once the playlists have
+ * theirs, the lower rated songs follow at the same pace, so Music Companion knows their videos too.
  */
 internal class PeekRatingPlaylists(
     private val database: MusicDatabase,
@@ -115,6 +118,9 @@ internal class PeekRatingPlaylists(
 
     // Kept here too, because the database keeps matches only for songs of a playlist that exists
     private val matches = mutableMapOf<String, String>()
+
+    // Once per start is enough, a song Music Companion is not sure about waits for its admin
+    private val reported = mutableSetOf<String>()
 
     // The last known list stays while Music Companion cannot be asked; null until it answered once
     private var loved: List<PeekCompanionApi.RatedSong>? = null
@@ -128,7 +134,8 @@ internal class PeekRatingPlaylists(
             delete()
             return true
         }
-        val rated = companion.ratedSongs(MIN_RATING) ?: return false
+        // Without the songs rated 0, mostly intros and instrumentals
+        val (rated, lowRated) = companion.ratedSongs(LOWEST_RATING)?.partition { it.rating >= MIN_RATING } ?: return false
         companion.lovedByFriends()?.let { loved = it }
         val week = currentWeek()
         PLAYLISTS_WITH_MATCHES.forEach { playlist ->
@@ -153,20 +160,27 @@ internal class PeekRatingPlaylists(
         order.forEach { song -> song.videoId?.takeIf { it in local && song.songId !in matches }?.let { matches[song.songId] = it } }
         write(rated, misses, week)
         val complete = writeUnrated(rated)
+        reportUnlinked(rated + lowRated)
 
         val open = order.filter { it.songId !in matches && it.missKey() !in misses }
-        val batch = (
-            open.filter { it.videoId != null }.take(MAX_KNOWN_PER_RUN) +
-                open.filter { it.videoId == null }.take(MAX_SEARCHES_PER_RUN)
-        )
+        val lowRatedMisses = storedLowRatedMisses(week)
+        val lowRatedOpen =
+            lowRated.filter {
+                it.videoId == null && it.songId !in matches && it.missKey() !in misses && it.missKey() !in lowRatedMisses
+            }
+        val batch =
+            (
+                open.filter { it.videoId != null }.take(MAX_KNOWN_PER_RUN) +
+                    open.filter { it.videoId == null }.take(MAX_SEARCHES_PER_RUN)
+            ).ifEmpty { lowRatedOpen.take(MAX_SEARCHES_PER_RUN) }
         if (batch.isEmpty() || Clock.System.now() < searchPausedUntil) return complete
-        val blocked = !lookUpAll(order.filter { it in batch }, rated, misses, week)
+        val blocked = !lookUpAll((order + lowRatedOpen).filter { it in batch }, rated, misses, week)
         if (!wanted) {
             delete()
             return true
         }
         if (blocked) return complete
-        val rest = open.any { it.songId !in matches && it.missKey() !in misses }
+        val rest = (open + lowRatedOpen).any { it.songId !in matches && it.missKey() !in misses }
         // Rating a song starts a run too, which must not cut the pause between two portions short
         if (rest) searchPausedUntil = Clock.System.now() + PORTION_PAUSE
         return complete && !rest
@@ -208,15 +222,38 @@ internal class PeekRatingPlaylists(
                 }
             }
             addMisses(week, misses)
+            addLowRatedMisses(week, group.filter { it.rating < MIN_RATING }.map { it.missKey() }.filterTo(mutableSetOf()) { it in misses })
             store(found.map { it.second })
             found.forEach { (song, item) -> matches[song.songId] = item.id }
             if (!wanted) return true
             write(rated, misses, week)
-            companion.reportVideos(found.filter { it.first.videoId == null }.map { it.second })
+            storeMatches(PeekRatingPlaylist.FAVORITES, found.map { it.first }.filter { it.rating < MIN_RATING })
+            report(found.filter { it.first.videoId == null }.associate { (song, item) -> song.songId to item })
             if (missing.isNotEmpty()) companion.reportMissingVideos(missing)
             if (!reachable) return false
         }
         return true
+    }
+
+    /** Reports what this device found before but Music Companion could not link; the admin may have to decide. */
+    private suspend fun reportUnlinked(rated: List<PeekCompanionApi.RatedSong>) {
+        val found =
+            rated
+                .filter { it.videoId == null && it.songId !in reported }
+                .mapNotNull { song -> matches[song.songId]?.let { song.songId to it } }
+                .toMap()
+        if (found.isEmpty()) return
+        val songs =
+            database
+                .dao()
+                .getSongsByIds(found.values.toList())
+                .associate { it.id to it.toSongItem() }
+        report(found.mapNotNull { (songId, videoId) -> songs[videoId]?.let { songId to it } }.toMap())
+    }
+
+    private suspend fun report(found: Map<String, SongItem>) {
+        reported += found.keys
+        companion.reportVideos(found)
     }
 
     /** The songs of this week's mix first, then the small playlists, then the best rated ones. */
@@ -358,11 +395,13 @@ internal class PeekRatingPlaylists(
         matches.clear()
         loved = null
         Settings.shared.peekRatingPlaylistMisses = ""
+        Settings.shared.peekLowRatedMisses = ""
     }
 
     private companion object {
         val PLAYLISTS_WITH_MATCHES = listOf(PeekRatingPlaylist.FAVORITES, PeekRatingPlaylist.LOVED)
         const val MIN_RATING = 7.0
+        const val LOWEST_RATING = 0.5
         const val TOP_RATING = 10.0
         const val WEEKLY_POOL = 500
         const val WEEKLY_SONGS = 50

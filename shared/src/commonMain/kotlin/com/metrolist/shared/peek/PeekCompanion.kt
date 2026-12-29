@@ -442,9 +442,16 @@ object PeekCompanion {
         return songs.filter { it.id in unrated }
     }
 
-    internal suspend fun reportVideos(songs: List<SongItem>) {
-        val tracks = songs.filter { YOUTUBE_VIDEO_ID.matches(it.id) }.map { it.toTrack() }.filter { it.artists.isNotEmpty() }
-        if (tracks.isNotEmpty()) request { api.reportVideos(Settings.shared.peekCompanionToken, tracks) }
+    /** The videos found for rated songs, by catalogue song. */
+    internal suspend fun reportVideos(songs: Map<String, SongItem>) {
+        val tracks =
+            songs
+                .filterValues { YOUTUBE_VIDEO_ID.matches(it.id) }
+                .map { (songId, item) -> item.toTrack().copy(songId = songId) }
+                .filter { it.artists.isNotEmpty() }
+        tracks.chunked(PeekCompanionApi.MAX_BATCH).forEach { batch ->
+            request { api.reportVideos(Settings.shared.peekCompanionToken, batch) } ?: return
+        }
     }
 
     /** Songs that were not found, each with its closest search hits. */
