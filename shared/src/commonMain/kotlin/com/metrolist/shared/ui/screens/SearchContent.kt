@@ -134,6 +134,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.LocalSwipeRowColor
+import com.metrolist.shared.ui.components.PeekSongRating
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -1933,6 +1934,7 @@ private fun TopResultItem(
             }
         }
 
+        if (item is SongItem) PeekSongRating(item)
         IconButton(modifier = Modifier.navigationPopupSource(), onClick = onMenuClick, shapes = IconButtonDefaults.shapes()) {
             Icon(
                 imageVector = MetrolistIcons.Default.MoreVert,

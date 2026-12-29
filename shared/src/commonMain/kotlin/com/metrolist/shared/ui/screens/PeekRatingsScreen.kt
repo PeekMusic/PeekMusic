@@ -123,6 +123,7 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.HeaderPlaybackButtons
 import com.metrolist.shared.ui.components.InlineSearchField
+import com.metrolist.shared.ui.components.PeekRatingPill
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.SongListItem
@@ -584,12 +585,13 @@ private fun RatedSongList(
                     isCurrent = current,
                     isPlaying = current && playing.isPlaying,
                     clickableMetadata = false,
+                    showRating = false,
                     modifier = Modifier.alpha(if (known == null && song.missKey() in misses) 0.45f else 1f),
                     trailingContent = {
                         if (searching == song.songId) {
                             ContainedLoadingIndicator(Modifier.size(36.dp))
                         } else {
-                            RatingPill(song.rating, Modifier.clickable(role = Role.Button) { onRate(song) })
+                            PeekRatingPill(song.rating, clickModifier = Modifier.clickable(role = Role.Button) { onRate(song) })
                         }
                         if (known != null) {
                             IconButton(
@@ -702,7 +704,7 @@ private fun RatingGroupList(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                RatingPill(group.average.roundedToTenth())
+                PeekRatingPill(group.average.roundedToTenth())
             }
         }
     }
@@ -1001,26 +1003,6 @@ private fun RatingChip(
         label = { Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1) },
         modifier = Modifier.semantics { contentDescription = description },
     )
-}
-
-@Composable
-private fun RatingPill(
-    rating: Double,
-    clickModifier: Modifier = Modifier,
-) {
-    val tone = ratingTone(rating, MaterialTheme.colorScheme.surface.luminance() < 0.5f)
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            Modifier
-                .clip(CircleShape)
-                .background(tone.background)
-                .then(clickModifier)
-                .widthIn(min = 44.dp)
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-    ) {
-        Text(formatPeekRating(rating), color = tone.content, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-    }
 }
 
 private val BarHeight = 72.dp

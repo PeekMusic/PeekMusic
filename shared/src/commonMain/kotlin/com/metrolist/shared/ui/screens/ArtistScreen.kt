@@ -170,6 +170,7 @@ import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.ItemStatusBadges
 import com.metrolist.shared.ui.components.LikedBadge
 import com.metrolist.shared.ui.components.ListItemTitle
+import com.metrolist.shared.ui.components.PeekSongRating
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SectionTitle
 import com.metrolist.shared.ui.components.SubscribeConfetti
@@ -2166,6 +2167,7 @@ private fun ArtistCompactSongColumn(
                                 }
                             }
                         }
+                        PeekSongRating(song)
                         if (onLikeSong != null) {
                             IconButton(
                                 onClick = { onLikeSong(song) },
@@ -2347,6 +2349,7 @@ private fun ArtistSongListItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        PeekSongRating(song)
         if (onLikeClick != null) {
             IconButton(onClick = onLikeClick, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
                 Icon(
