@@ -363,6 +363,36 @@
     <string name="peek_ratings_not_found">No s'ha trobat «%1$s»</string>
     <string name="peek_ratings_skipped">No s'ha trobat «%1$s» i s'omet</string>
     <string name="peek_ratings_search_failed">Ara mateix no es pot carregar «%1$s». Torna-ho a provar més tard.</string>
+    <!-- Translators: Button that opens the page where the user makes a picture of their ranking of an artist's or album's songs. -->
+    <!-- Translators: Title of the page where the user makes that picture. -->
+    <!-- Translators: Title of the page where the user picks the artists for one picture, and the text below it. %1$d is the highest number of artists. -->
+    <!-- Translators: Heading in the picture above the best rated songs of an artist. -->
+    <!-- Translators: Heading in the picture above the songs of an album. -->
+    <!-- Translators: Small label in the picture that says what it shows, for an artist and for an album. -->
+    <!-- Translators: Heading above the looks the picture can have. The four names below are names of looks. -->
+    <!-- Translators: Heading above the choice of songs when several artists share a picture. The choice counts for each artist. -->
+    <!-- Translators: Choice: only the ten best rated songs. -->
+    <!-- Translators: Choice: only some places of the ranking, such as 11 to 20. -->
+    <!-- Translators: Labels of the two number fields for the first and the last place of the range. -->
+    <!-- Translators: Switch: start with a picture that shows the cover. -->
+    <!-- Translators: Heading above the choice whose name appears on the cover page. The choices are the user's Music Companion name, a name they type, or "None". -->
+    <!-- Translators: Label of the text field for the name of the album in the picture. -->
+    <!-- Translators: Heading above the choice whether several artists share one picture or each gets their own, and the two choices. -->
+    <!-- Translators: Heading above the colors the "Neon" look can glow in. -->
+    <!-- Translators: Read by screen readers for a color to pick. %1$d is its number. -->
+    <!-- Translators: Heading above what lies behind the picture. The choices are "Automatic", one color, or the cover. -->
+    <!-- Translators: Label of a slider for how blurred the cover in the background is. -->
+    <!-- Translators: Heading in the picture above a text the user wrote about the artist or album, also the heading of the text field for it, and the hint in the empty field. -->
+    <!-- Translators: Heading in the picture above other artists or albums the user rated, also the switch that adds this page. -->
+    <!-- Translators: Labels in the picture and above the choices: something the user rated better, and something they rated worse. -->
+    <!-- Translators: Below an album to compare with. %1$s is its average rating, %2$s is "EP" or "Single". -->
+    <!-- Translators: Heading above the file formats, with the size and use of each. "JPEG" and "PNG" are not translated. -->
+    <!-- Translators: How many pictures will be saved or shared. -->
+    <!-- Translators: Describes the preview to screen readers. %1$d is the shown picture, %2$d how many there are. -->
+    <!-- Translators: Short messages after saving or sharing the pictures. -->
+    <!-- Translators: The same on a computer, where the pictures go into a folder the user picked. -->
+    <!-- Translators: Button that copies the shown picture, to paste it into another app. -->
+    <!-- Translators: Legend in the picture: what a rating stands for on Music Companion. Keep these short. The numbers are ratings. -->
     <!-- Translators: Title of the dialog that shows the pairing code. -->
     <string name="peek_companion_pair_title">Connecta amb Music Companion</string>
     <string name="peek_companion_pair_instructions">Obre Music Companion, inicia sessió i confirma aquest codi:</string>
